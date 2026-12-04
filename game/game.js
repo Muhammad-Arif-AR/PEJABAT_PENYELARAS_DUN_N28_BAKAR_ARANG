@@ -94,7 +94,10 @@ function log(t, jenis = "") {
   S.log = S.log.slice(0, 120);
 }
 
-function simpan() { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); } catch (e) { /* storan tidak tersedia */ } }
+function simpan(paksa) {
+  if (!S || (!paksa && typeof TETAPAN !== "undefined" && !TETAPAN.autosimpan)) return;
+  try { S._disimpan = Date.now(); localStorage.setItem(SIMPAN, JSON.stringify(S)); } catch (e) { /* storan tidak tersedia */ }
+}
 
 // ---------- Parti & gabungan ----------
 function parti() {
@@ -985,7 +988,7 @@ function hariMengundi() {
   }, LAJU());
 }
 let _kiraJalan = false;
-const LAJU = () => Math.max(120, Math.min(450, 9000 / Math.max(1, DM.length)));
+const LAJU = () => Math.max(120, Math.min(450, 9000 / Math.max(1, DM.length))) * ({ pantas: 0.4, perlahan: 1.6 }[typeof TETAPAN !== "undefined" && TETAPAN.laju] || 1);
 const gelaranKetua = () => ({ "pulau-pinang": "Ketua Menteri", "melaka": "Ketua Menteri", "sabah": "Ketua Menteri", "sarawak": "Premier" })[S.kerusi.nid] || "Menteri Besar";
 function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
   const menang = S.calon && tk > tl;
@@ -1212,7 +1215,7 @@ function render() {
     <div class="top">
       <div><div class="nama">${esc(S.nama)} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
       <div class="sub">${esc(jaw.join(" · "))}</div></div>
-      <div class="kanan"><div class="wang">${RM(S.wang)}</div><div class="sub">Minggu ${S.minggu + 1} · ${t.teks}</div></div>
+      <div class="kanan"><button class="btn-menu" onclick="bukaMenu()" title="Menu" aria-label="Menu">☰</button><div class="wang">${RM(S.wang)}</div><div class="sub">Minggu ${S.minggu + 1} · ${t.teks}</div></div>
     </div>
     <div class="stats">
       <span>Sokongan <b>${sokPurata().toFixed(1)}%</b></span>
@@ -1225,7 +1228,7 @@ function render() {
       .map(([id, n]) => `<button class="${TAB === id ? "aktif" : ""}" onclick="TAB='${id}';render()">${n}</button>`).join("")}</nav>
   </header>
   <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, kewangan: vKewangan, log: vLog })[TAB]()}</main>
-  <footer><button class="besar" onclick="mingguSeterusnya()">Minggu Seterusnya ▶</button></footer>`;
+  <footer><button class="besar" onclick="tekanMinggu()">Minggu Seterusnya ▶</button></footer>`;
   const kekal = (nav, x) => {
     if (!nav) return;
     nav.scrollLeft = x;
@@ -1557,7 +1560,7 @@ function renderMula() {
   const info = d || p, hasil = d ? d.prn : p.pru, k = kaumNorm(info.kaum);
   const kini = NEGERI_INFO[n.id].kerajaan;
   $("#app").innerHTML = `<div class="mula">
-    <h1>🇲🇾 Politik Malaysia</h1><p class="sub">Prototaip · pilih kawasan anda di seluruh Malaysia</p>
+    <h1>🇲🇾 Politik Malaysia</h1><p class="sub">Prototaip · pilih kawasan anda di seluruh Malaysia</p><div class="baris" style="justify-content:center"><button class="kedua" onclick="bukaMenu()">☰ Menu: muat simpanan · import · tetapan</button></div>
     <section class="kad borang">
       <h3>1. Pilih kawasan</h3>
       <label>Negeri <select onchange="MULA_PILIH={nid:this.value};renderMula()">${MALAYSIA.map((x) => `<option value="${x.id}" ${x.id === n.id ? "selected" : ""}>${esc(x.nama)}</option>`).join("")}</select></label>
@@ -1601,8 +1604,9 @@ function toast(msg) {
 }
 
 // ---------- Mula ----------
-(async () => {
-  try { S = JSON.parse(localStorage.getItem(SIMPAN)); } catch (e) { S = null; }
+// Pasang data simpanan (dari storan, slot atau fail import) dengan migrasi. Pulangkan true jika berjaya.
+async function pasangSimpanan(data) {
+  S = data;
   if (S && S.kerusi) {
     S.ahli ??= 0; S.cd ??= {}; S.kutipan ??= true; S.potongan ??= 0;
     S.lantik ??= { pusat: null, negeri: null, kawasan: S.lantikan ? "ajk" : null }; delete S.lantikan;
@@ -1615,5 +1619,11 @@ function toast(msg) {
     if (S.presiden && !S.pjPusat) S.pjPusat = { sayap: "induk", jaw: "ketua" };
     try { await muatDM(S.kerusi.nid); binaDM(); nasional(); semakKerajaan(true); segerakPRN(); } catch (e) { S = null; }
   } else S = null;
+  return !!S;
+}
+(async () => {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SIMPAN)); } catch (e) { d = null; }
+  await pasangSimpanan(d);
   render();
 })();

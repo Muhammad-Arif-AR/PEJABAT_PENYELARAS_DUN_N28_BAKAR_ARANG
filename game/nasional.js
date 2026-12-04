@@ -314,6 +314,7 @@ function pilihanRayaMingguan() {
 }
 function tunjukKeputusanLain() {
   if (!_keputusanLain.length) return;
+  if (!TETAPAN.keputusanLain && !adaRundingSaya().length) { _keputusanLain = []; return; }
   modal("📺 Keputusan Pilihan Raya", _keputusanLain.map(teksKeputusan).join("") + (adaRundingSaya().length ? `<p>🤝 <b>Anda perlu membuat keputusan rundingan pembentukan kerajaan</b> di tab Kerajaan.</p>` : ""));
   _keputusanLain = [];
 }
