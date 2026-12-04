@@ -212,3 +212,6 @@ body.gelap button.kedua, body.gelap button.kedua.kecil { color: var(--teks); }
 .aksi-luar { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
 .aksi-luar button { margin: 0; text-align: left; display: flex; flex-direction: column; gap: 2px; }
 .aksi-luar button span { font-size: 12px; font-weight: 500; opacity: .85; }
+.chip.semua { background: var(--utama); color: #fff; border-color: var(--utama); font-weight: 600; }
+.chip.semua b { color: var(--aksen); }
+.aksi-luar s { opacity: .6; font-weight: 400; margin-left: 4px; }

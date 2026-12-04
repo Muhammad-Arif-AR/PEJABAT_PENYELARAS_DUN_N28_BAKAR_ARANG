@@ -466,9 +466,23 @@ function jawabIsu(n) {
 }
 
 // ---------- Aktiviti kawasan ----------
-function ceramah(i) {
-  const src = $("#src-akt").value;
-  if (!bayar(1500, src)) return render();
+// Program serentak di semua DM: satu bayaran dengan diskaun
+const DISKAUN_SERENTAK = 0.85;
+const AKSI_SAYA = [
+  { id: "ceramah", ikon: "🎤", nama: "Ceramah", kos: 1500 },
+  { id: "ziarah", ikon: "🤝", nama: "Ziarah rumah ke rumah", kos: 600 },
+];
+const kosSerentak = (kos, n) => Math.round((kos * n * DISKAUN_SERENTAK) / 100) * 100;
+function semuaDMSaya(jenis) {
+  const A = AKSI_SAYA.find((x) => x.id === jenis), kos = kosSerentak(A.kos, DM.length);
+  if (!bayar(kos, ($("#src-akt-semua") || $("#src-akt")).value)) return render();
+  const s0 = sokPurata();
+  DM.forEach((_, i) => (jenis === "ceramah" ? ceramah : ziarah)(i, true));
+  log(`${A.ikon} ${A.nama} serentak di semua ${DM.length} DM (${RM(kos)}): sokongan purata ${s0.toFixed(1)}% → ${sokPurata().toFixed(1)}%.`, "baik");
+  simpan(); render();
+}
+function ceramah(i, serentak) {
+  if (!serentak) { const src = $("#src-akt").value; if (!bayar(1500, src)) return render(); }
   const c = kali("ceramah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
   let v = 1.6 * (1 + 0.12 * (lvl("pidato") - 1)) / (1 + c);
   if (S.calon && S.minggu >= S.prn - 8) v *= 1.5;
@@ -477,15 +491,16 @@ function ceramah(i) {
     const k = Math.round(rnd(150, 600) * (sok(i) / 50) * (1 + 0.08 * (lvl("pidato") - 1)) / (1 + c));
     masukDana(k, "kutipan derma ceramah");
   }
+  if (serentak) return;
   log(`🎤 Ceramah di ${DM[i].nama} (+${v.toFixed(1)}%).`);
   simpan(); render();
 }
-function ziarah(i) {
-  const src = $("#src-akt").value;
-  if (!bayar(600, src)) return render();
+function ziarah(i, serentak) {
+  if (!serentak) { const src = $("#src-akt").value; if (!bayar(600, src)) return render(); }
   const c = kali("ziarah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
   const v = 0.9 * (1 + 0.06 * (lvl("rangkaian") - 1)) * naik("kebajikan", 0.06) / (1 + c);
   S.bonus[i] += v; xp("rangkaian", 6); xp("kebajikan", 6); xp("budaya", 3); xp("stamina", 3);
+  if (serentak) return;
   log(`🤝 Ziarah rumah ke rumah di ${DM[i].nama} (+${v.toFixed(1)}%).`);
   simpan(); render();
 }
@@ -1270,11 +1285,16 @@ function vKawasanSaya() {
   </section>
   <section class="kad">
     <h3>Peta sokongan DM</h3>
-    <div class="chips">${susun.map(({ d, i, s }) => `<button class="chip ${s >= 50 ? "c-hijau" : "c-merah"}" onclick="bukaDM(${i})" title="${esc(d.kod)}">${esc(d.nama)} <b>${s.toFixed(0)}%</b></button>`).join("")}</div>
+    <div class="chips"><button class="chip semua" onclick="document.getElementById('serentak').scrollIntoView({behavior:'smooth'})">🌐 Semua DM (${DM.length}) <b>${sokPurata().toFixed(0)}%</b></button>${susun.map(({ d, i, s }) => `<button class="chip ${s >= 50 ? "c-hijau" : "c-merah"}" onclick="bukaDM(${i})" title="${esc(d.kod)}">${esc(d.nama)} <b>${s.toFixed(0)}%</b></button>`).join("")}</div>
     <div class="dua">
       <div><div class="kecil">💪 Paling kuat</div>${kuat.map(({ d, s }) => `<div>${esc(d.nama)} <b class="hijau">${s.toFixed(0)}%</b></div>`).join("")}</div>
       <div><div class="kecil">⚠️ Paling lemah</div>${lemah.map(({ d, s }) => `<div>${esc(d.nama)} <b class="merah">${s.toFixed(0)}%</b></div>`).join("")}</div>
     </div>
+  </section>
+  <section class="kad" id="serentak"><h3>🌐 Program serentak di semua DM</h3>
+    <p class="kecil">Jalankan aktiviti di kesemua <b>${DM.length} DM</b> sekali gus dengan satu bayaran (diskaun ${Math.round((1 - DISKAUN_SERENTAK) * 100)}%). Sokongan purata sekarang <b>${sokPurata().toFixed(1)}%</b>.</p>
+    <div class="baris">Bayar guna: ${pilihSumber("src-akt-semua")}</div>
+    <div class="aksi-luar">${AKSI_SAYA.map((A) => `<button onclick="semuaDMSaya('${A.id}')">${A.ikon} ${A.nama} · semua DM<span>${RM(kosSerentak(A.kos, DM.length))} <s>${RM(A.kos * DM.length)}</s></span></button>`).join("")}</div>
   </section>`;
 }
 function bukaDM(i) { S.dmPilih = i; TAB = "dm"; simpan(); render(); window.scrollTo(0, 0); }

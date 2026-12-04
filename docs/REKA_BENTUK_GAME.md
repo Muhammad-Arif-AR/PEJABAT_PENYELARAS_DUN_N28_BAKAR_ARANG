@@ -739,3 +739,4 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - Dikurnia sempena hari keputeraan Agong / Raja / Yang di-Pertua Negeri (bulan anggaran). Pemain layak daripada Persekutuan dan negeri sendiri (Wilayah bagi KL / Putrajaya / Labuan).
 - Merit: jawatan (ADUN, Exco, MB, Menteri, TPM, PM, Presiden), pengaruh, tempoh berkhidmat, kemahiran Kebajikan & Rangkaian, integriti. Dikurnia satu demi satu, jarak minimum 2 tahun daripada pengurnia sama. Tun untuk PM / bekas PM.
 - Gelaran tertinggi dipapar di hadapan nama (cth. "Dato' Seri Ahmad"). Pengaruh dan sokongan naik apabila dianugerahkan. Boleh ditarik balik jika disiasat SPRM ketika integriti sangat rendah.
+- **Program serentak semua DM:** dalam Peta sokongan (Kawasan Saya dan Jelajah Malaysia) ada pilihan "🌐 Semua DM": aktiviti dijalankan di kesemua DM kerusi itu sekali gus dengan satu bayaran berdiskaun 15%.
