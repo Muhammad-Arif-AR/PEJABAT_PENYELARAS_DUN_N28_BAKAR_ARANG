@@ -1,14 +1,60 @@
 // ============================================================
 // GAME POLITIK MALAYSIA — PROTOTAIP
-// Kawasan: N.28 Bakar Arang, P.015 Sungai Petani, Kedah
+// Pemain boleh mula di mana-mana kerusi DUN/Parlimen di Malaysia.
 // ============================================================
 
-const SIMPAN = "gpm_bakar_arang_v1";
+const SIMPAN = "gpm_malaysia_v2";
 const MULA = new Date(2027, 0, 4); // Isnin pertama 2027
 
-const DM = GEO.dm.map(([kod, nama, pusat, pemilih, m, c, i]) => ({
-  kod, nama, pusat, pemilih, kaum: { melayu: m, cina: c, india: i },
-}));
+let DM = []; // Daerah Mengundi kerusi pemain (dibina selepas data negeri dimuat)
+
+// ---------- Kerusi & data ----------
+function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+function kaumNorm(k) {
+  const o = { melayu: +k?.melayu || 0, cina: +k?.cina || 0, india: +k?.india || 0, lain: +k?.lain || 0 };
+  const t = o.melayu + o.cina + o.india + o.lain || 1;
+  Object.keys(o).forEach((x) => (o[x] = (o[x] / t) * 100));
+  return o;
+}
+function cariNegeri(id) { return MALAYSIA.find((n) => n.id === id); }
+function cariKerusi(nid, pkod, dkod) {
+  const n = cariNegeri(nid), p = n.parlimen.find((x) => x.kod === pkod);
+  const d = dkod ? p.dun.find((x) => x.kod === dkod) : null;
+  return { n, p, d };
+}
+function muatDM(nid) {
+  return new Promise((ok, gagal) => {
+    if (DM_DATA[nid]) return ok();
+    const sc = document.createElement("script");
+    sc.src = `data/dm/${nid}.js`; sc.onload = () => ok(); sc.onerror = () => gagal(new Error("Data DM gagal dimuat"));
+    document.body.appendChild(sc);
+  });
+}
+// Bina senarai DM. Pemilih & kaum setiap DM = anggaran daripada data kerusi.
+function binaDM() {
+  const K = S.kerusi;
+  const senarai = DM_DATA[K.nid][K.pkod + "|" + (K.dkod || "-")] || [];
+  const kk = kaumNorm(K.kaum);
+  const w = senarai.map(([kod]) => 0.7 + hash(kod) * 0.6);
+  const tw = w.reduce((a, b) => a + b, 0) || 1;
+  DM = senarai.map(([kod, nama, pusat], i) => {
+    const v = {};
+    ["melayu", "cina", "india", "lain"].forEach((k, j) => (v[k] = kk[k] * (0.55 + hash(kod + k) * 0.9)));
+    const kaum = kaumNorm(v);
+    Object.keys(kaum).forEach((k) => (kaum[k] = Math.round(kaum[k])));
+    return { kod, nama, pusat, pemilih: Math.round((K.pemilih || senarai.length * 2500) * w[i] / tw), kaum };
+  });
+  if (!S.bonus || S.bonus.length !== DM.length) S.bonus = DM.map(() => 0);
+}
+const jenisKerusi = () => (S.kerusi.dkod ? "dun" : "parlimen");
+const wakil = () => (jenisKerusi() === "dun" ? "ADUN" : "Ahli Parlimen");
+const kerusiLabel = () => (S.kerusi.dkod ? `${S.kerusi.dkod} ${S.kerusi.dnama}` : `${S.kerusi.pkod} ${S.kerusi.pnama}`);
+const namaPR = () => (jenisKerusi() === "dun" ? `PRN ${S.kerusi.nnama}` : "PRU16");
+function isi(t) {
+  return String(t).replace(/\{negeri\}/g, S.kerusi.nnama).replace(/\{kawasan\}/g, S.kerusi.pnama)
+    .replace(/\{kerusi\}/g, S.kerusi.dnama || S.kerusi.pnama)
+    .replace(/\{dm1\}/g, DM[0]?.nama || "taman").replace(/\{dm2\}/g, DM[Math.min(1, DM.length - 1)]?.nama || "kampung");
+}
 
 const PORTFOLIO_NEGERI = [
   "Kewangan", "Tanah", "Pelaburan", "Perindustrian", "Pertanian", "Industri Asas Tani",
@@ -60,13 +106,31 @@ function namaJawatan(pj) {
 function isKetua() { return S.presiden || (S.pj && S.pj.jaw === "ketua"); }
 function unitTabung() { return S.presiden ? "pusat" : S.pj ? S.pj.sayap : "induk"; }
 function namaUnit(u) { return u === "pusat" ? "Tabung Pusat " + parti().id : (sayap(u)?.nama || u); }
-const blok = (g) => (g === "BN" ? "PH" : g); // BN bersama PH (Kerajaan Perpaduan)
-function kerajaanNegeri() { return gab() !== "BEBAS" && blok(gab()) === S.kerajaanNegeri; }
+function kerajaanNegeri() { return gab() !== "BEBAS" && S.kerajaan.includes(gab()); }
 
 // ---------- Sokongan ----------
+function model(g, kaum) {
+  const B = BASE_SOKONGAN[g] || BASE_SOKONGAN.BEBAS, k = kaumNorm(kaum);
+  return (k.melayu * B.melayu + k.cina * B.cina + k.india * B.india + k.lain * B.lain) / 100;
+}
+// Sokongan peringkat kerusi: ikut keputusan pilihan raya terkini jika ada.
+function sokKerusi(g) {
+  const h = S.kerusi.hasil?.undi;
+  if (g === "BEBAS" || !BASE_SOKONGAN[g]) return 5;
+  if (!h) return model(g, S.kerusi.kaum);
+  if (h[g] != null) return h[g];
+  if (RAKAN[g] && h[RAKAN[g]] != null) return h[RAKAN[g]] * 0.9;
+  return model(g, S.kerusi.kaum) * 0.4; // tidak bertanding kali lepas: kurang kuat
+}
 function base(dm, g = gab()) {
-  const B = BASE_SOKONGAN[g] || BASE_SOKONGAN.BEBAS;
-  return (dm.kaum.melayu * B.melayu + dm.kaum.cina * B.cina + dm.kaum.india * B.india) / 100;
+  return sokKerusi(g) + (model(g, dm.kaum) - model(g, S.kerusi.kaum)) * 0.8;
+}
+function lawanUtama(g = gab()) {
+  const h = S.kerusi.hasil?.undi || {};
+  // Rakan pakatan dikira lawan hanya jika kedua-duanya bertanding kali lepas (cth. PRN Johor 2026).
+  const pakatan = h[g] == null && RAKAN[g];
+  const calon = Object.entries(h).filter(([b]) => b !== g && !(pakatan && b === RAKAN[g]) && b !== "LAIN").sort((a, b) => b[1] - a[1]);
+  return calon[0]?.[0] || (g === "PN" ? "PH" : "PN");
 }
 function sok(i) { return clamp(base(DM[i]) + S.bonus[i], 2, 97); }
 function sokPurata() {
@@ -83,11 +147,13 @@ function xp(id, n) {
 // Ubah sokongan ikut kaum. dm = indeks atau null (semua)
 function kesanKaum(dmIdx, k) {
   const modM = 1 + 0.05 * (lvl("agama") - 1), modCI = 1 + 0.05 * (lvl("bahasa") - 1);
+  if (k.lain == null) k = { ...k, lain: ((k.melayu || 0) + (k.cina || 0) + (k.india || 0)) / 3 };
   const apply = (i) => {
     const d = DM[i];
     const v = (d.kaum.melayu * (k.melayu || 0) * (k.melayu > 0 ? modM : 1) +
       d.kaum.cina * (k.cina || 0) * (k.cina > 0 ? modCI : 1) +
-      d.kaum.india * (k.india || 0) * (k.india > 0 ? modCI : 1)) / 100;
+      d.kaum.india * (k.india || 0) * (k.india > 0 ? modCI : 1) +
+      (d.kaum.lain || 0) * (k.lain || 0) * (k.lain > 0 ? modCI : 1)) / 100;
     S.bonus[i] += v;
   };
   if (dmIdx == null) DM.forEach((_, i) => apply(i)); else apply(dmIdx);
@@ -102,7 +168,7 @@ function sumberDana() {
     const u = unitTabung();
     src.push({ id: "parti", nama: `${namaUnit(u)} (${RM(S.tabung[u] || 0)})${isKetua() ? "" : " — perlu mohon"}` });
   }
-  if (S.adun && kerajaanNegeri()) src.push({ id: "adun", nama: `Peruntukan ADUN kerajaan (${RM(S.peruntukan)})` });
+  if (S.adun && kerajaanNegeri()) src.push({ id: "adun", nama: `Peruntukan ${wakil()} kerajaan (${RM(S.peruntukan)})` });
   if (S.exco) src.push({ id: "negeri", nama: `Dana Kerajaan Negeri — portfolio (${RM(S.danaNegeri)})` });
   return src;
 }
@@ -129,7 +195,7 @@ function bayar(amt, src) {
     S.tabung[u] -= amt; return true;
   }
   if (src === "adun") {
-    if (S.peruntukan < amt) return gagal("Peruntukan ADUN tak cukup.");
+    if (S.peruntukan < amt) return gagal("Peruntukan wakil rakyat tak cukup.");
     S.peruntukan -= amt; return true;
   }
   if (src === "negeri") {
@@ -141,8 +207,17 @@ function bayar(amt, src) {
 function gagal(msg) { toast(msg); return false; }
 
 // ---------- Permulaan ----------
-function gameBaru(f) {
+function tarikhPR(nid) {
+  const pr = NEGERI_INFO[nid].pr;
+  return pr === "pru" ? S._pru16 : pr + rint(-4, 4);
+}
+async function gameBaru(f) {
+  const { n, p, d } = cariKerusi(f.nid, f.pkod, f.dkod);
   S = {
+    kerusi: { nid: n.id, nnama: n.nama, pkod: p.kod, pnama: p.nama, dkod: d?.kod || null, dnama: d?.nama || null,
+      pemilih: d ? d.pemilih : p.pemilih, kaum: (d ? d.kaum : p.kaum) || { melayu: 50, cina: 30, india: 10, lain: 10 },
+      hasil: d ? d.prn : p.pru },
+    kerajaan: [...NEGERI_INFO[n.id].kerajaan], _pru16: 50 + rint(-5, 3), dmPilih: 0,
     nama: f.nama || "Calon", jantina: f.jantina, umur: +f.umur || 32, parti: f.parti,
     partiBaru: null, presiden: false,
     wang: 30000, minggu: 0, integ: 70, sprm: 0, pengaruh: 20, viral: 0,
@@ -151,15 +226,18 @@ function gameBaru(f) {
     aduan: [], isu: null, nextId: 1,
     pj: null, lantikan: false, tabung: {}, kempenParti: 0, calonJawatan: undefined,
     pemilihan: 26, jentera: 0,
-    prn: 78 + rint(0, 6), calon: false, calonBebas: false, manifesto: null,
+    prn: 0, calon: false, calonBebas: false, manifesto: null,
     adun: false, exco: null, mb: false, peruntukan: 0, danaNegeri: 0,
-    kerajaanNegeri: KERAJAAN_AWAL.negeri, janji: [], cadanganTahun: 0,
+    janji: [], cadanganTahun: 0,
     musim: {}, log: [], tamat: false, rekodPRN: [],
   };
+  S.prn = tarikhPR(n.id);
+  try { await muatDM(n.id); } catch (e) { S = null; return toast("Data DM gagal dimuat. Cuba lagi."); }
+  binaDM();
   isiTabung();
   for (let i = 0; i < 3; i++) aduanBaru();
-  log(`Selamat datang ${S.nama}! Anda ahli ${parti().id} di N.28 Bakar Arang. PRN Kedah dijangka sekitar ${tarikh(S.prn).teks}.`);
-  simpan(); render();
+  log(`Selamat datang ${S.nama}! Anda ahli ${parti().id} di ${kerusiLabel()}, ${S.kerusi.nnama}. ${namaPR()} dijangka sekitar ${tarikh(S.prn).teks}.`);
+  TAB = "kawasan"; simpan(); render();
 }
 function isiTabung() {
   S.tabung = { pusat: S.presiden ? S.tabung.pusat || 5000 : 0 };
@@ -200,7 +278,7 @@ function rujukAduan(id) {
 function isuBaru() {
   const sedia = ISU.filter((x) => x !== S._isuLepas);
   const isu = pick(sedia); S._isuLepas = isu;
-  S.isu = { k: isu.k, t: isu.t, p: isu.p.filter((p) => !p.cond || (p.cond === "kerajaan") === (S.adun && kerajaanNegeri())).map((p) => ({ ...p })) };
+  S.isu = { k: isu.k, t: isi(isu.t), p: isu.p.filter((p) => !p.cond || (p.cond === "kerajaan") === (S.adun && kerajaanNegeri())).map((p) => ({ ...p, t: isi(p.t) })) };
 }
 function jawabIsu(n) {
   const p = S.isu.p[n];
@@ -357,7 +435,7 @@ function keputusanRoS() {
     let html = `<p>✅ RoS meluluskan pendaftaran <b>${esc(pb.nama)} (${esc(pb.id)})</b>. Anda Presiden pengasas.</p><p>Parti baru bermula kecil: sokongan asas sangat rendah sehingga anda membina jentera atau menyertai gabungan.</p>`;
     if (lamaAdun) {
       S.adun = false; S.exco = null; S.mb = false;
-      html += `<p>⚠️ <b>Undang-undang anti-lompat parti:</b> anda keluar parti asal semasa menjadi ADUN. Kerusi N.28 Bakar Arang dikosongkan dan PRK akan diadakan.</p>`;
+      html += `<p>⚠️ <b>Undang-undang anti-lompat parti:</b> anda keluar parti asal semasa menjadi ${wakil()}. Kerusi ${esc(kerusiLabel())} dikosongkan dan PRK akan diadakan.</p>`;
       S.prn = S.minggu + 8;
     }
     log(`🏛️ Parti ${pb.nama} didaftarkan!`, "baik");
@@ -380,7 +458,7 @@ function mohonGabungan(g) {
   simpan(); render();
 }
 function lompatParti(id) {
-  const html = S.adun ? "<p>⚠️ Anda ADUN. Di bawah undang-undang anti-lompat parti, kerusi anda akan dikosongkan dan PRK diadakan.</p>" : "";
+  const html = S.adun ? "<p>⚠️ Anda " + wakil() + ". Di bawah undang-undang anti-lompat parti, kerusi anda akan dikosongkan dan PRK diadakan.</p>" : "";
   modal("Lompat parti?", html + `<p>Sertai <b>${esc(id)}</b>? Semua jawatan parti anda akan gugur.</p>`, [["Ya, sertai", () => {
     S.parti = id; S.partiBaru = null; S.presiden = false; S.pj = null; S.lantikan = false; S.calon = false; S.calonJawatan = undefined;
     isiTabung(); S.pengaruh = 10; kesanSemua(-2);
@@ -391,10 +469,10 @@ function lompatParti(id) {
 }
 
 // ---------- Bantuan musim ----------
-function musimSemasa() { return MUSIM.filter((m) => m.bulan === tarikh().bulan); }
+function musimSemasa() { return MUSIM.filter((m) => m.bulan === tarikh().bulan && (!m.negeri || m.negeri.includes(S.kerusi.nid))); }
 function agihBantuan(id) {
   const m = MUSIM.find((x) => x.id === id);
-  const dmv = $(`#bm-dm-${id}`).value, qty = +$(`#bm-q-${id}`).value, src = $(`#bm-src-${id}`).value;
+  const dmv = ($(`#bm-dm-${id}`) || { value: String(S.dmPilih) }).value, qty = +$(`#bm-q-${id}`).value, src = $(`#bm-src-${id}`).value;
   if (!(qty > 0)) return toast("Masukkan bilangan.");
   if (!bayar(qty * m.seunit, src)) return render();
   const targets = dmv === "semua" ? DM.map((_, i) => i) : [+dmv];
@@ -417,7 +495,7 @@ function agihBantuan(id) {
     log("⚠️ Pembangkang dakwa bantuan guna dana kerajaan dicop logo parti. Laporan Audit mungkin menegur.", "buruk");
   }
   xp("rangkaian", 6);
-  log(`🎁 ${qty} unit ${m.barang} diagih (${dmv === "semua" ? "semua DM" : DM[+dmv].nama}) guna ${src === "sendiri" ? "duit sendiri" : src === "parti" ? "dana parti" : src === "adun" ? "peruntukan ADUN" : "dana kerajaan negeri"}.`, "baik");
+  log(`🎁 ${qty} unit ${m.barang} diagih (${dmv === "semua" ? "semua DM" : DM[+dmv].nama}) guna ${src === "sendiri" ? "duit sendiri" : src === "parti" ? "dana parti" : src === "adun" ? "peruntukan " + wakil() : "dana kerajaan negeri"}.`, "baik");
   simpan(); render();
 }
 
@@ -429,9 +507,9 @@ function fasaPRN() {
   return "undi";
 }
 function pemilihanCalon() {
-  let html = `<p>🏛️ <b>DUN Kedah dibubarkan!</b> Hari mengundi: <b>${tarikh(S.prn).teks}</b>.</p>`;
+  let html = `<p>🏛️ <b>${jenisKerusi() === "dun" ? "DUN " + esc(S.kerusi.nnama) : "Parlimen"} dibubarkan!</b> Hari mengundi ${namaPR()}: <b>${tarikh(S.prn).teks}</b>.</p>`;
   if (S.presiden) {
-    S.calon = true; html += `<p>Sebagai Presiden ${esc(parti().id)}, anda menamakan diri sendiri sebagai calon N.28 Bakar Arang.</p>`;
+    S.calon = true; html += `<p>Sebagai Presiden ${esc(parti().id)}, anda menamakan diri sendiri sebagai calon ${esc(kerusiLabel())}.</p>`;
   } else if (gab() === "BEBAS") {
     html += "<p>Anda tidak bernaung di bawah mana-mana parti. Anda boleh bertanding sebagai calon bebas dalam tab Pilihan Raya.</p>";
   } else {
@@ -439,17 +517,18 @@ function pemilihanCalon() {
     if (S.pj) peluang += S.pj.jaw === "ketua" ? (S.pj.sayap === "induk" ? 35 : 20) : 10;
     if (S.lantikan) peluang += 5;
     let nota = "";
-    if (gab() === "PH" && parti().id !== "PKR") { peluang -= 15; nota = "Rundingan kerusi: Bakar Arang kerusi tradisi PKR dalam PH."; }
-    if (gab() === "BN") { peluang -= 30; nota = "Rundingan kerusi Kerajaan Perpaduan: Bakar Arang diberi kepada PH."; }
+    const h = S.kerusi.hasil?.undi || {};
+    if (h[gab()] == null && RAKAN[gab()] && h[RAKAN[gab()]] != null) { peluang -= 30; nota = `Rundingan kerusi: ${esc(kerusiLabel())} kali lepas diberi kepada rakan ${RAKAN[gab()]}.`; }
+    else if (PARTI.filter((x) => x.gab === gab()).length > 1) { peluang -= 8; nota = `Rundingan kerusi dalam ${gab()}: parti-parti komponen berebut kerusi ini.`; }
     peluang = clamp(peluang, 3, 95);
     S.calon = Math.random() * 100 < peluang;
     if (nota) html += `<p>ℹ️ ${nota}</p>`;
-    html += S.calon ? `<p>🎉 Parti memilih <b>anda</b> sebagai calon ${esc(parti().id)} untuk N.28 Bakar Arang! (peluang ${Math.round(peluang)}%)</p>`
+    html += S.calon ? `<p>🎉 Parti memilih <b>anda</b> sebagai calon ${esc(parti().id)} untuk ${esc(kerusiLabel())}! (peluang ${Math.round(peluang)}%)</p>`
       : `<p>😞 Parti memilih calon lain. (peluang ${Math.round(peluang)}%) Anda boleh bantu kempen, atau bertanding bebas (anda akan dipecat dari parti).</p>`;
   }
   if (S.calon) html += "<p>👉 Pergi ke tab <b>Pilihan Raya</b> untuk sediakan manifesto calon anda.</p>";
-  log(S.calon ? "🎯 Anda calon PRN N.28 Bakar Arang!" : "Anda bukan calon pada PRN ini.", S.calon ? "baik" : "");
-  modal("Pembubaran DUN", html);
+  log(S.calon ? `🎯 Anda calon ${namaPR()} di ${kerusiLabel()}!` : `Anda bukan calon pada ${namaPR()} ini.`, S.calon ? "baik" : "");
+  modal("Pembubaran " + (jenisKerusi() === "dun" ? "DUN" : "Parlimen"), html);
 }
 function bertandingBebas() {
   modal("Bertanding bebas?", "<p>Bertanding menentang calon parti sendiri bermaksud anda <b>dipecat dari parti</b> dan semua jawatan gugur.</p>", [["Ya, bertanding bebas", () => {
@@ -466,7 +545,7 @@ function simpanManifesto() {
     if (pp.length < 1 || pp.length > 3) return toast("Sebagai Presiden, pilih 1 hingga 3 janji manifesto parti.");
     partiJ = pp;
   }
-  S.manifesto = { calon: pilih.map((i) => JANJI_CALON[i]), parti: partiJ };
+  S.manifesto = { calon: pilih.map((i) => ({ ...JANJI_CALON[i], t: isi(JANJI_CALON[i].t) })), parti: partiJ.map(isi) };
   let langgar = false;
   pilih.forEach((i) => {
     const j = JANJI_CALON[i];
@@ -496,10 +575,10 @@ function hariMengundi() {
     const lain = Math.round(undi * 0.004);
     return { d, kita, lawan: undi - kita - lain, lain };
   });
-  const lawanNama = g === "PN" ? "Calon PH" : g === "BEBAS" ? "Calon PH/PN" : "Calon PN";
+  const lawanNama = "Calon " + lawanUtama(g);
   const kitaNama = S.calon ? `${S.nama} (${parti().id})` : `Calon ${parti().id} (NPC)`;
   let i = 0, tk = 0, tl = 0;
-  modal("🗳️ Malam Pengiraan Undi — N.28 Bakar Arang", `<div id="kira"></div><div id="kira-jum" class="jum"></div>`, [["Teruskan", null]], true);
+  modal("🗳️ Malam Pengiraan Undi — " + esc(kerusiLabel()), `<div id="kira"></div><div id="kira-jum" class="jum"></div>`, [["Teruskan", null]], true);
   const box = $("#kira");
   const tick = setInterval(() => {
     if (i >= hasil.length) { clearInterval(tick); selesaiPRN(hasil, tk, tl, lawanNama, adaCalon); return; }
@@ -507,55 +586,64 @@ function hariMengundi() {
     box.insertAdjacentHTML("beforeend", `<div class="kira-row"><span>${h.d.kod} ${esc(h.d.nama)}</span><b class="${h.kita > h.lawan ? "hijau" : "merah"}">${adaCalon ? h.kita.toLocaleString() : "-"}</b><span>${h.lawan.toLocaleString()}</span></div>`);
     box.scrollTop = box.scrollHeight;
     $("#kira-jum").innerHTML = adaCalon ? `${esc(kitaNama)}: <b>${tk.toLocaleString()}</b> &nbsp;|&nbsp; ${lawanNama}: <b>${tl.toLocaleString()}</b> <span class="kecil">(${i}/${hasil.length} DM)</span>` : `Anda tidak bertanding. Pengiraan ${i}/${hasil.length} DM.`;
-  }, 450);
+  }, LAJU());
+}
+const LAJU = () => Math.max(120, Math.min(450, 9000 / Math.max(1, DM.length)));
+const gelaranKetua = () => ({ "pulau-pinang": "Ketua Menteri", "melaka": "Ketua Menteri", "sabah": "Ketua Menteri", "sarawak": "Premier" })[S.kerusi.nid] || "Menteri Besar";
+function simulasiKerajaan() {
+  const lama = S.kerajaan;
+  if (Math.random() < 0.6) return lama;
+  if (jenisKerusi() === "parlimen") return lama.includes("PN") ? [...KERAJAAN_PUSAT] : ["PN"];
+  if (lama.includes("PN")) return ["PH", "BN"];
+  if (lama.includes("GRS")) return ["WARISAN"];
+  if (lama.includes("GPS")) return Math.random() < 0.6 ? lama : ["PH"];
+  return ["PN"];
 }
 function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
   const menang = S.calon && tk > tl;
   const majoriti = Math.abs(tk - tl);
-  // Keputusan negeri (36 kerusi) — simulasi ringkas
-  let menangNegeri = null;
-  const r = Math.random();
-  menangNegeri = r < (S.kerajaanNegeri === "PN" ? 0.65 : 0.4) ? S.kerajaanNegeri : (S.kerajaanNegeri === "PN" ? "PH" : "PN");
-  S.kerajaanNegeri = menangNegeri;
+  S.kerajaan = simulasiKerajaan();
   let html = "";
   if (S.calon) {
-    html += menang ? `<p class="besar">🎉 <b>${esc(S.nama)} MENANG</b> dengan majoriti ${majoriti.toLocaleString()} undi!</p>` : `<p class="besar">😞 Anda kalah kepada ${lawanNama} dengan beza ${majoriti.toLocaleString()} undi.</p>`;
+    html += menang ? `<p class="besar">🎉 <b>${esc(S.nama)} MENANG</b> ${esc(kerusiLabel())} dengan majoriti ${majoriti.toLocaleString()} undi!</p>` : `<p class="besar">😞 Anda kalah kepada ${lawanNama} dengan beza ${majoriti.toLocaleString()} undi.</p>`;
   } else if (adaCalon) {
-    html += tk > tl ? `<p>Calon ${esc(parti().id)} menang N.28 dengan majoriti ${majoriti.toLocaleString()}. Kerja kempen anda membantu, dan pengaruh anda dalam parti naik.</p>` : `<p>Calon ${esc(parti().id)} kalah N.28 dengan beza ${majoriti.toLocaleString()} undi.</p>`;
+    html += tk > tl ? `<p>Calon ${esc(parti().id)} menang ${esc(kerusiLabel())} dengan majoriti ${majoriti.toLocaleString()}. Kerja kempen anda membantu, dan pengaruh anda dalam parti naik.</p>` : `<p>Calon ${esc(parti().id)} kalah ${esc(kerusiLabel())} dengan beza ${majoriti.toLocaleString()} undi.</p>`;
     if (tk > tl) S.pengaruh = clamp(S.pengaruh + 8, 0, 100);
   }
-  html += `<p>🏛️ Kerajaan Negeri Kedah dibentuk oleh <b>${menangNegeri}${menangNegeri === "PH" ? " + BN (Kerajaan Perpaduan)" : ""}</b>.</p>`;
-  // Janji lama yang dimungkiri
+  html += jenisKerusi() === "dun"
+    ? `<p>🏛️ Kerajaan Negeri ${esc(S.kerusi.nnama)} dibentuk oleh <b>${S.kerajaan.join(" + ")}</b>.</p>`
+    : `<p>🏛️ Kerajaan Persekutuan dibentuk oleh <b>${S.kerajaan.join(" + ")}</b>.</p>`;
   const mungkir = S.janji.filter((j) => !j.done).length;
   if (mungkir) html += `<p>⚠️ ${mungkir} janji manifesto lalu tidak ditunaikan dan digunakan lawan semasa kempen.</p>`;
-  S.rekodPRN.push({ tahun: tarikh().tahun, calon: S.calon, menang, tk, tl });
+  S.rekodPRN.push({ tahun: tarikh().tahun, pr: namaPR(), calon: S.calon, menang, tk, tl });
   S.adun = menang; S.exco = null; S.mb = false;
   if (menang) {
     S.janji = S.manifesto ? S.manifesto.calon.map((j) => ({ ...j, done: false })) : [];
-    S.peruntukan = kerajaanNegeri() ? 250000 : 0;
+    S.peruntukan = kerajaanNegeri() ? (jenisKerusi() === "dun" ? 250000 : 400000) : 0;
     S.pengaruh = clamp(S.pengaruh + 15, 0, 100);
-    if (kerajaanNegeri()) {
+    if (kerajaanNegeri() && jenisKerusi() === "dun") {
       const ketuaInduk = S.presiden || (S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua");
       if (ketuaInduk && S.pengaruh >= 80 && lvl("rangkaian") >= 6 && Math.random() < 0.3) {
         S.mb = true; S.exco = ["Kewangan", "Tanah", "Pelaburan"];
-        html += `<p>👑 Anda dilantik <b>MENTERI BESAR KEDAH</b>! Portfolio anda: ${S.exco.join(", ")}.</p><p>Nota: anda kini memegang jawatan negeri, jadi <b>tidak boleh</b> memegang jawatan Menteri Persekutuan.</p>`;
+        html += `<p>👑 Anda dilantik <b>${gelaranKetua().toUpperCase()} ${esc(S.kerusi.nnama.toUpperCase())}</b>! Portfolio anda: ${S.exco.join(", ")}.</p><p>Nota: anda kini memegang jawatan negeri, jadi <b>tidak boleh</b> memegang jawatan Menteri Persekutuan.</p>`;
       } else {
         const peluang = clamp(20 + S.pengaruh * 0.4 + lvl("rangkaian") * 3 + (ketuaInduk ? 15 : 0), 5, 90);
         if (Math.random() * 100 < peluang) {
           const pool = PORTFOLIO_NEGERI.filter((p) => !["Kewangan", "Tanah", "Pelaburan"].includes(p));
           S.exco = []; while (S.exco.length < 3) { const p = pick(pool); if (!S.exco.includes(p)) S.exco.push(p); }
-          html += `<p>🎖️ MB melantik anda sebagai <b>EXCO</b>. Oleh kerana had Exco hanya 10 orang untuk ~30 portfolio, anda memegang 3 portfolio: <b>${S.exco.join(", ")}</b>.</p>`;
+          html += `<p>🎖️ ${gelaranKetua()} melantik anda sebagai <b>EXCO</b>. Oleh kerana had Exco hanya 10 orang untuk ~30 portfolio, anda memegang 3 portfolio: <b>${S.exco.join(", ")}</b>.</p>`;
         }
       }
       if (S.exco) S.danaNegeri = 150000 * S.exco.length;
-    } else html += "<p>Anda ADUN pembangkang: tiada peruntukan ADUN kerajaan.</p>";
+    } else if (kerajaanNegeri()) html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. (Pelantikan Menteri belum dibina dalam prototaip.)</p>`;
+    else html += `<p>Anda ${wakil()} pembangkang: tiada peruntukan kerajaan.</p>`;
   } else S.janji = [];
   S.calon = false; S.calonBebas = false; S.manifesto = null; S.jentera = Math.floor(S.jentera / 2);
   S.prn = S.minggu + 260 + rint(-8, 4);
-  html += `<p>PRN seterusnya dijangka sekitar ${tarikh(S.prn).teks}.</p>`;
-  log(menang ? "🎉 Menang PRN! Anda kini ADUN N.28 Bakar Arang." : "Keputusan PRN diumumkan.", menang ? "baik" : "");
+  html += `<p>Pilihan raya seterusnya dijangka sekitar ${tarikh(S.prn).teks}.</p>`;
+  log(menang ? `🎉 Menang ${namaPR()}! Anda kini ${wakil()} ${kerusiLabel()}.` : `Keputusan ${namaPR()} diumumkan.`, menang ? "baik" : "");
   simpan();
-  setTimeout(() => modal("Keputusan PRN", html), 600);
+  setTimeout(() => modal("Keputusan " + namaPR(), html), 600);
 }
 function tunaikanJanji(n) {
   const j = S.janji[n]; const src = $(`#src-j${n}`).value;
@@ -596,7 +684,7 @@ function mingguSeterusnya() {
     if (gaji) { S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)}${el ? ` (termasuk elaun parti ${RM(el)})` : ""}.`); }
   }
   if (t.tahun !== t0.tahun) {
-    if (S.adun && kerajaanNegeri()) { S.peruntukan = 250000; log("💰 Peruntukan ADUN tahunan diterima: RM250,000."); }
+    if (S.adun && kerajaanNegeri()) { S.peruntukan = jenisKerusi() === "dun" ? 250000 : 400000; log(`💰 Peruntukan ${wakil()} tahunan diterima: ${RM(S.peruntukan)}.`); }
     if (S.exco) { S.danaNegeri = 150000 * S.exco.length + (S.tambahanDana || 0); S.tambahanDana = 0; log(`💰 Dana portfolio tahunan: ${RM(S.danaNegeri)}.`); }
   }
   // Pendapatan mingguan
@@ -659,8 +747,8 @@ function render() {
   if (!S) return renderMula();
   const p = parti(), t = tarikh();
   const jaw = [];
-  if (S.mb) jaw.push("Menteri Besar"); else if (S.exco) jaw.push("Exco");
-  if (S.adun) jaw.push("ADUN N.28");
+  if (S.mb) jaw.push(gelaranKetua()); else if (S.exco) jaw.push("Exco");
+  if (S.adun) jaw.push(`${wakil()} ${S.kerusi.dkod || S.kerusi.pkod}`);
   if (S.presiden) jaw.push("Presiden " + p.id);
   if (S.pj) jaw.push(namaJawatan(S.pj));
   if (S.lantikan) jaw.push("AJK Lantikan");
@@ -679,50 +767,89 @@ function render() {
       <span>Jentera <b>${S.jentera}/10</b></span>
       <span>PRN <b>${S.minggu < S.prn ? (S.prn - S.minggu) + " mgg" : "-"}</b></span>
     </div>
-    <nav>${[["kawasan", "🗺️ Kawasan"], ["aduan", `📢 Aduan (${S.aduan.length})`], ["isu", `📰 Isu${S.isu ? " ●" : ""}`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", "🏢 Kerajaan"], ["log", "📜 Log"]]
+    <nav>${[["kawasan", "🗺️ Kawasan"], ["dm", "📍 DM"], ["aduan", `📢 Aduan (${S.aduan.length})`], ["isu", `📰 Isu${S.isu ? " ●" : ""}`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", "🏢 Kerajaan"], ["log", "📜 Log"]]
       .map(([id, n]) => `<button class="${TAB === id ? "aktif" : ""}" onclick="TAB='${id}';render()">${n}</button>`).join("")}</nav>
   </header>
-  <main>${({ kawasan: vKawasan, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, log: vLog })[TAB]()}</main>
+  <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, log: vLog })[TAB]()}</main>
   <footer><button class="besar" onclick="mingguSeterusnya()">Minggu Seterusnya ▶</button></footer>`;
 }
 
 function bar(v, warna) { return `<div class="bar"><div style="width:${clamp(v, 0, 100)}%;background:${warna}"></div></div>`; }
 
+function keputusanTeks() {
+  const h = S.kerusi.hasil;
+  if (!h) return "Tiada data keputusan lepas";
+  return `Keputusan ${h.tahun}: ` + Object.entries(h.undi).sort((a, b) => b[1] - a[1]).map(([b, v]) => `${b} ${v}%`).join(" · ");
+}
 function vKawasan() {
+  const k = kaumNorm(S.kerusi.kaum);
+  const susun = DM.map((d, i) => ({ d, i, s: sok(i) }));
+  const kuat = [...susun].sort((a, b) => b.s - a.s).slice(0, 3), lemah = [...susun].sort((a, b) => a.s - b.s).slice(0, 3);
   return `
   <section class="kad">
-    <h2>${GEO.negeri} › ${GEO.parlimen.kod} ${GEO.parlimen.nama} › ${GEO.dun.kod} ${GEO.dun.nama}</h2>
-    <p class="kecil">${GEO.dun.pemilih.toLocaleString()} pemilih · Melayu ${GEO.dun.kaum.melayu}% · Cina ${GEO.dun.kaum.cina}% · India ${GEO.dun.kaum.india}% · PRN 2023: PH ${GEO.dun.prn2023.PH.toLocaleString()} vs PN ${GEO.dun.prn2023.PN.toLocaleString()}</p>
-    <p class="kecil">Tiada had masa — selagi ada duit, buat seberapa banyak aktiviti. Aktiviti berulang di DM sama dalam minggu yang sama beri kesan makin kecil.</p>
+    <h2>${esc(S.kerusi.nnama)} › ${esc(S.kerusi.pkod)} ${esc(S.kerusi.pnama)}${S.kerusi.dkod ? ` › ${esc(S.kerusi.dkod)} ${esc(S.kerusi.dnama)}` : ""}</h2>
+    <p class="kecil">${(S.kerusi.pemilih || 0).toLocaleString()} pemilih · ${DM.length} DM · Melayu ${k.melayu.toFixed(0)}% · Cina ${k.cina.toFixed(0)}% · India ${k.india.toFixed(0)}% · Lain-lain/Bumiputera ${k.lain.toFixed(0)}%</p>
+    <p class="kecil">${esc(keputusanTeks())}</p>
+    <p class="kecil">Tiada had masa: selagi ada duit, buat seberapa banyak aktiviti. Pilih DM dalam tab <b>📍 DM</b> untuk lihat masalah dan bantu.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-akt")}</div>
     <div class="baris">
       <button onclick="mediaSosial()">📱 Kempen media sosial (RM2,000)</button>
       <button onclick="tambahJentera()">🚩 Perkukuh jentera (${RM(3000 + S.jentera * 1000)})</button>
     </div>
   </section>
-  <section class="dm-list">
-  ${DM.map((d, i) => {
-    const s = sok(i);
-    return `<div class="dm">
-      <div class="dm-h"><b>${d.kod}</b> ${esc(d.nama)} <span class="kecil">· ${d.pemilih.toLocaleString()} pemilih* · M${d.kaum.melayu}/C${d.kaum.cina}/I${d.kaum.india}*</span></div>
-      <div class="dm-b">${bar(s, s >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${s >= 50 ? "hijau" : "merah"}">${s.toFixed(1)}%</b></div>
-      <div class="kecil">Pusat mengundi: ${esc(d.pusat)}</div>
-      <div class="baris"><button onclick="ceramah(${i})">🎤 Ceramah RM1,500</button><button onclick="ziarah(${i})">🤝 Ziarah RM600</button></div>
-    </div>`;
-  }).join("")}
+  <section class="kad">
+    <h3>Peta sokongan DM</h3>
+    <div class="chips">${susun.map(({ d, i, s }) => `<button class="chip ${s >= 50 ? "c-hijau" : "c-merah"}" onclick="bukaDM(${i})" title="${esc(d.kod)}">${esc(d.nama)} <b>${s.toFixed(0)}%</b></button>`).join("")}</div>
+    <div class="dua">
+      <div><div class="kecil">💪 Paling kuat</div>${kuat.map(({ d, s }) => `<div>${esc(d.nama)} <b class="hijau">${s.toFixed(0)}%</b></div>`).join("")}</div>
+      <div><div class="kecil">⚠️ Paling lemah</div>${lemah.map(({ d, s }) => `<div>${esc(d.nama)} <b class="merah">${s.toFixed(0)}%</b></div>`).join("")}</div>
+    </div>
+  </section>`;
+}
+function bukaDM(i) { S.dmPilih = i; TAB = "dm"; simpan(); render(); window.scrollTo(0, 0); }
+
+function vDM() {
+  const i = clamp(S.dmPilih || 0, 0, DM.length - 1), d = DM[i], s = sok(i);
+  const aduan = S.aduan.filter((a) => a.dm === i);
+  const ms = musimSemasa();
+  return `
+  <section class="kad">
+    <label class="kecil">Pilih DM</label>
+    <select class="penuh" onchange="S.dmPilih=+this.value;simpan();render()">${DM.map((x, j) => {
+      const n = S.aduan.filter((a) => a.dm === j).length;
+      return `<option value="${j}" ${j === i ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)} — ${sok(j).toFixed(0)}%${n ? ` · ${n} aduan` : ""}</option>`;
+    }).join("")}</select>
+    <div class="baris"><button class="kedua" onclick="bukaDM(${(i - 1 + DM.length) % DM.length})">◀ Sebelum</button><button class="kedua" onclick="bukaDM(${(i + 1) % DM.length})">Seterusnya ▶</button></div>
   </section>
-  <p class="kecil">* Nama & kod DM ikut warta SPR. Bilangan pemilih dan peratus kaum setiap DM ialah anggaran prototaip.</p>`;
+  <section class="kad">
+    <h2>${esc(d.nama)} <span class="kecil">${esc(d.kod)}</span></h2>
+    <div class="dm-b">${bar(s, s >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${s >= 50 ? "hijau" : "merah"}">${s.toFixed(1)}%</b></div>
+    <p class="kecil">Pusat mengundi: ${esc(d.pusat || "-")}<br>~${d.pemilih.toLocaleString()} pemilih* · Melayu ${d.kaum.melayu}% · Cina ${d.kaum.cina}% · India ${d.kaum.india}% · Lain ${d.kaum.lain}%*</p>
+    <div class="baris">Bayar guna: ${pilihSumber("src-akt")}</div>
+    <div class="baris"><button onclick="ceramah(${i})">🎤 Ceramah RM1,500</button><button onclick="ziarah(${i})">🤝 Ziarah RM600</button></div>
+  </section>
+  <section class="kad">
+    <h3>📢 Masalah di ${esc(d.nama)} (${aduan.length})</h3>
+    ${aduan.length ? aduan.map(kadAduan).join("") : `<p class="kecil">Tiada aduan di DM ini buat masa sekarang. 👍</p>`}
+  </section>
+  ${ms.map((m) => `<section class="kad"><h3>🎁 ${esc(m.nama)} di ${esc(d.nama)}</h3><p class="kecil">${esc(m.barang)} · ${RM(m.seunit)} seunit</p>
+    <div class="baris"><input id="bm-q-${m.id}" type="number" min="1" value="50" style="width:90px"> unit ${pilihSumber("bm-src-" + m.id)}<button onclick="agihBantuan('${m.id}')">Agih</button></div></section>`).join("")}
+  <p class="kecil">* Nama, kod DM & pusat mengundi ikut warta SPR. Bilangan pemilih & peratus kaum setiap DM ialah anggaran.</p>`;
+}
+
+function kadAduan(a) {
+  return `<div class="aduan-i">
+      <div class="kecil">${esc(a.k)} · <a href="#" onclick="bukaDM(${a.dm});return false">DM ${esc(DM[a.dm].nama)}</a> · daripada ${esc(a.nama)}</div>
+      <div><b>${esc(a.t)}</b></div>
+      <div class="kecil ${a.had - a.umur <= 1 ? "merah" : ""}">⏳ ${a.had - a.umur} minggu sebelum tular${a.rujuk ? ` · 📨 dirujuk agensi (${a.rujuk} mgg)` : ""}</div>
+      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">Selesaikan ${RM(kosAduan(a))}</button>${a.rujuk ? "" : `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk agensi</button>`}</div>
+    </div>`;
 }
 
 function vAduan() {
   if (!S.aduan.length) return `<section class="kad"><p>Tiada aduan baru. 👍</p></section>`;
-  return `<section class="kad"><p class="kecil">Aduan yang diabaikan sehingga tamat tempoh akan <b>tular</b>. Kemahiran Pentadbiran mengurangkan kos. Merujuk kepada agensi adalah percuma tetapi tidak pasti berjaya.</p></section>` +
-    S.aduan.map((a) => `<section class="kad aduan">
-      <div class="kecil">${esc(a.k)} · DM ${esc(DM[a.dm].nama)} · daripada ${esc(a.nama)}</div>
-      <div><b>${esc(a.t)}</b></div>
-      <div class="kecil ${a.had - a.umur <= 1 ? "merah" : ""}">⏳ ${a.had - a.umur} minggu sebelum tular${a.rujuk ? ` · 📨 dirujuk agensi (${a.rujuk} mgg)` : ""}</div>
-      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">Selesaikan ${RM(kosAduan(a))}</button>${a.rujuk ? "" : `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk agensi</button>`}</div>
-    </section>`).join("");
+  return `<section class="kad"><p class="kecil">Semua aduan di ${esc(kerusiLabel())}. Aduan yang diabaikan sehingga tamat tempoh akan <b>tular</b>. Tekan nama DM untuk lihat masalah DM itu sahaja.</p></section>
+    <section class="kad">${S.aduan.map(kadAduan).join("")}</section>`;
 }
 
 function vIsu() {
@@ -739,7 +866,7 @@ function vBantuan() {
   const t = tarikh();
   const akan = MUSIM.filter((m) => m.bulan > t.bulan).slice(0, 3);
   let h = `<section class="kad"><h2>🎁 Bantuan Musim</h2>
-    <p class="kecil">Pembangkang guna duit sendiri atau dana parti. Kerajaan Negeri boleh guna peruntukan ADUN / dana Kerajaan Negeri. Dana parti: Ketua peringkat ${templat()?.unit || "Kawasan"} ke atas guna terus; jawatan lain perlu memohon. Bantuan kepada komuniti yang kurang menyokong parti anda dapat <b>bonus rentas kaum</b>.</p></section>`;
+    <p class="kecil">Pembangkang guna duit sendiri atau dana parti. Kerajaan boleh guna peruntukan wakil rakyat / dana kerajaan. Dana parti: Ketua peringkat ${templat()?.unit || "Kawasan"} ke atas guna terus; jawatan lain perlu memohon. Bantuan kepada komuniti yang kurang menyokong parti anda dapat <b>bonus rentas kaum</b>.</p></section>`;
   if (!ms.length) h += `<section class="kad"><p>Tiada musim perayaan bulan ini.</p><p class="kecil">Akan datang: ${akan.map((m) => `${m.nama} (${BULAN[m.bulan - 1]})`).join(", ") || "tahun depan"}</p></section>`;
   ms.forEach((m) => {
     h += `<section class="kad"><h3>${m.nama}: ${m.barang}</h3><p class="kecil">${RM(m.seunit)} seunit${m.kaum ? ` · sasaran utama: komuniti ${m.kaum}` : ""}</p>
@@ -795,10 +922,10 @@ function vParti() {
     if (S.partiBaru && !S.partiBaru.lulus) h += `<section class="kad"><p>📄 Permohonan parti <b>${esc(S.partiBaru.nama)}</b> sedang diproses RoS (keputusan ${tarikh(S.partiBaru.siap).teks}).</p></section>`;
     else h += `<section class="kad"><h3>🏛️ Tubuh Parti Baru (RM8,000)</h3>
       <div class="borang"><input id="pb-nama" placeholder="Nama parti"><input id="pb-sing" placeholder="Singkatan" maxlength="8">
-      <select id="pb-ideo"><option>Islamik</option><option>Nasionalis Melayu</option><option>Multikaum</option><option>Reformis</option><option>Sosialis</option><option>Kenegerian (Kedah)</option></select>
+      <select id="pb-ideo"><option>Islamik</option><option>Nasionalis Melayu</option><option>Multikaum</option><option>Reformis</option><option>Sosialis</option><option>Kenegerian (${esc(S.kerusi.nnama)})</option></select>
       <select id="pb-templat"><option value="PAS">Templat PAS (Kawasan)</option><option value="UMNO">Templat UMNO (Bahagian)</option><option value="PKR">Templat PKR (Cabang)</option><option value="UMUM">Templat umum</option></select>
       <label>Warna <input id="pb-warna" type="color" value="#6a1b9a"></label></div>
-      <p class="kecil">Permohonan kepada RoS ambil 4 minggu dan boleh ditolak. Jika anda ADUN, keluar parti akan mengosongkan kerusi (anti-lompat parti).</p>
+      <p class="kecil">Permohonan kepada RoS ambil 4 minggu dan boleh ditolak. Jika anda wakil rakyat, keluar parti akan mengosongkan kerusi (anti-lompat parti).</p>
       <button onclick="tubuhParti()">Hantar permohonan RoS</button></section>`;
     h += `<section class="kad"><h3>🐸 Sertai parti lain</h3><div class="baris">${PARTI.filter((x) => x.id !== S.parti).map((x) => `<button class="kedua" onclick="lompatParti('${x.id}')">${x.id}</button>`).join("")}</div></section>`;
   }
@@ -817,8 +944,8 @@ function vKemahiran() {
 
 function vPRN() {
   const f = fasaPRN();
-  let h = `<section class="kad"><h2>🗳️ PRN Kedah — N.28 Bakar Arang</h2><p>Hari mengundi${f === "awal" ? " (jangkaan)" : ""}: <b>${tarikh(S.prn).teks}</b> (${S.prn - S.minggu} minggu lagi)</p>
-  <p class="kecil">Kerajaan Negeri sekarang: <b>${S.kerajaanNegeri}</b>. Kerajaan Persekutuan: PH + BN. PRU (kerusi Parlimen P.015) belum dibina dalam prototaip.</p></section>`;
+  let h = `<section class="kad"><h2>🗳️ ${esc(namaPR())} — ${esc(kerusiLabel())}</h2><p>Hari mengundi${f === "awal" ? " (jangkaan)" : ""}: <b>${tarikh(S.prn).teks}</b> (${S.prn - S.minggu} minggu lagi)</p>
+  <p class="kecil">${jenisKerusi() === "dun" ? `Kerajaan Negeri ${esc(S.kerusi.nnama)} sekarang: <b>${S.kerajaan.join(" + ")}</b>. ` : ""}Kerajaan Persekutuan: ${KERAJAAN_PUSAT.join(" + ")}. ${jenisKerusi() === "dun" ? `Bertanding kerusi Parlimen ${esc(S.kerusi.pkod)} serentak belum dibina dalam prototaip.` : ""}</p></section>`;
   if (f === "awal") h += `<section class="kad"><p>DUN belum dibubarkan. Pemilihan calon dibuat oleh parti 8 minggu sebelum hari mengundi. Peluang anda dipilih bergantung pada <b>jawatan parti, pengaruh dan kemahiran Rangkaian</b>.</p></section>`;
   if (f === "kempen") {
     if (!S.calon) {
@@ -848,8 +975,9 @@ function vPRN() {
 function vKerajaan() {
   let h = `<section class="kad"><h2>🏢 Jawatan Kerajaan</h2>
   <ul class="kecil"><li>ADUN dan Ahli Parlimen boleh dipegang serentak.</li><li>Exco/MB <b>tidak boleh</b> memegang jawatan Menteri/Timbalan Menteri — pilih negeri atau persekutuan.</li><li>Had Exco: 10 orang (tidak termasuk MB); setiap Exco & MB memegang lebih dari satu portfolio.</li></ul>
-  <p>Status: <b>${S.mb ? "Menteri Besar" : S.exco ? "Exco Kerajaan Negeri" : S.adun ? (kerajaanNegeri() ? "ADUN Kerajaan" : "ADUN Pembangkang") : "Bukan wakil rakyat"}</b></p>`;
-  if (S.adun && kerajaanNegeri()) h += `<p>Peruntukan ADUN berbaki: <b>${RM(S.peruntukan)}</b></p>`;
+  <p>Status: <b>${S.mb ? gelaranKetua() : S.exco ? "Exco Kerajaan Negeri" : S.adun ? `${wakil()} ${kerajaanNegeri() ? "Kerajaan" : "Pembangkang"}` : "Bukan wakil rakyat"}</b></p>
+  <p class="kecil">Kerajaan ${jenisKerusi() === "dun" ? "Negeri " + esc(S.kerusi.nnama) : "Persekutuan"}: ${S.kerajaan.join(" + ")}</p>`;
+  if (S.adun && kerajaanNegeri()) h += `<p>Peruntukan ${wakil()} berbaki: <b>${RM(S.peruntukan)}</b></p>`;
   h += `</section>`;
   if (S.exco) {
     h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana portfolio: <b>${RM(S.danaNegeri)}</b></p></section>`;
@@ -861,7 +989,7 @@ function vKerajaan() {
       <button onclick="hantarCadangan()">Hantar kepada MB</button></section>`;
     } else h += `<section class="kad"><p class="kecil">Cadangan belanjawan negeri boleh dihantar setiap bulan Oktober.</p></section>`;
   }
-  h += `<section class="kad"><h3>🚧 Belum dibina (fasa seterusnya)</h3><ul class="kecil"><li>PRU & kerusi Parlimen P.015 Sungai Petani</li><li>Pembentukan kabinet oleh PM (pecah/gabung kementerian)</li><li>MB menyusun Exco & belanjawan penuh; Belanjawan Persekutuan oleh Menteri Kewangan</li><li>Pemilihan parti peringkat Negeri & Pusat</li><li>DUN & negeri lain</li></ul></section>`;
+  h += `<section class="kad"><h3>🚧 Belum dibina (fasa seterusnya)</h3><ul class="kecil"><li>PRU penuh (222 kerusi) & pelantikan Menteri</li><li>Pembentukan kabinet oleh PM (pecah/gabung kementerian)</li><li>MB menyusun Exco & belanjawan penuh; Belanjawan Persekutuan oleh Menteri Kewangan</li><li>Pemilihan parti peringkat Negeri & Pusat</li><li>Bertanding DUN & Parlimen serentak</li></ul></section>`;
   return h;
 }
 
@@ -870,22 +998,37 @@ function vLog() {
   <section class="kad"><button class="kedua" onclick="mulaSemula()">🔄 Mula semula</button></section>`;
 }
 
+let MULA_PILIH = { nid: "kedah", pkod: "P.015", dkod: "N.28" };
 function renderMula() {
+  const m = MULA_PILIH, n = cariNegeri(m.nid) || MALAYSIA[0];
+  const p = n.parlimen.find((x) => x.kod === m.pkod) || n.parlimen[0];
+  const d = p.dun.length ? (p.dun.find((x) => x.kod === m.dkod) || p.dun[0]) : null;
+  MULA_PILIH = { nid: n.id, pkod: p.kod, dkod: d?.kod || null };
+  const info = d || p, hasil = d ? d.prn : p.pru, k = kaumNorm(info.kaum);
+  const kini = NEGERI_INFO[n.id].kerajaan;
   $("#app").innerHTML = `<div class="mula">
-    <h1>🇲🇾 Politik Malaysia</h1><p class="sub">Prototaip · N.28 Bakar Arang, Kedah</p>
+    <h1>🇲🇾 Politik Malaysia</h1><p class="sub">Prototaip · pilih kawasan anda di seluruh Malaysia</p>
     <section class="kad borang">
+      <h3>1. Pilih kawasan</h3>
+      <label>Negeri <select onchange="MULA_PILIH={nid:this.value};renderMula()">${MALAYSIA.map((x) => `<option value="${x.id}" ${x.id === n.id ? "selected" : ""}>${esc(x.nama)}</option>`).join("")}</select></label>
+      <label>Parlimen <select onchange="MULA_PILIH={nid:'${n.id}',pkod:this.value};renderMula()">${n.parlimen.map((x) => `<option value="${x.kod}" ${x.kod === p.kod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select></label>
+      ${p.dun.length ? `<label>DUN <select onchange="MULA_PILIH.dkod=this.value;renderMula()">${p.dun.map((x) => `<option value="${x.kod}" ${x.kod === d.kod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select></label>`
+        : `<p class="kecil">Wilayah Persekutuan tiada DUN: anda akan bertanding kerusi Parlimen (PRU16).</p>`}
+      <div class="info-kerusi">
+        <b>${esc(d ? d.kod + " " + d.nama : p.kod + " " + p.nama)}</b>
+        <div class="kecil">${(info.pemilih || 0).toLocaleString()} pemilih · ${d ? d.ndm + " DM" : ""} · Melayu ${k.melayu.toFixed(0)}% · Cina ${k.cina.toFixed(0)}% · India ${k.india.toFixed(0)}% · Lain ${k.lain.toFixed(0)}%</div>
+        <div class="kecil">${hasil ? `Keputusan ${hasil.tahun}: ` + Object.entries(hasil.undi).sort((a, b) => b[1] - a[1]).map(([b, v]) => `${b} ${v}%`).join(" · ") : "Tiada data keputusan lepas"}</div>
+        <div class="kecil">Kerajaan ${n.jenis === "wp" ? "Persekutuan" : "Negeri"}: ${kini.join(" + ")}</div>
+      </div>
+      <h3>2. Watak anda</h3>
       <label>Nama watak <input id="f-nama" value="" placeholder="cth. Ahmad Bin Ali"></label>
       <label>Jantina <select id="f-jan"><option value="L">Lelaki</option><option value="P">Perempuan</option></select></label>
       <label>Umur <input id="f-umur" type="number" value="32" min="21" max="80"></label>
-      <label>Parti <select id="f-parti">${PARTI.map((p) => `<option value="${p.id}">${p.id} — ${esc(p.nama)} (${p.gab})</option>`).join("")}</select></label>
+      <label>Parti <select id="f-parti">${PARTI.map((x) => `<option value="${x.id}">${x.id} — ${esc(x.nama)} (${x.gab})</option>`).join("")}</select></label>
       <p class="kecil">Mahu tubuh parti sendiri? Mulakan sebagai ahli mana-mana parti, kemudian buka tab Parti → Tubuh Parti Baru.</p>
-      <button class="besar" onclick="gameBaru({nama:$('#f-nama').value.trim(),jantina:$('#f-jan').value,umur:$('#f-umur').value,parti:$('#f-parti').value})">Mula ▶</button>
+      <button class="besar" onclick="gameBaru({...MULA_PILIH,nama:$('#f-nama').value.trim(),jantina:$('#f-jan').value,umur:$('#f-umur').value,parti:$('#f-parti').value})">Mula ▶</button>
     </section>
-    <p class="kecil">Nama DUN, Parlimen, Negeri, DM & parti adalah sebenar. Semua watak (NPC) adalah rekaan.</p></div>`;
-}
-
-function mulaSemula() {
-  modal("Mula semula?", "<p>Semua kemajuan akan dipadam.</p>", [["Ya, padam", () => { try { localStorage.removeItem(SIMPAN); } catch (e) {} S = null; }], ["Batal", null]]);
+    <p class="kecil">Nama Negeri, Parlimen, DUN, DM & parti adalah sebenar (warta SPR melalui Wikipedia). Semua watak (NPC) adalah rekaan.</p></div>`;
 }
 
 // ---------- Modal & toast ----------
@@ -896,7 +1039,7 @@ function modal(tajuk, html, butang = [["OK", null]], tahan = false) {
   const b = m.querySelector(".modal-b");
   butang.forEach(([t, fn], idx) => {
     const el = document.createElement("button"); el.textContent = t; if (idx) el.className = "kedua";
-    if (tahan) { el.disabled = true; setTimeout(() => (el.disabled = false), DM.length * 450 + 300); }
+    if (tahan) { el.disabled = true; setTimeout(() => (el.disabled = false), DM.length * LAJU() + 300); }
     el.onclick = () => { m.remove(); if (fn) fn(); render(); };
     b.appendChild(el);
   });
@@ -908,5 +1051,10 @@ function toast(msg) {
 }
 
 // ---------- Mula ----------
-try { S = JSON.parse(localStorage.getItem(SIMPAN)); } catch (e) { S = null; }
-render();
+(async () => {
+  try { S = JSON.parse(localStorage.getItem(SIMPAN)); } catch (e) { S = null; }
+  if (S && S.kerusi) {
+    try { await muatDM(S.kerusi.nid); binaDM(); } catch (e) { S = null; }
+  } else S = null;
+  render();
+})();

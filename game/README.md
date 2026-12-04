@@ -3,17 +3,26 @@
 Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan secara automatik dalam pelayar (localStorage).
 
 ## Fail
-- `data.js`: data geografi (Kedah › P.015 Sungai Petani › N.28 Bakar Arang › 18 DM), parti sebenar dan templat jawatan parti
+- `data/index.js`: semua 16 negeri/wilayah, 222 kerusi Parlimen dan 600 DUN (pemilih, peratus kaum, keputusan pilihan raya terkini)
+- `data/dm/<negeri>.js`: Daerah Mengundi setiap negeri (kod, nama, pusat mengundi). Fail dimuat apabila kawasan dipilih
+- `data.js`: parti, gabungan, kerajaan negeri semasa, jangkaan tarikh pilihan raya dan templat jawatan parti
 - `content.js`: aduan rakyat, isu semasa, bantuan musim, kemahiran dan janji manifesto
 - `game.js`: logik dan paparan game
 - `style.css`: gaya paparan (mesra telefon)
 
 ## Sumber data
-- Nama dan kod DM serta pusat mengundi: warta SPR P.U.(B) 157/2018 (melalui Wikipedia)
-- Jumlah pemilih, peratus kaum DUN dan keputusan PRN 2023: Wikipedia ("Bakar Arang")
-- **Bilangan pemilih dan peratus kaum setiap DM ialah anggaran.** Gantikan dalam `data.js` apabila data rasmi diperoleh.
+- Semua data kerusi diambil daripada laman kawasan Parlimen dan DUN di Wikipedia, yang memetik warta SPR.
+  - Nama dan kod DM serta pusat mengundi
+  - Pemilih dan peratus kaum
+  - Keputusan pilihan raya terkini, termasuk PRN Sabah 2025 dan PRN Johor, Negeri Sembilan dan Melaka 2026
+- Kerajaan negeri semasa dan tarikh pilihan raya akan datang juga daripada Wikipedia (Disember 2026).
+  - PRN Sarawak 12 Dis 2026 belum ada keputusan, jadi GPS dianggap kekal.
+- **Bilangan pemilih dan peratus kaum setiap DM ialah anggaran**, diagih daripada data kerusi.
+- Sokongan awal setiap kerusi dikalibrasi dengan keputusan pilihan raya terkini.
 
 ## Sudah ada dalam prototaip
+- Pilih kawasan mula di seluruh Malaysia (Negeri → Parlimen → DUN; Wilayah Persekutuan bertanding kerusi Parlimen)
+- Tab DM: pilih satu DM untuk lihat sokongan, masalah (aduan) dan bantuan di DM itu sahaja
 - Tiada had masa: selagi ada duit, boleh buat apa saja. Kalendar bergerak dengan butang "Minggu Seterusnya"
 - Sokongan setiap DM ikut kaum, aktiviti ceramah, ziarah, media sosial dan jentera
 - Aduan rakyat (60+ jenis), dengan sistem tular jika diabaikan
@@ -37,8 +46,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - SPRM dan integriti
 
 ## Belum dibina
-- PRU dan kerusi Parlimen
+- Bertanding DUN dan Parlimen serentak, serta simulasi penuh 222 kerusi PRU
 - Pembentukan kabinet oleh PM
 - Belanjawan penuh MB dan Menteri Kewangan
 - Pemilihan parti peringkat Negeri dan Pusat
-- DUN dan negeri lain

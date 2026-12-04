@@ -71,3 +71,14 @@ footer button { max-width: 740px; display: block; margin: 0 auto; }
 .jum { margin-top: 10px; padding: 8px; background: #f5f2ea; border-radius: 8px; font-size: 14px; }
 @keyframes masuk { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
 .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 30; font-size: 14px; max-width: 90%; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { margin: 0; padding: 5px 8px; font-size: 12px; border-radius: 14px; color: var(--teks); border: 1px solid var(--garis); }
+.chip b { margin-left: 3px; }
+.c-hijau { background: #e3f4ea; } .c-hijau b { color: var(--hijau); }
+.c-merah { background: #fbe7e6; } .c-merah b { color: var(--merah); }
+.dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 13px; }
+select.penuh { width: 100%; margin-top: 4px; }
+.aduan-i { border-left: 4px solid var(--aksen); padding: 6px 0 8px 10px; margin: 8px 0; border-bottom: 1px dashed var(--garis); }
+.aduan-i a { color: var(--utama); }
+.info-kerusi { background: #f5f2ea; border-radius: 10px; padding: 10px; margin: 8px 0 4px; }
+.borang h3 { margin: 12px 0 4px; }

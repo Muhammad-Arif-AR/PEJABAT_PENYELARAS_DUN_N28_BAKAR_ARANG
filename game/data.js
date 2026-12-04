@@ -1,60 +1,52 @@
 // ============================================================
-// DATA GEOGRAFI & PARTI
-// ------------------------------------------------------------
-// Nama dan kod DM: warta SPR P.U.(B) 157/2018 (melalui Wikipedia,
-// "Sungai Petani (federal constituency)" & "Bakar Arang").
-// Jumlah pemilih DUN (57,867), peratus kaum DUN (Melayu 47.6%,
-// Cina 37.0%, India 14.7%) dan keputusan PRN 2023: sumber yang sama.
-//
-// PERHATIAN: bilangan pemilih dan peratus kaum bagi SETIAP DM di
-// bawah ialah ANGGARAN untuk prototaip (dilaraskan supaya jumlah
-// dan purata DUN sama dengan data sebenar). Gantikan dengan data
-// rasmi SPR apabila ada.
+// DATA PARTI, GABUNGAN & NEGERI
+// Data kerusi (Negeri → Parlimen → DUN) ada dalam data/index.js,
+// dan Daerah Mengundi setiap negeri dalam data/dm/<negeri>.js.
 // ============================================================
 
-const GEO = {
-  negeri: "Kedah",
-  parlimen: { kod: "P.015", nama: "Sungai Petani", pemilih: 168847,
-    duns: ["N.27 Pantai Merdeka", "N.28 Bakar Arang", "N.29 Sidam"] },
-  dun: {
-    kod: "N.28", nama: "Bakar Arang", pemilih: 57867,
-    kaum: { melayu: 47.6, cina: 37.0, india: 14.7 },
-    prn2023: { PH: 21889, PN: 18206, Lain: 138, keluar: 69.99 },
-  },
-  // [kod, nama DM, pusat mengundi, anggaran pemilih, %Melayu, %Cina, %India]
-  dm: [
-    ["015/28/01", "Taman Dahlia", "PUSBA", 3300, 62, 25, 13],
-    ["015/28/02", "Jalan Pengkalan", "SMK Khir Johari", 3200, 45, 42, 13],
-    ["015/28/03", "Kolam Air", "SK St. Theresa", 2900, 40, 45, 15],
-    ["015/28/04", "Bandar", "SK Khir Johari", 2700, 25, 60, 15],
-    ["015/28/05", "Simpang Tiga Pekan Lama", "Dewan Annasamy Pillai, Pekan Lama", 2800, 30, 40, 30],
-    ["015/28/06", "Peteri", "SMK Convent Father Barre", 3000, 42, 44, 14],
-    ["015/28/07", "Kampung Bahru", "SK Petani Jaya", 3400, 80, 10, 10],
-    ["015/28/08", "Taman Sentosa", "SJK (C) Sin Kwang", 3100, 30, 58, 12],
-    ["015/28/09", "Taman Delima", "SMK Tunku Ismail", 3300, 50, 36, 14],
-    ["015/28/10", "Taman Intan", "SK Tunku Ismail", 3600, 52, 34, 14],
-    ["015/28/11", "Bakar Arang", "SMK Bakar Arang", 3500, 55, 32, 13],
-    ["015/28/12", "Taman Arked", "SK Bakar Arang", 3200, 48, 40, 12],
-    ["015/28/13", "Taman Makmur", "SMK Che Tom", 3400, 58, 30, 12],
-    ["015/28/14", "Sungai Pasir", "SK Sungai Pasir", 3300, 70, 15, 15],
-    ["015/28/15", "Taman Nilam", "SK Taman Intan", 3100, 52, 35, 13],
-    ["015/28/16", "Taman Sejati Indah", "SK Seri Gedong / SJK (T) Kalaimagal", 3367, 45, 30, 25],
-    ["015/28/17", "Taman Sri Wang", "SK Taman Sri Wang", 3200, 45, 40, 15],
-    ["015/28/18", "Taman Keladi", "SMJK Sin Min / SJK (T) Taman Keladi", 3500, 30, 45, 25],
-  ],
-};
+const DM_DATA = {}; // diisi oleh data/dm/<negeri>.js
 
-// Sokongan asas gabungan ikut kaum (anggaran permainan; dikalibrasi
-// supaya keputusan keseluruhan hampir sama dengan PRN 2023).
+// Model sokongan asas gabungan ikut kaum (anggaran permainan).
+// Ia hanya digunakan untuk membezakan DM dalam satu kerusi; tahap
+// sokongan kerusi dikalibrasi dengan keputusan pilihan raya terkini.
 const BASE_SOKONGAN = {
-  PH: { melayu: 26, cina: 86, india: 70 },
-  PN: { melayu: 72, cina: 13, india: 28 },
-  BN: { melayu: 26, cina: 86, india: 70 }, // BN bersama Kerajaan Perpaduan
-  BEBAS: { melayu: 6, cina: 6, india: 6 },
+  PH: { melayu: 26, cina: 86, india: 70, lain: 30 },
+  PN: { melayu: 72, cina: 13, india: 28, lain: 15 },
+  BN: { melayu: 45, cina: 20, india: 40, lain: 30 },
+  GPS: { melayu: 70, cina: 35, india: 30, lain: 75 },
+  GRS: { melayu: 40, cina: 30, india: 30, lain: 45 },
+  WARISAN: { melayu: 40, cina: 30, india: 30, lain: 40 },
+  BEBAS: { melayu: 5, cina: 5, india: 5, lain: 5 },
+};
+// Rakan pakatan: jika satu tidak bertanding, undi rakan digunakan.
+const RAKAN = { PH: "BN", BN: "PH" };
+const KERAJAAN_PUSAT = ["PH", "BN", "GPS", "GRS", "WARISAN"];
+
+// Kerajaan negeri semasa & jangkaan pilihan raya seterusnya
+// (minggu dari 4 Jan 2027). "pru" = serentak dengan PRU16 (sebelum Feb 2028).
+// Sumber: Wikipedia — PRN Johor (11 Jul 2026), N. Sembilan (1 Ogo 2026),
+// Melaka (14 Nov 2026), Sabah (29 Nov 2025); Sarawak mengundi 12 Dis 2026
+// (keputusan belum diketahui semasa data dikumpul — dianggap GPS kekal).
+const NEGERI_INFO = {
+  "perlis": { kerajaan: ["PN"], pr: "pru" },
+  "kedah": { kerajaan: ["PN"], pr: 88 },
+  "kelantan": { kerajaan: ["PN"], pr: 87 },
+  "terengganu": { kerajaan: ["PN"], pr: 88 },
+  "pulau-pinang": { kerajaan: ["PH", "BN"], pr: 86 },
+  "perak": { kerajaan: ["BN", "PH"], pr: "pru" },
+  "pahang": { kerajaan: ["BN", "PH"], pr: "pru" },
+  "selangor": { kerajaan: ["PH", "BN"], pr: 88 },
+  "kuala-lumpur": { kerajaan: KERAJAAN_PUSAT, pr: "pru" },
+  "putrajaya": { kerajaan: KERAJAAN_PUSAT, pr: "pru" },
+  "labuan": { kerajaan: KERAJAAN_PUSAT, pr: "pru" },
+  "negeri-sembilan": { kerajaan: ["BN"], pr: 240 },
+  "melaka": { kerajaan: ["BN"], pr: 254 },
+  "johor": { kerajaan: ["BN"], pr: 237 },
+  "sabah": { kerajaan: ["GRS"], pr: 205 },
+  "sarawak": { kerajaan: ["GPS"], pr: 256 },
 };
 
 // Templat struktur jawatan parti peringkat Kawasan/Bahagian/Cabang.
-// elaun = elaun bulanan (RM) untuk jawatan peringkat Kawasan.
 const TEMPLAT = {
   PAS: {
     unit: "Kawasan",
@@ -92,12 +84,12 @@ const TEMPLAT = {
   },
 };
 
-// Jawatan dalam setiap sayap (urutan & elaun bulanan RM).
+// Jawatan dalam setiap sayap (elaun bulanan RM).
 const JAWATAN_SAYAP = [
-  { id: "ketua", nama: (s) => s.ketua, elaun: 1500, bertanding: true },
-  { id: "timbalan", nama: (s) => "Timbalan " + s.ketua, elaun: 900, bertanding: true },
-  { id: "naib", nama: (s) => "Naib " + s.ketua, elaun: 600, bertanding: true },
-  { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 300, bertanding: true },
+  { id: "ketua", nama: (s) => s.ketua, elaun: 1500 },
+  { id: "timbalan", nama: (s) => "Timbalan " + s.ketua, elaun: 900 },
+  { id: "naib", nama: (s) => "Naib " + s.ketua, elaun: 600 },
+  { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 300 },
 ];
 
 const PARTI = [
@@ -110,7 +102,11 @@ const PARTI = [
   { id: "UMNO", nama: "Pertubuhan Kebangsaan Melayu Bersatu", gab: "BN", warna: "#c8102e", templat: "UMNO" },
   { id: "MCA", nama: "Persatuan Cina Malaysia", gab: "BN", warna: "#1b3f8b", templat: "UMUM" },
   { id: "MIC", nama: "Kongres India Malaysia", gab: "BN", warna: "#1b6e3b", templat: "UMUM" },
+  { id: "PBB", nama: "Parti Pesaka Bumiputera Bersatu", gab: "GPS", warna: "#0f4c81", templat: "UMUM" },
+  { id: "SUPP", nama: "Parti Rakyat Bersatu Sarawak", gab: "GPS", warna: "#e0a800", templat: "UMUM" },
+  { id: "PRS", nama: "Parti Rakyat Sarawak", gab: "GPS", warna: "#2e7d32", templat: "UMUM" },
+  { id: "PDP", nama: "Parti Demokratik Progresif", gab: "GPS", warna: "#6d4c41", templat: "UMUM" },
+  { id: "GAGASAN", nama: "Parti Gagasan Rakyat Sabah", gab: "GRS", warna: "#4682b4", templat: "UMUM" },
+  { id: "PBS", nama: "Parti Bersatu Sabah", gab: "GRS", warna: "#1565c0", templat: "UMUM" },
+  { id: "WARISAN", nama: "Parti Warisan", gab: "WARISAN", warna: "#1e88e5", templat: "UMUM" },
 ];
-
-// Status kerajaan semasa (permulaan game)
-const KERAJAAN_AWAL = { negeri: "PN", pusat: ["PH", "BN"] };
