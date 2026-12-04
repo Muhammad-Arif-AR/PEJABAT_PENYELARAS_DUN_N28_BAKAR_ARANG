@@ -8,6 +8,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `data.js`: parti, gabungan, kerajaan negeri semasa, jangkaan tarikh pilihan raya dan templat jawatan parti
 - `content.js`: aduan rakyat, isu semasa, bantuan musim, kemahiran dan janji manifesto
 - `game.js`: logik dan paparan game
+- `mesyuarat.js`: gabungan, Mesyuarat Agung (usul) dan mesyuarat bulanan parti
 - `style.css`: gaya paparan (mesra telefon)
 
 ## Sumber data
@@ -26,6 +27,10 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Tiada had masa: selagi ada duit, boleh buat apa saja. Kalendar bergerak dengan butang "Minggu Seterusnya"
 - Sokongan setiap DM ikut kaum, aktiviti ceramah, ziarah, media sosial dan jentera
 - Aduan rakyat (60+ jenis), dengan sistem tular jika diabaikan
+- Rujuk aduan kepada agensi berkaitan, dengan maklum balas (selesai, sebahagian atau gagal), desak agensi dan rekod rujukan
+- Mesyuarat bulanan parti dengan agenda isu parti
+- Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan
+- Gabungan: Pengerusi Kawasan, Negeri dan Pusat ikut kekuatan parti komponen; jika hampir sama, lobi dalam mesyuarat gabungan
 - Isu semasa rawak (25+), dengan pilihan respons
 - 8 kemahiran yang boleh dilatih melalui kursus atau XP
 - Pemilihan parti setiap 2 tahun: semua jawatan Kawasan dan Pusat (Presiden ke bawah) dipertandingkan; sayap peringkat Negeri dipertandingkan, badan induk Negeri dilantik (Presiden lantik Pesuruhjaya, Pesuruhjaya lantik barisannya):

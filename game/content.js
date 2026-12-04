@@ -229,3 +229,97 @@ const JANJI_PARTI = {
 const NAMA_NPC = ["Haji Rosli", "Ustaz Kamal", "Cik Salmah", "Encik Lim", "Puan Devi", "Encik Raju",
   "Cikgu Azman", "Tuan Haji Zaki", "Encik Wong", "Puan Faridah", "Encik Hafiz", "Ustazah Nurul",
   "Encik Tan", "Encik Ganesan", "Dr. Aisyah", "Encik Fauzi"];
+
+// ---------- Agensi untuk rujukan aduan ----------
+const AGENSI = {
+  "Infrastruktur": "JKR / Majlis Daerah", "Bencana": "JPS & NADMA", "Ekonomi": "Pejabat Pertanian / TEKUN / MARA",
+  "Kebajikan": "Jabatan Kebajikan Masyarakat (JKM)", "Keselamatan": "Balai Polis (PDRM)", "Kesihatan": "Pejabat Kesihatan Daerah",
+  "Pembangunan": "Pejabat Daerah", "Pendidikan": "Pejabat Pendidikan Daerah (PPD)", "Pentadbiran": "Pejabat Daerah",
+  "Tanah": "Pejabat Tanah & Galian", "Alam Sekitar": "Jabatan Alam Sekitar", "Agama": "Jabatan Agama Islam Negeri",
+  "Sosial": "JKM & AADK", "Politik": "Pejabat Daerah", "Skandal": "Pejabat Daerah",
+};
+const ALASAN_AGENSI = [
+  "tiada peruntukan untuk tahun ini", "bukan bidang kuasa jabatan, dirujuk ke jabatan lain", "masih menunggu kelulusan ibu pejabat",
+  "tapak terlibat ialah tanah persendirian", "kontraktor belum dilantik", "permohonan tidak lengkap, dokumen tambahan diperlukan",
+];
+const NOTA_SELESAI = [
+  "tindakan telah diambil dan pengadu dimaklumkan", "pegawai turun padang dan masalah diselesaikan",
+  "permohonan pengadu telah diluluskan", "bantuan telah disalurkan kepada pengadu",
+];
+const NOTA_SEPARA = [
+  "tindakan sementara diambil, penyelesaian penuh perlu peruntukan tambahan", "sebahagian bantuan disalurkan, baki perlu disokong pihak lain",
+  "kes disemak, tindakan penuh dijadualkan kemudian",
+];
+
+// ---------- Usul untuk Mesyuarat Agung ----------
+// susah: kesukaran usul diluluskan perwakilan. kesan dikenakan jika usul lulus.
+const USUL = [
+  { t: "Mendesak kerajaan menaikkan harga lantai padi dan subsidi baja", susah: 5, kesan: { kaum: { melayu: 2 }, pengaruh: 2 } },
+  { t: "Menuntut pembinaan hospital atau klinik kesihatan baharu di {kawasan}", susah: 10, kesan: { kaum: { melayu: 1.2, cina: 1.2, india: 1.2 }, pengaruh: 2 } },
+  { t: "Menggesa kerajaan mengawal harga barang keperluan", susah: 5, kesan: { kaum: { melayu: 1, cina: 1, india: 1 }, pengaruh: 1.5 } },
+  { t: "Menolak sebarang kerjasama dengan parti di luar gabungan", susah: 20, kesan: { pengaruh: 4, kaum: { cina: -0.8 } } },
+  { t: "Pindaan perlembagaan parti: had dua penggal bagi jawatan Ketua", susah: 40, kesan: { pengaruh: 6, integ: 3 } },
+  { t: "Memperkasa sayap Pemuda dengan peruntukan khas tahunan", susah: 15, kesan: { pengaruh: 3, ahli: 0.04 } },
+  { t: "Menubuhkan biro bantuan guaman percuma untuk ahli dan rakyat", susah: 12, kesan: { integ: 2, kaum: { melayu: 0.6, cina: 0.6, india: 0.6 } } },
+  { t: "Kempen pendaftaran pengundi baharu dan Undi18", susah: 8, kesan: { jentera: 1, pengaruh: 1.5 } },
+  { t: "Mendesak akta anti-lompat parti diperketatkan", susah: 10, kesan: { integ: 2, pengaruh: 1.5 } },
+  { t: "Mendesak audit tabung parti dibentangkan secara terbuka", susah: 32, kesan: { integ: 4, pengaruh: 2 } },
+  { t: "Memperjuangkan hak tanah adat (NCR) dan tanah rizab", susah: 12, kesan: { kaum: { lain: 3, melayu: 0.8 } } },
+  { t: "Menuntut lebih banyak peruntukan untuk sekolah vernakular dan tahfiz", susah: 18, kesan: { kaum: { cina: 1.5, melayu: 1 } } },
+  { t: "Mempertahankan kedudukan Islam, Bahasa Melayu dan Raja-Raja Melayu", susah: 8, kesan: { kaum: { melayu: 2.2, cina: -0.6 } } },
+  { t: "Menyatakan sokongan penuh kepada kepimpinan parti", susah: 0, kesan: { pengaruh: 2.5 } },
+  { t: "Menggesa pembangunan semula pekan lama dan pasar awam di {kawasan}", susah: 10, kesan: { kaum: { melayu: 0.8, cina: 1.5, india: 0.8 } } },
+];
+
+// ---------- Agenda mesyuarat bulanan parti ----------
+// kos dibayar dari duit sendiri; tabung = tambah/tolak tabung unit; kaum = kesan sokongan.
+const AGENDA_PARTI = [
+  { t: "Laporan kewangan: baki tabung semakin berkurangan", p: [
+    { t: "Cadang kutipan derma khas dalam kalangan AJK", kesan: { tabung: 3000, pengaruh: 1 } },
+    { t: "Potong belanja program bulan depan", kesan: { tabung: 2000, jentera: -1 } },
+    { t: "Sumbang duit sendiri ke tabung", kos: 2000, kesan: { tabung: 2000, pengaruh: 3 } } ] },
+  { t: "Petugas jentera di beberapa cawangan tidak aktif", p: [
+    { t: "Adakan kursus jentera dan PACA", kos: 1500, kesan: { jentera: 1, pengaruh: 1 } },
+    { t: "Gantikan ketua cawangan yang tidak aktif", kesan: { jentera: 1, pengaruh: -1, ahli: -15 } },
+    { t: "Biarkan dahulu, tunggu dekat pilihan raya", kesan: { jentera: -1 } } ] },
+  { t: "Pertikaian dua cawangan tentang sempadan kawasan operasi", p: [
+    { t: "Jadi orang tengah, adakan sesi damai", kesan: { pengaruh: 2.5 } },
+    { t: "Sokong cawangan yang lebih besar", kesan: { pengaruh: 1, ahli: -20 } },
+    { t: "Rujuk kepada peringkat Negeri", kesan: { pengaruh: -1 } } ] },
+  { t: "Isu disiplin: ahli mengkritik pimpinan secara terbuka di media sosial", p: [
+    { t: "Ambil tindakan disiplin (gantung keahlian)", kesan: { integ: 1, ahli: -10, pengaruh: 1 } },
+    { t: "Panggil dan nasihat secara tertutup", kesan: { pengaruh: 2 } },
+    { t: "Abaikan sahaja", kesan: { pengaruh: -1.5 } } ] },
+  { t: "Persiapan program rumah terbuka dan ziarah rakyat", p: [
+    { t: "Anjurkan besar-besaran", kos: 3000, kesan: { kaum: { melayu: 1.2, cina: 1.2, india: 1.2 }, pengaruh: 1 } },
+    { t: "Anjurkan sederhana guna tabung", kesan: { tabung: -1500, kaum: { melayu: 0.6, cina: 0.6, india: 0.6 } } },
+    { t: "Tangguhkan program", kesan: { pengaruh: -1 } } ] },
+  { t: "Strategi media sosial parti di kawasan lemah", p: [
+    { t: "Lantik pasukan media sukarelawan muda", kesan: { viral: 4, ahli: 10 } },
+    { t: "Upah agensi media", kos: 2500, kesan: { viral: 8 } },
+    { t: "Fokus ceramah bersemuka sahaja", kesan: { pengaruh: 0.5 } } ] },
+  { t: "Cadangan pendaftaran pengundi baharu di kawasan", p: [
+    { t: "Buka kaunter bergerak setiap hujung minggu", kos: 1000, kesan: { jentera: 1, kaum: { melayu: 0.4, cina: 0.4, india: 0.4 } } },
+    { t: "Serahkan kepada sayap Pemuda", kesan: { pengaruh: 1 } },
+    { t: "Tidak perlu buat masa ini", kesan: {} } ] },
+  { t: "Ahli merungut calon 'payung terjun' dari luar kawasan", p: [
+    { t: "Sokong calon tempatan secara terbuka", kesan: { pengaruh: 2, ahli: 15 } },
+    { t: "Ikut keputusan pimpinan atasan", kesan: { pengaruh: 1 } },
+    { t: "Diam dan elak isu", kesan: { pengaruh: -1, ahli: -10 } } ] },
+  { t: "Cadangan kerjasama dengan NGO dan persatuan tempatan", p: [
+    { t: "Meterai kerjasama dan program bersama", kesan: { kaum: { melayu: 0.5, cina: 0.7, india: 0.7 }, pengaruh: 1 } },
+    { t: "Hanya kerjasama dengan NGO sealiran", kesan: { kaum: { melayu: 0.6 } } },
+    { t: "Tolak, risau disalah guna", kesan: {} } ] },
+  { t: "Laporan kenaikan harga barang: perlukah kenyataan media?", p: [
+    { t: "Keluarkan kenyataan keras mendesak kerajaan", kesan: { viral: 3, kaum: { melayu: 0.6, cina: 0.6, india: 0.6 } } },
+    { t: "Agih kupon barang dapur kepada asnaf (guna tabung)", kesan: { tabung: -2000, kaum: { melayu: 1, cina: 0.5, india: 1 } } },
+    { t: "Tunggu arahan pimpinan Pusat", kesan: {} } ] },
+  { t: "Bilik gerakan parti perlu dibaik pulih", p: [
+    { t: "Baik pulih guna tabung (RM4,000)", kesan: { tabung: -4000, jentera: 1 } },
+    { t: "Gotong-royong ahli", kesan: { pengaruh: 1.5, ahli: 5 } },
+    { t: "Sewa premis lain lebih murah", kesan: { tabung: 500 } } ] },
+  { t: "Ahli baharu kurang dalam kalangan anak muda", p: [
+    { t: "Anjur liga futsal dan e-sukan", kos: 2000, kesan: { ahli: 40, pengaruh: 1 } },
+    { t: "Program usrah dan kuliah remaja", kesan: { ahli: 15 } },
+    { t: "Biarkan sayap Pemuda uruskan", kesan: {} } ] },
+];

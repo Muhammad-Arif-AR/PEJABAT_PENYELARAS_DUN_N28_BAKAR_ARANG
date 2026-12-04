@@ -182,6 +182,15 @@
 
 > Setiap aduan ada **tahap keutamaan**, **kos**, **tempoh selesai**, **DM terlibat** dan **risiko tular** jika diabaikan.
 
+### 5.1.1 Rujuk Aduan kepada Agensi
+- Setiap jenis aduan dirujuk kepada agensi berkaitan, contohnya Infrastruktur → JKR / Majlis Daerah, Kebajikan → JKM, Tanah → Pejabat Tanah & Galian, Keselamatan → PDRM.
+- Maklum balas diterima selepas 2 minggu dalam tetingkap **📬 Maklum Balas Agensi**, dengan tiga kemungkinan:
+  - ✅ **Selesai:** aduan ditutup dan sokongan DM naik.
+  - 🟡 **Selesai sebahagian:** baki kos dikurangkan separuh dan tempoh sebelum tular dilanjutkan 2 minggu.
+  - ❌ **Tidak dapat diselesaikan**, dengan alasan (contohnya tiada peruntukan atau bukan bidang kuasa). Pemain boleh selesaikan sendiri atau **desak agensi** sekali (RM500) untuk peluang lebih tinggi.
+- Peluang berjaya bergantung pada kemahiran Rangkaian dan sama ada pemain ADUN kerajaan.
+- **Rekod Rujukan Agensi** dipaparkan dalam tab Aduan dan tab DM.
+
 ### 5.2 Isu Semasa Rawak
 
 **Ekonomi**
@@ -322,6 +331,27 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 3. **Ahli ex-officio:** Ketua sayap (Ketua Pemuda, Ketua Muslimat dan Ketua Dewan Ulama) **secara automatik menganggotai mesyuarat harian/AJK badan induk** di peringkat yang sama. Mereka tidak perlu dilantik sebagai AJK.
 4. **Peringkat berbeza dibenarkan.** Pemain boleh memegang satu jawatan di Kawasan, satu di Negeri dan satu di Pusat serentak, contohnya Ketua Pemuda Kawasan + AJK Pemuda Negeri.
 5. Sistem akan **menyekat borang pencalonan** yang melanggar peraturan ini dan memaparkan sebabnya.
+
+### 6.4.1 Mesyuarat Bulanan
+- Setiap bulan ada mesyuarat parti dengan satu agenda isu parti, contohnya tabung berkurangan, jentera tidak aktif, pertikaian cawangan, isu disiplin, media sosial, pendaftaran pengundi, calon "payung terjun".
+- Pemain memilih satu keputusan. Setiap pilihan ada kesan pada pengaruh, jentera, ahli, tabung, sokongan atau integriti.
+- Jika pemain Ketua, pemain menjadi pengerusi mesyuarat dan kesannya 1.5 kali ganda.
+- Tidak hadir: pengaruh −1.
+
+### 6.4.2 Mesyuarat Agung dan Usul
+- Mesyuarat Agung diadakan **setiap tahun**. Pada tahun pemilihan, ia diadakan serentak dengan pemilihan parti.
+- Pemain boleh **mengemukakan 1 atau 2 usul** dalam tempoh 4 minggu sebelum mesyuarat, contohnya mendesak harga lantai padi dinaikkan, had dua penggal untuk Ketua, atau audit tabung terbuka.
+- Peluang usul lulus bergantung pada pengaruh, kemahiran Pidato, lobi perwakilan (RM1,500 setiap kali) dan kesukaran usul. Ketua mendapat kelebihan.
+- Usul yang lulus memberi kesan (sokongan kaum, pengaruh, integriti, jentera atau ahli). Jika pengaruh 50 ke atas, usul dibawa ke Muktamar peringkat Pusat.
+- Usul yang ditolak mengurangkan pengaruh.
+
+### 6.4.3 Gabungan Parti
+- Pengerusi gabungan di peringkat **Kawasan, Negeri dan Pusat** dipilih berdasarkan **kekuatan parti komponen** (✅ disahkan).
+- Kekuatan ialah anggaran daripada kerusi Parlimen parti dan padanan kaum pengundi di kawasan atau negeri itu. Di kawasan sendiri, bilangan ahli parti pemain turut dikira.
+- Jika kekuatan parti terkuat **jauh di hadapan**, parti itu terus mendapat jawatan Pengerusi.
+- Jika **hampir sama** (beza bawah 10%), ia diputuskan dalam **mesyuarat gabungan**. Pemain boleh melobi pemimpin komponen (RM3,000), membawa ke mesyuarat, atau memberi laluan.
+- Pemain hanya layak jika menjadi Ketua parti di peringkat itu: Yang Dipertua Kawasan, Ketua Negeri (Pesuruhjaya) atau Presiden.
+- Elaun Pengerusi gabungan: Kawasan RM2,000, Negeri RM4,000, Pusat RM8,000. Pengerusi gabungan Kawasan juga lebih mudah dipilih sebagai calon.
 
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.

@@ -163,3 +163,16 @@ const PARTI = [
   { id: "PBS", nama: "Parti Bersatu Sabah", gab: "GRS", warna: "#1565c0", templat: "UMUM" },
   { id: "WARISAN", nama: "Parti Warisan", gab: "WARISAN", warna: "#1e88e5", templat: "UMUM" },
 ];
+
+// ---------- Kekuatan parti dalam gabungan (ANGGARAN) ----------
+// kerusi: anggaran kerusi Dewan Rakyat; kaum: asas sokongan utama parti ("campur" = pelbagai kaum).
+// Digunakan untuk menentukan Pengerusi gabungan di peringkat Pusat, Negeri dan Kawasan.
+const KEKUATAN_PARTI = {
+  PAS: { kerusi: 49, kaum: "melayu" }, BERSATU: { kerusi: 25, kaum: "melayu" }, GERAKAN: { kerusi: 1, kaum: "cina" },
+  PKR: { kerusi: 31, kaum: "campur" }, DAP: { kerusi: 40, kaum: "cina" }, AMANAH: { kerusi: 8, kaum: "melayu" },
+  UMNO: { kerusi: 26, kaum: "melayu" }, MCA: { kerusi: 2, kaum: "cina" }, MIC: { kerusi: 1, kaum: "india" },
+  PBB: { kerusi: 14, kaum: "lain" }, SUPP: { kerusi: 2, kaum: "cina" }, PRS: { kerusi: 5, kaum: "lain" }, PDP: { kerusi: 2, kaum: "campur" },
+  GAGASAN: { kerusi: 3, kaum: "campur" }, PBS: { kerusi: 1, kaum: "lain" }, WARISAN: { kerusi: 3, kaum: "campur" },
+};
+// Elaun bulanan Pengerusi gabungan
+const ELAUN_GABUNGAN = { kawasan: 2000, negeri: 4000, pusat: 8000 };
