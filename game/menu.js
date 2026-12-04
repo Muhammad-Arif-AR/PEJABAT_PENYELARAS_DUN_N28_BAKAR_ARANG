@@ -111,7 +111,25 @@ function sahkan(tajuk, teks, fn, ya = "Ya") {
   m.querySelector(".kedua").onclick = () => m.remove();
   document.body.appendChild(m);
 }
+// Perkara penting yang mesti diselesaikan sebelum ke minggu seterusnya
+function perkaraPenting() {
+  const L = [], pergi = (tab, sub) => `TAB='${tab}';${sub ? `SUBTAB['${tab}']='${sub}';` : ""}`;
+  if (adaParti()) {
+    if (S.mesyuarat && !S.mesyuarat.siap) L.push({ t: `📋 ${namaMesyuarat()}: buat keputusan agenda "${AGENDA_PARTI[S.mesyuarat.a].t}"`, go: pergi("parti", "mesyuarat") });
+    if (templat() && S.minggu >= S.agm - 4 && !S.usul?.length && S.usulTiada !== S.agm) L.push({ t: `🏛️ ${namaAGM()} (${tarikh(S.agm).teks}): hantar usul atau pilih "tiada usul"`, go: pergi("parti", "mesyuarat") });
+    if (templat() && S.minggu >= S.pemilihan - 4 && S.calonJawatan === undefined) L.push({ t: `🗳️ Pemilihan parti (${tarikh(S.pemilihan).teks}): hantar borang pencalonan (atau pilih tidak bertanding)`, go: pergi("parti", "pemilihan") });
+    if (S.tawaran?.length) L.push({ t: `📩 ${S.tawaran.length} tawaran lantikan parti menunggu jawapan`, go: pergi("parti", "lantikan") });
+  }
+  if (S.mesyGab && !S.mesyGab.siap) L.push({ t: `🤝 Mesyuarat Majlis Presiden ${gab()}: putuskan agenda${S.mesyGab.usul.some((u) => !u.hasil) ? " & undi usul" : ""}`, go: pergi("parti", "gabungan") });
+  if (typeof adaRundingSaya === "function" && adaRundingSaya().length) L.push({ t: "🏛️ Rundingan pembentukan kerajaan menunggu keputusan anda", go: pergi("kerajaan") });
+  return L;
+}
+function notisPenting(L) {
+  modal("⚠️ Perkara penting belum selesai", `<p>Anda <b>tidak boleh</b> ke minggu seterusnya selagi perkara berikut belum diselesaikan:</p>
+    ${L.map((x) => `<button class="pilihan" onclick="document.querySelectorAll('.modal').forEach(m=>m.remove());${x.go}render();window.scrollTo(0,0)">${esc(x.t)} →</button>`).join("")}`);
+}
 function tekanMinggu() {
+  const L = perkaraPenting(); if (L.length) return notisPenting(L);
   if (TETAPAN.sahkanMinggu) return sahkan("Minggu seterusnya?", `Majukan ke minggu ${S.minggu + 2}.`, () => mingguSeterusnya(), "Ya, teruskan");
   mingguSeterusnya();
 }

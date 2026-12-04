@@ -217,3 +217,4 @@ body.gelap button.kedua, body.gelap button.kedua.kecil { color: var(--teks); }
 .aksi-luar s { opacity: .6; font-weight: 400; margin-left: 4px; }
 .togol.skop { display: flex; width: 100%; margin: 8px 0; }
 .togol.skop button { flex: 1; padding: 8px 4px; font-size: 12px; }
+footer button.sekat { background: #c0392b; color: #fff; }

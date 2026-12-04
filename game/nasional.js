@@ -79,6 +79,7 @@ function ramalUndi(k, tanpaLuar) {
   if (asal && Object.keys(asal).length) Object.entries(asal).forEach(([g, v]) => (u[g] = v));
   else ["PH", "BN", "PN"].forEach((g) => (u[g] = model(g, k.kaum)));
   Object.keys(u).forEach((g) => (u[g] = Math.max(0.5, u[g] + (N.swing[g] || 0))));
+  pindahUndi(u, k.kaum, k.key);
   const g = gab();
   if (g !== "BEBAS") {
     const b = pengundiBlok(u, g);
@@ -145,7 +146,7 @@ function jalankanPilihanRaya(id, keputusanSaya) {
     Object.keys(u).forEach((g) => (u[g] = +((u[g] / tot) * 100).toFixed(1)));
     let w = pemenangKerusi(u);
     if (keputusanSaya && k.key === keputusanSaya.key) w = keputusanSaya.menang;
-    N.hasil[k.key] = u; N.kerusi[k.key] = w; kiraan[w] = (kiraan[w] || 0) + 1;
+    N.hasil[k.key] = u; N.kerusi[k.key] = w; (N.hasilM ??= {})[k.key] = S.minggu; kiraan[w] = (kiraan[w] || 0) + 1;
     delete N.luarK[k.key];
   });
   const J = juris(id); J.mula = S.minggu; J.tarikh = null;

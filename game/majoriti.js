@@ -8,20 +8,16 @@ const KOS_LOBI_MAJORITI = { gab: 3000, pm: 10000, tpm: 6000, mb: 5000 };
 const CUBA_MAJORITI = 2; // cubaan lobi setiap blok, setiap penggal
 
 function pemenangKerusi(undi) { return undi ? Object.keys(undi).sort((a, b) => undi[b] - undi[a])[0] : null; }
-function partiBlok(blok) {
-  const ids = PARTI.filter((p) => p.gab === blok).map((p) => p.id);
-  if (S.partiBaru?.lulus && S.partiBaru.gab === blok && !ids.includes(S.partiBaru.id)) ids.push(S.partiBaru.id);
-  return ids;
-}
+function partiBlok(blok, key) { return ahliBlokPada(blok, key); }
 // Agih kerusi yang dimenangi setiap gabungan kepada parti komponennya (ikut kekuatan & kaum kerusi)
 function agihKerusi(senarai) {
   const pecah = {}, blokGab = {};
-  senarai.forEach(({ blok, kaum }) => {
-    const ids = blok === "LAIN" ? [] : partiBlok(blok);
+  senarai.forEach(({ blok, kaum, key }) => {
+    const ids = blok === "LAIN" ? [] : partiBlok(blok, key);
     if (!ids.length) { pecah.LAIN = (pecah.LAIN || 0) + 1; blokGab.LAIN = "LAIN"; return; }
     const w = ids.map((id) => { const k = KEKUATAN_PARTI[id] || { kerusi: 0, kaum: "campur" }; return (k.kerusi + 1) * padanKaum(k.kaum, kaum); });
     const tot = w.reduce((a, b) => a + b, 0) || 1;
-    ids.forEach((id, i) => { pecah[id] = (pecah[id] || 0) + w[i] / tot; blokGab[id] = blok; });
+    ids.forEach((id, i) => { pecah[id] = (pecah[id] || 0) + w[i] / tot; blokGab[id] = PARTI.some((p) => p.id === id) ? gabParti(id) : blok; });
   });
   // Pembundaran baki terbesar supaya jumlah kerusi tepat
   const jumlah = senarai.length, ids = Object.keys(pecah);
@@ -34,11 +30,11 @@ const _cacheDewan = {};
 // Pemenang kerusi: keputusan pilihan raya dalam permainan (jika ada), atau keputusan sebenar terkini
 function pemenangSemasa(key, undi) { return S.nas?.kerusi?.[key] || pemenangKerusi(undi); }
 function dewanRakyat() {
-  return (_cacheDewan.pr ??= agihKerusi(MALAYSIA.flatMap((n) => n.parlimen.filter((p) => p.pru?.undi || S.nas?.kerusi?.[`P|${n.id}|${p.kod}`]).map((p) => ({ blok: pemenangSemasa(`P|${n.id}|${p.kod}`, p.pru?.undi), kaum: p.kaum })))));
+  return (_cacheDewan.pr ??= agihKerusi(MALAYSIA.flatMap((n) => n.parlimen.filter((p) => p.pru?.undi || S.nas?.kerusi?.[`P|${n.id}|${p.kod}`]).map((p) => ({ blok: pemenangSemasa(`P|${n.id}|${p.kod}`, p.pru?.undi), kaum: p.kaum, key: `P|${n.id}|${p.kod}` })))));
 }
 function dewanNegeri() {
   const nid = S.kerusi.nid;
-  return (_cacheDewan["n_" + nid] ??= agihKerusi(MALAYSIA.find((n) => n.id === nid).parlimen.flatMap((p) => (p.dun || []).filter((d) => d.prn?.undi || S.nas?.kerusi?.[`D|${nid}|${p.kod}|${d.kod}`]).map((d) => ({ blok: pemenangSemasa(`D|${nid}|${p.kod}|${d.kod}`, d.prn?.undi), kaum: d.kaum })))));
+  return (_cacheDewan["n_" + nid] ??= agihKerusi(MALAYSIA.find((n) => n.id === nid).parlimen.flatMap((p) => (p.dun || []).filter((d) => d.prn?.undi || S.nas?.kerusi?.[`D|${nid}|${p.kod}|${d.kod}`]).map((d) => ({ blok: pemenangSemasa(`D|${nid}|${p.kod}|${d.kod}`, d.prn?.undi), kaum: d.kaum, key: `D|${nid}|${p.kod}|${d.kod}` })))));
 }
 const NAMA_MAJORITI = { pm: "Perdana Menteri", tpm: "Timbalan Perdana Menteri", mb: null, gab: null };
 function namaJawMajoriti(jaw) { return jaw === "mb" ? `${gelaranKetua()} ${S.kerusi.nnama}` : jaw.startsWith("gab_") ? namaGab(jaw.slice(4)) : NAMA_MAJORITI[jaw]; }

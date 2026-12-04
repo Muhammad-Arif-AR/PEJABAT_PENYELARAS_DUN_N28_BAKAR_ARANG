@@ -34,9 +34,7 @@ function teksKesan(k) {
 const PERINGKAT_GAB = ["kawasan", "negeri", "pusat"];
 function komponenGab() {
   const g = gab(); if (g === "BEBAS") return [];
-  const ids = PARTI.filter((p) => p.gab === g).map((p) => p.id);
-  if (S.partiBaru?.lulus && S.partiBaru.gab === g && !ids.includes(S.partiBaru.id)) ids.push(S.partiBaru.id);
-  return ids;
+  return ahliBlok(g);
 }
 let _kaumNegeri = {};
 function kaumNegeri() {
@@ -193,7 +191,7 @@ function kadAGM() {
   if (buka && !S.usul?.length) {
     h += `<p><b>Kemukakan usul</b> (pilih 1 atau 2):</p>`;
     h += USUL.map((u, i) => `<label class="janji"><input type="checkbox" name="usul" value="${i}"> ${esc(isi(u.t))} <span class="kecil">· peluang ~${Math.round(peluangUsul(u))}%<br>Jika lulus: ${esc(teksKesan(u.kesan))}</span></label>`).join("");
-    h += `<button onclick="hantarUsul()">📜 Hantar usul</button>`;
+    h += `<button onclick="hantarUsul()">📜 Hantar usul</button> ${S.usulTiada === S.agm ? `<span class="kecil">✅ Anda memilih tiada usul tahun ini.</span>` : `<button class="kedua" onclick="S.usulTiada=S.agm;simpan();render()">Tiada usul tahun ini</button>`}`;
   } else if (buka) {
     h += `<p>📜 Usul anda:</p><ul class="kecil">${S.usul.map((i) => `<li>${esc(isi(USUL[i].t))} (peluang ~${Math.round(peluangUsul(USUL[i]))}%)</li>`).join("")}</ul>
       <button onclick="lobiUsul()">🤝 Lobi perwakilan sokong usul (RM1,500)</button>`;

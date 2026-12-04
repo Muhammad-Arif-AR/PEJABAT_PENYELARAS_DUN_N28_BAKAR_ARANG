@@ -4,15 +4,15 @@
 //   Boleh dilantik daripada mana-mana ahli parti kerajaan, termasuk Ahli Parlimen dan ADUN.
 // - PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh memegang jawatan ALP (Ahli Lembaga Pengarah).
 // - ALP: maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
-// - Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM250,000; ALP RM87,500 setiap lembaga.
-// - Peruntukan khas (setahun, tidak hangus): Pengerusi / Pengarah Urusan / CEO RM1,750,000; ALP RM350,000 setiap lembaga.
+// - Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM125,000; ALP RM43,750 setiap lembaga.
+// - Peruntukan khas (setahun, tidak hangus): Pengerusi / Pengarah Urusan / CEO RM875,000; ALP RM175,000 setiap lembaga.
 // - Pengerusi / Pengarah Urusan / CEO mengurus GLC untuk menaikkan keuntungan yang dibayar sebagai dividen kepada kerajaan.
 // ============================================================
 const JAWATAN_GLC = {
-  pengerusi: { nama: "Pengerusi", elaun: 250000, peruntukan: 1750000, atas: true },
-  pengarah: { nama: "Pengarah Urusan", elaun: 250000, peruntukan: 1750000, atas: true },
-  ceo: { nama: "CEO", elaun: 250000, peruntukan: 1750000, atas: true },
-  alp: { nama: "Ahli Lembaga Pengarah", elaun: 87500, peruntukan: 350000, atas: false },
+  pengerusi: { nama: "Pengerusi", elaun: 125000, peruntukan: 875000, atas: true },
+  pengarah: { nama: "Pengarah Urusan", elaun: 125000, peruntukan: 875000, atas: true },
+  ceo: { nama: "CEO", elaun: 125000, peruntukan: 875000, atas: true },
+  alp: { nama: "Ahli Lembaga Pengarah", elaun: 43750, peruntukan: 175000, atas: false },
 };
 const MAX_ALP = 20, PENGGAL_GLC = 156;
 // bhg = bahagian keuntungan GLC Persekutuan (%), anggaran untuk game

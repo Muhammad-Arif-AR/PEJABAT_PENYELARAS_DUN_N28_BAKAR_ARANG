@@ -103,7 +103,8 @@ function simpan(paksa) {
 function parti() {
   if (S.partiBaru && S.partiBaru.lulus) return S.partiBaru;
   if (S.parti === "BEBAS") return { id: "BEBAS", nama: "Bebas (tiada parti)", gab: "BEBAS", warna: "#666", templat: null };
-  return PARTI.find((p) => p.id === S.parti);
+  const p = PARTI.find((x) => x.id === S.parti);
+  return S.gabAhli?.[p.id] ? { ...p, gab: S.gabAhli[p.id] } : p;
 }
 function gab() { return parti().gab || "BEBAS"; }
 function templat() { const p = parti(); return p.templat ? TEMPLAT[p.templat] : null; }
@@ -179,8 +180,14 @@ function model(g, kaum) {
 // Sokongan peringkat kerusi: ikut keputusan pilihan raya terkini jika ada.
 function sokKerusi(g) { return sokKerusiAsas(g) + (S.nas?.swing?.[g] || 0); }
 function sokKerusiAsas(g) {
-  const h = S.kerusi.hasil?.undi;
-  if (g === "BEBAS" || !BASE_SOKONGAN[g]) return 5;
+  let h = S.kerusi.hasil?.undi;
+  if (g === "BEBAS") return 5;
+  if (S.pindahGab?.length) { // parti bertukar gabungan: bawa undi penyokongnya ke blok baru
+    h = h ? { ...h } : Object.fromEntries(["PH", "BN", "PN"].map((x) => [x, model(x, S.kerusi.kaum)]));
+    pindahUndi(h, S.kerusi.kaum, typeof kunciKerusiSaya === "function" ? kunciKerusiSaya() : null);
+    if (h[g] != null) return h[g];
+  }
+  if (!BASE_SOKONGAN[g]) return 5;
   if (!h) return model(g, S.kerusi.kaum);
   if (h[g] != null) return h[g];
   if (RAKAN[g] && h[RAKAN[g]] != null) return h[RAKAN[g]] * 0.9;
@@ -955,7 +962,7 @@ function pemilihanCalon() {
     let nota = "";
     const h = S.kerusi.hasil?.undi || {};
     if (h[gab()] == null && RAKAN[gab()] && h[RAKAN[gab()]] != null) { peluang -= 30; nota = `Rundingan kerusi: ${esc(kerusiLabel())} kali lepas diberi kepada rakan ${RAKAN[gab()]}.`; }
-    else if (PARTI.filter((x) => x.gab === gab()).length > 1) { peluang -= 8; nota = `Rundingan kerusi dalam ${gab()}: parti-parti komponen berebut kerusi ini.`; }
+    else if (ahliBlok(gab()).length > 1) { peluang -= 8; nota = `Rundingan kerusi dalam ${gab()}: parti-parti komponen berebut kerusi ini.`; }
     peluang = clamp(peluang, 3, 95);
     S.calon = Math.random() * 100 < peluang;
     if (nota) html += `<p>ℹ️ ${nota}</p>`;
@@ -1140,6 +1147,7 @@ function mingguSeterusnya() {
   }
   // Potongan elaun ke tabung parti: sebulan sekali
   if (t.bulan !== t0.bulan) {
+    bulananGab(true);
     if (S.adun && S.potongan && adaTabungParti()) {
       const pot = Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100);
       S.wang -= pot; catatAkaun("keluar", pot, `Potongan ${S.potongan}% elaun ${wakil()} ke tabung parti`, "sendiri"); masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
@@ -1158,6 +1166,7 @@ function mingguSeterusnya() {
     }
   }
   danaMingguan(t.bulan !== t0.bulan);
+  peribadiMingguan(t.bulan !== t0.bulan);
   // Pendapatan mingguan
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
   xp("perniagaan", 2);
@@ -1283,7 +1292,7 @@ function render() {
       .map(([id, n]) => `<button class="${TAB === id ? "aktif" : ""}" onclick="TAB='${id}';render()">${n}</button>`).join("")}</nav>
   </header>
   <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, kewangan: vKewangan, log: vLog })[TAB]()}</main>
-  <footer><button class="besar" onclick="tekanMinggu()">Minggu Seterusnya ▶</button></footer>`;
+  <footer>${(() => { const n = typeof perkaraPenting === "function" ? perkaraPenting().length : 0; return n ? `<button class="besar sekat" onclick="tekanMinggu()">⚠️ ${n} perkara penting belum selesai</button>` : `<button class="besar" onclick="tekanMinggu()">Minggu Seterusnya ▶</button>`; })()}</footer>`;
   const kekal = (nav, x) => {
     if (!nav) return;
     nav.scrollLeft = x;
@@ -1428,7 +1437,7 @@ function vParti() {
   return subTab("parti", [
     ["info", "ℹ️ Info & Tabung", vPartiInfo],
     ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + kadAGM()],
-    ["gabungan", "🤝 Gabungan", () => kadGabungan() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
+    ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + kadGabungan() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
     ["dana", "💰 Kumpul Dana", () => kadKumpulDana() + kadDanaTambahan()],
     ["program", "🎪 Program Parti", kadProgramParti],
     ["lantikan", "📋 Lantikan", kadLantikan],
@@ -1541,6 +1550,9 @@ function vKemahiran() {
     ${KATEGORI_KEMAHIRAN.map(([kat, nama]) => { const s = KEMAHIRAN.filter((k) => k.kat === kat); return `<h3>${nama}</h3>${s.map((k) => `<div class="baris-s"><span>${esc(k.nama)}</span><b>${lvl(k.id)}/10</b></div>${bar(lvl(k.id) * 10, "#3f6ad8")}`).join("")}`; }).join("")}</section>`;
   return subTab("kemahiran", [
     ["ringkasan", "📊 Ringkasan", ringkas],
+    ["latihan", "🎯 Latihan & Kelebihan", vLatihan],
+    ["bisnes", `💼 Perniagaan (${Object.keys(S.bisnes || {}).length})`, vPerniagaan],
+    ["labur", "📈 Pelaburan", vPelaburan],
     ...KATEGORI_KEMAHIRAN.map(([kat, nama]) => [kat, `${nama} (${KEMAHIRAN.filter((k) => k.kat === kat).length})`, () => KEMAHIRAN.filter((k) => k.kat === kat).map(kadKemahiran).join("")]),
   ]);
 }
