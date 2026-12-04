@@ -28,9 +28,10 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Aduan rakyat (60+ jenis), dengan sistem tular jika diabaikan
 - Isu semasa rawak (25+), dengan pilihan respons
 - 8 kemahiran yang boleh dilatih melalui kursus atau XP
-- Pemilihan parti setiap 2 tahun di peringkat Kawasan/Bahagian/Cabang, serta Pusat (AJK Pusat, Naib Presiden, Timbalan Presiden):
+- Pemilihan parti setiap 2 tahun: semua jawatan Kawasan dan Pusat (Presiden ke bawah) dipertandingkan; peringkat Negeri dilantik (Presiden lantik Pesuruhjaya, Pesuruhjaya lantik barisannya):
   - Peraturan satu jawatan bertanding sahaja
-  - AJK lantikan
+  - Jawatan lantikan bernama (Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan); selepas penuh, hanya AJK Lantikan
+  - Pemain yang menjadi Ketua melantik barisan pimpinannya sendiri
   - Ketua sayap ex-officio dalam badan induk
   - Gaji asas RM2,500 sebulan untuk semua, ditambah elaun jawatan parti
 - Dana parti: Ketua guna terus, jawatan lain perlu memohon, Ketua hanya guna tabung unit sendiri
@@ -50,4 +51,3 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Bertanding DUN dan Parlimen serentak, serta simulasi penuh 222 kerusi PRU
 - Pembentukan kabinet oleh PM
 - Belanjawan penuh MB dan Menteri Kewangan
-- Pemilihan parti peringkat Negeri, dan pertandingan jawatan Presiden

@@ -49,7 +49,7 @@ const NEGERI_INFO = {
 // Templat struktur jawatan parti peringkat Kawasan/Bahagian/Cabang.
 const TEMPLAT = {
   PAS: {
-    unit: "Kawasan",
+    unit: "Kawasan", ketuaNegeri: "Pesuruhjaya {parti} {negeri}",
     sayap: [
       { id: "induk", nama: "PAS Kawasan", ketua: "Yang Dipertua Kawasan" },
       { id: "pemuda", nama: "Dewan Pemuda Kawasan", ketua: "Ketua Dewan Pemuda Kawasan", syarat: "pemuda" },
@@ -58,7 +58,7 @@ const TEMPLAT = {
     ],
   },
   UMNO: {
-    unit: "Bahagian",
+    unit: "Bahagian", ketuaNegeri: "Pengerusi Perhubungan {parti} {negeri}",
     sayap: [
       { id: "induk", nama: "UMNO Bahagian", ketua: "Ketua Bahagian" },
       { id: "pemuda", nama: "Pemuda UMNO Bahagian", ketua: "Ketua Pemuda Bahagian", syarat: "pemuda" },
@@ -67,7 +67,7 @@ const TEMPLAT = {
     ],
   },
   PKR: {
-    unit: "Cabang",
+    unit: "Cabang", ketuaNegeri: "Pengerusi Majlis Pimpinan {parti} {negeri}",
     sayap: [
       { id: "induk", nama: "PKR Cabang", ketua: "Ketua Cabang" },
       { id: "amk", nama: "AMK Cabang", ketua: "Ketua AMK Cabang", syarat: "pemuda" },
@@ -75,7 +75,7 @@ const TEMPLAT = {
     ],
   },
   UMUM: {
-    unit: "Bahagian",
+    unit: "Bahagian", ketuaNegeri: "Pengerusi {parti} {negeri}",
     sayap: [
       { id: "induk", nama: "Bahagian", ketua: "Ketua Bahagian" },
       { id: "pemuda", nama: "Pemuda Bahagian", ketua: "Ketua Pemuda Bahagian", syarat: "pemuda" },
@@ -92,14 +92,50 @@ const JAWATAN_SAYAP = [
   { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 2000 },
 ];
 
-// Jawatan peringkat Pusat yang boleh ditandingi (Presiden hanya melalui tubuh parti baru).
-// min = pengaruh minimum untuk layak; susah = kesukaran menang.
-const ELAUN_PRESIDEN = 20000;
-const JAWATAN_PUSAT = [
-  { id: "tpresiden", nama: "Timbalan Presiden", elaun: 10000, min: 60, susah: 45 },
-  { id: "npresiden", nama: "Naib Presiden", elaun: 6000, min: 45, susah: 35 },
-  { id: "ajkpusat", nama: "AJK Pusat", elaun: 3500, min: 30, susah: 20 },
-];
+// Peringkat Pusat: SEMUA jawatan dari Presiden ke bawah dipertandingkan (badan induk & setiap sayap).
+// [elaun RM, pengaruh minimum untuk layak, kesukaran menang]
+const PUSAT_INDUK = {
+  ketua: { nama: "Presiden", elaun: 20000, min: 75, susah: 55 },
+  timbalan: { nama: "Timbalan Presiden", elaun: 10000, min: 60, susah: 45 },
+  naib: { nama: "Naib Presiden", elaun: 6000, min: 45, susah: 35 },
+  ajk: { nama: "AJK Pusat", elaun: 3500, min: 30, susah: 20 },
+};
+const PUSAT_SAYAP = {
+  ketua: { elaun: 5000, min: 50, susah: 38 },
+  timbalan: { elaun: 3800, min: 40, susah: 30 },
+  naib: { elaun: 3200, min: 35, susah: 25 },
+  ajk: { elaun: 2800, min: 25, susah: 15 },
+};
+
+// Jawatan LANTIKAN (tidak dipertandingkan, tidak dikira dalam had satu jawatan bertanding).
+// Peringkat Negeri dilantik sepenuhnya: Presiden lantik Ketua Negeri (Pesuruhjaya bagi PAS),
+// Ketua Negeri lantik Timbalan, Setiausaha dan lain-lain. Jika jawatan bernama sudah penuh,
+// yang lain hanya AJK Lantikan.
+const LANTIKAN = {
+  pusat: [
+    { id: "su", nama: "Setiausaha Agung", elaun: 8000, min: 55 },
+    { id: "bendahari", nama: "Bendahari Agung", elaun: 6000, min: 50 },
+    { id: "pengarah", nama: "Pengarah Pilihan Raya Pusat", elaun: 6000, min: 50 },
+    { id: "penerangan", nama: "Ketua Penerangan Pusat", elaun: 4500, min: 40 },
+    { id: "ajk", nama: "AJK Lantikan Pusat", elaun: 3000, min: 35 },
+  ],
+  negeri: [
+    { id: "ketua", nama: "{ketuaNegeri}", elaun: 7000, min: 60 },
+    { id: "timbalan", nama: "Timbalan {ketuaNegeri}", elaun: 4500, min: 45 },
+    { id: "su", nama: "Setiausaha {parti} {negeri}", elaun: 4000, min: 40 },
+    { id: "bendahari", nama: "Bendahari {parti} {negeri}", elaun: 3500, min: 35 },
+    { id: "pengarah", nama: "Pengarah Pilihan Raya {parti} {negeri}", elaun: 3500, min: 35 },
+    { id: "penerangan", nama: "Ketua Penerangan {parti} {negeri}", elaun: 3000, min: 30 },
+    { id: "ajk", nama: "AJK Lantikan {parti} {negeri}", elaun: 2500, min: 20 },
+  ],
+  kawasan: [
+    { id: "su", nama: "Setiausaha {induk}", elaun: 2600, min: 25 },
+    { id: "bendahari", nama: "Bendahari {induk}", elaun: 2400, min: 20 },
+    { id: "pengarah", nama: "Pengarah Pilihan Raya {induk}", elaun: 2400, min: 20 },
+    { id: "penerangan", nama: "Ketua Penerangan {induk}", elaun: 2200, min: 15 },
+    { id: "ajk", nama: "AJK Lantikan {induk}", elaun: 2000, min: 0 },
+  ],
+};
 
 const PARTI = [
   { id: "PAS", nama: "Parti Islam Se-Malaysia", gab: "PN", warna: "#0b7a3b", templat: "PAS" },
