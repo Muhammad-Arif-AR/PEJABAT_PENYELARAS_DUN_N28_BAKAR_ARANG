@@ -105,7 +105,7 @@ function lobiCalonGab(lv) {
     if (r.parti === S.parti) {
       r.pemain = true; S.pengaruh = clamp(S.pengaruh + 3, 0, 100);
       log(`🤝 Hasil lobi, ${pencalonGab(lv)} menamakan anda sebagai ${namaGab(lv)}!`, "baik penting");
-      modal("🤝 Pencalonan Gabungan", `<p>${esc(pencalonGab(lv))} bersetuju menamakan <b>anda</b> sebagai <b>${esc(namaGab(lv))}</b>.</p><p>Elaun tambahan ${RM(MGG(ELAUN_GABUNGAN[lv]))} seminggu.</p>`);
+      modal("🤝 Pencalonan Gabungan", `<p>${esc(pencalonGab(lv))} bersetuju menamakan <b>anda</b> sebagai <b>${esc(namaGab(lv))}</b>.</p><p>Elaun tambahan ${RM(ELAUN_GABUNGAN[lv])} seminggu.</p>`);
     } else {
       log(`Anda kini calon ${parti().id} untuk ${namaGab(lv)}. Jawatan itu milik ${r.parti}; kumpul sokongan majoriti untuk merebutnya.`);
       toast(`Dicalonkan! Kumpul sokongan majoriti untuk merebut jawatan.`);
@@ -128,7 +128,7 @@ function kadGabungan() {
     const r = S.gabKerusi[lv];
     h += `<div class="info-kerusi"><b>${tajuk[lv]}</b>`;
     h += r.kekuatan.map((x) => `<div class="dm-b"><span style="width:80px" class="kecil">${esc(x.id)}${x.id === S.parti ? " (anda)" : ""}</span>${bar(x.pct, x.id === S.parti ? "#12355b" : "#b9b2a5")}<span class="kecil">${x.pct.toFixed(0)}%</span></div>`).join("");
-    h += `<p class="kecil">Pengerusi: <b>${r.pemain ? "ANDA" : "wakil " + esc(r.parti)}</b>${r.pemain ? ` · elaun ${RM(MGG(ELAUN_GABUNGAN[lv]))}/mgg` : ""}</p>`;
+    h += `<p class="kecil">Pengerusi: <b>${r.pemain ? "ANDA" : "wakil " + esc(r.parti)}</b>${r.pemain ? ` · elaun ${RM(ELAUN_GABUNGAN[lv])}/mgg` : ""}</p>`;
     if (!r.pemain) {
       h += `<p class="kecil">Calon ${esc(parti().id)}: <b>${r.dicalon ? "anda" : "pemimpin lain"}</b> (dicalonkan ${esc(pencalonGab(lv))}).</p>`;
       if (!r.dicalon && !r.cubaLobi) h += `<button onclick="lobiCalonGab('${lv}')">🙋 Lobi untuk dicalonkan (RM2,000) · peluang ~${Math.round(clamp(peluangCalonGab(lv) + 25, 5, 95))}%</button>`;
@@ -286,9 +286,9 @@ function lantikanMajlis() {
   if (!layakMajlis()) { if (lama) log(`🏛️ Penggal anda sebagai Ahli ${namaMajlis()} tamat.`); return; }
   if (Math.random() * 100 < peluangMajlis() + (lama ? 15 : 0)) {
     m.ahli = true; m.dana = Math.round(PERUNTUKAN.majlis * gandaPeruntukan());
-    log(`🏛️ Anda dilantik sebagai Ahli ${namaMajlis()} untuk penggal 2 tahun (elaun ${RM(MGG(ELAUN_MAJLIS))}/mgg).`, "baik penting");
+    log(`🏛️ Anda dilantik sebagai Ahli ${namaMajlis()} untuk penggal 2 tahun (elaun ${RM(ELAUN_MAJLIS)}/mgg).`, "baik penting");
     modal("🏛️ Lantikan Ahli Majlis", `<p>Kerajaan ${esc(kerajaanNegeri() ? S.kerajaan.join(" + ") : "")} melantik anda sebagai <b>Ahli ${esc(namaMajlis())}</b> (2 tahun).</p>
-      <ul class="kecil"><li>Elaun ${RM(MGG(ELAUN_MAJLIS))} seminggu</li><li>Peruntukan Ahli Majlis ${RM(PERUNTUKAN.majlis)} setahun (baki dibawa ke hadapan, hangus apabila penggal tamat)</li><li>Aduan berkaitan PBT (${KATEGORI_PBT.join(", ")}) lebih cepat dan mudah diselesaikan apabila dirujuk</li><li>Boleh membawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan</li></ul>`);
+      <ul class="kecil"><li>Elaun ${RM(ELAUN_MAJLIS)} seminggu</li><li>Peruntukan Ahli Majlis ${RM(PERUNTUKAN.majlis)} setahun (baki dibawa ke hadapan, hangus apabila penggal tamat)</li><li>Aduan berkaitan PBT (${KATEGORI_PBT.join(", ")}) lebih cepat dan mudah diselesaikan apabila dirujuk</li><li>Boleh membawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan</li></ul>`);
   } else if (lama) log(`🏛️ Penggal anda sebagai Ahli Majlis tamat dan anda tidak dilantik semula.`, "buruk");
   else log(`🏛️ Senarai Ahli ${namaMajlis()} penggal baharu diumumkan. Anda tidak tersenarai.`);
 }
@@ -332,7 +332,7 @@ function kadMajlis() {
   S.majlis ??= { ahli: false, cuba: false, penggal: S.minggu + 1 };
   const m = S.majlis;
   let h = `<section class="kad"><h3>🏛️ Ahli Majlis (PBT)</h3><p class="kecil">Ahli ${esc(namaMajlis())} dilantik Kerajaan Negeri setiap 2 tahun daripada calon parti kerajaan. Wakil rakyat tidak dilantik. Penggal seterusnya: ${tarikh(m.penggal).teks}.</p>`;
-  if (m.ahli) h += `<p>✅ Anda <b>Ahli ${esc(namaMajlis())}</b> · elaun ${RM(MGG(ELAUN_MAJLIS))}/mgg</p><p>Peruntukan Ahli Majlis: <b>${RM(m.dana || 0)}</b> <span class="kecil">(${RM(PERUNTUKAN.majlis)} setahun; boleh guna untuk semua perbelanjaan)</span></p><ul class="kecil"><li>Rujukan aduan ${KATEGORI_PBT.join(", ")} lebih cepat (1 minggu) dan lebih berjaya</li><li>Bawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan (butang pada kad aduan)</li></ul>`;
+  if (m.ahli) h += `<p>✅ Anda <b>Ahli ${esc(namaMajlis())}</b> · elaun ${RM(ELAUN_MAJLIS)}/mgg</p><p>Peruntukan Ahli Majlis: <b>${RM(m.dana || 0)}</b> <span class="kecil">(${RM(PERUNTUKAN.majlis)} setahun; boleh guna untuk semua perbelanjaan)</span></p><ul class="kecil"><li>Rujukan aduan ${KATEGORI_PBT.join(", ")} lebih cepat (1 minggu) dan lebih berjaya</li><li>Bawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan (butang pada kad aduan)</li></ul>`;
   else if (!layakMajlis()) h += `<p class="kecil">Anda tidak layak buat masa ini: ${!adaParti() ? "tiada parti" : !kerajaanNegeri() ? "parti anda bukan kerajaan negeri" : "anda wakil rakyat / Exco"}.</p>`;
   else {
     h += `<p class="kecil">Peluang dilantik pada penggal depan: ~${Math.round(peluangMajlis())}% (naik dengan pengaruh, jawatan parti, Rangkaian dan jentera).</p>`;
@@ -382,7 +382,7 @@ function lantikSenator(laluan, sebab) {
   const cara = laluan === "negeri" ? `dipilih oleh DUN ${S.kerusi.nnama}` : "dilantik Yang di-Pertuan Agong atas nasihat Perdana Menteri";
   log(`🎩 Anda ${cara} sebagai SENATOR (penggal ${s.penggal}).`, "baik penting");
   modal("🎩 Senator Dewan Negara", `<p>${sebab ? esc(sebab) + " " : ""}Anda <b>${esc(cara)}</b> sebagai <b>Senator</b> untuk penggal 3 tahun (penggal ke-${s.penggal}, maksimum 2).</p>
-    <ul class="kecil"><li>Elaun ${RM(MGG(ELAUN_SENATOR))} seminggu (anggaran)</li><li>Boleh berbahas di Dewan Negara sebulan sekali (tab Kerajaan)</li><li>Gelaran "Senator" menaikkan pengaruh dalam parti</li><li>Jika anda bertanding dan menang kerusi ADUN atau Parlimen, anda perlu melepaskan jawatan Senator</li></ul>`);
+    <ul class="kecil"><li>Elaun ${RM(ELAUN_SENATOR)} seminggu (anggaran)</li><li>Boleh berbahas di Dewan Negara sebulan sekali (tab Kerajaan)</li><li>Gelaran "Senator" menaikkan pengaruh dalam parti</li><li>Jika anda bertanding dan menang kerusi ADUN atau Parlimen, anda perlu melepaskan jawatan Senator</li></ul>`);
 }
 function semakSenator() {
   S.senator ??= { aktif: false, penggal: 0, semak: S.minggu + 13, cuba: false };
@@ -424,7 +424,7 @@ function kadSenator() {
   const s = S.senator;
   let h = `<section class="kad"><h3>🎩 Senator (Dewan Negara)</h3><p class="kecil">Dua laluan: <b>dipilih DUN</b> (2 kerusi setiap negeri, perlu parti dalam kerajaan negeri) atau <b>dilantik Agong atas nasihat PM</b> (perlu parti dalam Kerajaan Persekutuan). Penggal 3 tahun, maksimum 2 penggal, umur minimum 30, tidak boleh serentak menjadi wakil rakyat.</p>`;
   if (s.aktif) {
-    h += `<p>✅ Anda <b>Senator</b> (${s.laluan === "negeri" ? "dipilih DUN " + esc(S.kerusi.nnama) : "lantikan Persekutuan"}) · penggal ${s.penggal} · tamat ${tarikh(s.tamat).teks} · elaun ${RM(MGG(ELAUN_SENATOR))}/mgg</p>
+    h += `<p>✅ Anda <b>Senator</b> (${s.laluan === "negeri" ? "dipilih DUN " + esc(S.kerusi.nnama) : "lantikan Persekutuan"}) · penggal ${s.penggal} · tamat ${tarikh(s.tamat).teks} · elaun ${RM(ELAUN_SENATOR)}/mgg</p>
       <button onclick="bahasDewanNegara()">🎤 Berbahas di Dewan Negara</button> <span class="kecil">(sebulan sekali)</span>`;
   } else {
     const sebab = sebabTakLayakSenator();

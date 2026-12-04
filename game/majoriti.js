@@ -123,19 +123,19 @@ function akuanMajoriti(jaw) {
     const lv = jaw.slice(4), r = S.gabKerusi[lv];
     r.parti = parti().id; r.pemain = true; r.rundingan = false; S.pengaruh = clamp(S.pengaruh + 4, 0, 100);
     log(`🤝 Mesyuarat ${gab()} memilih anda sebagai ${nama} dengan sokongan ${n.toFixed(0)}%.`, "baik penting");
-    modal("🤝 Mesyuarat Gabungan", `<p>Dengan sokongan <b>${n.toFixed(0)}%</b> (${penyokong.map((b) => esc(b.id)).join(", ")}), anda dipilih sebagai <b>${esc(nama)}</b> walaupun parti anda tidak semestinya yang terkuat.</p><p>Elaun tambahan ${RM(MGG(ELAUN_GABUNGAN[lv]))} seminggu.</p>`);
+    modal("🤝 Mesyuarat Gabungan", `<p>Dengan sokongan <b>${n.toFixed(0)}%</b> (${penyokong.map((b) => esc(b.id)).join(", ")}), anda dipilih sebagai <b>${esc(nama)}</b> walaupun parti anda tidak semestinya yang terkuat.</p><p>Elaun tambahan ${RM(ELAUN_GABUNGAN[lv])} seminggu.</p>`);
   } else if (jaw === "pm") {
     S.kerajaan = gabs;
     S.kabinet = { ...(S.kabinet || {}), jaw: "pm", kem: [], dana: 0, khas: 0, semak: S.minggu + 52, cuba: false };
     S.kabinet.khas = danaKhas(); S.pengaruh = clamp(S.pengaruh + 20, 0, 100);
     log(`🏛️ Anda mengangkat sumpah sebagai Perdana Menteri dengan sokongan ${n} daripada ${blokMajoriti(jaw).jumlah} Ahli Parlimen. Kerajaan: ${gabs.join(" + ")}.`, "baik penting");
-    modal("🏛️ Perdana Menteri", `<p>Yang di-Pertuan Agong berpuas hati anda mendapat sokongan majoriti Dewan Rakyat (<b>${n}/${blokMajoriti(jaw).jumlah}</b>) dan melantik anda sebagai <b>Perdana Menteri</b>.</p><ul class="kecil"><li>Penyokong: ${penyokong.map((b) => `${esc(b.nama)} (${b.kerusi})`).join(", ")}</li><li>Kerajaan Persekutuan kini: <b>${esc(gabs.join(" + "))}</b></li><li>Elaun tambahan ${RM(MGG(GAJI_KERAJAAN.pm))}/mgg dan peruntukan khas ${RM(PERUNTUKAN.pm)} setahun</li></ul>`);
+    modal("🏛️ Perdana Menteri", `<p>Yang di-Pertuan Agong berpuas hati anda mendapat sokongan majoriti Dewan Rakyat (<b>${n}/${blokMajoriti(jaw).jumlah}</b>) dan melantik anda sebagai <b>Perdana Menteri</b>.</p><ul class="kecil"><li>Penyokong: ${penyokong.map((b) => `${esc(b.nama)} (${b.kerusi})`).join(", ")}</li><li>Kerajaan Persekutuan kini: <b>${esc(gabs.join(" + "))}</b></li><li>Elaun tambahan ${RM(GAJI_KERAJAAN.pm)}/mgg dan peruntukan khas ${RM(PERUNTUKAN.pm)} setahun</li></ul>`);
   } else if (jaw === "tpm") {
     const kem = S.kabinet?.kem?.length ? S.kabinet.kem.slice(0, 1) : pilihKementerian(1);
     S.kabinet = { ...(S.kabinet || {}), jaw: "tpm", kem, dana: 0, khas: 0, semak: S.kabinet?.semak || S.minggu + 52, cuba: false };
     S.kabinet.dana = danaKabinet(); S.kabinet.khas = danaKhas(); S.pengaruh = clamp(S.pengaruh + 14, 0, 100);
     log(`🏛️ Dengan sokongan majoriti Ahli Parlimen kerajaan (${n}/${blokMajoriti(jaw).jumlah}), anda dilantik ${gelaranKabinet()}.`, "baik penting");
-    modal("🏛️ Timbalan Perdana Menteri", `<p>Perdana Menteri menerima desakan majoriti Ahli Parlimen kerajaan (<b>${n}/${blokMajoriti(jaw).jumlah}</b>) dan melantik anda sebagai <b>${esc(gelaranKabinet())}</b>.</p><p class="kecil">Elaun tambahan ${RM(MGG(GAJI_KERAJAAN.tpm))}/mgg, peruntukan khas ${RM(PERUNTUKAN.tpm)} dan dana kementerian ${RM(PERUNTUKAN.menteri)} setahun.</p>`);
+    modal("🏛️ Timbalan Perdana Menteri", `<p>Perdana Menteri menerima desakan majoriti Ahli Parlimen kerajaan (<b>${n}/${blokMajoriti(jaw).jumlah}</b>) dan melantik anda sebagai <b>${esc(gelaranKabinet())}</b>.</p><p class="kecil">Elaun tambahan ${RM(GAJI_KERAJAAN.tpm)}/mgg, peruntukan khas ${RM(PERUNTUKAN.tpm)} dan dana kementerian ${RM(PERUNTUKAN.menteri)} setahun.</p>`);
   } else if (jaw === "mb") {
     S.kerajaan = gabs; S.mb = true; S.exco = ["Kewangan", "Tanah", "Pelaburan"]; S.danaNegeri = danaPortfolio();
     if (S.kabinet?.jaw) { S.kabinet.jaw = null; S.kabinet.kem = []; S.kabinet.dana = 0; S.kabinet.khas = 0; }

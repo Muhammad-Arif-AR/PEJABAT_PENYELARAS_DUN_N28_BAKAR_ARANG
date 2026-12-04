@@ -94,7 +94,7 @@ function tawaranKabinet(sebab) {
   };
   const danaK = jaw === "tmenteri" ? PERUNTUKAN.tmenteri : kem.length ? PERUNTUKAN.menteri : 0;
   const html = `<p>${esc(sebab)}: ${jaw === "pm" ? "Yang di-Pertuan Agong berpuas hati anda mendapat sokongan majoriti Dewan Rakyat dan melantik anda sebagai" : "Perdana Menteri menawarkan anda jawatan"} <b>${esc(nama)}</b>.</p>
-    <ul class="kecil"><li>Elaun tambahan ${RM(MGG(GAJI_KERAJAAN[jaw]))} seminggu</li>${danaK ? `<li>Dana kementerian ${RM(danaK)} setahun</li>` : ""}${jaw === "pm" || jaw === "tpm" ? `<li>Peruntukan khas ${RM(PERUNTUKAN[jaw])} setahun</li>` : ""}<li>Dana boleh digunakan untuk semua perbelanjaan; baki dibawa ke tahun depan tetapi hangus semasa PRU</li>${kem.length > 1 ? "<li>PM menggabungkan dua kementerian di bawah anda</li>" : ""}</ul>
+    <ul class="kecil"><li>Elaun tambahan ${RM(GAJI_KERAJAAN[jaw])} seminggu</li>${danaK ? `<li>Dana kementerian ${RM(danaK)} setahun</li>` : ""}${jaw === "pm" || jaw === "tpm" ? `<li>Peruntukan khas ${RM(PERUNTUKAN[jaw])} setahun</li>` : ""}<li>Dana boleh digunakan untuk semua perbelanjaan; baki dibawa ke tahun depan tetapi hangus semasa PRU</li>${kem.length > 1 ? "<li>PM menggabungkan dua kementerian di bawah anda</li>" : ""}</ul>
     ${S.exco ? `<p class="merah">⚠️ Anda ${S.mb ? gelaranKetua() : "Exco"}. Exco/MB tidak boleh menjadi Menteri: jika terima, jawatan negeri dilepaskan.</p>` : ""}`;
   modal("🏛️ Tawaran Kabinet", html, [["Terima", terima], ["Tolak", () => { log(`Anda menolak tawaran ${nama}.`); simpan(); }]]);
   return true;
@@ -150,7 +150,7 @@ function kadKabinet() {
   const k = S.kabinet;
   let h = `<section class="kad"><h3>🏛️ Kabinet: PM, TPM, Menteri & Timbalan Menteri</h3><p class="kecil">Perdana Menteri ialah Ahli Parlimen yang mendapat <b>sokongan majoriti</b> (tidak semestinya Presiden parti terkuat; lihat kad Sokongan Majoriti). <b>TPM dilantik terus oleh Perdana Menteri</b>: pemimpin kanan dan berpengaruh lebih berpeluang. Menteri dan Timbalan Menteri dilantik Perdana Menteri daripada Ahli Parlimen atau Senator parti Kerajaan Persekutuan. PM menentukan bilangan kementerian dan boleh menggabungkannya. Exco/MB tidak boleh menjadi Menteri. Rombakan kabinet setiap tahun (seterusnya ${tarikh(k.semak).teks}).</p>`;
   if (k.jaw) {
-    h += `<p>✅ <b>${esc(gelaranKabinet())}</b> · elaun tambahan ${RM(MGG(GAJI_KERAJAAN[k.jaw]))}/mgg</p><p>Dana kementerian: <b>${RM(k.dana)}</b>${k.khas ? ` · Peruntukan khas: <b>${RM(k.khas)}</b>` : ""}</p><p class="kecil">Boleh digunakan untuk semua perbelanjaan (pilih dalam senarai sumber dana). Baki dibawa ke tahun depan, hangus semasa PRU.</p>
+    h += `<p>✅ <b>${esc(gelaranKabinet())}</b> · elaun tambahan ${RM(GAJI_KERAJAAN[k.jaw])}/mgg</p><p>Dana kementerian: <b>${RM(k.dana)}</b>${k.khas ? ` · Peruntukan khas: <b>${RM(k.khas)}</b>` : ""}</p><p class="kecil">Boleh digunakan untuk semua perbelanjaan (pilih dalam senarai sumber dana). Baki dibawa ke tahun depan, hangus semasa PRU.</p>
       ${k.dana >= (k.jaw === "tmenteri" ? 50000 : 100000) ? `<button onclick="programKementerian()">🚗 Lawatan kerja & umum projek (${RM(k.jaw === "tmenteri" ? 50000 : 100000)} dana)</button> <span class="kecil">(sebulan sekali)</span>` : ""}`;
   } else if (!layakKabinet()) {
     h += `<p class="kecil">Tidak layak: ${!kerajaanPusatKita() ? "parti anda bukan Kerajaan Persekutuan" : "anda perlu menjadi Ahli Parlimen atau Senator"}.</p>`;
@@ -163,33 +163,33 @@ function kadKabinet() {
 
 // ---------- Jadual gaji & elaun semua jawatan ----------
 function jadualElaun() {
-  const RMW = (v) => RM(MGG(v)), G = GAJI_KERAJAAN, baris = (a, b) => `<div class="baris-s"><span>${a}</span><b>${b}</b></div>`;
+  G = GAJI_KERAJAAN, baris = (a, b) => `<div class="baris-s"><span>${a}</span><b>${b}</b></div>`;
   const t = templat();
   let h = `<section class="kad"><details><summary><b>💵 Jadual gaji & elaun semua jawatan (seminggu)</b></summary>
-    <p class="kecil">Angka ialah <b>anggaran untuk game</b>, bukan kadar rasmi. Gaji & elaun <b>dibayar setiap minggu</b> (kadar bulanan × 12 ÷ 52). Semua elaun dicampur jika memegang beberapa jawatan.</p>
-    <h3>Asas</h3>${baris("Gaji asas (semua pemain)", RMW(GAJI_ASAS))}
+    <p class="kecil">Angka ialah <b>anggaran untuk game</b>, bukan kadar rasmi. Gaji & elaun <b>dibayar penuh setiap minggu</b>. Semua elaun dicampur jika memegang beberapa jawatan.</p>
+    <h3>Asas</h3>${baris("Gaji asas (semua pemain)", RM(GAJI_ASAS))}
     <h3>Kerajaan & wakil rakyat</h3>
-    ${baris("ADUN", RMW(G.adun))}${baris("Ahli Parlimen", RMW(G.mp))}${baris("Senator", RMW(G.senator))}
-    ${baris("Exco (tambahan atas ADUN)", "+" + RMW(G.exco))}${baris(gelaranKetua() + " (tambahan atas ADUN)", "+" + RMW(G.mb))}
-    ${baris("Timbalan Menteri (tambahan atas Ahli Parlimen/Senator)", "+" + RMW(G.tmenteri))}${baris("Menteri (tambahan atas Ahli Parlimen/Senator)", "+" + RMW(G.menteri))}
-    ${baris("Timbalan Perdana Menteri (tambahan atas Ahli Parlimen)", "+" + RMW(G.tpm))}${baris("Perdana Menteri (tambahan atas Ahli Parlimen)", "+" + RMW(G.pm))}
-    ${baris("Ahli Majlis (PBT)", RMW(G.majlis))}
-    ${baris("Pengerusi / Pengarah Urusan / CEO GLC", RMW(JAWATAN_GLC.pengerusi.elaun))}${baris("Ahli Lembaga Pengarah GLC (setiap lembaga)", RMW(JAWATAN_GLC.alp.elaun))}
+    ${baris("ADUN", RM(G.adun))}${baris("Ahli Parlimen", RM(G.mp))}${baris("Senator", RM(G.senator))}
+    ${baris("Exco (tambahan atas ADUN)", "+" + RM(G.exco))}${baris(gelaranKetua() + " (tambahan atas ADUN)", "+" + RM(G.mb))}
+    ${baris("Timbalan Menteri (tambahan atas Ahli Parlimen/Senator)", "+" + RM(G.tmenteri))}${baris("Menteri (tambahan atas Ahli Parlimen/Senator)", "+" + RM(G.menteri))}
+    ${baris("Timbalan Perdana Menteri (tambahan atas Ahli Parlimen)", "+" + RM(G.tpm))}${baris("Perdana Menteri (tambahan atas Ahli Parlimen)", "+" + RM(G.pm))}
+    ${baris("Ahli Majlis (PBT)", RM(G.majlis))}
+    ${baris("Pengerusi / Pengarah Urusan / CEO GLC", RM(JAWATAN_GLC.pengerusi.elaun))}${baris("Ahli Lembaga Pengarah GLC (setiap lembaga)", RM(JAWATAN_GLC.alp.elaun))}
     <h3>Peruntukan & dana tahunan</h3><p class="kecil">Baki dibawa ke tahun depan; hangus semasa pilihan raya. Boleh ditambah melalui perbahasan belanjawan.</p>
     ${baris("Peruntukan ADUN kerajaan", RM(PERUNTUKAN.adun))}${baris("Peruntukan Ahli Parlimen kerajaan", RM(PERUNTUKAN.mp))}
     ${baris("Dana Exco", RM(PERUNTUKAN.exco))}${baris("Dana " + gelaranKetua(), RM(PERUNTUKAN.mb))}
     ${baris("Dana kementerian: Timbalan Menteri", RM(PERUNTUKAN.tmenteri))}${baris("Dana kementerian: Menteri (setiap kementerian)", RM(PERUNTUKAN.menteri))}
     ${baris("Peruntukan khas ADUN pembangkang (hangus jika tak habis)", RM(PERUNTUKAN.adunPembangkang))}${baris("Peruntukan khas Ahli Parlimen pembangkang (hangus jika tak habis)", RM(PERUNTUKAN.mpPembangkang))}
     ${baris("Peruntukan Ahli Majlis", RM(PERUNTUKAN.majlis))}${baris("Peruntukan khas Pengerusi / Pengarah Urusan / CEO GLC (tidak hangus)", RM(JAWATAN_GLC.pengerusi.peruntukan))}${baris("Peruntukan khas ALP GLC, setiap lembaga (tidak hangus)", RM(JAWATAN_GLC.alp.peruntukan))}${baris("Peruntukan khas TPM", RM(PERUNTUKAN.tpm))}${baris("Peruntukan khas PM", RM(PERUNTUKAN.pm))}
-    <h3>Parti: Pusat</h3>${Object.values(PUSAT_INDUK).map((j) => baris(j.nama, RMW(j.elaun))).join("")}
-    ${baris("Ketua / Timbalan / Naib / AJK sayap Pusat", Object.values(PUSAT_SAYAP).map((j) => RMW(j.elaun)).join(" / "))}
-    ${LANTIKAN.pusat.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RMW(j.elaun))).join("")}
-    <h3>Parti: Negeri</h3>${LANTIKAN.negeri.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RMW(j.elaun))).join("")}
-    ${baris("Ketua / Timbalan / Naib / AJK sayap Negeri", Object.values(NEGERI_SAYAP).map((j) => RMW(j.elaun)).join(" / "))}
+    <h3>Parti: Pusat</h3>${Object.values(PUSAT_INDUK).map((j) => baris(j.nama, RM(j.elaun))).join("")}
+    ${baris("Ketua / Timbalan / Naib / AJK sayap Pusat", Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join(" / "))}
+    ${LANTIKAN.pusat.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RM(j.elaun))).join("")}
+    <h3>Parti: Negeri</h3>${LANTIKAN.negeri.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RM(j.elaun))).join("")}
+    ${baris("Ketua / Timbalan / Naib / AJK sayap Negeri", Object.values(NEGERI_SAYAP).map((j) => RM(j.elaun)).join(" / "))}
     <h3>Parti: ${esc(t?.unit || "Kawasan")}</h3>
-    ${JAWATAN_SAYAP.map((j) => baris(`${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} (sayap / badan induk ×${GANDA_INDUK})`, `${RMW(j.elaun)} / ${RMW(j.elaun * GANDA_INDUK)}`)).join("")}
-    ${LANTIKAN.kawasan.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RMW(j.elaun))).join("")}
-    <h3>Gabungan</h3>${baris("Pengerusi gabungan Kawasan / Negeri / Pusat", `${RMW(ELAUN_GABUNGAN.kawasan)} / ${RMW(ELAUN_GABUNGAN.negeri)} / ${RMW(ELAUN_GABUNGAN.pusat)}`)}
+    ${JAWATAN_SAYAP.map((j) => baris(`${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} (sayap / badan induk ×${GANDA_INDUK})`, `${RM(j.elaun)} / ${RM(j.elaun * GANDA_INDUK)}`)).join("")}
+    ${LANTIKAN.kawasan.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RM(j.elaun))).join("")}
+    <h3>Gabungan</h3>${baris("Pengerusi gabungan Kawasan / Negeri / Pusat", `${RM(ELAUN_GABUNGAN.kawasan)} / ${RM(ELAUN_GABUNGAN.negeri)} / ${RM(ELAUN_GABUNGAN.pusat)}`)}
     <p class="kecil">Elaun parti dibayar daripada tabung parti dalam dunia sebenar; dalam game ia masuk terus ke duit anda.</p>
   </details></section>`;
   return h;

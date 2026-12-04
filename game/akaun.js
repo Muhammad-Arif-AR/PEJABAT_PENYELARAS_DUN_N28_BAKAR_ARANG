@@ -73,17 +73,17 @@ function ringkasAkaun(minggu) {
 }
 function vKewangan() {
   const baris = (a, b, k = "") => `<div class="baris-s"><span>${a}</span><b class="${k}">${b}</b></div>`;
-  const mingguan = pecahanPendapatanBulanan().map(([n, v]) => [n, MGG(v)]), jumMgg = mingguan.reduce((a, b) => a + b[1], 0);
+  const mingguan = pecahanPendapatanBulanan(), jumMgg = mingguan.reduce((a, b) => a + b[1], 0);
   const bisnes = Math.round(1200 * (1 + 0.1 * (lvl("ekonomi") - 1))), derma = Math.round(Math.max(0, (sokPurata() - 30) * 15));
-  const pot = S.adun && S.potongan && adaTabungParti() ? Math.round(MGG(gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100) : 0;
-  const peg = typeof kosPegawaiMingguan === "function" ? kosPegawaiMingguan() : 0;
+  const pot = S.adun && S.potongan && adaTabungParti() ? Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100) : 0;
+  const peg = typeof kosPegawaiBulanan === "function" ? kosPegawaiBulanan() : 0;
   let h = `<section class="kad"><h2>💵 Kewangan Peribadi</h2>${baris("Duit sendiri sekarang", RM(S.wang))}
-    <h3>Gaji & elaun (dibayar setiap minggu)</h3>${mingguan.map(([n, v]) => baris(esc(n), RM(v) + "/mgg")).join("")}${pot ? baris(`Potongan ${S.potongan}% elaun ke tabung parti`, "−" + RM(pot) + "/mgg", "merah") : ""}
-    ${baris("<b>Jumlah gaji & elaun seminggu</b>", RM(jumMgg - pot))}
+    <h3>Gaji & elaun (dibayar setiap minggu)</h3>${mingguan.map(([n, v]) => baris(esc(n), RM(v) + "/mgg")).join("")}
+    ${baris("<b>Jumlah gaji & elaun seminggu</b>", RM(jumMgg))}
     <h3>Pendapatan lain mingguan (anggaran)</h3>${baris("Perniagaan / pekerjaan sampingan (naik dengan kemahiran Ekonomi)", RM(bisnes) + "/mgg")}${baris("Derma penyokong (naik dengan sokongan)", RM(derma) + "/mgg")}
-    ${peg ? `<h3>Perbelanjaan tetap mingguan</h3>${baris("Gaji pegawai peribadi (wang sendiri)", "−" + RM(peg) + "/mgg", "merah")}` : ""}
-    ${baris("<b>Anggaran bersih seminggu</b>", RM(jumMgg - pot + bisnes + derma - peg), "hijau")}${baris("Anggaran bersih setahun (52 minggu)", RM((jumMgg - pot + bisnes + derma - peg) * 52))}
-    <p class="kecil">Kadar jawatan ditetapkan dalam ringgit sebulan dan dibayar mingguan (× 12 ÷ 52).</p></section>`;
+    ${pot || peg ? `<h3>Perbelanjaan tetap bulanan (ditolak awal setiap bulan)</h3>${peg ? baris("Gaji pegawai peribadi (wang sendiri)", "−" + RM(peg) + "/bln", "merah") : ""}${pot ? baris(`Potongan ${S.potongan}% elaun ke tabung parti`, "−" + RM(pot) + "/bln", "merah") : ""}` : ""}
+    ${baris("<b>Anggaran masuk seminggu</b>", RM(jumMgg + bisnes + derma), "hijau")}${baris("Anggaran bersih setahun (52 minggu − 12 bulan perbelanjaan tetap)", RM((jumMgg + bisnes + derma) * 52 - (pot + peg) * 12))}
+    <p class="kecil">Gaji & elaun semua jawatan masuk <b>penuh setiap minggu</b>. Gaji pegawai peribadi dan potongan elaun ke tabung parti dikira <b>sebulan sekali</b>.</p></section>`;
   // Ringkasan
   const r4 = ringkasAkaun(4), r52 = ringkasAkaun(52);
   h += `<section class="kad"><h3>📒 Ringkasan</h3>

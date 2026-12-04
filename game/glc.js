@@ -4,7 +4,7 @@
 //   Boleh dilantik daripada mana-mana ahli parti kerajaan, termasuk Ahli Parlimen dan ADUN.
 // - PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh memegang jawatan ALP (Ahli Lembaga Pengarah).
 // - ALP: maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
-// - Elaun (kadar bulanan RM100,000 / RM35,000, dibayar mingguan ≈ RM23,077 / RM8,077 seminggu).
+// - Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM100,000; ALP RM35,000 setiap lembaga.
 // - Peruntukan khas (setahun, tidak hangus): Pengerusi / Pengarah Urusan / CEO RM500,000; ALP RM100,000 setiap lembaga.
 // - Pengerusi / Pengarah Urusan / CEO mengurus GLC untuk menaikkan keuntungan yang dibayar sebagai dividen kepada kerajaan.
 // ============================================================
@@ -83,8 +83,8 @@ function lantikGLC(g, jaw, sebab) {
   G.jawatan[g.id] = jaw; G.tamat[g.id] = S.minggu + PENGGAL_GLC;
   const J = JAWATAN_GLC[jaw]; G.dana += J.peruntukan;
   S.pengaruh = clamp(S.pengaruh + (J.atas ? 4 : 2), 0, 100);
-  log(`🏢 ${sebab}: anda dilantik ${J.nama} ${g.nama} (elaun ${RM(MGG(J.elaun))}/mgg, peruntukan khas ${RM(J.peruntukan)} setahun).`, "baik penting");
-  modal("🏢 Lantikan GLC", `<p>${esc(sebab)}: anda dilantik sebagai <b>${esc(J.nama)} ${esc(g.nama)}</b> untuk tempoh 3 tahun.</p><ul class="kecil"><li>Elaun ${RM(MGG(J.elaun))} seminggu</li><li>Peruntukan khas ${RM(J.peruntukan)} setahun (tidak hangus, dibawa ke tahun depan)</li>${J.atas ? "<li>Anda boleh mengurus GLC ini untuk menaikkan keuntungan dan dividen kepada kerajaan</li>" : "<li>Anda boleh menjadi ALP di GLC lain juga</li>"}</ul>`);
+  log(`🏢 ${sebab}: anda dilantik ${J.nama} ${g.nama} (elaun ${RM(J.elaun)}/mgg, peruntukan khas ${RM(J.peruntukan)} setahun).`, "baik penting");
+  modal("🏢 Lantikan GLC", `<p>${esc(sebab)}: anda dilantik sebagai <b>${esc(J.nama)} ${esc(g.nama)}</b> untuk tempoh 3 tahun.</p><ul class="kecil"><li>Elaun ${RM(J.elaun)} seminggu</li><li>Peruntukan khas ${RM(J.peruntukan)} setahun (tidak hangus, dibawa ke tahun depan)</li>${J.atas ? "<li>Anda boleh mengurus GLC ini untuk menaikkan keuntungan dan dividen kepada kerajaan</li>" : "<li>Anda boleh menjadi ALP di GLC lain juga</li>"}</ul>`);
 }
 function lobiGLC(id) {
   const G = glcData(), g = G.senarai[id], jaw = $(`#glc-j-${id}`)?.value || "alp";
@@ -221,10 +221,10 @@ function kadGLC() {
   const G = glcData();
   const pegang = Object.entries(G.jawatan);
   let h = `<section class="kad"><h3>🏢 GLC (Syarikat Berkaitan Kerajaan)</h3><p class="kecil">Pengerusi, Pengarah Urusan dan CEO dilantik <b>PM</b> (GLC Persekutuan) atau <b>${esc(gelaranKetua())}</b> (GLC negeri) daripada ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi <b>ALP</b>. Maksimum ${MAX_ALP} ALP setiap GLC; anda boleh menjadi ALP di banyak GLC. Tempoh lantikan <b>3 tahun</b> (boleh disambung jika prestasi baik). Seorang hanya boleh memegang <b>satu</b> jawatan Pengerusi / Pengarah Urusan / CEO pada satu masa (tidak boleh menjadi Pengerusi lebih daripada satu GLC).</p>
-    <div class="baris-s"><span>Elaun Pengerusi / Pengarah Urusan / CEO</span><b>${RM(MGG(100000))}/mgg + ${RM(500000)}/thn</b></div><div class="baris-s"><span>Elaun ALP (setiap lembaga)</span><b>${RM(MGG(35000))}/mgg + ${RM(100000)}/thn</b></div>
+    <div class="baris-s"><span>Elaun Pengerusi / Pengarah Urusan / CEO</span><b>${RM(100000)}/mgg + ${RM(500000)}/thn</b></div><div class="baris-s"><span>Elaun ALP (setiap lembaga)</span><b>${RM(35000)}/mgg + ${RM(100000)}/thn</b></div>
     <div class="baris-s"><span>Peruntukan khas GLC anda (tidak hangus)</span><b>${RM(G.dana)}</b></div>`;
   if (pegang.length) {
-    h += `<h3>Jawatan anda (${pegang.length}) · elaun ${RM(MGG(elaunGLC()))}/mgg</h3>`;
+    h += `<h3>Jawatan anda (${pegang.length}) · elaun ${RM(elaunGLC())}/mgg</h3>`;
     pegang.forEach(([id, j]) => {
       const g = G.senarai[id], J = JAWATAN_GLC[j];
       h += `<div class="info-kerusi"><b>${esc(J.nama)} ${esc(g.nama)}</b><p class="kecil">${esc(g.sektor)} · keuntungan ~${fmtUntung(untungSatuGLC(g))}/thn · prestasi ×${g.prestasi.toFixed(2)} · tamat ${tarikh(G.tamat[id]).teks}</p>`;
