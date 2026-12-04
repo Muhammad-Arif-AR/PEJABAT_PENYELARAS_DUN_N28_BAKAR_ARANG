@@ -238,8 +238,19 @@ function sumberDana() {
   if (typeof kabinet === "function" && kabinet()) src.push({ id: "kementerian", nama: `Dana Kementerian (${RM(S.kabinet.dana)})` });
   return src;
 }
+// Pilihan sumber dana diingat (setiap kotak + pilihan terakhir) supaya tidak kembali ke "Duit sendiri" selepas paparan dikemas kini
 function pilihSumber(id) {
-  return `<select id="${id}" class="sumber">${sumberDana().map((s) => `<option value="${s.id}">${esc(s.nama)}</option>`).join("")}</select>`;
+  const M = (S.sumberPilih ??= {}), src = sumberDana(), mahu = M[id] ?? M._akhir;
+  const v = src.some((x) => x.id === mahu) ? mahu : "sendiri";
+  return `<select id="${id}" class="sumber" onchange="S.sumberPilih['${id}']=S.sumberPilih._akhir=this.value;simpan()">${src.map((x) => `<option value="${x.id}"${x.id === v ? " selected" : ""}>${esc(x.nama)}</option>`).join("")}</select>`;
+}
+// Input bilangan unit bantuan dengan jumlah kos dikira terus
+function inputUnit(m, asal) {
+  const q = (S.bmQty ??= {})[m.id] ?? asal;
+  const jum = (n) => `${n.toLocaleString()} unit = <b>${RM(n * m.seunit)}</b>`;
+  return `<input id="bm-q-${m.id}" type="number" min="1" value="${q}" style="width:90px" oninput="S.bmQty['${m.id}']=+this.value||0;document.getElementById('bm-j-${m.id}').innerHTML=(+this.value||0).toLocaleString()+' unit = <b>'+RM((+this.value||0)*${m.seunit})+'</b>'"> unit
+    <span class="jumlah-kos" id="bm-j-${m.id}">${jum(q)}</span>
+    <div class="kecil pantas">${[10, 50, 100, 500, 1000].map((n) => `<button class="kedua kecil" onclick="S.bmQty['${m.id}']=${n};render()">${n}</button>`).join("")} <span>· 100 unit = ${RM(100 * m.seunit)} · 1,000 unit = ${RM(1000 * m.seunit)}</span></div>`;
 }
 function bayar(amt, src) {
   amt = Math.round(amt);
@@ -336,6 +347,13 @@ function isiTabung() {
 // ---------- Aduan ----------
 function aduanBaru() {
   if (S.aduan.length >= 12) return;
+  if (Math.random() < 0.35) { // permohonan rakyat
+    const p = pick(PERMOHONAN);
+    if (S.aduan.some((x) => x.t === p.t)) return;
+    S.aduan.push({ id: S.nextId++, k: "Permohonan", t: p.t, mohon: true, agensiKhas: p.ag, dm: rint(0, DM.length - 1), kos: Math.round(rnd(p.kos[0], p.kos[1]) / 50) * 50,
+      had: rint(3, 6), umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
+    return;
+  }
   const a = pick(ADUAN);
   S.aduan.push({ id: S.nextId++, ...a, dm: rint(0, DM.length - 1), kos: Math.round(rnd(a.kos[0], a.kos[1]) / 100) * 100,
     had: rint(4, 8), umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
@@ -362,7 +380,16 @@ function selesaiAduan(id) {
   S.bonus.forEach((_, i) => i !== a.dm && (S.bonus[i] += 0.15));
   xp("pentadbiran", 12);
   if (src !== "sendiri" && src !== "parti") S.integ = clamp(S.integ + 0.5, 0, 100);
-  log(`✅ Aduan selesai: "${a.t}" di DM ${DM[a.dm].nama}.`, "baik");
+  if (a.mohon) { S.bonus[a.dm] += 1; xp("kebajikan", 6); }
+  log(a.mohon ? `✅ Permohonan diluluskan: "${a.t}" (${a.nama}, DM ${DM[a.dm].nama}).` : `✅ Aduan selesai: "${a.t}" di DM ${DM[a.dm].nama}.`, "baik");
+  simpan(); render();
+}
+// Tolak permohonan dengan baik: kesan kecil, tidak tular
+function tolakMohon(id) {
+  const a = S.aduan.find((x) => x.id === id); if (!a?.mohon) return;
+  S.aduan = S.aduan.filter((x) => x.id !== id);
+  S.bonus[a.dm] -= 0.4 * (1 - 0.05 * (lvl("pidato") - 1));
+  log(`✉️ Permohonan "${a.t}" (${a.nama}) ditolak dengan baik.`);
   simpan(); render();
 }
 function agensiAduan(a) { return a.agensiKhas || AGENSI[a.k] || "Pejabat Daerah"; }
@@ -1117,6 +1144,10 @@ function mingguSeterusnya() {
   });
   if (S.isuRujuk) S.isuRujuk = S.isuRujuk.filter((r) => r.w > S.minggu);
   if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">${r.dm != null ? `DM ${esc(DM[r.dm].nama)} · ` : ""}${esc(r.agensi)}: ${esc(r.nota)}.${r.dm == null ? "" : r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}${r.perluDana ? ` <b>Agensi perlukan dana tambahan ${RM(r.perluDana)}: anda boleh menyalurkannya di tab Aduan.</b>` : ""}</span></p>`).join(""));
+  S.aduan.filter((a) => !a.selesai && a.umur >= a.had && a.mohon).forEach((a) => {
+    a.selesai = true; S.bonus[a.dm] -= 0.8;
+    log(`😞 Permohonan "${a.t}" daripada ${a.nama} (${DM[a.dm].nama}) tidak dilayan. Pemohon kecewa.`, "buruk");
+  });
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had).forEach((a) => {
     a.tular = true; S.bonus[a.dm] -= 1.5 * (1 - 0.05 * (lvl("krisis") - 1)); kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)) * (1 - 0.04 * (lvl("krisis") - 1))); xp("krisis", 5);
     S.viral = clamp(S.viral - 3, -50, 50);
@@ -1146,7 +1177,7 @@ function mingguSeterusnya() {
     if (S.minggu >= S.pemilihan) jalankanPemilihanParti();
   } else if (S.minggu >= S.pemilihan) S.pemilihan += 104;
   // Pilihan raya seluruh Malaysia (pembubaran, PRU/PRN lain) — sebelum PRN pemain
-  pilihanRayaMingguan();
+  pilihanRayaMingguan(); semakKerajaan();
   if (S.minggu === S.prn - 8) pemilihanCalon();
   if (S.minggu >= S.prn) { simpan(); render(); hariMengundi(); return; }
   simpan(); render();
@@ -1265,26 +1296,26 @@ function vDM() {
   </section>
   ${kadRujukan(S.rujukan.filter((r) => r.dm === i).slice(0, 8), `Rekod Rujukan Agensi di ${esc(d.nama)}`)}
   ${ms.map((m) => `<section class="kad"><h3>🎁 ${esc(m.nama)} di ${esc(d.nama)}</h3><p class="kecil">${esc(m.barang)} · ${RM(m.seunit)} seunit</p>
-    <div class="baris"><input id="bm-q-${m.id}" type="number" min="1" value="50" style="width:90px"> unit ${pilihSumber("bm-src-" + m.id)}<button onclick="agihBantuan('${m.id}')">Agih</button></div></section>`).join("")}
+    <div class="baris">${inputUnit(m, 50)}</div><div class="baris">${pilihSumber("bm-src-" + m.id)}<button onclick="agihBantuan('${m.id}')">Agih</button></div></section>`).join("")}
   <p class="kecil">* Nama, kod DM & pusat mengundi ikut warta SPR. Bilangan pemilih & peratus kaum setiap DM ialah anggaran.</p>`;
 }
 
 function kadAduan(a) {
   return `<div class="aduan-i">
-      <div class="kecil">${esc(a.k)} · <a href="#" onclick="bukaDM(${a.dm});return false">DM ${esc(DM[a.dm].nama)}</a> · daripada ${esc(a.nama)}</div>
+      <div class="kecil">${a.mohon ? `<span class="lencana mohon">📝 Permohonan</span>` : `<span class="lencana">📢 ${esc(a.k)}</span>`} · <a href="#" onclick="bukaDM(${a.dm});return false">DM ${esc(DM[a.dm].nama)}</a> · daripada ${esc(a.nama)}</div>
       <div><b>${esc(a.t)}</b></div>
-      <div class="kecil ${a.had - a.umur <= 1 ? "merah" : ""}">⏳ ${a.had - a.umur} minggu sebelum tular</div>
+      <div class="kecil ${a.had - a.umur <= 1 ? "merah" : ""}">⏳ ${a.had - a.umur} minggu ${a.mohon ? "sebelum pemohon kecewa" : "sebelum tular"}</div>
       ${a.rujuk ? `<div class="kecil">📨 ${a.dibiayai ? "Dibiayai anda, sedang diselesaikan oleh" : "Dirujuk ke"} <b>${esc(a.agensi)}</b> · maklum balas dalam ${a.rujuk} minggu</div>` : ""}
       ${a.separa ? `<div class="kecil">🟡 <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. Baki kos dikurangkan.${a.perluDana ? ` Agensi boleh selesaikan sepenuhnya jika diberi dana tambahan <b>${RM(a.perluDana)}</b>.` : ""}</div>` : ""}
       ${a.gagal ? `<div class="kecil merah">❌ <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. ${a.perluDana ? `Beri dana tambahan <b>${RM(a.perluDana)}</b> kepada agensi, selesaikan sendiri${a.desak ? "" : " atau desak agensi"}.` : a.desak ? "Perlu selesaikan sendiri." : "Selesaikan sendiri atau desak agensi."}</div>` : ""}
-      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">Selesaikan ${RM(kosAduan(a))}</button>${!a.rujuk && !a.separa && !a.gagal ? `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk ${esc(agensiAduan(a))}</button>` : ""}${a.perluDana ? `<button onclick="danaAgensi(${a.id})">💰 Beri dana tambahan ${RM(a.perluDana)} kepada agensi</button>` : ""}${a.gagal && !a.desak ? `<button class="kedua" onclick="desakAgensi(${a.id})">📞 Desak agensi (RM500)</button>` : ""}${ahliMajlis() && KATEGORI_PBT.includes(a.k) && !a.rujuk ? `<button class="kedua" onclick="bawaMesyuaratMajlis(${a.id})">🏛️ Bawa ke Mesyuarat Majlis</button>` : ""}</div>
+      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">${a.mohon ? "Luluskan" : "Selesaikan"} ${RM(kosAduan(a))}</button>${a.mohon && !a.rujuk ? `<button class="kedua" onclick="tolakMohon(${a.id})">Tolak dengan baik</button>` : ""}${!a.rujuk && !a.separa && !a.gagal ? `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk ${esc(agensiAduan(a))}</button>` : ""}${a.perluDana ? `<button onclick="danaAgensi(${a.id})">💰 Beri dana tambahan ${RM(a.perluDana)} kepada agensi</button>` : ""}${a.gagal && !a.desak ? `<button class="kedua" onclick="desakAgensi(${a.id})">📞 Desak agensi (RM500)</button>` : ""}${ahliMajlis() && KATEGORI_PBT.includes(a.k) && !a.rujuk ? `<button class="kedua" onclick="bawaMesyuaratMajlis(${a.id})">🏛️ Bawa ke Mesyuarat Majlis</button>` : ""}</div>
     </div>`;
 }
 
 function vAduan() {
   const rek = kadRujukan(S.rujukan.slice(0, 12), "Rekod Rujukan Agensi");
   if (!S.aduan.length) return `<section class="kad"><p>Tiada aduan baru. 👍</p></section>` + rek;
-  return `<section class="kad"><p class="kecil">Semua aduan di ${esc(kerusiLabel())}. Aduan yang diabaikan sehingga tamat tempoh akan <b>tular</b>. Tekan nama DM untuk lihat masalah DM itu sahaja.</p></section>
+  return `<section class="kad"><p class="kecil">Semua aduan dan permohonan rakyat di ${esc(kerusiLabel())}. Aduan yang diabaikan sehingga tamat tempoh akan <b>tular</b>. Permohonan (bantuan khemah berniaga, kewangan dan lain-lain) boleh diluluskan, dirujuk ke agensi atau ditolak dengan baik. Tekan nama DM untuk lihat masalah DM itu sahaja.</p></section>
     <section class="kad">${S.aduan.map(kadAduan).join("")}</section>${rek}`;
 }
 
@@ -1308,7 +1339,7 @@ function vBantuan() {
   ms.forEach((m) => {
     h += `<section class="kad"><h3>${m.nama}: ${m.barang}</h3><p class="kecil">${RM(m.seunit)} seunit${m.kaum ? ` · sasaran utama: komuniti ${m.kaum}` : ""}</p>
     <div class="baris"><select id="bm-dm-${m.id}"><option value="semua">Semua DM</option>${DM.map((d, i) => `<option value="${i}">${d.kod} ${esc(d.nama)}</option>`).join("")}</select>
-    <input id="bm-q-${m.id}" type="number" min="1" value="100" style="width:90px"> unit</div>
+    </div><div class="baris">${inputUnit(m, 100)}</div>
     <div class="baris">${pilihSumber("bm-src-" + m.id)}<button onclick="agihBantuan('${m.id}')">Agih</button></div></section>`;
   });
   return h;
@@ -1577,7 +1608,7 @@ function toast(msg) {
     S.agm ??= S.pemilihan > S.minggu ? S.pemilihan : S.minggu + 8; S.usul ??= []; S.usulLulus ??= []; S.mesyuarat ??= null;
     S.gabKerusi ??= {}; S.rujukan ??= []; S.ahliAwal ??= S.ahli;
     if (S.presiden && !S.pjPusat) S.pjPusat = { sayap: "induk", jaw: "ketua" };
-    try { await muatDM(S.kerusi.nid); binaDM(); nasional(); segerakPRN(); } catch (e) { S = null; }
+    try { await muatDM(S.kerusi.nid); binaDM(); nasional(); semakKerajaan(true); segerakPRN(); } catch (e) { S = null; }
   } else S = null;
   render();
 })();

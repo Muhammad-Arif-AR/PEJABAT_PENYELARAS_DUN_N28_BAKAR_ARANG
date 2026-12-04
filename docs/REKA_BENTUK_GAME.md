@@ -711,6 +711,9 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 | 15 | Setiap PRU/PRN wajib ada manifesto parti (diputuskan parti) dan manifesto calon | 9 |
 | 16 | Permulaan game: Parlimen dan semua DUN dibubarkan serentak; selepas itu kerajaan (PM / MB) boleh bubar hanya selepas 3 tahun, bubar automatik selepas 5 tahun | 13 |
 | 17 | Pemain berjawatan Pusat boleh berkempen di mana-mana DM seluruh Malaysia; berjawatan Negeri di negeri sendiri; sokongan semua kawasan boleh dilihat | 13 |
+| 18 | Gabungan yang memenangi majoriti mudah kerusi mesti membentuk kerajaan | 13 |
+| 19 | Gaji pegawai peribadi RM1,000–RM2,000 sebulan (ikut jawatan & kecekapan) | 6.4 |
+| 20 | Aduan termasuk permohonan rakyat (khemah berniaga, bantuan kewangan dan lain-lain): lulus, rujuk agensi atau tolak | 5 |
 
 ---
 
@@ -721,3 +724,9 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - **Simulasi kerusi:** semua 222 kerusi Parlimen dan 600 DUN diramal daripada keputusan lepas, ayunan nasional dan kempen pemain. Kerajaan dibentuk mengikut kerusi dimenangi (gabungan + rakan gabungan sehingga majoriti).
 - **Tab Kawasan:** sub-tab Kawasan Saya, Jelajah Malaysia (pilih Negeri → Parlimen → DUN → DM; lihat ramalan undi dan sokongan setiap DM) dan Peta Malaysia (kekuatan parti seluruh negara, petak setiap kerusi, unjuran Dewan Rakyat dan DUN, status penggal).
 - **Kempen luar kawasan:** jawatan peringkat Pusat (Presiden, pimpinan pusat, Menteri, Pengerusi gabungan pusat) boleh turun ke mana-mana DM; jawatan Negeri (Ketua Negeri, MB, Exco dan lain-lain) di negeri sendiri. Ceramah RM3,000 / ziarah RM1,200 (termasuk perjalanan); kesannya membantu parti di DUN dan Parlimen berkenaan.
+- **Peta:** dua mod, "Kerusi semasa" (keputusan sebenar, asas kerajaan) dan "Ramalan hari ini". Negeri disusun ikut wilayah (Utara, Pantai Timur, Tengah, Selatan, Borneo) dalam kotak sama saiz.
+- **Semakan kerajaan:** setiap minggu, jika satu gabungan memegang majoriti mudah kerusi tetapi tidak memimpin kerajaan, kerajaan dibentuk semula.
+
+## 14. Lain-lain (✅ disahkan)
+- Pilihan sumber dana (duit sendiri / parti / peruntukan) diingat selepas setiap tindakan.
+- Bantuan musim memaparkan jumlah kos terus (contoh 100 unit = RM8,000) dengan butang pantas 10/50/100/500/1000 unit.

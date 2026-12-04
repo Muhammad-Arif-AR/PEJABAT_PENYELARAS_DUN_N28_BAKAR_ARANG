@@ -78,7 +78,9 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Isu boleh dirujuk kepada agensi; aduan yang perlukan dana tambahan boleh dibiayai pemain
 - GLC: tempoh lantikan 3 tahun, 24 keputusan pengurusan
 - Parlimen dan semua DUN dibubarkan serentak di awal; pembubaran seterusnya oleh PM / MB selepas 3 tahun
-- Jelajah Malaysia, kempen luar kawasan (jawatan Pusat / Negeri) dan Peta Malaysia
+- Jelajah Malaysia, kempen luar kawasan (jawatan Pusat / Negeri) dan Peta Malaysia (kerusi semasa / ramalan)
+- Permohonan rakyat dalam tab Aduan; jumlah kos bantuan dikira terus; pilihan sumber dana diingat
+- Gaji pegawai peribadi RM1,000–RM2,000 sebulan
 
 ## Belum dibina
 - Bertanding DUN dan Parlimen serentak

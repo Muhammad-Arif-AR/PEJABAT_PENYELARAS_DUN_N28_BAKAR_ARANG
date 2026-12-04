@@ -259,6 +259,29 @@ const NAMA_NPC = ["Haji Rosli", "Ustaz Kamal", "Cik Salmah", "Encik Lim", "Puan 
   "Encik Tan", "Encik Ganesan", "Dr. Aisyah", "Encik Fauzi"];
 
 // ---------- Agensi untuk rujukan aduan ----------
+// Permohonan rakyat: rakyat memohon bantuan kepada wakil rakyat / pemimpin. Boleh diluluskan (bayar), dirujuk ke agensi atau ditolak.
+const PERMOHONAN = [
+  { t: "Mohon bantuan khemah dan meja untuk berniaga di pasar malam", kos: [800, 2000], ag: "Majlis Daerah / TEKUN" },
+  { t: "Mohon modal kecil untuk memulakan gerai makanan", kos: [2000, 5000], ag: "TEKUN Nasional" },
+  { t: "Mohon bantuan mesin jahit untuk usaha jahitan di rumah", kos: [900, 1800], ag: "Jabatan Kebajikan Masyarakat (JKM)" },
+  { t: "Mohon bantuan peti sejuk beku untuk jualan aiskrim dan frozen food", kos: [1200, 2500], ag: "TEKUN Nasional" },
+  { t: "Mohon bantuan motosikal untuk kerja penghantaran makanan", kos: [3000, 5500], ag: "Jabatan Kebajikan Masyarakat (JKM)" },
+  { t: "Mohon bantuan kewangan untuk kos rawatan dialisis", kos: [1500, 4000], ag: "Jabatan Kebajikan Masyarakat (JKM)", kaum: null },
+  { t: "Mohon bantuan kewangan selepas suami meninggal dunia", kos: [1000, 3000], ag: "Jabatan Kebajikan Masyarakat (JKM)" },
+  { t: "Mohon bantuan sewa rumah tertunggak 3 bulan", kos: [1200, 3000], ag: "Jabatan Kebajikan Masyarakat (JKM)" },
+  { t: "Mohon kerusi roda dan katil hospital untuk ibu yang terlantar", kos: [1500, 3500], ag: "Jabatan Kebajikan Masyarakat (JKM)" },
+  { t: "Mohon bantuan membaiki bumbung rumah yang bocor", kos: [2500, 8000], ag: "Pejabat Daerah (Program Bantuan Rumah)" },
+  { t: "Mohon bantuan yuran dan kelengkapan anak masuk universiti", kos: [1500, 4000], ag: "MARA / Yayasan Negeri" },
+  { t: "Mohon bantuan peralatan sekolah untuk 4 orang anak", kos: [500, 1500], ag: "Pejabat Pendidikan Daerah (PPD)" },
+  { t: "Mohon tajaan jersi dan pengangkutan pasukan bola sepak belia", kos: [2000, 6000], ag: "Pejabat Belia dan Sukan Daerah" },
+  { t: "Mohon sumbangan untuk program gotong-royong dan jamuan kampung", kos: [1000, 3000], ag: "Pejabat Daerah" },
+  { t: "Mohon bantuan pengebumian untuk keluarga miskin", kos: [800, 2000], ag: "Jabatan Kebajikan Masyarakat (JKM)" },
+  { t: "Mohon bantuan baja dan benih untuk kebun kecil", kos: [800, 2500], ag: "Jabatan Pertanian" },
+  { t: "Mohon bantuan enjin bot dan pukat untuk nelayan", kos: [3000, 8000], ag: "Lembaga Kemajuan Ikan Malaysia (LKIM)" },
+  { t: "Mohon surat sokongan untuk permohonan rumah mampu milik", kos: [200, 500], ag: "Pejabat Daerah" },
+  { t: "Mohon bantuan troli dan payung untuk menjaja", kos: [600, 1500], ag: "Majlis Daerah / TEKUN" },
+  { t: "Mohon bantuan komputer riba untuk anak belajar dalam talian", kos: [1500, 2800], ag: "Pejabat Pendidikan Daerah (PPD)" },
+];
 const AGENSI = {
   "Infrastruktur": "JKR / Majlis Daerah", "Bencana": "JPS & NADMA", "Ekonomi": "Pejabat Pertanian / TEKUN / MARA",
   "Kebajikan": "Jabatan Kebajikan Masyarakat (JKM)", "Keselamatan": "Balai Polis (PDRM)", "Kesihatan": "Pejabat Kesihatan Daerah",

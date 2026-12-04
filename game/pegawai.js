@@ -21,9 +21,22 @@ const PEGAWAI = [
 ];
 const NAMA_DEPAN_PEG = ["Amirul", "Syafiq", "Nurul", "Farah", "Hafiz", "Izzat", "Aisyah", "Khairul", "Liyana", "Faizal", "Tan", "Wong", "Kavitha", "Suresh", "Daniel", "Hidayah", "Zulkifli", "Nadia", "Ikhwan", "Shalini"];
 const NAMA_BLKG_PEG = ["Rahman", "Ismail", "Hassan", "Yusof", "Abdullah", "Mahmud", "Kee Leong", "Mei Ling", "Muthu", "Kumar", "Osman", "Salleh", "Bakar", "Hamid", "Arumugam"];
-function pegData() { S.pegawai ??= {}; S.calonPeg ??= {}; return S.pegawai; }
+// Gaji pegawai: minimum RM1,000, maksimum RM2,000 sebulan (ikut jawatan & kecekapan)
+const GAJI_PEG_MIN = 1000, GAJI_PEG_MAX = 2000;
+function pegData() {
+  S.pegawai ??= {}; S.calonPeg ??= {};
+  if (!S._gajiPeg2) { // migrasi simpanan lama
+    Object.entries(S.pegawai).forEach(([id, p]) => (p.gaji = gajiPeg(id, p.kec)));
+    Object.entries(S.calonPeg).forEach(([id, c]) => (c.senarai || c || []).forEach?.((x) => (x.gaji = gajiPeg(id, x.kec))));
+    S._gajiPeg2 = true;
+  }
+  return S.pegawai;
+}
 function infoPeg(id) { return PEGAWAI.find((x) => x.id === id); }
-function gajiPeg(id, kec) { return Math.round((infoPeg(id).gaji * (0.7 + kec * 0.15)) / 100) * 100; } // RM sebulan
+function gajiPeg(id, kec) { // RM sebulan, RM1,000–RM2,000
+  const kanan = (infoPeg(id).gaji - 2200) / (6000 - 2200); // 0 (pemandu) .. 1 (Setiausaha Politik)
+  return clamp(Math.round((GAJI_PEG_MIN + kanan * 500 + (kec - 1) * 125) / 50) * 50, GAJI_PEG_MIN, GAJI_PEG_MAX);
+}
 function dibayarKerajaan(id) { return !!(infoPeg(id)?.rasmi && (kabinet() || S.mb || S.exco)); }
 function kosPegawaiBulanan(semua) { return Object.entries(pegData()).reduce((a, [id, p]) => a + (semua || !dibayarKerajaan(id) ? p.gaji : 0), 0); }
 function ganda(id) { const p = S.pegawai?.[id]; return p ? p.kec / 3 : 0; } // 0 jika tiada; 1.0 bagi kecekapan 3

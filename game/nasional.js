@@ -98,6 +98,27 @@ function bentukKerajaan(kiraan, jumlah) {
   return k;
 }
 const senaraiJuris = (id) => (id === "pusat" ? semuaKerusi().P : semuaKerusi().D.filter((k) => k.nid === id));
+// Kerusi yang sedang dipegang (keputusan terkini, bukan ramalan)
+function kerusiSemasa(senarai) {
+  const N = nasional(), kiraan = {}, menang = {};
+  senarai.forEach((k) => { const g = N.kerusi[k.key] || pemenangKerusi(k.undi) || "LAIN"; menang[k.key] = g; kiraan[g] = (kiraan[g] || 0) + 1; });
+  return { kiraan, menang, jumlah: senarai.length };
+}
+// Gabungan yang memenangi majoriti mudah mesti membentuk kerajaan
+function semakKerajaan(senyap) {
+  const N = nasional();
+  ["pusat", ...Object.keys(N.negeri)].forEach((id) => {
+    const J = juris(id), r = kerusiSemasa(senaraiJuris(id)), perlu = Math.floor(r.jumlah / 2) + 1;
+    const maj = Object.entries(r.kiraan).find(([g, v]) => v >= perlu && g !== "LAIN" && g !== "BEBAS");
+    if (maj && J.kerajaan[0] !== maj[0]) {
+      J.kerajaan = bentukKerajaan(r.kiraan, r.jumlah);
+      if (!senyap) log(`🏛️ ${maj[0]} memegang ${maj[1]}/${r.jumlah} kerusi ${id === "pusat" ? "Dewan Rakyat" : "DUN " + cariNegeri(id).nama}: kerajaan kini ${J.kerajaan.join(" + ")}.`, "penting");
+    }
+  });
+  const J = juris(idJurisSaya());
+  if (J && J.kerajaan.join() !== S.kerajaan.join()) S.kerajaan = [...J.kerajaan];
+  Object.keys(_cacheDewan).forEach((x) => delete _cacheDewan[x]);
+}
 
 // ---------- Pilihan raya ----------
 // keputusanSaya: { key, menang } bagi kerusi pemain (keputusan sebenar malam pengiraan)
@@ -296,41 +317,51 @@ function vJelajah() {
 
 // ---------- Paparan: Peta Malaysia ----------
 // Susunan petak negeri ikut kedudukan geografi kasar
-const PETA_SUSUN = [
-  ["perlis", 1, 1], ["kedah", 1, 2], ["pulau-pinang", 2, 1], ["kelantan", 3, 2], ["perak", 2, 3], ["terengganu", 4, 3],
-  ["selangor", 2, 4], ["pahang", 3, 4], ["kuala-lumpur", 2, 5], ["putrajaya", 3, 5], ["negeri-sembilan", 2, 6], ["melaka", 2, 7], ["johor", 3, 6],
-  ["labuan", 6, 1], ["sabah", 7, 2], ["sarawak", 6, 4],
+const PETA_WILAYAH = [
+  ["Utara", ["perlis", "kedah", "pulau-pinang", "perak"]],
+  ["Pantai Timur", ["kelantan", "terengganu", "pahang"]],
+  ["Tengah", ["selangor", "kuala-lumpur", "putrajaya", "negeri-sembilan"]],
+  ["Selatan", ["melaka", "johor"]],
+  ["Borneo", ["sabah", "sarawak", "labuan"]],
 ];
 function vPeta() {
-  const K = semuaKerusi(), rp = ramalKerusi(K.P), N = nasional();
+  const K = semuaKerusi(), N = nasional(), ramal = (S.petaMod ??= "semasa") === "ramal";
+  const kiraP = (s) => (ramal ? ramalKerusi(s) : kerusiSemasa(s));
+  const rp = kiraP(K.P);
   const pilih = (S.petaNegeri ??= S.kerusi.nid);
+  const jadi = bentukKerajaan(rp.kiraan, rp.jumlah);
   let h = `<section class="kad"><h3>🗺️ Peta Kekuatan Parti Seluruh Malaysia</h3>
-    <p class="kecil">Ramalan jika pilihan raya diadakan sekarang, ikut keputusan terkini, sentimen nasional dan kempen anda. Setiap petak kecil = satu kerusi Parlimen. Tekan negeri untuk lihat kerusi DUN.</p>
-    <h3>Dewan Rakyat (222 kerusi)</h3>${ringkasKiraan(rp.kiraan, rp.jumlah)}
-    <p class="kecil">Kerajaan Persekutuan sekarang: <b>${kerajaanPusat().join(" + ")}</b> · Jika PRU hari ini: <b>${bentukKerajaan(rp.kiraan, rp.jumlah).join(" + ")}</b></p>
-    <div class="peta">`;
-  PETA_SUSUN.forEach(([nid, x, y]) => {
-    const n = cariNegeri(nid); if (!n) return;
-    const s = K.P.filter((k) => k.nid === nid), kira = {};
-    s.forEach((k) => (kira[rp.menang[k.key]] = (kira[rp.menang[k.key]] || 0) + 1));
-    const utama = Object.entries(kira).sort((a, b) => b[1] - a[1])[0]?.[0];
-    h += `<div class="peta-n ${nid === pilih ? "pilih" : ""}" style="grid-column:${x};grid-row:${y};border-color:${WARNA_GAB[utama] || "#999"}" onclick="S.petaNegeri='${nid}';render()">
-      <b>${esc(n.nama.replace("W.P. ", ""))}</b><div>${s.map((k) => petak(rp.menang[k.key], k.label)).join("")}</div></div>`;
+    <div class="togol"><button class="${ramal ? "" : "aktif"}" onclick="S.petaMod='semasa';render()">🏛️ Kerusi semasa</button><button class="${ramal ? "aktif" : ""}" onclick="S.petaMod='ramal';render()">🔮 Ramalan hari ini</button></div>
+    <p class="kecil">${ramal ? "Ramalan jika pilihan raya diadakan sekarang (sentimen nasional + kempen). Bukan keputusan sebenar." : "Kerusi yang dimenangi pada pilihan raya terkini. Kerajaan dibentuk berdasarkan kerusi ini."} Setiap petak = satu kerusi Parlimen.</p>
+    <h3>Dewan Rakyat · ${rp.jumlah} kerusi</h3>${ringkasKiraan(rp.kiraan, rp.jumlah)}
+    <p class="kecil">${ramal ? `Kerajaan sekarang: <b>${kerajaanPusat().join(" + ")}</b> · jika PRU hari ini: <b>${jadi.join(" + ")}</b>` : `Kerajaan Persekutuan: <b>${kerajaanPusat().join(" + ")}</b>`}</p></section>`;
+  PETA_WILAYAH.forEach(([wil, senarai]) => {
+    h += `<div class="peta-wil">${wil}</div><div class="peta">`;
+    senarai.forEach((nid) => {
+      const n = cariNegeri(nid); if (!n) return;
+      const s = K.P.filter((k) => k.nid === nid), r = kiraP(s);
+      const urut = Object.entries(r.kiraan).sort((a, b) => b[1] - a[1]), utama = urut[0]?.[0];
+      const kj = NEGERI_TANPA_DUN.includes(nid) ? "Wilayah" : juris(nid).kerajaan.join("+");
+      h += `<div class="peta-n ${nid === pilih ? "pilih" : ""}" style="border-top-color:${WARNA_GAB[utama] || "#999"}" onclick="S.petaNegeri='${nid}';render()">
+        <div class="peta-k"><b>${esc(n.nama.replace("W.P. ", ""))}</b><span>${s.length}</span></div>
+        <div class="peta-p">${s.map((k) => petak(r.menang[k.key], k.label)).join("")}</div>
+        <div class="peta-r">${urut.slice(0, 3).map(([g, v]) => `<span style="color:${WARNA_GAB[g] || "#555"}">${g} ${v}</span>`).join(" ")}</div>
+        <div class="peta-g">🏛️ ${esc(kj)}</div></div>`;
+    });
+    h += `</div>`;
   });
-  h += `</div><div class="kecil">${GAB_UTAMA.map((g) => `${petak(g, g)} ${g}`).join(" &nbsp; ")} &nbsp; ${petak("LAIN", "Lain")} Lain/Bebas</div></section>`;
+  h += `<div class="kad kecil">${GAB_UTAMA.map((g) => `${petak(g, g)} ${g}`).join(" &nbsp; ")} &nbsp; ${petak("LAIN", "Lain")} Lain/Bebas</div>`;
   // Negeri dipilih
   const n = cariNegeri(pilih);
   if (!NEGERI_TANPA_DUN.includes(pilih)) {
-    const sd = K.D.filter((k) => k.nid === pilih), rd = ramalKerusi(sd), J = juris(pilih);
-    h += `<section class="kad"><h3>DUN ${esc(n.nama)} (${sd.length} kerusi)</h3>${ringkasKiraan(rd.kiraan, rd.jumlah)}
-      <p class="kecil">Kerajaan negeri sekarang: <b>${J.kerajaan.join(" + ")}</b> · Jika PRN hari ini: <b>${bentukKerajaan(rd.kiraan, rd.jumlah).join(" + ")}</b><br>${J.tarikh != null ? `🏛️ DUN dibubarkan · mengundi ${tarikh(J.tarikh).teks}` : `Penggal sejak ${tarikh(Math.max(0, J.mula)).teks} · boleh dibubar mulai ${tarikh(J.mula + PENGGAL_MIN).teks}`}</p>
-      <div>${sd.map((k) => petak(rd.menang[k.key], k.label, `S.jelajah={nid:'${k.nid}',pkod:'${k.pkod}',dkod:'${k.dkod}',dm:0};SUBTAB.kawasan='jelajah';render()`)).join("")}</div></section>`;
+    const sd = K.D.filter((k) => k.nid === pilih), rd = kiraP(sd), J = juris(pilih);
+    h += `<section class="kad"><h3>DUN ${esc(n.nama)} · ${sd.length} kerusi</h3>${ringkasKiraan(rd.kiraan, rd.jumlah)}
+      <p class="kecil">Kerajaan negeri: <b>${J.kerajaan.join(" + ")}</b>${ramal ? ` · jika PRN hari ini: <b>${bentukKerajaan(rd.kiraan, rd.jumlah).join(" + ")}</b>` : ""}<br>${J.tarikh != null ? `🏛️ DUN dibubarkan · mengundi ${tarikh(J.tarikh).teks}` : `Penggal sejak ${tarikh(Math.max(0, J.mula)).teks} · boleh dibubar mulai ${tarikh(J.mula + PENGGAL_MIN).teks}`}</p>
+      <div class="peta-p">${sd.map((k) => petak(rd.menang[k.key], k.label, `S.jelajah={nid:'${k.nid}',pkod:'${k.pkod}',dkod:'${k.dkod}',dm:0};SUBTAB.kawasan='jelajah';render()`)).join("")}</div></section>`;
   }
   const sp = K.P.filter((k) => k.nid === pilih);
-  h += `<section class="kad"><h3>Kerusi Parlimen ${esc(n.nama)} (${sp.length})</h3>${sp.map((k) => { const u = ramalUndi(k), w = pemenangKerusi(u); return `<div class="baris-s" style="cursor:pointer" onclick="S.jelajah={nid:'${k.nid}',pkod:'${k.pkod}',dkod:null,dm:0};SUBTAB.kawasan='jelajah';render()"><span>${petak(w, w)} ${esc(k.label)}</span><b style="color:${WARNA_GAB[w]}">${w} ${u[w].toFixed(0)}%</b></div>`; }).join("")}</section>`;
-  // Rekod pilihan raya
+  h += `<section class="kad"><h3>Kerusi Parlimen ${esc(n.nama)} (${sp.length})</h3>${sp.map((k) => { const u = ramal ? ramalUndi(k) : N.hasil[k.key] || k.undi || {}, w = ramal ? pemenangKerusi(u) : kerusiSemasa([k]).menang[k.key]; return `<div class="baris-s" style="cursor:pointer" onclick="S.jelajah={nid:'${k.nid}',pkod:'${k.pkod}',dkod:null,dm:0};SUBTAB.kawasan='jelajah';render()"><span>${petak(w, w)} ${esc(k.label)}</span><b style="color:${WARNA_GAB[w]}">${w}${u[w] != null ? " " + u[w].toFixed(0) + "%" : ""}</b></div>`; }).join("")}</section>`;
   if (N.rekod.length) h += `<section class="kad"><h3>📜 Rekod Pilihan Raya</h3>${N.rekod.slice(0, 12).map((r) => `<div class="kecil">${tarikh(r.w).teks}: ${teksKeputusan(r)}</div>`).join("")}</section>`;
-  // Jadual pembubaran
-  h += `<section class="kad"><h3>🗓️ Status Penggal</h3>${["pusat", ...Object.keys(N.negeri)].map((id) => { const J = juris(id); return `<div class="baris-s"><span>${esc(namaJuris(id))} · ${J.kerajaan.join(" + ")}</span><span class="kecil">${J.tarikh != null ? `🏛️ dibubar · undi ${tarikh(J.tarikh).teks}` : `boleh bubar ${tarikh(J.mula + PENGGAL_MIN).teks}`}</span></div>`; }).join("")}</section>`;
+  h += `<section class="kad"><h3>🗓️ Status Penggal</h3>${["pusat", ...Object.keys(N.negeri)].map((id) => { const J = juris(id); return `<div class="baris-s"><span>${esc(namaJuris(id))} · <b>${J.kerajaan.join(" + ")}</b></span><span class="kecil">${J.tarikh != null ? `🏛️ dibubar · undi ${tarikh(J.tarikh).teks}` : `boleh bubar ${tarikh(J.mula + PENGGAL_MIN).teks}`}</span></div>`; }).join("")}</section>`;
   return h;
 }

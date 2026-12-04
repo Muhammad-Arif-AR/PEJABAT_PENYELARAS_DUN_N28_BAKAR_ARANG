@@ -126,7 +126,7 @@ function akuanMajoriti(jaw) {
     log(`🤝 Mesyuarat ${gab()} memilih anda sebagai ${nama} dengan sokongan ${n.toFixed(0)}%.`, "baik penting");
     modal("🤝 Mesyuarat Gabungan", `<p>Dengan sokongan <b>${n.toFixed(0)}%</b> (${penyokong.map((b) => esc(b.id)).join(", ")}), anda dipilih sebagai <b>${esc(nama)}</b> walaupun parti anda tidak semestinya yang terkuat.</p><p>Elaun tambahan ${RM(ELAUN_GABUNGAN[lv])} seminggu.</p>`);
   } else if (jaw === "pm") {
-    S.kerajaan = gabs;
+    S.kerajaan = gabs; juris("pusat").kerajaan = [...gabs];
     S.kabinet = { ...(S.kabinet || {}), jaw: "pm", kem: [], dana: 0, khas: 0, semak: S.minggu + 52, cuba: false };
     S.kabinet.khas = danaKhas(); S.pengaruh = clamp(S.pengaruh + 20, 0, 100);
     log(`🏛️ Anda mengangkat sumpah sebagai Perdana Menteri dengan sokongan ${n} daripada ${blokMajoriti(jaw).jumlah} Ahli Parlimen. Kerajaan: ${gabs.join(" + ")}.`, "baik penting");
@@ -138,7 +138,7 @@ function akuanMajoriti(jaw) {
     log(`🏛️ Dengan sokongan majoriti Ahli Parlimen kerajaan (${n}/${blokMajoriti(jaw).jumlah}), anda dilantik ${gelaranKabinet()}.`, "baik penting");
     modal("🏛️ Timbalan Perdana Menteri", `<p>Perdana Menteri menerima desakan majoriti Ahli Parlimen kerajaan (<b>${n}/${blokMajoriti(jaw).jumlah}</b>) dan melantik anda sebagai <b>${esc(gelaranKabinet())}</b>.</p><p class="kecil">Elaun tambahan ${RM(GAJI_KERAJAAN.tpm)}/mgg, peruntukan khas ${RM(PERUNTUKAN.tpm)} dan dana kementerian ${RM(PERUNTUKAN.menteri)} setahun.</p>`);
   } else if (jaw === "mb") {
-    S.kerajaan = gabs; S.mb = true; S.exco = ["Kewangan", "Tanah", "Pelaburan"]; S.danaNegeri = danaPortfolio();
+    S.kerajaan = gabs; juris(S.kerusi.nid).kerajaan = [...gabs]; S.mb = true; S.exco = ["Kewangan", "Tanah", "Pelaburan"]; S.danaNegeri = danaPortfolio();
     if (S.kabinet?.jaw) { S.kabinet.jaw = null; S.kabinet.kem = []; S.kabinet.dana = 0; S.kabinet.khas = 0; }
     S.pengaruh = clamp(S.pengaruh + 15, 0, 100);
     log(`👑 Anda mengangkat sumpah sebagai ${nama} dengan sokongan ${n} daripada ${blokMajoriti(jaw).jumlah} ADUN. Kerajaan Negeri: ${gabs.join(" + ")}.`, "baik penting");
