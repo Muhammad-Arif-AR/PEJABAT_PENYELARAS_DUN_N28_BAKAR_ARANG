@@ -1,6 +1,6 @@
 // ============================================================
 // SOKONGAN MAJORITI
-// Jawatan Pengerusi gabungan, Perdana Menteri, Timbalan Perdana Menteri dan Menteri Besar
+// Jawatan Pengerusi gabungan, Perdana Menteri dan Menteri Besar
 // tidak semestinya milik parti terkuat atau Presiden parti. Sesiapa yang layak boleh
 // memegangnya dengan syarat mendapat sokongan majoriti (contohnya parti mengangkat teknokrat).
 // ============================================================
@@ -164,8 +164,8 @@ function kadSokongan(jaw, { ringkas = false } = {}) {
 }
 function kadMajoriti() {
   const adaDun = MALAYSIA.find((n) => n.id === S.kerusi.nid).parlimen.some((p) => p.dun?.length);
-  const jaws = ["pm", "tpm", "mb"].filter((j) => !(j === "mb" && !adaDun) && !(j === "tpm" && kabinet() === "pm"));
-  let h = `<section class="kad"><h3>🗳️ Sokongan Majoriti</h3><p class="kecil"><b>Perdana Menteri</b>, <b>Timbalan Perdana Menteri</b> dan <b>${esc(gelaranKetua())}</b> tidak semestinya Presiden atau Ketua parti terkuat. Mana-mana Ahli Parlimen (atau ADUN untuk ${esc(gelaranKetua())}) boleh dilantik dengan syarat mendapat <b>sokongan majoriti</b>: contohnya parti mengangkat teknokrat sebagai pemimpin. Lobi setiap parti; parti sendiri lebih mudah jika anda berpengaruh. TPM memerlukan majoriti Ahli Parlimen <b>kerajaan</b>.</p>`;
+  const jaws = ["pm", "mb"].filter((j) => !(j === "mb" && !adaDun));
+  let h = `<section class="kad"><h3>🗳️ Sokongan Majoriti</h3><p class="kecil"><b>Perdana Menteri</b> dan <b>${esc(gelaranKetua())}</b> tidak semestinya Presiden atau Ketua parti terkuat. Mana-mana Ahli Parlimen (atau ADUN untuk ${esc(gelaranKetua())}) boleh dilantik dengan syarat mendapat <b>sokongan majoriti</b>: contohnya parti mengangkat teknokrat sebagai pemimpin. Lobi setiap parti; parti sendiri lebih mudah jika anda berpengaruh. Timbalan Perdana Menteri tidak memerlukan sokongan: ia dilantik terus oleh Perdana Menteri (kad Kabinet).</p>`;
   h += jaws.map((j) => kadSokongan(j)).join("");
   h += `<p class="kecil">* Kerusi setiap parti ialah anggaran daripada keputusan pilihan raya terkini setiap kerusi.</p>`;
   return h + `</section>`;
