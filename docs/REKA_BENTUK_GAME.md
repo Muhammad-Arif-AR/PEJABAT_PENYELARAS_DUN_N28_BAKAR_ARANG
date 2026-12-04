@@ -776,3 +776,16 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Timbalan Mursyidul Am: Agama tahap 9, pengaruh 80
   - Mursyidul Am: Agama tahap 10, pengaruh 90
 - **Elaun minimum RM5,000 seminggu bagi semua jawatan** (parti, sayap, lantikan, gabungan, Lajnah, Cawangan, Dewan, Majlis Syura, jawatan khas, Ahli Majlis). Elaun yang dahulu kurang daripada RM5,000 dinaikkan kepada RM5,000.
+- **Dewan / sayap (dikembangkan):**
+  - **33 jenis jawatan Dewan.**
+    - 16 jawatan umum: SU, Penolong SU, Bendahari, Penolong Bendahari, Penerangan, Pengarah PR, Pengarah Program, Ketua Unit Media, Ketua Lajnah Tarbiyah/Ekonomi/Kebajikan/Pendidikan/Perpaduan/Antarabangsa, AJK dan Ahli Pelaksana.
+    - Jawatan khusus ikut jenis Dewan:
+      - Pemuda: Unit Amal, Unit Keselamatan, Mahasiswa, Sukan, Usahawan Muda, Seni Kreatif
+      - Muslimat/Wanita/Puteri: Pembangunan Keluarga, Kesihatan Wanita, Remaja Puteri, Usahawanita, Tadika
+      - Ulama: Syariah & Fatwa, Pondok & Tahfiz, Dakwah Masjid, Zakat & Wakaf, SU Muzakarah
+  - Pemain boleh memegang satu jawatan Dewan bagi setiap peringkat (Kawasan, Negeri, Pusat). Simpanan lama dipindahkan secara automatik.
+  - **31 aktiviti Dewan:** 6 aktiviti umum (termasuk konvensyen tahunan) dan aktiviti khusus bagi setiap jenis Dewan.
+    - Pemuda: misi Unit Amal, kawalan ceramah, liga futsal, konvoi motosikal, debat kampus, karnival usahawan muda, e-sukan, himpunan aman (berisiko), konsert amal
+    - Muslimat/Wanita: kelas masakan, saringan kesihatan, bantuan ibu tunggal, bazar usahawanita, tadika, kuliah muslimat, ziarah suri rumah
+    - Ulama: muzakarah, majlis tahfiz, kuliah masjid, agihan zakat, kenyataan pandangan syarak (kadangkala kontroversi), ziarah pondok
+  - Aktiviti Dewan juga boleh dijalankan oleh Ketua, Timbalan, Naib dan AJK sayap yang dipilih dalam pemilihan parti.
