@@ -1179,7 +1179,7 @@ function render() {
       <span>Pengaruh parti <b>${Math.round(S.pengaruh)}</b></span>
       <span>Viral <b class="${S.viral >= 0 ? "hijau" : "merah"}">${S.viral >= 0 ? "+" : ""}${Math.round(S.viral)}</b></span>
       <span>Jentera <b>${S.jentera}/10</b></span>
-      <span>PRN <b>${S.minggu < S.prn ? (S.prn - S.minggu) + " mgg" : "-"}</b></span>
+      <span>${jenisKerusi() === "parlimen" ? "PRU" : "PRN"} <b>${S.minggu < S.prn ? (S.prn - S.minggu) + " mgg" : "-"}</b></span>
     </div>
     <nav>${[["kawasan", "🗺️ Kawasan"], ["dm", "📍 DM"], ["aduan", `📢 Aduan (${S.aduan.length})`], ["isu", `📰 Isu${S.isu ? " ●" : ""}`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", "🏢 Kerajaan"], ["kewangan", "💵 Kewangan"], ["log", "📜 Log"]]
       .map(([id, n]) => `<button class="${TAB === id ? "aktif" : ""}" onclick="TAB='${id}';render()">${n}</button>`).join("")}</nav>
@@ -1440,7 +1440,7 @@ function vKemahiran() {
 function vPRN() {
   const f = fasaPRN();
   let h = `<section class="kad"><h2>🗳️ ${esc(namaPR())} — ${esc(kerusiLabel())}</h2><p>Hari mengundi${f === "awal" ? " (jangkaan)" : ""}: <b>${tarikh(S.prn).teks}</b> (${S.prn - S.minggu} minggu lagi)</p>
-  <p class="kecil">${jenisKerusi() === "dun" ? `Kerajaan Negeri ${esc(S.kerusi.nnama)} sekarang: <b>${S.kerajaan.join(" + ")}</b>. ` : ""}Kerajaan Persekutuan: ${KERAJAAN_PUSAT.join(" + ")}. ${jenisKerusi() === "dun" ? `Bertanding kerusi Parlimen ${esc(S.kerusi.pkod)} serentak belum dibina dalam prototaip.` : ""}</p></section>`;
+  <p class="kecil">${jenisKerusi() === "dun" ? `Kerajaan Negeri ${esc(S.kerusi.nnama)} sekarang: <b>${S.kerajaan.join(" + ")}</b>. ` : ""}Kerajaan Persekutuan: ${kerajaanPusat().join(" + ")}. ${jenisKerusi() === "dun" ? `Bertanding kerusi Parlimen ${esc(S.kerusi.pkod)} serentak belum dibina dalam prototaip.` : ""}</p></section>`;
   if (f === "awal") h += `<section class="kad"><p>DUN belum dibubarkan. Pemilihan calon dibuat oleh parti 8 minggu sebelum hari mengundi. Peluang anda dipilih bergantung pada <b>jawatan parti, pengaruh dan kemahiran Rangkaian</b>.</p></section>`;
   if (f === "kempen") {
     if (!S.calon) {
