@@ -1,0 +1,226 @@
+// ============================================================
+// KANDUNGAN: aduan rakyat, isu semasa, bantuan musim, kemahiran,
+// janji manifesto. Watak & nama orang dalam game ialah rekaan.
+// ============================================================
+
+const KEMAHIRAN = [
+  { id: "pidato", nama: "Pidato / Ceramah", kursus: "Kelas pidato & pengucapan awam" },
+  { id: "rangkaian", nama: "Rangkaian / Lobi", kursus: "Program kepimpinan & jaringan" },
+  { id: "pentadbiran", nama: "Pentadbiran", kursus: "Kursus pengurusan awam" },
+  { id: "media", nama: "Media & Digital", kursus: "Kursus media sosial & video" },
+  { id: "agama", nama: "Agama / Kemasyarakatan", kursus: "Pengajian pondok / kuliah" },
+  { id: "ekonomi", nama: "Ekonomi / Dasar", kursus: "Kursus ekonomi & dasar awam" },
+  { id: "bahasa", nama: "Bahasa", kursus: "Kelas Mandarin / Tamil" },
+  { id: "strategi", nama: "Strategi Pilihan Raya", kursus: "Bengkel jentera pilihan raya" },
+];
+
+// k = kategori, t = aduan, kos = [min,max] RM, kaum = kumpulan paling terkesan (opsyenal)
+const ADUAN = [
+  // Infrastruktur
+  { k: "Infrastruktur", t: "Jalan berlubang di lorong utama, motosikal terjatuh", kos: [3000, 9000] },
+  { k: "Infrastruktur", t: "Jalan kampung belum bertar, berdebu bila panas", kos: [8000, 20000] },
+  { k: "Infrastruktur", t: "Jambatan kayu usang merentasi parit", kos: [10000, 25000] },
+  { k: "Infrastruktur", t: "Lampu jalan rosak sebulan, kawasan gelap", kos: [1500, 4000] },
+  { k: "Infrastruktur", t: "Papan tanda jalan hilang", kos: [500, 1500] },
+  { k: "Infrastruktur", t: "Longkang tersumbat, air bertakung", kos: [1500, 5000] },
+  { k: "Infrastruktur", t: "Banjir kilat setiap kali hujan lebat", kos: [10000, 30000] },
+  { k: "Infrastruktur", t: "Bekalan air terputus 3 hari", kos: [2000, 6000] },
+  { k: "Infrastruktur", t: "Air paip keruh dan berbau", kos: [2000, 5000] },
+  { k: "Infrastruktur", t: "Tekanan air rendah di rumah tingkat atas", kos: [3000, 8000] },
+  { k: "Infrastruktur", t: "Gangguan bekalan elektrik berulang", kos: [2000, 6000] },
+  { k: "Infrastruktur", t: "Liputan internet sangat lemah", kos: [3000, 9000] },
+  { k: "Infrastruktur", t: "Hentian bas usang, tiada bumbung", kos: [3000, 7000] },
+  // Kebajikan
+  { k: "Kebajikan", t: "Warga emas tinggal seorang perlukan bantuan JKM", kos: [800, 2500] },
+  { k: "Kebajikan", t: "Ibu tunggal 4 anak perlukan bantuan bulanan", kos: [1000, 3000] },
+  { k: "Kebajikan", t: "OKU perlukan kerusi roda baru", kos: [800, 2000] },
+  { k: "Kebajikan", t: "Rumah usang hampir roboh", kos: [8000, 25000] },
+  { k: "Kebajikan", t: "Permohonan rumah PPR tersangkut", kos: [500, 1500] },
+  { k: "Kebajikan", t: "Anak tak mampu bayar yuran asrama", kos: [600, 1800] },
+  { k: "Kebajikan", t: "Bantuan bil hospital pembedahan jantung", kos: [3000, 10000] },
+  { k: "Kebajikan", t: "Pesakit dialisis perlukan tambang ke hospital", kos: [800, 2500] },
+  { k: "Kebajikan", t: "Pesakit terlantar perlukan katil hospital", kos: [1500, 3500] },
+  { k: "Kebajikan", t: "Bantuan zakat lambat diproses", kos: [300, 1000], kaum: "melayu" },
+  { k: "Kebajikan", t: "Keluarga miskin perlukan bantuan pengebumian", kos: [1000, 3000] },
+  // Ekonomi
+  { k: "Ekonomi", t: "Graduan menganggur setahun minta bantuan kerja", kos: [500, 2000] },
+  { k: "Ekonomi", t: "Peniaga kecil perlukan lesen berniaga", kos: [300, 1200] },
+  { k: "Ekonomi", t: "Penjaja pasar malam dihalau PBT", kos: [500, 2000] },
+  { k: "Ekonomi", t: "Peniaga perlukan modal mikro", kos: [2000, 6000] },
+  { k: "Ekonomi", t: "Pesawah: baja subsidi lambat sampai", kos: [2000, 6000], kaum: "melayu" },
+  { k: "Ekonomi", t: "Tali air sawah rosak", kos: [5000, 15000], kaum: "melayu" },
+  { k: "Ekonomi", t: "Penoreh getah terjejas harga getah jatuh", kos: [2000, 5000], kaum: "melayu" },
+  { k: "Ekonomi", t: "Kedai runcit terjejas harga barang naik", kos: [1000, 3000], kaum: "cina" },
+  { k: "Ekonomi", t: "Pekerja kilang diberhentikan tanpa pampasan", kos: [1000, 4000], kaum: "india" },
+  // Tanah & Perumahan
+  { k: "Tanah", t: "Geran tanah tidak siap 10 tahun", kos: [1000, 4000] },
+  { k: "Tanah", t: "Pertikaian tanah pusaka antara adik-beradik", kos: [500, 2000] },
+  { k: "Tanah", t: "Pertikaian sempadan tanah dengan jiran", kos: [500, 1500] },
+  { k: "Tanah", t: "Projek perumahan terbengkalai, pembeli terkandas", kos: [5000, 20000] },
+  { k: "Tanah", t: "Setinggan diberi notis pengusiran", kos: [2000, 8000] },
+  // Sosial & Keselamatan
+  { k: "Keselamatan", t: "Mat rempit berlumba haram tiap malam", kos: [1000, 4000] },
+  { k: "Keselamatan", t: "Penagih dadah berkeliaran di taman", kos: [2000, 6000] },
+  { k: "Keselamatan", t: "Kes pecah rumah meningkat", kos: [2000, 6000] },
+  { k: "Keselamatan", t: "Anjing liar menyerang kanak-kanak", kos: [1000, 3000] },
+  { k: "Keselamatan", t: "Pembakaran terbuka, asap masuk rumah", kos: [500, 2000] },
+  { k: "Keselamatan", t: "Bunyi bising kilang waktu malam", kos: [1000, 3000] },
+  { k: "Keselamatan", t: "Pendatang asing tanpa izin tinggal beramai-ramai", kos: [1000, 3000] },
+  // Pendidikan & Agama
+  { k: "Pendidikan", t: "Sekolah sesak, kelas lebih 40 murid", kos: [5000, 15000] },
+  { k: "Pendidikan", t: "SJK(C) perlukan dana baik pulih bangunan", kos: [5000, 15000], kaum: "cina" },
+  { k: "Pendidikan", t: "SJK(T) kekurangan peralatan makmal komputer", kos: [4000, 12000], kaum: "india" },
+  { k: "Agama", t: "KAFA kekurangan peruntukan guru", kos: [2000, 6000], kaum: "melayu" },
+  { k: "Agama", t: "Surau perlukan baik pulih bumbung", kos: [5000, 15000], kaum: "melayu" },
+  { k: "Agama", t: "Kuil perlukan sumbangan baik pulih", kos: [4000, 12000], kaum: "india" },
+  { k: "Agama", t: "Tokong perlukan sumbangan sambutan perayaan", kos: [2000, 6000], kaum: "cina" },
+  { k: "Agama", t: "Tanah perkuburan hampir penuh", kos: [8000, 20000] },
+  // Kesihatan & Alam Sekitar
+  { k: "Kesihatan", t: "Klinik kesihatan sesak, menunggu 5 jam", kos: [3000, 10000] },
+  { k: "Kesihatan", t: "Kes denggi meningkat, perlu fogging", kos: [1000, 3000] },
+  { k: "Alam Sekitar", t: "Sampah tidak dikutip seminggu", kos: [1000, 3000] },
+  { k: "Alam Sekitar", t: "Tapak pelupusan sampah haram", kos: [2000, 6000] },
+  { k: "Alam Sekitar", t: "Sungai tercemar, bau busuk", kos: [3000, 10000] },
+  { k: "Alam Sekitar", t: "Tebing sungai runtuh dekat rumah", kos: [10000, 30000] },
+  // Pentadbiran
+  { k: "Pentadbiran", t: "Permohonan IC anak tersangkut di JPN", kos: [200, 800] },
+  { k: "Pentadbiran", t: "Sijil lahir lewat daftar", kos: [200, 800] },
+  { k: "Pentadbiran", t: "Kad OKU tidak diproses", kos: [200, 600] },
+  { k: "Pentadbiran", t: "Saman PBT dirasakan tidak adil", kos: [300, 1000] },
+  { k: "Pentadbiran", t: "Cukai pintu naik mendadak", kos: [500, 2000] },
+];
+
+// Isu semasa rawak. kesan = perubahan sokongan ikut kaum (mata), vir = viral,
+// integ = integriti, wang = duit diterima (+) / dibelanja (-), kos = kos tindakan.
+const ISU = [
+  { k: "Ekonomi", t: "Harga ayam dan telur naik mendadak", p: [
+    { t: "Agih bakul makanan di DM miskin", kos: 8000, kesan: { melayu: 3, cina: 2, india: 3 } },
+    { t: "Kenyataan media salahkan kerajaan", kos: 0, kesan: { melayu: 1, cina: 0, india: 1 }, cond: "pembangkang" },
+    { t: "Pertahan dasar kerajaan", kos: 0, kesan: { melayu: -2, cina: -1, india: -1 }, cond: "kerajaan" },
+    { t: "Diam", kos: 0, kesan: { melayu: -1, cina: -1, india: -1 } } ] },
+  { k: "Ekonomi", t: "Subsidi bersasar RON95 dilaksanakan", p: [
+    { t: "Adakan klinik bantu rakyat daftar subsidi", kos: 3000, kesan: { melayu: 2, cina: 1, india: 2 }, xp: "pentadbiran" },
+    { t: "Kritik pelaksanaan di media sosial", kos: 500, kesan: { melayu: 2, cina: 1, india: 1 }, vir: 5, xp: "media" },
+    { t: "Diam", kos: 0, kesan: { melayu: -1, cina: 0, india: -1 } } ] },
+  { k: "Ekonomi", t: "Kenaikan kadar SST diumumkan", p: [
+    { t: "Forum ekonomi bersama peniaga", kos: 4000, kesan: { melayu: 1, cina: 3, india: 1 }, xp: "ekonomi" },
+    { t: "Kenyataan media", kos: 0, kesan: { melayu: 1, cina: 1, india: 1 } } ] },
+  { k: "Ekonomi", t: "Kilang elektronik di Sungai Petani tutup, 800 diberhentikan", p: [
+    { t: "Buka kaunter bantuan kerja", kos: 6000, kesan: { melayu: 3, cina: 2, india: 4 }, xp: "pentadbiran" },
+    { t: "Lawat pekerja & beri sumbangan", kos: 10000, kesan: { melayu: 3, cina: 3, india: 5 } },
+    { t: "Abaikan", kos: 0, kesan: { melayu: -2, cina: -2, india: -4 } } ] },
+  { k: "Ekonomi", t: "Pelabur asing buka kilang baru di Kuala Muda", p: [
+    { t: "Hantar senarai penganggur tempatan untuk diambil kerja", kos: 1000, kesan: { melayu: 2, cina: 2, india: 2 }, xp: "rangkaian" },
+    { t: "Hantar ucapan tahniah sahaja", kos: 0, kesan: { melayu: 0, cina: 1, india: 0 } } ] },
+  { k: "Ekonomi", t: "Harga padi jatuh, pesawah merungut", p: [
+    { t: "Desak harga lantai padi dinaikkan", kos: 0, kesan: { melayu: 3, cina: 0, india: 0 }, xp: "ekonomi" },
+    { t: "Sumbangan kepada persatuan peladang", kos: 5000, kesan: { melayu: 4, cina: 0, india: 0 } } ] },
+  { k: "Ekonomi", t: "Kekurangan beras tempatan di pasar raya", p: [
+    { t: "Jual beras murah di DM", kos: 7000, kesan: { melayu: 3, cina: 2, india: 3 } },
+    { t: "Kenyataan media", kos: 0, kesan: { melayu: 1, cina: 0, india: 1 } } ] },
+  { k: "Bencana", t: "Banjir monsun melanda Sungai Petani", p: [
+    { t: "Turun padang & buka PPS", kos: 12000, kesan: { melayu: 6, cina: 5, india: 6 }, xp: "pentadbiran" },
+    { t: "Hantar bantuan melalui petugas", kos: 6000, kesan: { melayu: 3, cina: 3, india: 3 } },
+    { t: "Hantar posting simpati di Facebook", kos: 0, kesan: { melayu: -2, cina: -2, india: -2 }, vir: -5 } ] },
+  { k: "Bencana", t: "Kemarau, catuan air diumumkan", p: [
+    { t: "Sewa lori tangki air", kos: 8000, kesan: { melayu: 4, cina: 4, india: 4 } },
+    { t: "Kenyataan media desak SADA", kos: 0, kesan: { melayu: 1, cina: 1, india: 1 } } ] },
+  { k: "Bencana", t: "Ribut kuat, banyak pokok tumbang", p: [
+    { t: "Gerakkan petugas gotong-royong", kos: 3000, kesan: { melayu: 3, cina: 2, india: 3 }, xp: "strategi" },
+    { t: "Diam", kos: 0, kesan: { melayu: -1, cina: -1, india: -1 } } ] },
+  { k: "Bencana", t: "Jerebu rentas sempadan, IPU tidak sihat", p: [
+    { t: "Agih topeng muka percuma", kos: 3000, kesan: { melayu: 2, cina: 2, india: 2 } },
+    { t: "Kenyataan media", kos: 0, kesan: { melayu: 0, cina: 1, india: 0 } } ] },
+  { k: "Bencana", t: "Kes denggi melonjak di Kuala Muda", p: [
+    { t: "Gotong-royong cari & musnah aedes", kos: 2500, kesan: { melayu: 3, cina: 2, india: 3 } },
+    { t: "Diam", kos: 0, kesan: { melayu: -1, cina: -1, india: -1 } } ] },
+  { k: "Politik", t: "Seorang ADUN negeri lain lompat parti, PRK diadakan", p: [
+    { t: "Pergi bantu kempen PRK", kos: 5000, kesan: { melayu: 0, cina: 0, india: 0 }, pengaruh: 6, xp: "strategi" },
+    { t: "Tidak terlibat", kos: 0, kesan: { melayu: 0, cina: 0, india: 0 }, pengaruh: -2 } ] },
+  { k: "Politik", t: "Krisis dalaman parti: puak berbalah di media", p: [
+    { t: "Sokong pimpinan secara terbuka", kos: 0, kesan: { melayu: 0, cina: 0, india: 0 }, pengaruh: 5 },
+    { t: "Kekal neutral", kos: 0, kesan: { melayu: 1, cina: 1, india: 1 }, pengaruh: -1 },
+    { t: "Sertai puak penentang", kos: 0, kesan: { melayu: 0, cina: 0, india: 0 }, pengaruh: -6, vir: 6 } ] },
+  { k: "Politik", t: "Isu peruntukan Persekutuan kepada Kedah dipotong", p: [
+    { t: "Pertahan hak negeri di ceramah", kos: 1000, kesan: { melayu: 3, cina: 1, india: 1 }, xp: "pidato" },
+    { t: "Diam", kos: 0, kesan: { melayu: -1, cina: 0, india: 0 } } ] },
+  { k: "Politik", t: "Isu air Sungai Muda dengan negeri jiran", p: [
+    { t: "Kenyataan tegas pertahan Kedah", kos: 0, kesan: { melayu: 3, cina: 2, india: 2 }, vir: 4 },
+    { t: "Seru penyelesaian bersama", kos: 0, kesan: { melayu: 1, cina: 2, india: 1 } } ] },
+  { k: "Skandal", t: "Pemimpin lawan disiasat SPRM", p: [
+    { t: "Hentam di ceramah dan media sosial", kos: 500, kesan: { melayu: 2, cina: 2, india: 2 }, vir: 6, xp: "pidato" },
+    { t: "Biar mahkamah tentukan", kos: 0, kesan: { melayu: 1, cina: 1, india: 1 }, integ: 2 } ] },
+  { k: "Skandal", t: "Pemimpin parti sendiri didakwa rasuah", p: [
+    { t: "Pertahan pemimpin", kos: 0, kesan: { melayu: -3, cina: -4, india: -3 }, pengaruh: 6 },
+    { t: "Jauhkan diri, minta siasatan telus", kos: 0, kesan: { melayu: 2, cina: 3, india: 2 }, pengaruh: -5, integ: 3 } ] },
+  { k: "Skandal", t: "Klip audio bocor mendakwa anda minta komisen", p: [
+    { t: "Buat laporan polis & nafikan", kos: 2000, kesan: { melayu: -1, cina: -2, india: -1 }, xp: "media" },
+    { t: "Saman fitnah penyebar", kos: 15000, kesan: { melayu: 1, cina: 0, india: 1 } },
+    { t: "Diam", kos: 0, kesan: { melayu: -4, cina: -5, india: -4 }, vir: -8 } ] },
+  { k: "Skandal", t: "Tauke projek tawar 'sumbangan' RM50,000", p: [
+    { t: "Terima", kos: 0, wang: 50000, kesan: { melayu: 0, cina: 0, india: 0 }, integ: -20, sprm: 25 },
+    { t: "Tolak dengan baik", kos: 0, kesan: { melayu: 0, cina: 0, india: 0 }, integ: 3 },
+    { t: "Tolak & dedahkan kepada media", kos: 0, kesan: { melayu: 3, cina: 4, india: 3 }, vir: 8, integ: 5, pengaruh: -3 } ] },
+  { k: "Sosial", t: "Isu kaum tular di TikTok, suasana tegang", p: [
+    { t: "Anjurkan majlis muhibah", kos: 5000, kesan: { melayu: 2, cina: 4, india: 4 }, xp: "bahasa" },
+    { t: "Kenyataan menenangkan", kos: 0, kesan: { melayu: 1, cina: 2, india: 2 } },
+    { t: "Ambil kesempatan main sentimen", kos: 0, kesan: { melayu: 3, cina: -8, india: -6 }, vir: 8, integ: -5 } ] },
+  { k: "Sosial", t: "Isu pengambilan UPU, pelajar cemerlang tak dapat tempat", p: [
+    { t: "Bantu rayuan pelajar", kos: 1000, kesan: { melayu: 1, cina: 3, india: 3 }, xp: "pentadbiran" },
+    { t: "Diam", kos: 0, kesan: { melayu: 0, cina: -2, india: -2 } } ] },
+  { k: "Sosial", t: "Kedah FC menang perlawanan besar", p: [
+    { t: "Tumpang gembira, belanja makan peminat", kos: 3000, kesan: { melayu: 2, cina: 1, india: 1 }, vir: 4 },
+    { t: "Posting tahniah", kos: 0, kesan: { melayu: 1, cina: 0, india: 0 } } ] },
+  { k: "Sosial", t: "Influencer kontroversi buat kenyataan biadab", p: [
+    { t: "Tegur secara berhemah", kos: 0, kesan: { melayu: 1, cina: 1, india: 1 }, xp: "media" },
+    { t: "Abaikan", kos: 0, kesan: { melayu: 0, cina: 0, india: 0 } } ] },
+  { k: "Pembangunan", t: "Projek lebuh raya baru diumumkan melalui Kuala Muda", p: [
+    { t: "Pastikan pampasan adil untuk penduduk", kos: 2000, kesan: { melayu: 2, cina: 2, india: 2 }, xp: "rangkaian" },
+    { t: "Ambil kredit di media sosial", kos: 0, kesan: { melayu: 1, cina: 1, india: 1 }, vir: 3 } ] },
+  { k: "Pembangunan", t: "Kontraktor projek dewan orang ramai lari", p: [
+    { t: "Desak siasatan & cari kontraktor baru", kos: 2000, kesan: { melayu: 2, cina: 2, india: 2 } },
+    { t: "Diam", kos: 0, kesan: { melayu: -2, cina: -2, india: -2 } } ] },
+  { k: "Pembangunan", t: "Projek Kulim Hi-Tech buka 2,000 peluang kerja", p: [
+    { t: "Anjurkan karnival kerjaya", kos: 5000, kesan: { melayu: 3, cina: 2, india: 3 }, xp: "rangkaian" },
+    { t: "Kongsi maklumat di media sosial", kos: 0, kesan: { melayu: 1, cina: 1, india: 1 } } ] },
+];
+
+// Bantuan musim ikut bulan (1-12). Bulan perayaan berubah setiap tahun;
+// prototaip guna anggaran bulan.
+const MUSIM = [
+  { id: "cny", nama: "Tahun Baru Cina", bulan: 2, kaum: "cina", barang: "Hamper CNY & angpau warga emas", seunit: 80 },
+  { id: "thaipusam", nama: "Thaipusam", bulan: 2, kaum: "india", barang: "Sumbangan air & makanan penganut", seunit: 30 },
+  { id: "ramadan", nama: "Ramadan", bulan: 3, kaum: "melayu", barang: "Bubur lambuk & juadah berbuka", seunit: 20 },
+  { id: "raya", nama: "Aidilfitri", bulan: 4, kaum: "melayu", barang: "Hamper Raya & duit raya", seunit: 80 },
+  { id: "korban", nama: "Aidiladha", bulan: 6, kaum: "melayu", barang: "Agihan daging korban", seunit: 50 },
+  { id: "merdeka", nama: "Hari Kebangsaan", bulan: 8, kaum: null, barang: "Program komuniti & sukan rakyat", seunit: 15 },
+  { id: "deepavali", nama: "Deepavali", bulan: 10, kaum: "india", barang: "Hamper Deepavali", seunit: 80 },
+  { id: "banjir", nama: "Musim Banjir", bulan: 11, kaum: null, barang: "Bakul makanan & tilam mangsa banjir", seunit: 100 },
+  { id: "krismas", nama: "Krismas", bulan: 12, kaum: null, barang: "Hamper Krismas", seunit: 70 },
+  { id: "sekolah", nama: "Musim Persekolahan", bulan: 1, kaum: null, barang: "Beg & baju sekolah B40", seunit: 60 },
+];
+
+// Janji manifesto calon (tempatan). bercanggah = parti yang tidak bersetuju.
+const JANJI_CALON = [
+  { t: "Selesaikan banjir kilat di Taman Keladi & Taman Intan", kos: 300000, kaum: null },
+  { t: "Pusat tuisyen percuma untuk anak B40", kos: 120000, kaum: null },
+  { t: "Baik pulih semua surau di Bakar Arang", kos: 200000, kaum: "melayu" },
+  { t: "Dana tahunan untuk SJK(C) & SJK(T)", kos: 150000, kaum: null },
+  { t: "Bazar & tapak niaga baru untuk penjaja", kos: 180000, kaum: null },
+  { t: "Lampu jalan LED di semua taman", kos: 100000, kaum: null },
+  { t: "Klinik bergerak setiap bulan", kos: 90000, kaum: null },
+  { t: "Pusat hiburan & konsert tahunan", kos: 80000, kaum: null, bercanggah: ["PAS"] },
+  { t: "Kuota perumahan mampu milik untuk anak muda tempatan", kos: 250000, kaum: null },
+  { t: "Geran perniagaan kecil RM2,000 seorang", kos: 200000, kaum: null },
+];
+
+const JANJI_PARTI = {
+  PN: ["Kedah Sejahtera: bantuan tunai warga emas", "Jaminan hak air Kedah", "Elaun guru KAFA dinaikkan"],
+  PH: ["Kedah Madani: pengangkutan awam percuma", "Pelan tebatan banjir menyeluruh", "Geran sekolah semua aliran"],
+  BN: ["Pembangunan luar bandar", "Rumah mampu milik", "Bantuan pesawah"],
+  BEBAS: [],
+};
+
+const NAMA_NPC = ["Haji Rosli", "Ustaz Kamal", "Cik Salmah", "Encik Lim", "Puan Devi", "Encik Raju",
+  "Cikgu Azman", "Tuan Haji Zaki", "Encik Wong", "Puan Faridah", "Encik Hafiz", "Ustazah Nurul",
+  "Encik Tan", "Encik Ganesan", "Dr. Aisyah", "Encik Fauzi"];
