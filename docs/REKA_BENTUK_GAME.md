@@ -1,6 +1,7 @@
-# Reka Bentuk Game Politik Malaysia (Versi 4)
+# Reka Bentuk Game Politik Malaysia (Versi 5)
 
 > Dokumen ini ialah senarai features yang dipersetujui. Ia dikemas kini mengikut maklum balas pemilik projek.
+> Ringkasan semua peraturan yang telah disahkan ada di **Bahagian 12**.
 
 ---
 
@@ -80,7 +81,7 @@
 - Rombakan kabinet boleh dibuat bila-bila masa oleh PM.
 
 ### 3.2 Pembentukan Majlis Mesyuarat Kerajaan Negeri (oleh MB)
-- **Had Exco: maksimum 10 orang** (selain MB).
+- **Had Exco: maksimum 10 orang, tidak termasuk MB** (✅ disahkan).
 - Portfolio negeri mengikut bidang yang sama seperti kementerian Persekutuan (contohnya pendidikan, agama, pertanian, perumahan, kesihatan, belia & sukan, pelancongan, infrastruktur dan lain-lain). Bilangannya **boleh mencecah sekitar 30 portfolio**.
 - Oleh kerana Exco hanya 10, **setiap Exco wajib memegang lebih dari satu portfolio**.
 - **MB juga wajib memegang lebih dari satu portfolio**, biasanya portfolio utama seperti kewangan, tanah dan pelaburan.
@@ -249,11 +250,11 @@
 - Calon boleh menang tanpa bertanding jika tiada lawan.
 
 ### 6.2 Struktur Jawatan (Contoh: PAS)
-| Peringkat | Badan Induk | Dewan Pemuda | Dewan Muslimat |
-|---|---|---|---|
-| Kawasan | Yang Dipertua Kawasan, Timbalan YDP, Naib YDP, Setiausaha, Bendahari, AJK | Ketua Pemuda Kawasan, Timbalan, Naib, Setiausaha, AJK | Ketua Muslimat Kawasan, Timbalan, Naib, AJK |
-| Negeri | Pesuruhjaya / YDP Negeri, Timbalan, Naib, AJK | Ketua Pemuda Negeri, ... | Ketua Muslimat Negeri, ... |
-| Pusat | Presiden, Timbalan Presiden, Naib Presiden, AJK Kerja | Ketua Pemuda Pusat, ... | Ketua Muslimat Pusat, ... |
+| Peringkat | Badan Induk | Dewan Pemuda | Dewan Muslimat | Dewan Ulama |
+|---|---|---|---|---|
+| Kawasan | Yang Dipertua Kawasan, Timbalan YDP, Naib YDP, Setiausaha, Bendahari, AJK | Ketua Pemuda Kawasan, Timbalan, Naib, Setiausaha, AJK | Ketua Muslimat Kawasan, Timbalan, Naib, AJK | Ketua Dewan Ulama Kawasan, Timbalan, Naib, AJK |
+| Negeri | Pesuruhjaya / YDP Negeri, Timbalan, Naib, AJK | Ketua Pemuda Negeri, ... | Ketua Muslimat Negeri, ... | Ketua Dewan Ulama Negeri, ... |
+| Pusat | Presiden, Timbalan Presiden, Naib Presiden, AJK Kerja | Ketua Pemuda Pusat, ... | Ketua Muslimat Pusat, ... | Ketua Dewan Ulama Pusat, ... |
 
 > Parti lain guna nama jawatan masing-masing, contohnya UMNO "Ketua Bahagian" dan PKR "Ketua Cabang". Parti yang ditubuhkan pemain guna templat yang dipilih.
 
@@ -272,7 +273,8 @@
   - Semua jawatan Ketua di peringkat lebih tinggi (Negeri dan Pusat) juga layak.
   - Untuk parti lain, jawatan Ketua peringkat Bahagian atau Cabang adalah setara.
 - **Ahli atau pemegang jawatan lain** (contohnya AJK, Naib, Timbalan, atau Ketua Cawangan) **perlu memohon dahulu**. Permohonan diluluskan atau ditolak oleh Ketua berkenaan, bergantung pada baki tabung dan hubungan pemain dengan Ketua.
-- Ketua hanya boleh guna **tabung unit yang dipimpinnya**. Contohnya, Ketua Pemuda Kawasan guna tabung Pemuda Kawasan.
+- Ketua hanya boleh guna **tabung unit yang dipimpinnya** (✅ disahkan). Contohnya, Ketua Pemuda Kawasan guna tabung Pemuda Kawasan, bukan tabung badan induk Kawasan.
+- Untuk guna tabung unit lain (contohnya tabung induk atau tabung Negeri), Ketua juga **perlu memohon** kepada Ketua unit tersebut.
 - Penggunaan dana direkod. Penyalahgunaan dana boleh mencetuskan **audit dalaman, tindakan disiplin atau digugurkan dalam pemilihan parti**.
 
 ### 6.4 Peraturan Had Jawatan (PENTING)
@@ -281,7 +283,7 @@
    - Contoh: jika memegang **Timbalan Ketua Pemuda Kawasan**, pemain **tidak boleh bertanding Yang Dipertua Kawasan** atau mana-mana jawatan bertanding lain di peringkat Kawasan.
 2. **Jawatan lantikan dikecualikan.** Pemain yang memegang jawatan bertanding masih **boleh dilantik AJK Kawasan** di peringkat yang sama.
    - Contoh: Timbalan Ketua Pemuda Kawasan boleh dilantik sebagai AJK PAS Kawasan.
-3. **Ahli ex-officio:** Ketua sayap (Ketua Pemuda dan Ketua Muslimat) **secara automatik menganggotai mesyuarat harian/AJK badan induk** di peringkat yang sama. Mereka tidak perlu dilantik sebagai AJK.
+3. **Ahli ex-officio:** Ketua sayap (Ketua Pemuda, Ketua Muslimat dan Ketua Dewan Ulama) **secara automatik menganggotai mesyuarat harian/AJK badan induk** di peringkat yang sama. Mereka tidak perlu dilantik sebagai AJK.
 4. **Peringkat berbeza dibenarkan.** Pemain boleh memegang satu jawatan di Kawasan, satu di Negeri dan satu di Pusat serentak, contohnya Ketua Pemuda Kawasan + AJK Pemuda Negeri.
 5. Sistem akan **menyekat borang pencalonan** yang melanggar peraturan ini dan memaparkan sebabnya.
 
@@ -316,8 +318,8 @@
 | Status pemain | Dana yang boleh digunakan |
 |---|---|
 | **Pembangkang** (bukan Kerajaan) | Duit sendiri, tabung parti (terus jika pemain Ketua peringkat Kawasan atau lebih tinggi; jika tidak, perlu memohon dahulu, lihat 6.3.1), derma penaja |
-| **Kerajaan Negeri** | Duit sendiri, tabung parti, **peruntukan ADUN kerajaan**, **dana Kerajaan Negeri** (melalui Exco atau agensi negeri) |
-| **Kerajaan Pusat** | Duit sendiri, tabung parti, **peruntukan Ahli Parlimen kerajaan**, **dana Kerajaan Pusat** (melalui kementerian) |
+| **Kerajaan Negeri** | Duit sendiri, tabung parti (ikut 6.3.1), **peruntukan ADUN kerajaan**, **dana Kerajaan Negeri** (melalui Exco atau agensi negeri) |
+| **Kerajaan Pusat** | Duit sendiri, tabung parti (ikut 6.3.1), **peruntukan Ahli Parlimen kerajaan**, **dana Kerajaan Pusat** (melalui kementerian) |
 | **Kerajaan di kedua-dua peringkat** | Semua sumber di atas |
 
 - Dana kerajaan **hanya boleh diguna di peringkat parti pemain memerintah**.
@@ -340,11 +342,13 @@
 - **Pengundian di DUN:** belanjawan perlu diluluskan oleh majoriti.
   - Jika **ditolak**, ia dianggap tanda hilang kepercayaan: krisis politik, kemungkinan undi tidak percaya, atau pembubaran DUN.
 - **Kesan:** defisit atau lebihan, hutang negeri, kepuasan kumpulan pengundi ikut sektor yang dibantu, dan reaksi media.
-- Jika pemain menjadi **Exco**, pemain menghantar cadangan untuk portfolionya. Cadangan itu boleh diterima atau ditolak MB.
+- Jika pemain menjadi **Exco**, pemain menghantar cadangan untuk **setiap portfolio** yang dipegangnya. Cadangan itu boleh diterima atau ditolak MB.
+- Senarai portfolio dalam belanjawan mengikut susunan portfolio yang ditetapkan MB (Bahagian 3.2).
 
 ### 8.2 Belanjawan Persekutuan
 - **Dibentang oleh Menteri Kewangan setiap tahun** di Dewan Rakyat **dengan persetujuan Perdana Menteri**.
-  - Perdana Menteri boleh juga memegang jawatan Menteri Kewangan sendiri.
+  - Perdana Menteri boleh juga memegang jawatan Menteri Kewangan sendiri, kerana PM boleh memegang lebih dari satu jawatan Menteri (Bahagian 3.1).
+  - Senarai kementerian dalam belanjawan mengikut susunan kabinet yang ditetapkan PM.
 - **Cara penyediaan:**
   1. **Dibuat sendiri** oleh Menteri Kewangan.
   2. **Cadangan Menteri-menteri**: setiap kementerian menghantar permohonan peruntukan dan dasar baru.
@@ -353,7 +357,7 @@
 - **Peranan pemain ikut jawatan:**
   - **Menteri Kewangan:** menyusun belanjawan dan merundingkannya dengan PM.
   - **Perdana Menteri:** meluluskan, meminda atau menolak draf.
-  - **Menteri lain:** menghantar cadangan untuk kementerian sendiri.
+  - **Menteri lain:** menghantar cadangan untuk setiap kementerian yang dipegangnya.
   - **Pembangkang:** membahas, mengundi menentang dan membentang **belanjawan alternatif** untuk mendapat sokongan rakyat.
 - **Kandungan:** subsidi (minyak, elektrik, beras), bantuan tunai rakyat, gaji penjawat awam, projek pembangunan, peruntukan kepada negeri dan peruntukan Ahli Parlimen.
 - **Pengundian di Dewan Rakyat:** peringkat dasar dan peringkat jawatankuasa.
@@ -403,7 +407,31 @@
 3. Aduan rakyat + isu semasa rawak + bantuan musim & sumber dana
 4. Sistem kemahiran boleh dilatih
 5. Struktur parti + pemilihan 2 tahun + peraturan had jawatan + elaun
-6. Jawatan kerajaan + peraturan negeri vs persekutuan
-7. Belanjawan Negeri & Persekutuan
-8. Tubuh parti baru + gabungan
-9. PRU/PRN + manifesto + malam pengiraan undi + penjejak janji
+6. Dana parti + peraturan kelayakan guna dana
+7. Jawatan kerajaan + peraturan negeri vs persekutuan
+8. Pembentukan kabinet (PM) + agihan portfolio Exco (MB)
+9. Belanjawan Negeri & Persekutuan
+10. Tubuh parti baru + gabungan
+11. PRU/PRN + manifesto + malam pengiraan undi + penjejak janji
+
+---
+
+## 12. Ringkasan Peraturan Yang Disahkan
+
+| # | Peraturan | Bahagian |
+|---|---|---|
+| 1 | Nama DM, DUN, Parlimen, Negeri dan Parti mesti sama dengan yang sebenar | 1 |
+| 2 | Pemain boleh tubuh parti baru | 1.1 |
+| 3 | Tiada had masa; selagi ada duit, boleh buat apa sahaja | 2 |
+| 4 | ADUN dan Ahli Parlimen boleh dipegang serentak | 3 |
+| 5 | Exco/MB tidak boleh digabung dengan Menteri/Timbalan Menteri; kena pilih negeri atau persekutuan | 3 |
+| 6 | PM tentukan bilangan kementerian, boleh pecah/gabung kementerian, dan boleh pegang lebih dari satu jawatan Menteri | 3.1 |
+| 7 | Exco maksimum 10 (tidak termasuk MB); MB dan setiap Exco pegang lebih dari satu portfolio; semua portfolio mesti ada pemegang | 3.2 |
+| 8 | Semua kemahiran boleh dilatih | 4 |
+| 9 | Pemilihan parti setiap 2 tahun; setiap jawatan parti dapat elaun | 6.1, 6.3 |
+| 10 | Dana parti: Ketua peringkat Kawasan ke atas guna terus; yang lain mohon dahulu; Ketua hanya guna tabung unit sendiri | 6.3.1 |
+| 11 | Satu jawatan bertanding bagi setiap peringkat; jawatan lantikan dikecualikan; Ketua sayap ex-officio dalam badan induk | 6.4 |
+| 12 | Bantuan musim: pembangkang guna duit sendiri/parti; kerajaan boleh guna dana kerajaan di peringkat yang diperintah | 7 |
+| 13 | MB bentang Belanjawan Negeri setiap tahun (buat sendiri atau cadangan Exco) | 8.1 |
+| 14 | Menteri Kewangan bentang Belanjawan Persekutuan dengan persetujuan PM (buat sendiri atau cadangan Menteri) | 8.2 |
+| 15 | Setiap PRU/PRN wajib ada manifesto parti (diputuskan parti) dan manifesto calon | 9 |
