@@ -497,7 +497,7 @@ function elaunParti() {
   let e = 0;
   if (S.pj) e += JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? 1.3 : 1);
   if (S.lantikan) e += 2000;
-  if (S.presiden) e += 8000;
+  if (S.presiden) e += 20000;
   return Math.round(e);
 }
 function tubuhParti() {

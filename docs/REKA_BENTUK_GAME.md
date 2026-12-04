@@ -261,7 +261,7 @@
 ### 6.3 Gaji / Elaun Jawatan Parti
 - **Gaji asas minimum RM2,500 sebulan** untuk semua pemain, walaupun tiada jawatan.
 - **Setiap jawatan ada elaun bulanan tambahan** ikut kedudukan, di atas gaji asas.
-  - Elaun tambahan minimum **RM2,000**: AJK RM2,000, Naib RM2,500, Timbalan RM3,000, Ketua RM4,000 (badan induk ×1.3). AJK lantikan RM2,000, Presiden RM8,000. Jawatan yang lebih tinggi menerima elaun yang lebih besar.
+  - Elaun tambahan minimum **RM2,000**: AJK RM2,000, Naib RM2,200, Timbalan RM2,500, Ketua RM3,000 (badan induk ×1.3). AJK lantikan RM2,000, Presiden RM20,000. Jawatan yang lebih tinggi menerima elaun yang lebih besar.
   - Contoh: AJK Kawasan < Naib < Timbalan < Ketua/YDP Kawasan < jawatan peringkat Negeri < jawatan peringkat Pusat.
 - Jika pemain memegang jawatan di beberapa peringkat, contohnya Kawasan dan Negeri, **elaun setiap jawatan diterima**.
 - Elaun dibayar daripada tabung parti. Jika tabung parti kosong, elaun boleh lewat atau dipotong.
