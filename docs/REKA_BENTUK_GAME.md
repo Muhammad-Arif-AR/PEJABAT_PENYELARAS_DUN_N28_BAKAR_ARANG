@@ -368,6 +368,16 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
   - Boleh membawa satu aduan PBT ke **Mesyuarat Penuh Majlis** setiap bulan untuk diselesaikan tanpa kos.
 - Lantikan tamat jika parti pemain hilang kuasa kerajaan negeri atau pemain menjadi wakil rakyat.
 
+### 6.4.5 Senator (Dewan Negara)
+- Dua laluan:
+  - **Dipilih DUN** (2 kerusi bagi setiap negeri): parti pemain perlu dalam kerajaan negeri.
+  - **Dilantik Yang di-Pertuan Agong atas nasihat Perdana Menteri**: parti pemain perlu dalam Kerajaan Persekutuan.
+- Penggal 3 tahun, **maksimum 2 penggal**, umur minimum 30 tahun.
+- Tidak boleh serentak menjadi ADUN atau Ahli Parlimen. Jika menang pilihan raya, jawatan Senator dilepaskan.
+- Kekosongan disemak setiap 6 bulan. Peluang dipilih bergantung pada pengaruh, kemahiran Rangkaian dan Ekonomi, jawatan parti di peringkat Negeri atau Pusat, Pengerusi gabungan, dan sama ada pemain pernah bertanding tetapi kalah.
+- Pemain boleh melobi kerusi Senator (RM5,000) sekali bagi setiap kekosongan.
+- Faedah: elaun anggaran RM11,000 sebulan, pengaruh +5 apabila dilantik, dan berbahas di Dewan Negara sebulan sekali (pengaruh, liputan media dan sokongan).
+
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
 - Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.

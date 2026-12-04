@@ -8,7 +8,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `data.js`: parti, gabungan, kerajaan negeri semasa, jangkaan tarikh pilihan raya dan templat jawatan parti
 - `content.js`: aduan rakyat, isu semasa, bantuan musim, kemahiran dan janji manifesto
 - `game.js`: logik dan paparan game
-- `mesyuarat.js`: gabungan, Mesyuarat Agung (usul), mesyuarat bulanan parti dan Ahli Majlis
+- `mesyuarat.js`: gabungan, Mesyuarat Agung (usul), mesyuarat bulanan parti, Ahli Majlis dan Senator
 - `style.css`: gaya paparan (mesra telefon)
 
 ## Sumber data
@@ -30,6 +30,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Rujuk aduan kepada agensi berkaitan, dengan maklum balas (selesai, sebahagian atau gagal), desak agensi dan rekod rujukan
 - Mesyuarat bulanan parti dengan agenda isu parti
 - Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan
+- Senator: dipilih DUN atau dilantik atas nasihat PM; penggal 3 tahun (maksimum 2), elaun dan bahas Dewan Negara
 - Ahli Majlis (PBT): dilantik kerajaan negeri setiap 2 tahun; elaun, rujukan aduan PBT lebih pantas dan Mesyuarat Penuh Majlis
 - Gabungan: Pengerusi Kawasan, Negeri dan Pusat ikut kekuatan parti komponen; jika hampir sama, lobi dalam mesyuarat gabungan. Calon parti dicalonkan pimpinan Negeri atau Pusat dan tidak semestinya Ketua
 - Isu semasa rawak (25+), dengan pilihan respons

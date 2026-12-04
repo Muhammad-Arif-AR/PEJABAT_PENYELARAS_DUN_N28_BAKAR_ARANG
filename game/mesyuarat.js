@@ -297,6 +297,7 @@ function mingguanParti(bulanBaru) {
   } else if (S.minggu >= S.agm) S.agm += 52;
   semakGabungan();
   semakMajlis();
+  semakSenator();
 }
 
 // ============================================================
@@ -370,6 +371,106 @@ function kadMajlis() {
   else {
     h += `<p class="kecil">Peluang dilantik pada penggal depan: ~${Math.round(peluangMajlis())}% (naik dengan pengaruh, jawatan parti, Rangkaian dan jentera).</p>`;
     h += m.cuba ? `<p class="kecil">Lobi penggal ini sudah dibuat.</p>` : `<button onclick="lobiMajlis()">🙋 Lobi untuk dilantik sekarang (RM1,500) · ~${Math.round(clamp(peluangMajlis() + 25, 5, 95))}%</button>`;
+  }
+  return h + `</section>`;
+}
+
+// ============================================================
+// SENATOR (Dewan Negara)
+// Dua laluan: dipilih DUN negeri (2 kerusi setiap negeri) jika parti dalam kerajaan negeri,
+// atau dilantik Yang di-Pertuan Agong atas nasihat Perdana Menteri jika parti dalam Kerajaan Persekutuan.
+// Penggal 3 tahun, maksimum 2 penggal. Umur minimum 30. Tidak boleh serentak menjadi ADUN atau Ahli Parlimen.
+// ============================================================
+const ELAUN_SENATOR = 11000; // anggaran
+function kerajaanPusatKita() {
+  if (!adaParti()) return false;
+  return jenisKerusi() === "parlimen" ? S.kerajaan.includes(gab()) : KERAJAAN_PUSAT.includes(gab());
+}
+function senator() { return !!S.senator?.aktif; }
+function laluanSenator() {
+  const l = [];
+  if (S.kerusi.nid !== "kuala-lumpur" && S.kerusi.nid !== "putrajaya" && S.kerusi.nid !== "labuan" && adaParti() && kerajaanNegeri()) l.push("negeri");
+  if (kerajaanPusatKita()) l.push("pusat");
+  return l;
+}
+function sebabTakLayakSenator() {
+  if (S.umur < 30) return "umur bawah 30 tahun";
+  if (S.adun) return "anda wakil rakyat (tidak boleh serentak)";
+  if ((S.senator?.penggal || 0) >= 2) return "sudah 2 penggal (had maksimum)";
+  if (!laluanSenator().length) return "parti anda bukan kerajaan negeri atau Persekutuan";
+  return "";
+}
+function peluangSenator(laluan) {
+  const ada = (x) => (x ? 1 : 0);
+  let p = -25 + S.pengaruh * 0.55 + lvl("rangkaian") * 3 + lvl("ekonomi") * 1.5;
+  if (laluan === "negeri") p += ada(ketuaNegeri()) * 25 + ada(S.pjNegeri || S.lantik?.negeri) * 12 + ada(S.gabKerusi?.negeri?.pemain) * 10;
+  else p += ada(S.presiden) * 30 + ada(S.pjPusat || S.lantik?.pusat) * 15 + ada(S.gabKerusi?.pusat?.pemain) * 10;
+  p += ada(ahliMajlis()) * 5 + ada(S.rekodPRN?.some((r) => r.calon && !r.menang)) * 5; // calon yang kalah kerap "dihadiahkan" kerusi Senator
+  return clamp(p, 2, 85);
+}
+function lantikSenator(laluan, sebab) {
+  const s = S.senator;
+  s.aktif = true; s.laluan = laluan; s.tamat = S.minggu + 156; s.penggal = (s.penggal || 0) + 1;
+  S.pengaruh = clamp(S.pengaruh + 5, 0, 100);
+  const cara = laluan === "negeri" ? `dipilih oleh DUN ${S.kerusi.nnama}` : "dilantik Yang di-Pertuan Agong atas nasihat Perdana Menteri";
+  log(`🎩 Anda ${cara} sebagai SENATOR (penggal ${s.penggal}).`, "baik penting");
+  modal("🎩 Senator Dewan Negara", `<p>${sebab ? esc(sebab) + " " : ""}Anda <b>${esc(cara)}</b> sebagai <b>Senator</b> untuk penggal 3 tahun (penggal ke-${s.penggal}, maksimum 2).</p>
+    <ul class="kecil"><li>Elaun ${RM(ELAUN_SENATOR)} sebulan (anggaran)</li><li>Boleh berbahas di Dewan Negara sebulan sekali (tab Kerajaan)</li><li>Gelaran "Senator" menaikkan pengaruh dalam parti</li><li>Jika anda bertanding dan menang kerusi ADUN atau Parlimen, anda perlu melepaskan jawatan Senator</li></ul>`);
+}
+function semakSenator() {
+  S.senator ??= { aktif: false, penggal: 0, semak: S.minggu + 13, cuba: false };
+  const s = S.senator;
+  if (s.aktif && S.adun) { s.aktif = false; log("🎩 Anda melepaskan jawatan Senator kerana kini wakil rakyat.", "penting"); }
+  if (s.aktif && S.minggu >= s.tamat) { s.aktif = false; s.cuba = false; s.semak = S.minggu + 13; log(`🎩 Penggal anda sebagai Senator tamat (${s.penggal} penggal).`); }
+  // Kekosongan kerusi Senator muncul dari semasa ke semasa
+  if (!s.aktif && S.minggu >= s.semak) {
+    s.semak = S.minggu + 26; s.cuba = false;
+    if (sebabTakLayakSenator()) return;
+    for (const l of laluanSenator()) {
+      if (Math.random() * 100 < peluangSenator(l) * 0.6) { lantikSenator(l, "Terdapat kekosongan kerusi Dewan Negara."); return; }
+    }
+    log("🎩 Kekosongan kerusi Senator diisi oleh pemimpin lain.");
+  }
+}
+function lobiSenator(l) {
+  const s = S.senator; if (s.aktif || s.cuba || sebabTakLayakSenator()) return;
+  if (!bayar(5000, "sendiri")) return render();
+  s.cuba = true; xp("rangkaian", 12);
+  if (Math.random() * 100 < clamp(peluangSenator(l) + 15, 3, 90)) lantikSenator(l, "Hasil lobi anda kepada pimpinan.");
+  else { S.pengaruh = clamp(S.pengaruh - 1, 0, 100); log("❌ Lobi untuk kerusi Senator tidak berjaya.", "buruk"); toast("Lobi tidak berjaya. Cuba lagi pada kekosongan seterusnya."); }
+  simpan(); render();
+}
+function bahasDewanNegara() {
+  if (!senator()) return;
+  if (sejukLagi("dewanNegara", 4)) return render();
+  const bagus = Math.random() * 100 < 45 + lvl("pidato") * 5 + lvl("ekonomi") * 2;
+  xp("pidato", 12); xp("ekonomi", 6);
+  if (bagus) {
+    S.pengaruh = clamp(S.pengaruh + 2, 0, 100); S.viral = clamp(S.viral + 5, -50, 50); kesanSemua(0.4);
+    log("🎩 Ucapan anda di Dewan Negara mendapat liputan meluas.", "baik");
+    toast("Ucapan anda tular secara positif!");
+  } else { S.pengaruh = clamp(S.pengaruh + 0.5, 0, 100); log("🎩 Anda berbahas di Dewan Negara. Liputan media sederhana."); toast("Ucapan disampaikan."); }
+  simpan(); render();
+}
+function kadSenator() {
+  S.senator ??= { aktif: false, penggal: 0, semak: S.minggu + 13, cuba: false };
+  const s = S.senator;
+  let h = `<section class="kad"><h3>🎩 Senator (Dewan Negara)</h3><p class="kecil">Dua laluan: <b>dipilih DUN</b> (2 kerusi setiap negeri, perlu parti dalam kerajaan negeri) atau <b>dilantik Agong atas nasihat PM</b> (perlu parti dalam Kerajaan Persekutuan). Penggal 3 tahun, maksimum 2 penggal, umur minimum 30, tidak boleh serentak menjadi wakil rakyat.</p>`;
+  if (s.aktif) {
+    h += `<p>✅ Anda <b>Senator</b> (${s.laluan === "negeri" ? "dipilih DUN " + esc(S.kerusi.nnama) : "lantikan Persekutuan"}) · penggal ${s.penggal} · tamat ${tarikh(s.tamat).teks} · elaun ${RM(ELAUN_SENATOR)}/bln</p>
+      <button onclick="bahasDewanNegara()">🎤 Berbahas di Dewan Negara</button> <span class="kecil">(sebulan sekali)</span>`;
+  } else {
+    const sebab = sebabTakLayakSenator();
+    if (sebab) h += `<p class="kecil">Tidak layak buat masa ini: ${esc(sebab)}.</p>`;
+    else {
+      h += `<p class="kecil">Kekosongan seterusnya disemak sekitar ${tarikh(s.semak).teks}.</p>`;
+      laluanSenator().forEach((l) => {
+        const nm = l === "negeri" ? `Dipilih DUN ${S.kerusi.nnama}` : "Lantikan Persekutuan";
+        h += `<p class="kecil">${nm}: peluang ~${Math.round(peluangSenator(l))}%</p>`;
+        if (!s.cuba) h += `<button onclick="lobiSenator('${l}')">🙋 Lobi kerusi Senator: ${esc(nm)} (RM5,000) · ~${Math.round(clamp(peluangSenator(l) + 15, 3, 90))}%</button>`;
+      });
+      if (s.cuba) h += `<p class="kecil">Lobi sudah dibuat untuk kekosongan ini.</p>`;
+    }
   }
   return h + `</section>`;
 }

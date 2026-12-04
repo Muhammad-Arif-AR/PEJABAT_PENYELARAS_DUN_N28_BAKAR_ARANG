@@ -961,6 +961,7 @@ function mingguSeterusnya() {
     if (S.adun) gaji += 9000;
     if (S.exco) gaji += S.mb ? 12000 : 6000;
     if (ahliMajlis()) gaji += ELAUN_MAJLIS;
+    if (senator()) gaji += ELAUN_SENATOR;
     const el = elaunParti(); gaji += el;
     S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}).`);
     if (S.adun && S.potongan && adaTabungParti()) {
@@ -1053,6 +1054,7 @@ function render() {
   const jaw = [];
   if (S.mb) jaw.push(gelaranKetua()); else if (S.exco) jaw.push("Exco");
   if (S.adun) jaw.push(`${wakil()} ${S.kerusi.dkod || S.kerusi.pkod}`);
+  if (senator()) jaw.push("Senator");
   if (ahliMajlis()) jaw.push("Ahli Majlis");
   jaw.push(...senaraiJawatan());
   if (!jaw.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
@@ -1326,6 +1328,7 @@ function vKerajaan() {
   <p class="kecil">Kerajaan ${jenisKerusi() === "dun" ? "Negeri " + esc(S.kerusi.nnama) : "Persekutuan"}: ${S.kerajaan.join(" + ")}</p>`;
   if (S.adun && kerajaanNegeri()) h += `<p>Peruntukan ${wakil()} berbaki: <b>${RM(S.peruntukan)}</b></p>`;
   h += `</section>`;
+  h += kadSenator();
   h += kadMajlis();
   if (S.exco) {
     h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana portfolio: <b>${RM(S.danaNegeri)}</b></p></section>`;
