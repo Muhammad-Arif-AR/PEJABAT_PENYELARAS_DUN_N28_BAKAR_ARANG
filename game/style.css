@@ -219,3 +219,10 @@ body.gelap button.kedua, body.gelap button.kedua.kecil { color: var(--teks); }
 .togol.skop button { flex: 1; padding: 8px 4px; font-size: 12px; }
 footer button.sekat { background: #c0392b; color: #fff; }
 .jadual{width:100%;border-collapse:collapse;font-size:13px}.jadual td,.jadual th{padding:3px 6px;border-bottom:1px solid #8882;text-align:left}
+
+.carta-aras{display:flex;flex-direction:column;align-items:center;margin:6px 0}
+.carta-garis{width:2px;height:16px;background:var(--utama,#0b7a3b)}
+.carta-tajuk{font-weight:700;background:var(--utama,#0b7a3b);color:#fff;padding:4px 12px;border-radius:8px;margin-bottom:6px;text-align:center}
+.carta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;width:100%}
+.carta-kotak{border:1px solid #8884;border-radius:8px;padding:6px;text-align:center;background:#8881}
+.carta-kotak.saya{border-color:var(--utama,#0b7a3b);background:#0b7a3b22;box-shadow:0 0 0 2px #0b7a3b55}

@@ -15,6 +15,7 @@ function namaPeringkat(lv) {
 }
 function namaCawangan() { S.jl ??= {}; if (S.jl.dm == null || !DM[S.jl.dm]) S.jl.dm = 0; return DM[S.jl.dm]?.nama || S.kerusi.dnama || "Kampung"; }
 
+let _n;
 // Elaun minimum semua jawatan: RM5,000 seminggu
 const ELAUN_MIN = 5000;
 const eMin = (v) => Math.max(ELAUN_MIN, Math.round(v));
@@ -298,7 +299,7 @@ function jalanAktivitiL(lv, aid) {
   if (sejukLagi(cd, a.cd)) return render();
   if (!bayar(kosAktL(a, lv), $("#pl-src-" + lv)?.value || "sendiri")) { delete S.cd[cd]; return render(); }
   const m = FAKTOR_LV[lv] * (0.5 + J.r) * naik(L.skill[0], 0.06);
-  const nota = a.k(m) || "";
+  const nota = (typeof (_n = a.k(m)) === "string" ? _n : "");
   L.skill.forEach((s) => xp(s, 10)); tambahPengaruh(0.1 * FAKTOR_LV[lv]);
   log(`${a.ikon} ${a.nama} (${namaLajnah(L)} ${namaPeringkat(lv)}) berjaya: ${a.teks}.${nota}`, "baik");
   simpan(); render();
@@ -354,7 +355,7 @@ function jalanAktivitiC(aid) {
   if (sejukLagi(cd, a.cd)) return render();
   if (!bayar(a.kos, $("#caw-src")?.value || "sendiri")) { delete S.cd[cd]; return render(); }
   const m = clamp(infoCaw(r.jaw).e / 800, 0.3, 1) * naik("organisasi", 0.06);
-  const nota = a.k(m) || "";
+  const nota = (typeof (_n = a.k(m)) === "string" ? _n : "");
   xp("organisasi", 5); infoCaw(r.jaw).skill.forEach((s) => xp(s, 3));
   log(`${a.ikon} ${a.nama} (Cawangan ${namaCawangan()}) berjaya: ${a.teks}.${nota}`, "baik");
   simpan(); render();
@@ -494,7 +495,7 @@ function jalanAktivitiD(sid, lv, aid) {
   if (sejukLagi(cd, a.cd)) return render();
   if (!bayar(kosAktD(a, lv), $(`#dw-src-${sid}-${lv}`)?.value || "sendiri")) { delete S.cd[cd]; return render(); }
   const m = FAKTOR_LV[lv] * (0.5 + D.r) * naik("organisasi", 0.05);
-  const nota = a.k(m) || "";
+  const nota = (typeof (_n = a.k(m)) === "string" ? _n : "");
   xp("organisasi", 6); xp("kepimpinan", 4); tambahPengaruh(0.1 * FAKTOR_LV[lv]);
   log(`${a.ikon} ${a.nama} (${namaDewan(sid, lv)}) berjaya: ${a.teks}.${nota}`, "baik");
   simpan(); render();
@@ -604,7 +605,7 @@ function jalanAktivitiK(aid) {
   if (sejukLagi(cd, a.cd)) return render();
   if (!bayar(Math.round(a.kos * SKALA_KHAS[K.lv]), $("#khas-src")?.value || "sendiri")) { delete S.cd[cd]; return render(); }
   const m = FAKTOR_KHAS[K.lv] * naik(K.skill[0], 0.06);
-  const nota = a.k(m) || "";
+  const nota = (typeof (_n = a.k(m)) === "string" ? _n : "");
   K.skill.forEach((s) => xp(s, 8));
   log(`${a.ikon} ${a.nama} (${r.nama}) berjaya: ${a.teks}.${nota}`, "baik");
   simpan(); render();

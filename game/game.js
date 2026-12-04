@@ -323,7 +323,7 @@ async function gameBaru(f) {
     kerajaan: [...NEGERI_INFO[n.id].kerajaan], _pru16: 50 + rint(-5, 3), dmPilih: 0,
     nama: f.nama || "Calon", jantina: f.jantina, umur: +f.umur || 32, parti: f.parti,
     partiBaru: null, presiden: false,
-    wang: 30000, minggu: 0, integ: 70, sprm: 0, pengaruh: 20, viral: 0,
+    wang: 500000, minggu: 0, integ: 70, sprm: 0, pengaruh: 20, viral: 0,
     skill: Object.fromEntries(KEMAHIRAN.map((k) => [k.id, { lvl: 1, xp: 0 }])),
     bonus: DM.map(() => 0), cnt: {},
     aduan: [], isu: null, nextId: 1,
@@ -1169,6 +1169,7 @@ function mingguSeterusnya() {
   danaMingguan(t.bulan !== t0.bulan);
   peribadiMingguan(t.bulan !== t0.bulan);
   jawatanLainMingguan();
+  tambahanMingguan();
   // Pendapatan mingguan
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
   xp("perniagaan", 2);
@@ -1446,7 +1447,8 @@ function vParti() {
     ["lantikan", "📋 Lantikan", kadLantikan],
     ["jawatanLain", "🏛️ Lajnah & Jawatan Lain", kadJawatanLain],
     ["pemilihan", "🗳️ Pemilihan", vPartiPemilihan],
-    ["tubuh", "🏗️ Parti Baru / Lompat", vPartiTubuh],
+    ["carta", "🗂️ Carta Organisasi", kadCartaOrganisasi],
+    ["tubuh", "🏗️ Parti Baru / Lompat", () => vPartiTubuh() + kadPartiNPC()],
   ]);
 }
 function vPartiInfo() {

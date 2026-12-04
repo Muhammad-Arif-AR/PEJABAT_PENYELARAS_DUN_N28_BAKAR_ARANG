@@ -824,3 +824,19 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - **Cawangan:** Ketua 6,500 hingga AJK 5,000.
   - **Majlis Syura:** Mursyidul Am 18,000, Timbalan 13,000, Setiausaha 10,000, Ahli 7,500.
   - **Jawatan khas:** Ketua Pengarah PR 12,000 hingga Ketua Urusan Ulamak 5,800.
+- **Wang awal permainan:** RM500,000.
+- **Aktiviti GLC & Yayasan (`tambahan.js`):**
+  - 12 program GLC. Contohnya: town hall pekerja, lawatan kilang, roadshow pelabur (berisiko), latihan graduan, program vendor PKS, ESG, audit forensik, rumah pekerja, pameran, MoU universiti, dividen khas, hackathon.
+  - 12 program Yayasan. Contohnya: biasiswa, bantuan bencana, rumah asnaf, klinik & dialisis, tuisyen SPM, geran usahawan B40, festival warisan, tahfiz, warga emas & OKU, akademi sukan, malam amal, pemuliharaan sungai.
+  - Boleh dijalankan oleh pemegang jawatan GLC (Ahli Lembaga mendapat kesan lebih kecil) dan oleh PM/MB bagi entiti di bawahnya. Program GLC menaikkan prestasi GLC; program Yayasan menaikkan sokongan rakyat.
+- **Parti baharu muncul secara automatik:**
+  - Parti rekaan didaftarkan RoS sepanjang permainan: purata satu setiap kira-kira 9 bulan, lebih kerap dalam 6 bulan sebelum pilihan raya. Maksimum 10 parti.
+  - Ada parti peringkat nasional (bertanding kira-kira 1/3 kerusi) dan ada parti negeri (bertanding di negeri pangkalan).
+  - Kekuatan berubah setiap minggu. Undi bergantung pada kekuatan dan padanan kaum kerusi; parti kecil jarang menang, tetapi parti yang kuat boleh merampas kerusi.
+  - Kadangkala parti baharu menyertai PN, PH atau BN. Pemain boleh menyertainya melalui lompat parti.
+  - Senarai parti baharu dipaparkan dalam tab Parti → Parti Baru / Lompat.
+- **Carta organisasi (tab Parti → Carta Organisasi):**
+  - Pimpinan Pusat, Negeri, Kawasan dan Cawangan. Pusat termasuk Mursyidul Am (PAS), Presiden, Timbalan, 3 Naib, lantikan, dan ketua setiap Dewan/sayap.
+  - Nama watak rekaan dijana semula setiap penggal. Jawatan pemain diserlahkan; nama yang pemain lantik sendiri turut dipaparkan.
+  - Selepas pemilihan parti, butang "Lihat carta organisasi baharu" muncul dalam keputusan pemilihan.
+- **Aktiviti masyarakat Ahli Majlis:** 14 aktiviti. Contohnya: Hari Komuniti, majlis sambutan perayaan, gotong-royong perdana PBT, kempen cegah denggi, dialog Jawatankuasa Penduduk, karnival penjaja, perasmian padang, bandar bersih, Anugerah Taman Terbaik, larian komuniti, baik pulih rumah warga emas, bazar Ramadan, Rukun Tetangga, kenduri rakyat. Pemain memilih DM sasaran; kos dibayar daripada Peruntukan Ahli Majlis.
