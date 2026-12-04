@@ -85,6 +85,7 @@ const TEMPLAT = {
 };
 
 // Jawatan dalam setiap sayap (elaun bulanan RM).
+const GANDA_INDUK = 2.0; // elaun badan induk Kawasan = 2 kali ganda kadar sayap
 const JAWATAN_SAYAP = [
   { id: "ketua", nama: (s) => s.ketua, elaun: 3000 },
   { id: "timbalan", nama: (s) => "Timbalan " + s.ketua, elaun: 2500 },

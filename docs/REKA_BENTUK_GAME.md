@@ -281,7 +281,7 @@
 ### 6.3 Gaji / Elaun Jawatan Parti
 - **Gaji asas minimum RM2,500 sebulan** untuk semua pemain, walaupun tiada jawatan.
 - **Setiap jawatan ada elaun bulanan tambahan** ikut kedudukan, di atas gaji asas.
-  - Elaun tambahan minimum **RM2,000**: Kawasan: AJK RM2,000, Naib RM2,200, Timbalan RM2,500, Ketua RM3,000 (badan induk ×1.3); AJK lantikan RM2,000.
+  - Elaun tambahan minimum **RM2,000**: Kawasan: AJK RM2,000, Naib RM2,200, Timbalan RM2,500, Ketua RM3,000 untuk sayap; badan induk **×2.0** (✅ disahkan): AJK RM4,000, Naib RM4,400, Timbalan RM5,000, Ketua RM6,000; AJK lantikan RM2,000.
   - Kawasan (lantikan): AJK Lantikan RM2,000, Ketua Penerangan RM2,200, Bendahari RM2,400, Pengarah Pilihan Raya RM2,400, Setiausaha RM2,600.
   - Sayap Negeri (bertanding): AJK RM2,200, Naib RM2,500, Timbalan RM2,800, Ketua RM3,500.
   - Negeri (lantikan): AJK Lantikan RM2,500, Ketua Penerangan RM3,000, Bendahari RM3,500, Pengarah Pilihan Raya RM3,500, Setiausaha RM4,000, Timbalan Ketua Negeri RM4,500, **Ketua Negeri (Pesuruhjaya) RM7,000**.

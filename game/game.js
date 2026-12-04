@@ -701,7 +701,7 @@ function kadLantikan() {
 const GAJI_ASAS = 2500; // gaji minimum bulanan walaupun tiada jawatan
 function elaunParti() {
   let e = 0;
-  if (S.pj) e += JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? 1.3 : 1);
+  if (S.pj) e += JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? GANDA_INDUK : 1);
   if (S.pjPusat) e += infoPusat(S.pjPusat).elaun;
   if (S.pjNegeri) e += NEGERI_SAYAP[S.pjNegeri.jaw].elaun;
   else if (S.presiden) e += PUSAT_INDUK.ketua.elaun;
@@ -1256,7 +1256,7 @@ function vParti() {
       <b>Pusat (lantikan):</b> ${LANTIKAN.pusat.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
       <b>Sayap Negeri (bertanding):</b> Ketua/Timbalan/Naib/AJK ${Object.values(NEGERI_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
       <b>Negeri (lantikan):</b> ${LANTIKAN.negeri.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
-      <b>${t.unit} (bertanding, badan induk ×1.3):</b> ${JAWATAN_SAYAP.map((j) => `${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} ${RM(j.elaun)}`).join(" · ")}<br>
+      <b>${t.unit} (bertanding, badan induk ×${GANDA_INDUK}):</b> ${JAWATAN_SAYAP.map((j) => `${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} ${RM(j.elaun)} (induk ${RM(j.elaun * GANDA_INDUK)})`).join(" · ")}<br>
       <b>${t.unit} (lantikan):</b> ${LANTIKAN.kawasan.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}</div></details>`;
     if (buka && S.calonJawatan === undefined) {
       h += `<p><b>Pencalonan dibuka!</b> Pilih SATU jawatan di peringkat ${t.unit}:</p><div class="pilih-jaw">`;
@@ -1264,7 +1264,7 @@ function vParti() {
         const ok = layakSayap(s);
         h += `<div class="sayap"><b>${esc(s.nama)}</b>${ok ? "" : ` <span class="kecil merah">(tidak layak: ${sebabTakLayak(s)})</span>`}`;
         JAWATAN_SAYAP.forEach((j) => {
-          h += `<label class="${ok ? "" : "mati"}"><input type="radio" name="jaw" ${ok ? "" : "disabled"} value='${JSON.stringify({ sayap: s.id, jaw: j.id })}'> ${esc(j.nama(s))} <span class="kecil">(${RM(j.elaun * (s.id === "induk" ? 1.3 : 1))}/bln)</span></label>`;
+          h += `<label class="${ok ? "" : "mati"}"><input type="radio" name="jaw" ${ok ? "" : "disabled"} value='${JSON.stringify({ sayap: s.id, jaw: j.id })}'> ${esc(j.nama(s))} <span class="kecil">(${RM(j.elaun * (s.id === "induk" ? GANDA_INDUK : 1))}/bln)</span></label>`;
         });
         h += `</div>`;
       });

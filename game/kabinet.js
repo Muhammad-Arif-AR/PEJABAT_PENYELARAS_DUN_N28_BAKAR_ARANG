@@ -186,7 +186,7 @@ function jadualElaun() {
     <h3>Parti: Negeri</h3>${LANTIKAN.negeri.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RM(j.elaun))).join("")}
     ${baris("Ketua / Timbalan / Naib / AJK sayap Negeri", Object.values(NEGERI_SAYAP).map((j) => RM(j.elaun)).join(" / "))}
     <h3>Parti: ${esc(t?.unit || "Kawasan")}</h3>
-    ${JAWATAN_SAYAP.map((j) => baris(`${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} (badan induk ×1.3)`, `${RM(j.elaun)} (${RM(j.elaun * 1.3)})`)).join("")}
+    ${JAWATAN_SAYAP.map((j) => baris(`${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} (sayap / badan induk ×${GANDA_INDUK})`, `${RM(j.elaun)} / ${RM(j.elaun * GANDA_INDUK)}`)).join("")}
     ${LANTIKAN.kawasan.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RM(j.elaun))).join("")}
     <h3>Gabungan</h3>${baris("Pengerusi gabungan Kawasan / Negeri / Pusat", `${RM(ELAUN_GABUNGAN.kawasan)} / ${RM(ELAUN_GABUNGAN.negeri)} / ${RM(ELAUN_GABUNGAN.pusat)}`)}
     <p class="kecil">Elaun parti dibayar daripada tabung parti dalam dunia sebenar; dalam game ia masuk terus ke duit anda.</p>
