@@ -187,11 +187,14 @@ const GAJI_KERAJAAN = { adun: 9000, mp: 16000, senator: 11000, exco: 6000, mb: 1
 const PERUNTUKAN = { mp: 500000, adun: 350000, exco: 600000, mb: 1500000, menteri: 1000000, tmenteri: 600000, tpm: 2000000, pm: 5000000, majlis: 50000 };
 
 // Kementerian Persekutuan. PM menentukan bilangan dan boleh menggabung atau memecahkannya.
+// Ikut senarai kabinet (Disember 2026). PM boleh memecah atau menggabungkan kementerian.
 const KEMENTERIAN = [
-  "Kewangan", "Pendidikan", "Pengajian Tinggi", "Kesihatan", "Dalam Negeri", "Pertahanan", "Luar Negeri", "Kerja Raya",
-  "Pengangkutan", "Pertanian dan Keterjaminan Makanan", "Perdagangan Dalam Negeri dan Kos Sara Hidup", "Pelaburan, Perdagangan dan Industri",
-  "Ekonomi", "Belia dan Sukan", "Pembangunan Wanita, Keluarga dan Masyarakat", "Perumahan dan Kerajaan Tempatan", "Sumber Manusia",
-  "Komunikasi", "Digital", "Pelancongan, Seni dan Budaya", "Sumber Asli dan Kelestarian Alam", "Kemajuan Desa dan Wilayah",
-  "Perladangan dan Komoditi", "Perpaduan Negara", "Hal Ehwal Agama (JPM)", "Wilayah Persekutuan (JPM)", "Undang-Undang dan Reformasi Institusi (JPM)",
-  "Hal Ehwal Sabah dan Sarawak (JPM)", "Peralihan Tenaga dan Transformasi Air", "Sains, Teknologi dan Inovasi",
+  "Kewangan", "Kewangan II", "Dalam Negeri", "Pertahanan", "Luar Negeri", "Pendidikan", "Pendidikan Tinggi", "Kesihatan",
+  "Pengangkutan", "Kerja Raya", "Perumahan dan Kerajaan Tempatan", "Pembangunan Usahawan dan Koperasi", "Ekonomi",
+  "Pelaburan, Perdagangan dan Industri", "Sumber Asli dan Kelestarian Alam", "Pertanian dan Keterjaminan Makanan",
+  "Perladangan dan Komoditi", "Kemajuan Desa dan Wilayah", "Pembangunan Wanita, Keluarga dan Masyarakat", "Belia dan Sukan",
+  "Pelancongan, Seni dan Budaya", "Komunikasi", "Digital", "Sains, Teknologi dan Inovasi", "Sumber Manusia",
+  "Perdagangan Dalam Negeri dan Kos Sara Hidup", "Perpaduan Negara", "Peralihan Tenaga dan Transformasi Air",
+  "di Jabatan Perdana Menteri (Undang-Undang dan Reformasi Institusi)", "di Jabatan Perdana Menteri (Hal Ehwal Agama)",
+  "di Jabatan Perdana Menteri (Wilayah Persekutuan)", "di Jabatan Perdana Menteri (Sabah, Sarawak dan Tugas-tugas Khas)",
 ];

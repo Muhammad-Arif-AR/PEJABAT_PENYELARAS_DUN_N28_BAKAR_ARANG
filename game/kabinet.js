@@ -51,8 +51,16 @@ function peluangTPM() {
   const kanan = ada(S.presiden) * 25 + ada(S.pjPusat && S.pjPusat.sayap === "induk" && ["ketua", "timbalan"].includes(S.pjPusat.jaw)) * 15 + ada(S.gabKerusi?.pusat?.pemain) * 15;
   return clamp(-15 + S.pengaruh * 0.3 + lvl("rangkaian") * 2 + lvl("pentadbiran") * 2 + kanan + ada(kabinet() === "menteri") * 10 - (100 - S.integ) * 0.2, 2, 70);
 }
-function pilihKementerian(n) {
-  const kem = []; while (kem.length < n) { const x = pick(KEMENTERIAN); if (!kem.includes(x)) kem.push(x); }
+// Kewangan memerlukan kemahiran Ekonomi; "Kewangan II" hanya untuk Menteri; satu orang tidak memegang kedua-duanya
+function pilihKementerian(n, jaw = "menteri") {
+  const kem = [];
+  for (let i = 0; kem.length < n && i < 200; i++) {
+    const x = pick(KEMENTERIAN);
+    if (kem.includes(x) || (x.startsWith("Kewangan") && kem.some((k) => k.startsWith("Kewangan")))) continue;
+    if (x === "Kewangan II" && jaw === "tmenteri") continue;
+    if (x.startsWith("Kewangan") && jaw !== "tmenteri" && lvl("ekonomi") < 4 && Math.random() < 0.8) continue;
+    kem.push(x);
+  }
   return kem;
 }
 // PM (NPC) membuat tawaran. sebab: "Pembentukan kabinet" / "Rombakan kabinet" dsb.
@@ -65,7 +73,7 @@ function tawaranKabinet(sebab) {
   else if (Math.random() * 100 < peluangKabinet("tmenteri")) jaw = "tmenteri";
   if (!jaw) return false;
   // PM boleh menggabungkan kementerian: Menteri kadang-kadang memegang 2 kementerian
-  const kem = jaw === "pm" ? (Math.random() < 0.5 ? ["Kewangan"] : []) : pilihKementerian(jaw === "menteri" && Math.random() < 0.3 ? 2 : 1);
+  const kem = jaw === "pm" ? (Math.random() < 0.5 ? ["Kewangan"] : []) : pilihKementerian(jaw === "menteri" && Math.random() < 0.3 ? 2 : 1, jaw);
   const nama = jaw === "pm" ? "Perdana Menteri" + (kem.length ? " & Menteri " + kem[0] : "") : jaw === "tpm" ? `Timbalan Perdana Menteri & Menteri ${kem[0]}`
     : `${jaw === "menteri" ? "Menteri" : "Timbalan Menteri"} ${kem.join(" & ")}`;
   const terima = () => {

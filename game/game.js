@@ -1343,6 +1343,7 @@ function vKerajaan() {
   h += kadPeruntukan();
   h += kadMajoriti();
   h += kadKabinet();
+  h += kadBelanjawan();
   h += kadSenator();
   h += kadMajlis();
   h += jadualElaun();
@@ -1356,7 +1357,7 @@ function vKerajaan() {
       <button onclick="hantarCadangan()">Hantar kepada MB</button></section>`;
     } else h += `<section class="kad"><p class="kecil">Cadangan belanjawan negeri boleh dihantar setiap bulan Oktober.</p></section>`;
   }
-  h += `<section class="kad"><h3>🚧 Belum dibina (fasa seterusnya)</h3><ul class="kecil"><li>PRU penuh (222 kerusi) & pelantikan Menteri</li><li>Pembentukan kabinet oleh PM (pecah/gabung kementerian)</li><li>MB menyusun Exco & belanjawan penuh; Belanjawan Persekutuan oleh Menteri Kewangan</li><li>Pertandingan pemain lain (NPC) yang lebih terperinci dalam pemilihan parti</li><li>Bertanding DUN & Parlimen serentak</li></ul></section>`;
+  h += `<section class="kad"><h3>🚧 Belum dibina (fasa seterusnya)</h3><ul class="kecil"><li>PRU penuh (222 kerusi) & pelantikan Menteri</li><li>Pembentukan kabinet oleh PM (pecah/gabung kementerian)</li><li>MB menyusun Exco & belanjawan negeri penuh</li><li>Pertandingan pemain lain (NPC) yang lebih terperinci dalam pemilihan parti</li><li>Bertanding DUN & Parlimen serentak</li></ul></section>`;
   return h;
 }
 

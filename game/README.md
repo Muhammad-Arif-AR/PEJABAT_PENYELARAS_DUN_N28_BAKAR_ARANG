@@ -9,6 +9,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `content.js`: aduan rakyat, isu semasa, bantuan musim, kemahiran dan janji manifesto
 - `game.js`: logik dan paparan game
 - `kabinet.js`: Menteri, Timbalan Menteri dan jadual gaji & elaun
+- `belanjawan.js`: Menteri Kewangan, Belanjawan Persekutuan penuh dan ekonomi negara
 - `majoriti.js`: sokongan majoriti untuk Pengerusi gabungan, PM dan MB
 - `mesyuarat.js`: gabungan, Mesyuarat Agung (usul), mesyuarat bulanan parti, Ahli Majlis dan Senator
 - `style.css`: gaya paparan (mesra telefon)
@@ -34,6 +35,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan
 - Menteri dan Timbalan Menteri: dilantik PM daripada Ahli Parlimen/Senator kerajaan; dana kementerian, rombakan kabinet tahunan
 - Sokongan majoriti: PM, MB dan Pengerusi gabungan tidak semestinya Presiden atau parti terkuat. Lobi setiap parti sehingga majoriti, kemudian menghadap Agong / Ketua Negeri
+- Menteri Kewangan dengan Belanjawan Persekutuan penuh: agih 11 kategori perbelanjaan, tetapkan cukai (SST, syarikat, individu), bentang dan undi di Dewan Rakyat; kesan kepada KDNK, pertumbuhan, inflasi, hutang, penarafan kredit dan sokongan ikut kaum. PM boleh memegang sendiri portfolio Kewangan; Menteri Kewangan II / Timbalan boleh mencadangkan keutamaan
+- 32 kementerian ikut struktur kabinet terkini (termasuk Kewangan II, Peralihan Tenaga dan Transformasi Air, dan Menteri di JPM)
 - Perdana Menteri (sokongan majoriti) dan Timbalan Perdana Menteri (dilantik PM), dengan peruntukan khas
 - Peruntukan tahunan (Ahli Majlis RM50k, ADUN, Ahli Parlimen, Exco, MB, Menteri, TM, TPM, PM): baki dibawa ke hadapan, hangus semasa pilihan raya, boleh ditambah melalui perbahasan belanjawan
 - Jadual gaji dan elaun semua jawatan dalam tab Kerajaan
@@ -64,4 +67,4 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 ## Belum dibina
 - Bertanding DUN dan Parlimen serentak, serta simulasi penuh 222 kerusi PRU
 - Pembentukan kabinet penuh oleh PM (pemain sebagai PM)
-- Belanjawan penuh MB dan Menteri Kewangan
+- Belanjawan negeri penuh oleh MB

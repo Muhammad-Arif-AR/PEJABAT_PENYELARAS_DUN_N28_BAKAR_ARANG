@@ -392,6 +392,19 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - **Timbalan Perdana Menteri:** **dilantik terus oleh Perdana Menteri** (✅ disahkan), tanpa perlu sokongan majoriti. Tidak semestinya Presiden; pemimpin kanan (Presiden, Timbalan Presiden, Pengerusi gabungan Pusat), berpengaruh dan Menteri sedia ada lebih berpeluang. Boleh dilantik semasa pembentukan kabinet atau rombakan. Peruntukan khas RM2 juta setahun.
 - Jawatan tamat jika parti hilang Kerajaan Persekutuan, atau pemain bukan lagi Ahli Parlimen atau Senator.
 
+### 6.4.6.1 Menteri Kewangan dan Belanjawan Persekutuan (✅ disahkan)
+- Menteri Kewangan dilantik PM seperti Menteri lain, tetapi memerlukan kemahiran Ekonomi (tahap 4 ke atas lebih berpeluang). PM boleh **memegang sendiri** portfolio Kewangan. TPM juga boleh memegangnya.
+- **Menteri Kewangan II** dan **Timbalan Menteri Kewangan** membantu: setiap tahun boleh mencadangkan satu keutamaan (+10% kepada kategori itu).
+- Belanjawan disediakan dan dibentang pada **September–Oktober** setiap tahun:
+  - Perbelanjaan tetap: emolumen RM95b, pencen RM35b, bayaran hutang (~4.5% daripada hutang).
+  - 11 kategori pilihan (50%–160% daripada asas): Pendidikan 70, Kesihatan 42, Keselamatan 25, Infrastruktur 30, Subsidi 25, Bantuan tunai 15, Luar bandar 8, Pelaburan/PKS 8, Perumahan 3, Belia 2, Alam sekitar 3 (RM bilion).
+  - Cukai: SST 6/8/10%, cukai syarikat 22/24/26%, cukai individu tertinggi 28/30/32%. Hasil asas ~17% KDNK.
+  - Paparan langsung: jumlah belanjawan, hasil, defisit (% KDNK), jangkaan pertumbuhan dan inflasi, reaksi rakyat dan kesan ikut kaum.
+- Diundi di Dewan Rakyat: belanjawan yang tidak popular atau defisit melebihi 6% boleh **ditolak** oleh penyokong kerajaan sendiri; Menteri perlu meminda dan membentang semula.
+- Kesan selepas lulus: KDNK, pertumbuhan, inflasi, hutang dan **penarafan kredit** (turun jika defisit > 6% atau hutang > 70% KDNK). Sokongan berubah ikut kaum, pengaruh naik.
+- Jika Menteri Kewangan tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan Menteri Kewangan, Menteri Kewangan NPC membentang pada November.
+- Senarai 32 kementerian ikut struktur kabinet terkini, termasuk Kewangan II, Peralihan Tenaga dan Transformasi Air, dan Menteri di JPM (Undang-Undang dan Reformasi Institusi; Hal Ehwal Agama; Wilayah Persekutuan; Sabah, Sarawak dan Tugas-tugas Khas).
+
 ### 6.4.7 Jadual Gaji dan Elaun (anggaran game, sebulan)
 | Jawatan | Elaun |
 |---|---|
