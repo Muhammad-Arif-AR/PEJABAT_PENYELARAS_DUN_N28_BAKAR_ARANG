@@ -468,16 +468,41 @@ function jawabIsu(n) {
 // ---------- Aktiviti kawasan ----------
 // Program serentak di semua DM: satu bayaran dengan diskaun
 const DISKAUN_SERENTAK = 0.85;
+// Aktiviti di DM sendiri. ceramah & ziarah ada fungsi khas; yang lain guna aktivitiDM()
+const AKSI_DM = [
+  { id: "gotong", ikon: "🧹", nama: "Gotong-royong", kos: 1200, kuasa: 1.1, skill: "kepimpinan", k: 0.06, ket: "Bersihkan kawasan bersama penduduk" },
+  { id: "dapur", ikon: "🛒", nama: "Agih barangan dapur", kos: 2500, kuasa: 1.9, skill: "kebajikan", k: 0.08, ket: "Bantuan kepada keluarga B40" },
+  { id: "belia", ikon: "⚽", nama: "Program belia & sukan", kos: 1800, kuasa: 1.3, skill: "belia", k: 0.08, ket: "Kejohanan futsal / e-sukan; mungkin rekrut petugas jentera" },
+  { id: "klinik", ikon: "🩺", nama: "Klinik kesihatan percuma", kos: 3000, kuasa: 2.1, skill: "kebajikan", k: 0.06, ket: "Saringan kesihatan warga emas" },
+  { id: "tuisyen", ikon: "📚", nama: "Kelas tuisyen percuma", kos: 2000, kuasa: 1.4, skill: "belia", k: 0.05, ket: "Kelas persediaan SPM / UPSR" },
+  { id: "kenduri", ikon: "🍛", nama: "Kenduri rakyat", kos: 4000, kuasa: 2.4, skill: "budaya", k: 0.08, ket: "Jamuan terbuka untuk semua kaum" },
+  { id: "pasar", ikon: "🥬", nama: "Jualan murah / pasar tani", kos: 2200, kuasa: 1.5, skill: "perniagaan", k: 0.06, ket: "Barang keperluan pada harga rendah" },
+  { id: "dialog", ikon: "🗣️", nama: "Sesi dialog / town hall", kos: 800, kuasa: 0.9, skill: "debat", k: 0.1, ket: "Dengar rintihan rakyat secara langsung; viral naik" },
+];
 const AKSI_SAYA = [
   { id: "ceramah", ikon: "🎤", nama: "Ceramah", kos: 1500 },
   { id: "ziarah", ikon: "🤝", nama: "Ziarah rumah ke rumah", kos: 600 },
+  ...AKSI_DM,
 ];
+function aktivitiDM(id, i, serentak) {
+  const A = AKSI_DM.find((x) => x.id === id); if (!A) return;
+  if (!serentak) { const src = $("#src-akt").value; if (!bayar(A.kos, src)) return render(); }
+  const c = kali(id + i) * (1 - 0.06 * (lvl("stamina") - 1));
+  let v = (A.kuasa * naik(A.skill, A.k)) / (1 + c);
+  if (S.calon && S.minggu >= S.prn - 8) v *= 1.3;
+  S.bonus[i] += v; xp(A.skill, serentak ? 4 : 10); xp("stamina", serentak ? 1 : 3);
+  if (id === "belia" && S.jentera < 10 && Math.random() < 0.08 * naik("belia", 0.1)) { S.jentera++; if (!serentak) log("🚩 Beberapa belia menawarkan diri sebagai petugas jentera (+1 jentera).", "baik"); }
+  if (id === "dialog") S.viral = clamp(S.viral + (serentak ? 0.2 : 1), -50, 50);
+  if (serentak) return;
+  log(`${A.ikon} ${A.nama} di ${DM[i].nama} (+${v.toFixed(1)}%).`);
+  simpan(); render();
+}
 const kosSerentak = (kos, n) => Math.round((kos * n * DISKAUN_SERENTAK) / 100) * 100;
 function semuaDMSaya(jenis) {
   const A = AKSI_SAYA.find((x) => x.id === jenis), kos = kosSerentak(A.kos, DM.length);
   if (!bayar(kos, ($("#src-akt-semua") || $("#src-akt")).value)) return render();
   const s0 = sokPurata();
-  DM.forEach((_, i) => (jenis === "ceramah" ? ceramah : ziarah)(i, true));
+  DM.forEach((_, i) => (jenis === "ceramah" ? ceramah(i, true) : jenis === "ziarah" ? ziarah(i, true) : aktivitiDM(jenis, i, true)));
   log(`${A.ikon} ${A.nama} serentak di semua ${DM.length} DM (${RM(kos)}): sokongan purata ${s0.toFixed(1)}% → ${sokPurata().toFixed(1)}%.`, "baik");
   simpan(); render();
 }
@@ -1317,7 +1342,8 @@ function vDM() {
     <div class="dm-b">${bar(s, s >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${s >= 50 ? "hijau" : "merah"}">${s.toFixed(1)}%</b></div>
     <p class="kecil">Pusat mengundi: ${esc(d.pusat || "-")}<br>~${d.pemilih.toLocaleString()} pemilih* · Melayu ${d.kaum.melayu}% · Cina ${d.kaum.cina}% · India ${d.kaum.india}% · Lain ${d.kaum.lain}%*</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-akt")}</div>
-    <div class="baris"><button onclick="ceramah(${i})">🎤 Ceramah RM1,500</button><button onclick="ziarah(${i})">🤝 Ziarah RM600</button></div>
+    <div class="aksi-luar">${AKSI_SAYA.map((A) => `<button onclick="${A.id === "ceramah" ? `ceramah(${i})` : A.id === "ziarah" ? `ziarah(${i})` : `aktivitiDM('${A.id}',${i})`}" title="${esc(A.ket || "")}">${A.ikon} ${A.nama}<span>${RM(A.kos)}</span></button>`).join("")}</div>
+    <p class="kecil">Aktiviti yang sama berulang di DM yang sama semakin kurang berkesan; cuba aktiviti lain. Semasa kempen (8 minggu sebelum mengundi), kesan aktiviti calon lebih besar.</p>
   </section>
   <section class="kad">
     <h3>📢 Masalah di ${esc(d.nama)} (${aduan.length})</h3>
