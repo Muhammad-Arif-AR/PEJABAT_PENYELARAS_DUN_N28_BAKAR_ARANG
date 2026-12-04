@@ -321,7 +321,7 @@ async function gameBaru(f) {
       pemilih: d ? d.pemilih : p.pemilih, kaum: (d ? d.kaum : p.kaum) || { melayu: 50, cina: 30, india: 10, lain: 10 },
       hasil: d ? d.prn : p.pru },
     kerajaan: [...NEGERI_INFO[n.id].kerajaan], _pru16: 50 + rint(-5, 3), dmPilih: 0,
-    nama: f.nama || "Calon", jantina: f.jantina, umur: +f.umur || 32, parti: f.parti,
+    nama: f.nama || "Calon", jantina: f.jantina, umur: +f.umur || 32, agama: f.agama || "islam", parti: f.parti,
     partiBaru: null, presiden: false,
     wang: 500000, minggu: 0, integ: 70, sprm: 0, pengaruh: 20, viral: 0,
     skill: Object.fromEntries(KEMAHIRAN.map((k) => [k.id, { lvl: 1, xp: 0 }])),
@@ -566,7 +566,10 @@ function latih(id) {
 }
 
 // ---------- Parti ----------
+const bukanIslamPAS = () => typeof adaPAS === "function" && adaPAS() && S.agama === "bukan";
 function layakSayap(s) {
+  if (bukanIslamPAS()) return s.syarat === "pendukung"; // ahli bersekutu PAS: DHPP sahaja
+  if (s.syarat === "pendukung") return S.agama === "bukan";
   if (!s.syarat) return true;
   if (s.syarat === "pemuda") return S.umur <= 40;
   if (s.syarat === "wanita") return S.jantina === "P";
@@ -575,7 +578,8 @@ function layakSayap(s) {
   return true;
 }
 function sebabTakLayak(s) {
-  return { pemuda: "umur melebihi 40", wanita: "khusus ahli wanita", puteri: "khusus wanita bawah 35", ulama: "perlu kemahiran Agama tahap 4" }[s.syarat];
+  if (bukanIslamPAS() && s.syarat !== "pendukung") return "ahli bersekutu (bukan Islam) hanya layak dalam DHPP";
+  return { pendukung: "khusus ahli bersekutu bukan Islam", pemuda: "umur melebihi 40", wanita: "khusus ahli wanita", puteri: "khusus wanita bawah 35", ulama: "perlu kemahiran Agama tahap 4" }[s.syarat];
 }
 function programParti() {
   if (!bayar(500, "sendiri")) return render();
@@ -864,6 +868,7 @@ function tubuhParti() {
   const nama = $("#pb-nama").value.trim(), sing = $("#pb-sing").value.trim().toUpperCase();
   if (!nama || !sing) return toast("Isi nama dan singkatan parti.");
   if (PARTI.some((p) => p.id === sing)) return toast("Singkatan sudah digunakan parti lain.");
+  if ($("#pb-templat").value === "PAS" && typeof sebabUlamaPresiden === "function" && sebabUlamaPresiden()) return toast("Templat PAS: " + sebabUlamaPresiden() + ".");
   if (!bayar(8000, "sendiri")) return render();
   S.partiBaru = { id: sing, nama, warna: $("#pb-warna").value, ideologi: $("#pb-ideo").value, templat: $("#pb-templat").value, gab: "BEBAS", lulus: false, siap: S.minggu + 4 };
   log(`📄 Permohonan pendaftaran parti ${nama} (${sing}) dihantar kepada RoS. Keputusan dalam 4 minggu.`);
@@ -1664,9 +1669,11 @@ function renderMula() {
       <label>Nama watak <input id="f-nama" value="" placeholder="cth. Ahmad Bin Ali"></label>
       <label>Jantina <select id="f-jan"><option value="L">Lelaki</option><option value="P">Perempuan</option></select></label>
       <label>Umur <input id="f-umur" type="number" value="32" min="21" max="80"></label>
+      <label>Agama <select id="f-agama"><option value="islam">Islam</option><option value="bukan">Bukan Islam</option></select></label>
+      <p class="kecil">Ahli PAS mesti Melayu Islam. Pemain bukan Islam dalam PAS menjadi ahli bersekutu dan hanya layak dalam Dewan Himpunan Pendukung PAS (DHPP).</p>
       <label>Parti <select id="f-parti">${PARTI.map((x) => `<option value="${x.id}">${x.id} — ${esc(x.nama)} (${x.gab})</option>`).join("")}</select></label>
       <p class="kecil">Mahu tubuh parti sendiri? Mulakan sebagai ahli mana-mana parti, kemudian buka tab Parti → Tubuh Parti Baru.</p>
-      <button class="besar" onclick="gameBaru({...MULA_PILIH,nama:$('#f-nama').value.trim(),jantina:$('#f-jan').value,umur:$('#f-umur').value,parti:$('#f-parti').value})">Mula ▶</button>
+      <button class="besar" onclick="gameBaru({...MULA_PILIH,nama:$('#f-nama').value.trim(),jantina:$('#f-jan').value,umur:$('#f-umur').value,agama:$('#f-agama').value,parti:$('#f-parti').value})">Mula ▶</button>
     </section>
     <p class="kecil">Nama Negeri, Parlimen, DUN, DM & parti adalah sebenar (warta SPR melalui Wikipedia). Semua watak (NPC) adalah rekaan.</p></div>`;
 }
@@ -1697,7 +1704,7 @@ async function pasangSimpanan(data) {
   if (S && S.kerusi) {
     S.ahli ??= 0; S.cd ??= {}; S.kutipan ??= true; S.potongan ??= 0;
     S.lantik ??= { pusat: null, negeri: null, kawasan: S.lantikan ? "ajk" : null }; delete S.lantikan;
-    S.tawaran ??= []; S.barisan ??= {};
+    S.tawaran ??= []; S.barisan ??= {}; S.agama ??= "islam";
     if (typeof S.pjPusat === "string") S.pjPusat = { sayap: "induk", jaw: { tpresiden: "timbalan", npresiden: "naib", ajkpusat: "ajk" }[S.pjPusat] };
     if (typeof S.calonPusat === "string") S.calonPusat = null;
     S.pjNegeri ??= null; S.calonNegeri ??= null;

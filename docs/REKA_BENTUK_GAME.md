@@ -848,3 +848,13 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Kesan mingguan bergantung kepada kesesuaian. Calon sesuai memberi kesan positif (pengaruh, XP, tabung, sokongan). Calon tidak sesuai memberi kesan negatif (contohnya ketirisan wang atau urusan lambat).
   - Seorang hanya boleh memegang satu jawatan utama. Calon yang sudah dilantik tidak boleh dipilih untuk jawatan lain.
 - **Syarat Presiden PAS:** wajib ulama dengan PhD dalam kedua-dua bidang agama (Pengajian Islam dan Dakwah & Kepimpinan Islam) serta kemahiran Agama tahap 9. Jika tidak layak, pilihan dalam borang dimatikan dan pencalonan (termasuk penyandang) ditolak. Presiden NPC PAS dalam carta bergelar "Tuan Guru Dr.".
+- **Templat PAS:** parti baharu yang ditubuhkan dengan templat PAS terikat dengan peraturan yang sama: nama ahli Melayu Islam dan syarat ulama bagi Presiden. Permohonan menubuhkan parti bertemplat PAS ditolak jika pemain belum layak menjadi Presiden.
+- **Dewan Ulama:**
+  - 12 jawatan baharu, contohnya Biro Istinbat & Pandangan Hukum, Tarbiyah & Usrah Ulama, Imam/Bilal & Pegawai Masjid, Halal & Ekonomi Islam, Dakwah Non-Muslim & Saudara Baru, Penerbitan Kitab, Ulama Muda, Jenazah & Khairat, Rawatan Islam, Falak dan Hubungan Ulama Antarabangsa.
+  - 14 aktiviti baharu, contohnya qiyamullail, talaqqi kitab turath, multaqa ulama, kursus imam, ibadah korban, musabaqah al-Quran, bimbingan halal dan ijtimak ulama antarabangsa.
+- **Dewan Himpunan Pendukung PAS (DHPP):**
+  - Dewan untuk ahli bersekutu bukan Islam.
+  - Borang watak kini ada pilihan agama. Pemain bukan Islam dalam PAS hanya layak dalam DHPP: tiada jawatan induk, sayap lain, Lajnah, Cawangan, Majlis Syura, jawatan khas atau tawaran lantikan. DHPP pula tidak terbuka kepada pemain Islam.
+  - 8 jawatan biro, contohnya hubungan masyarakat Cina, India, Orang Asli & Bumiputera, dialog antara agama, peniaga, pekerja estet, sekolah vernakular dan media bahasa Cina & Tamil.
+  - 12 aktiviti, contohnya rumah terbuka Tahun Baru Cina, Deepavali dan Gawai/Kaamatan, forum antara agama, sembang kopitiam, tuisyen dan kempen ahli bersekutu.
+  - Pemimpin DHPP dalam carta organisasi bernama bukan Melayu, tanpa gelaran agama.

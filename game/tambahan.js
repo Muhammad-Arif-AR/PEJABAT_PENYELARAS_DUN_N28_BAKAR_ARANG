@@ -174,12 +174,13 @@ function namaWatak(seed, pp) {
   if (!pp && adaPAS()) pp = "L"; // jawatan induk & Ulama PAS: lelaki
   const r = rawakB(benih(seed));
   const kaumP = typeof kaumParti === "function" ? kaumParti() : KEKUATAN_PARTI[parti().id]?.kaum || "campur";
-  const kaum = kaumP === "campur" ? pilihR(r, ["melayu", "melayu", "cina", "india", "lain"]) : kaumP;
+  const kaum = /dhpp/.test(seed) ? pilihR(r, ["cina", "india", "lain"]) : kaumP === "campur" ? pilihR(r, ["melayu", "melayu", "cina", "india", "lain"]) : kaumP;
   const L = r() < (pp === "P" ? 1 : pp === "L" ? 0 : 0.22) ? "P" : "L", N = NAMA_DEPAN[kaum] || NAMA_DEPAN.melayu;
   let nama = pilihR(r, N[L]);
   if (kaum === "melayu") nama += (L === "P" ? " binti " : " bin ") + pilihR(r, N.ayah);
-  const gelar = adaPAS() ? pilihR(r, ["Ustaz", "Dr.", "Tuan Guru", "Haji", "", ""]) : pilihR(r, ["Dato'", "Dr.", "YB", "Tuan", "", ""]);
-  const g = L === "P" ? (adaPAS() ? pilihR(r, ["Ustazah", "Dr.", "Hajah", "Puan", ""]) : pilihR(r, ["Datin Paduka", "Dr.", "Puan", ""])) : gelar;
+  const islamik = adaPAS() && !/dhpp/.test(seed);
+  const gelar = !islamik && adaPAS() ? pilihR(r, ["Dr.", "Encik", "Tuan", "", ""]) : adaPAS() ? pilihR(r, ["Ustaz", "Dr.", "Tuan Guru", "Haji", "", ""]) : pilihR(r, ["Dato'", "Dr.", "YB", "Tuan", "", ""]);
+  const g = L === "P" ? (islamik ? pilihR(r, ["Ustazah", "Dr.", "Hajah", "Puan", ""]) : pilihR(r, ["Datin Paduka", "Dr.", "Puan", ""])) : gelar;
   return `${g ? g + " " : ""}${nama}`;
 }
 function orangJawatan(kunci, saya, barisan, pp) {
@@ -196,7 +197,7 @@ function cartaOrganisasi() {
   const pusat = [];
   if (adaPAS()) pusat.push(["Mursyidul Am", orangJawatan("mursyid", S.jl?.syura?.jaw === "mursyid")]);
   const pres = orangJawatan("presiden", S.presiden || (S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === "ketua"));
-  if (!pres.saya && p.id === "PAS") pres.nama = "Tuan Guru Dr. " + pres.nama.replace(/^(Ustaz|Dr\.|Tuan Guru|Haji) /, "") + " (PhD Pengajian Islam & Dakwah)";
+  if (!pres.saya && adaPAS()) pres.nama = "Tuan Guru Dr. " + pres.nama.replace(/^(Ustaz|Dr\.|Tuan Guru|Haji) /, "") + " (PhD Pengajian Islam & Dakwah)";
   pusat.push([nP("ketua"), pres]);
   pusat.push([nP("timbalan"), orangJawatan("tpresiden", S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === "timbalan")]);
   for (let i = 0; i < 3; i++) pusat.push([`${nP("naib")} ${i + 1}`, orangJawatan("naib" + i, i === 0 && S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === "naib")]);

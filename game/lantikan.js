@@ -129,11 +129,21 @@ function lantikanMingguan() {
 // ---------- Syarat Presiden PAS ----------
 // Presiden PAS wajib ulama: PhD dalam KEDUA-DUA bidang agama & kemahiran Agama yang tinggi.
 const MIN_AGAMA_PRESIDEN = 9;
-function sebabTakLayakPresiden() {
-  if (parti().id !== "PAS") return "";
+function sebabTakLayakPresiden() { return adaPAS() ? sebabUlamaPresiden() : ""; }
+function sebabUlamaPresiden() {
+  if (S.agama === "bukan") return "Presiden PAS wajib ulama beragama Islam";
   const ij = ijazahSaya(), kurang = BIDANG_AGAMA.filter((b) => !ij.includes("phd_" + b));
-  if (kurang.length) return "Presiden PAS wajib ulama dengan PhD dalam kedua-dua bidang agama (Pengajian Islam DAN Dakwah & Kepimpinan Islam)";
+  if (kurang.length) return "Presiden PAS (dan parti bertemplat PAS) wajib ulama dengan PhD dalam kedua-dua bidang agama (Pengajian Islam DAN Dakwah & Kepimpinan Islam)";
   if (lvl("agama") < MIN_AGAMA_PRESIDEN) return `Presiden PAS wajib berkemahiran tinggi dalam agama (Agama tahap ${MIN_AGAMA_PRESIDEN})`;
   return "";
 }
 const jawPresiden = (pj) => pj && pj.sayap === "induk" && pj.jaw === "ketua";
+
+// ---------- Ahli bersekutu PAS (bukan Islam) ----------
+// Hanya layak dalam DHPP: tiada tawaran lantikan induk, Lajnah, Cawangan, Majlis Syura atau jawatan khas.
+(function () {
+  const sekat = (fn) => function () { if (bukanIslamPAS()) return toast("Ahli bersekutu (bukan Islam) hanya boleh memegang jawatan dalam DHPP."); return fn.apply(this, arguments); };
+  ["mohonLajnah", "mohonCaw", "mohonSyura", "mohonKhas"].forEach((f) => { if (typeof window[f] === "function") window[f] = sekat(window[f]); });
+  const _bt = buatTawaran; buatTawaran = function () { if (bukanIslamPAS()) { S.tawaran = []; return; } return _bt.apply(this, arguments); };
+  const _md = mohonDewan; mohonDewan = function () { const s = sayap($("#dw-sayap")?.value); if (s && !layakSayap(s)) return toast("Tidak layak: " + sebabTakLayak(s) + "."); return _md.apply(this, arguments); };
+})();
