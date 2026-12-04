@@ -41,7 +41,7 @@ function log(t, jenis = "") {
   S.log = S.log.slice(0, 120);
 }
 
-function simpan() { localStorage.setItem(SIMPAN, JSON.stringify(S)); }
+function simpan() { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); } catch (e) { /* storan tidak tersedia */ } }
 
 // ---------- Parti & gabungan ----------
 function parti() {
@@ -867,7 +867,7 @@ function vKerajaan() {
 
 function vLog() {
   return `<section class="kad log">${S.log.map((l) => `<div class="${l.jenis}"><span class="kecil">M${l.w + 1}</span> ${esc(l.t)}</div>`).join("")}</section>
-  <section class="kad"><button class="kedua" onclick="if(confirm('Padam simpanan & mula semula?')){localStorage.removeItem(SIMPAN);S=null;render()}">🔄 Mula semula</button></section>`;
+  <section class="kad"><button class="kedua" onclick="mulaSemula()">🔄 Mula semula</button></section>`;
 }
 
 function renderMula() {
@@ -882,6 +882,10 @@ function renderMula() {
       <button class="besar" onclick="gameBaru({nama:$('#f-nama').value.trim(),jantina:$('#f-jan').value,umur:$('#f-umur').value,parti:$('#f-parti').value})">Mula ▶</button>
     </section>
     <p class="kecil">Nama DUN, Parlimen, Negeri, DM & parti adalah sebenar. Semua watak (NPC) adalah rekaan.</p></div>`;
+}
+
+function mulaSemula() {
+  modal("Mula semula?", "<p>Semua kemajuan akan dipadam.</p>", [["Ya, padam", () => { try { localStorage.removeItem(SIMPAN); } catch (e) {} S = null; }], ["Batal", null]]);
 }
 
 // ---------- Modal & toast ----------
