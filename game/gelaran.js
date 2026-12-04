@@ -128,7 +128,7 @@ function meritGelaran() {
 // Gelaran yang dipegang, diisih tahap tertinggi dahulu
 function gelaranSaya() { return gelaranData().ada.map((x) => ({ ...infoGelaran(x.id), ...x })).filter((x) => x.nama).sort((a, b) => b.tahap - a.tahap); }
 function gelaranUtama() { return gelaranSaya().find((g) => g.gelaran)?.gelaran || ""; }
-function namaPenuh() { const g = gelaranUtama(); return (g ? g + " " : "") + S.nama; }
+function namaPenuh() { const g = gelaranUtama(), dr = typeof gelaranAkademik === "function" ? gelaranAkademik() : ""; return [g, dr, S.nama].filter(Boolean).join(" "); }
 function singkatanSaya() { return gelaranSaya().map((g) => g.id.replace(/-.*/, "")).join(", "); }
 
 // Calon anugerah seterusnya daripada satu pengurnia: tahap terendah yang belum dipegang dan lebih tinggi daripada yang dipegang

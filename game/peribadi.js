@@ -42,12 +42,51 @@ const LATIHAN = [
   { id: "mentor", ikon: "🧓", nama: "Bimbingan pemimpin senior", kos: 8000, xp: 50, dua: true, cd: 4, min: 25, teks: "+50 XP kemahiran pilihan & +50 XP Kepimpinan (perlu pengaruh 25)" },
   { id: "luar", ikon: "✈️", nama: "Kursus eksekutif luar negara", kos: 40000, xp: 150, cd: 12, teks: "+150 XP kemahiran pilihan, +30 XP Antarabangsa" },
 ];
-const PENGAJIAN = [
-  { id: "diploma", nama: "Diploma Pengurusan Awam", kos: 30000, mgg: 12, skill: ["pentadbiran", "undang"] },
-  { id: "ijazah", nama: "Ijazah Sarjana Muda Sains Politik", kos: 60000, mgg: 20, skill: ["strategi", "pidato", "data"] },
-  { id: "mba", nama: "MBA (Sarjana Pentadbiran Perniagaan)", kos: 120000, mgg: 26, skill: ["perniagaan", "ekonomi", "kepimpinan"] },
-  { id: "phd", nama: "PhD Dasar Awam", kos: 200000, mgg: 52, skill: ["ekonomi", "strategi", "pentadbiran", "antarabangsa"] },
+// Program pengajian: setiap bidang ada 4 tahap (Diploma → Ijazah Sarjana Muda → Sarjana → PhD).
+// Syarat: Sarjana perlu mana-mana Ijazah; PhD perlu mana-mana Sarjana. Tamat PhD = gelaran "Dr.".
+const BIDANG_PENGAJIAN = [
+  { id: "politik", nama: "Sains Politik", skill: ["strategi", "pidato", "data"] },
+  { id: "undang", nama: "Undang-undang", skill: ["undang", "integriti", "debat"], gelar: { ijazah: "Ijazah Sarjana Muda Undang-undang (LLB)", sarjana: "Sarjana Undang-undang (LLM)" } },
+  { id: "ekonomi", nama: "Ekonomi", skill: ["ekonomi", "data", "strategi"] },
+  { id: "pentadbiran", nama: "Pentadbiran Awam", skill: ["pentadbiran", "undang", "kepimpinan"] },
+  { id: "islam", nama: "Pengajian Islam", skill: ["agama", "pidato", "integriti"] },
+  { id: "media", nama: "Komunikasi & Media", skill: ["media", "pidato", "bahasa"] },
+  { id: "perniagaan", nama: "Pentadbiran Perniagaan", skill: ["perniagaan", "ekonomi", "kepimpinan"], gelar: { sarjana: "Sarjana Pentadbiran Perniagaan (MBA)" } },
+  { id: "kewangan", nama: "Kewangan & Perakaunan", skill: ["dana", "ekonomi", "integriti"] },
+  { id: "antarabangsa", nama: "Hubungan Antarabangsa", skill: ["antarabangsa", "bahasa", "rundingan"] },
+  { id: "data", nama: "Sains Data & Teknologi", skill: ["data", "strategi", "media"] },
+  { id: "sosial", nama: "Kerja Sosial & Pembangunan Masyarakat", skill: ["kebajikan", "belia", "budaya"] },
+  { id: "pendidikan", nama: "Pendidikan", skill: ["pidato", "belia", "kepimpinan"] },
+  { id: "krisis", nama: "Pengurusan Keselamatan & Krisis", skill: ["krisis", "kepimpinan", "strategi"] },
+  { id: "budaya", nama: "Sejarah & Kebudayaan", skill: ["budaya", "bahasa", "agama"] },
+  { id: "sukan", nama: "Sains Sukan & Rekreasi", skill: ["stamina", "belia", "kepimpinan"] },
+  { id: "rundingan", nama: "Pengurusan Konflik & Rundingan", skill: ["rundingan", "rangkaian", "debat"] },
 ];
+const TAHAP_PENGAJIAN = [
+  { id: "diploma", nama: "Diploma", kos: 25000, mgg: 12, naik: 1, bil: 2, pengaruh: 1 },
+  { id: "ijazah", nama: "Ijazah Sarjana Muda", kos: 60000, mgg: 20, naik: 1, bil: 3, pengaruh: 2 },
+  { id: "sarjana", nama: "Sarjana", kos: 100000, mgg: 26, naik: 1, bil: 3, pengaruh: 3, xp: 50, perlu: "ijazah" },
+  { id: "phd", nama: "PhD (Doktor Falsafah)", kos: 200000, mgg: 52, naik: 2, bil: 3, pengaruh: 5, integ: 2, perlu: "sarjana" },
+];
+const PENGAJIAN = TAHAP_PENGAJIAN.flatMap((T) => BIDANG_PENGAJIAN.map((B) => ({
+  id: `${T.id}_${B.id}`, tahap: T.id, bidang: B.id, nama: B.gelar?.[T.id] || (T.id === "phd" ? `PhD ${B.nama}` : `${T.nama} ${B.nama}`),
+  kos: T.kos, mgg: T.mgg, skill: B.skill.slice(0, T.bil), naik: T.naik, pengaruh: T.pengaruh, xp: T.xp, integ: T.integ, perlu: T.perlu,
+})));
+const KAEDAH_PENGAJIAN = { penuh: { nama: "Sepenuh masa", kos: 1, mgg: 1 }, separuh: { nama: "Separuh masa", kos: 0.75, mgg: 1.6 } };
+function ijazahSaya() {
+  const lama = { diploma: "diploma_pentadbiran", ijazah: "ijazah_politik", mba: "sarjana_perniagaan", phd: "phd_pentadbiran" }; // migrasi simpanan lama
+  S.ijazah = (S.ijazah || []).map((x) => lama[x] || x);
+  if (S.pengajian && lama[S.pengajian.id]) S.pengajian.id = lama[S.pengajian.id];
+  return S.ijazah;
+}
+const adaTahap = (t) => ijazahSaya().some((x) => x.startsWith(t + "_") || (t === "ijazah" && /^(sarjana|phd)_/.test(x)) || (t === "sarjana" && x.startsWith("phd_")));
+const bilPhD = () => ijazahSaya().filter((x) => x.startsWith("phd_")).length;
+function gelaranAkademik() { const n = bilPhD(); return n ? "Dr." : ""; }
+function sebabTakLayakPengajian(P) {
+  if (ijazahSaya().includes(P.id)) return "sudah tamat";
+  if (P.perlu && !adaTahap(P.perlu)) return `perlu ${P.perlu === "ijazah" ? "Ijazah Sarjana Muda" : "Sarjana"} dahulu (mana-mana bidang)`;
+  return null;
+}
 function latihTambahan(id) {
   const L = LATIHAN.find((x) => x.id === id), sk = $("#latih-skill")?.value;
   if (!L || !sk) return;
@@ -59,21 +98,28 @@ function latihTambahan(id) {
   simpan(); render();
 }
 function daftarPengajian(id) {
+  id ??= `${$("#pj-tahap")?.value}_${$("#pj-bidang")?.value}`;
   const P = PENGAJIAN.find((x) => x.id === id); if (!P || S.pengajian) return;
-  if ((S.ijazah || []).includes(id)) return toast("Anda sudah tamat program ini.");
-  if (!bayar(P.kos, "sendiri")) return render();
-  S.pengajian = { id, tamat: S.minggu + P.mgg };
-  log(`🎓 Mendaftar ${P.nama} (${P.mgg} minggu).`, "baik"); simpan(); render();
+  const sebab = sebabTakLayakPengajian(P); if (sebab) return toast(`${P.nama}: ${sebab}.`);
+  const K = KAEDAH_PENGAJIAN[$("#pj-kaedah")?.value || "penuh"], kos = Math.round(P.kos * K.kos), mgg = Math.round(P.mgg * K.mgg);
+  if (!bayar(kos, "sendiri")) return render();
+  S.pengajian = { id, mula: S.minggu, tamat: S.minggu + mgg, kaedah: K === KAEDAH_PENGAJIAN.separuh ? "separuh" : "penuh" };
+  log(`🎓 Mendaftar ${P.nama} (${K.nama.toLowerCase()}, ${mgg} minggu, ${RM(kos)}).`, "baik"); simpan(); render();
 }
 function semakPengajian() {
   const G = S.pengajian; if (!G) return;
-  const P = PENGAJIAN.find((x) => x.id === G.id);
-  P.skill.forEach((s) => xp(s, 4)); // belajar setiap minggu
+  ijazahSaya();
+  const P = PENGAJIAN.find((x) => x.id === G.id); if (!P) { S.pengajian = null; return; }
+  P.skill.forEach((s) => xp(s, G.kaedah === "separuh" ? 2 : 4)); // belajar setiap minggu
   if (S.minggu >= G.tamat) {
-    P.skill.forEach((s) => { if (S.skill[s].lvl < 10) S.skill[s].lvl = Math.min(10, S.skill[s].lvl + 1); });
-    (S.ijazah ??= []).push(G.id); S.pengajian = null; tambahPengaruh(3);
-    log(`🎓 Tamat ${P.nama}! ${P.skill.map((s) => KEMAHIRAN.find((k) => k.id === s).nama).join(", ")} naik 1 tahap.`, "baik penting");
-    modal("🎓 Konvokesyen", `<p>Tahniah, anda tamat <b>${esc(P.nama)}</b>.</p><p class="kecil">Kemahiran naik 1 tahap: ${P.skill.map((s) => esc(KEMAHIRAN.find((k) => k.id === s).nama)).join(", ")} · pengaruh +3.</p>`);
+    const drBaru = P.tahap === "phd" && !bilPhD();
+    P.skill.forEach((s) => { lvl(s); S.skill[s].lvl = Math.min(10, S.skill[s].lvl + P.naik); if (P.xp) xp(s, P.xp); });
+    S.ijazah.push(G.id); S.pengajian = null; tambahPengaruh(P.pengaruh);
+    if (P.integ) S.integ = clamp(S.integ + P.integ, 0, 100);
+    const naikTeks = `${P.skill.map((s) => KEMAHIRAN.find((k) => k.id === s).nama).join(", ")} naik ${P.naik} tahap`;
+    log(`🎓 Tamat ${P.nama}! ${naikTeks}.${drBaru ? " Anda kini bergelar Dr." : ""}`, "baik penting");
+    modal("🎓 Konvokesyen", `<p>Tahniah, anda tamat <b>${esc(P.nama)}</b>.</p>${drBaru ? `<p>🎓 Anda kini bergelar <b>Dr.</b> — nama anda: <b>${esc(namaPenuh())}</b></p>` : P.tahap === "phd" ? `<p>Ini PhD anda yang ke-${bilPhD()}.</p>` : ""}<p class="kecil">${esc(naikTeks)} · pengaruh +${P.pengaruh}${P.integ ? ` · integriti +${P.integ}` : ""}.</p>`);
+    if (drBaru) { S.viral = clamp(S.viral + 2, -50, 50); kesanSemua(0.3); }
   }
 }
 
@@ -192,8 +238,7 @@ function vLatihan() {
   const pilih = `<select id="latih-skill">${KEMAHIRAN.filter((k) => lvl(k.id) < 10).map((k) => `<option value="${k.id}">${esc(k.nama)} (${lvl(k.id)})</option>`).join("")}</select>`;
   const G = S.pengajian;
   let h = `<section class="kad"><h3>🎯 Latihan Tambahan</h3><div class="baris">Kemahiran: ${pilih}</div><div class="dana-grid">${LATIHAN.map((L) => `<button onclick="latihTambahan('${L.id}')">${L.ikon} ${L.nama}${labelCd("latih_" + L.id, L.cd)}<br><span class="kecil">${RM(L.kos)} · ${esc(L.teks)}</span></button>`).join("")}</div></section>
-  <section class="kad"><h3>🎓 Program Pengajian</h3>${G ? `<p>Sedang belajar: <b>${esc(PENGAJIAN.find((p) => p.id === G.id).nama)}</b> · tamat ${tarikh(G.tamat).teks} (${G.tamat - S.minggu} minggu). +4 XP setiap minggu untuk kemahiran berkaitan.</p>` : `<p class="kecil">Satu program pada satu masa. Tamat pengajian menaikkan 1 tahap setiap kemahiran berkaitan dan pengaruh +3.</p>`}
-    ${PENGAJIAN.map((P) => `<div class="baris-s"><span><b>${esc(P.nama)}</b>${(S.ijazah || []).includes(P.id) ? " ✅" : ""}<br><span class="kecil">${RM(P.kos)} · ${P.mgg} minggu · ${P.skill.map((s) => esc(KEMAHIRAN.find((k) => k.id === s).nama)).join(", ")}</span></span>${G || (S.ijazah || []).includes(P.id) ? "" : `<button onclick="daftarPengajian('${P.id}')">Daftar</button>`}</div>`).join("")}</section>
+  ${kadPengajian()}
   <section class="kad"><h3>🏅 Kelebihan Kemahiran</h3><p class="kecil">Tahap <b>5</b> dan <b>10</b> membuka kelebihan pasif (berkuat kuasa setiap minggu).</p>
     ${KEMAHIRAN.map((k) => { const n = lvl(k.id), K = KELEBIHAN[k.id]; if (!K) return ""; return `<div class="baris-s"><span><b>${esc(k.nama)}</b> <span class="kecil">tahap ${n}</span><br><span class="kecil">${n >= 5 ? "✅" : "🔒"} T5: ${esc(K.t5)} · ${n >= 10 ? "✅" : "🔒"} T10: ${esc(K.t10)}</span></span></div>`; }).join("")}</section>`;
   return h;
@@ -218,4 +263,24 @@ function vPelaburan() {
     ${PELABURAN.map((P) => { const x = L[P.id], kunci = P.syarat && lvl(P.syarat[0]) < P.syarat[1];
       return `<div class="info-kerusi"><div class="baris-s"><span>${P.ikon} <b>${esc(P.nama)}</b><br><span class="kecil">${esc(P.teks)}</span></span><span>${x ? `<b>${RM(x.nilai)}</b><br><span class="kecil ${x.nilai >= x.modal ? "hijau" : "merah"}">${x.nilai >= x.modal ? "+" : ""}${(((x.nilai - x.modal) / Math.max(1, x.modal)) * 100).toFixed(1)}%</span>` : ""}</span></div>
       ${kunci ? `<p class="kecil">🔒 Perlu ${P.syarat[0]} tahap ${P.syarat[1]}</p>` : `<div class="baris"><input id="lb-${P.id}" type="number" min="1000" step="1000" value="10000" style="width:110px"><button class="kecil" onclick="beliLabur('${P.id}')">Labur</button>${x ? `<button class="kecil kedua" onclick="jualLaburSaya('${P.id}')">Jual jumlah ini</button><button class="kecil kedua" onclick="jualLaburSaya('${P.id}',true)">Jual semua</button>` : ""}</div>`}</div>`; }).join("")}</section>`;
+}
+
+function kadPengajian() {
+  const G = S.pengajian, sudah = ijazahSaya(), GP = G && PENGAJIAN.find((p) => p.id === G.id);
+  const tahapPilih = $("#pj-tahap")?.value || "diploma", bidangPilih = $("#pj-bidang")?.value || BIDANG_PENGAJIAN[0].id, kaedahPilih = $("#pj-kaedah")?.value || "penuh";
+  const P = PENGAJIAN.find((x) => x.id === `${tahapPilih}_${bidangPilih}`), K = KAEDAH_PENGAJIAN[kaedahPilih], sebab = sebabTakLayakPengajian(P);
+  let h = `<section class="kad"><h3>🎓 Program Pengajian</h3><p class="kecil">${BIDANG_PENGAJIAN.length} bidang × 4 tahap: <b>Diploma → Ijazah Sarjana Muda → Sarjana → PhD</b>. Sarjana perlu mana-mana Ijazah; PhD perlu mana-mana Sarjana. Boleh tamat banyak program dalam bidang berlainan (satu program pada satu masa). Tamat <b>PhD</b> = gelaran <b>Dr.</b></p>`;
+  if (GP) {
+    const jum = G.tamat - (G.mula ?? G.tamat - GP.mgg), lalu = S.minggu - (G.mula ?? G.tamat - GP.mgg);
+    h += `<div class="info-kerusi"><b>📖 Sedang belajar: ${esc(GP.nama)}</b> <span class="kecil">(${G.kaedah === "separuh" ? "separuh masa" : "sepenuh masa"})</span>${bar(clamp((lalu / Math.max(1, jum)) * 100, 0, 100), "#3f6ad8")}<p class="kecil">Tamat ${tarikh(G.tamat).teks} (${Math.max(0, G.tamat - S.minggu)} minggu lagi) · +${G.kaedah === "separuh" ? 2 : 4} XP seminggu untuk ${GP.skill.map((s) => esc(KEMAHIRAN.find((k) => k.id === s).nama)).join(", ")}</p></div>`;
+  } else {
+    h += `<div class="baris">Tahap: <select id="pj-tahap" onchange="render()">${TAHAP_PENGAJIAN.map((T) => `<option value="${T.id}" ${T.id === tahapPilih ? "selected" : ""}>${T.nama}</option>`).join("")}</select>
+      Bidang: <select id="pj-bidang" onchange="render()">${BIDANG_PENGAJIAN.map((B) => `<option value="${B.id}" ${B.id === bidangPilih ? "selected" : ""}>${esc(B.nama)}${sudah.includes(`${tahapPilih}_${B.id}`) ? " ✅" : ""}</option>`).join("")}</select>
+      Kaedah: <select id="pj-kaedah" onchange="render()">${Object.entries(KAEDAH_PENGAJIAN).map(([k, x]) => `<option value="${k}" ${k === kaedahPilih ? "selected" : ""}>${x.nama}</option>`).join("")}</select></div>
+      <div class="info-kerusi"><b>${esc(P.nama)}</b><p class="kecil">${RM(Math.round(P.kos * K.kos))} · ${Math.round(P.mgg * K.mgg)} minggu · tamat: ${P.skill.map((s) => esc(KEMAHIRAN.find((k) => k.id === s).nama)).join(", ")} +${P.naik} tahap, pengaruh +${P.pengaruh}${P.integ ? `, integriti +${P.integ}` : ""}${P.tahap === "phd" ? ", gelaran <b>Dr.</b>" : ""}</p>
+      ${sebab ? `<p class="kecil merah">${esc(sebab)}</p>` : `<button onclick="daftarPengajian()">🎓 Daftar</button>`}</div>`;
+  }
+  h += `<h4>📜 Transkrip anda (${sudah.length})${bilPhD() ? ` · <b>Dr.</b>${bilPhD() > 1 ? ` (${bilPhD()} PhD)` : ""}` : ""}</h4>`;
+  h += sudah.length ? TAHAP_PENGAJIAN.map((T) => { const s = sudah.filter((x) => x.startsWith(T.id + "_")); return s.length ? `<div class="baris-s"><span class="kecil">${T.nama}</span><span class="kecil">${s.map((x) => esc(PENGAJIAN.find((p) => p.id === x)?.nama || x)).join("<br>")}</span></div>` : ""; }).join("") : `<p class="kecil">Belum ada kelulusan.</p>`;
+  return h + `</section>`;
 }
