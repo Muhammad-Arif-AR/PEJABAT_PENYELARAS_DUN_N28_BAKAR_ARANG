@@ -769,3 +769,10 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - **Majlis Syura Ulamak (PAS)** atau **Majlis Penasihat (parti lain):** Mursyidul Am, Timbalan, Setiausaha dan Ahli. Bagi PAS, syaratnya tahap Agama dan pengaruh.
   - **Jawatan khas:** Pengarah Operasi, Strategik, Komunikasi, Media Digital, Penyelidikan, Data dan Latihan; Penolong SU Agung; Ketua Pengarah Pilihan Raya; Pegawai Khas Presiden, Pesuruhjaya dan Ketua Kawasan; Ketua Urusan Ulamak (PAS).
   - Semua jawatan ini ada elaun mingguan dan kesan mingguan, dan berkuat kuasa sepenggal.
+- **Aktiviti Lajnah:** 51 aktiviti dan program. Ada 3 aktiviti umum (mesyuarat jawatankuasa, kutipan derma, kertas cadangan) dan 4–5 aktiviti khusus bagi setiap kategori. Contohnya: bengkel jentera PR, latihan PACA, usrah & tamrin, kem kader, ceramah perdana, podcast, kuliah masjid, misi bencana, bazar usahawan, koperasi, klinik guaman, rumah terbuka, klinik bergerak, futsal, larian amal, e-sukan dan kajian dasar. Kos dan kesan meningkat ikut peringkat (Kawasan ×1, Negeri ×2.5, Pusat ×6). Kesan juga meningkat ikut jawatan dan kemahiran. Setiap aktiviti ada tempoh bertenang sendiri.
+- **Majlis Syura Ulamak (PAS):** wajib ada PhD dalam bidang agama (Pengajian Islam atau Dakwah & Kepimpinan Islam).
+  - Ahli: Agama tahap 8, pengaruh 65
+  - Setiausaha: Agama tahap 9, pengaruh 75
+  - Timbalan Mursyidul Am: Agama tahap 9, pengaruh 80
+  - Mursyidul Am: Agama tahap 10, pengaruh 90
+- **Elaun minimum RM5,000 seminggu bagi semua jawatan** (parti, sayap, lantikan, gabungan, Lajnah, Cawangan, Dewan, Majlis Syura, jawatan khas, Ahli Majlis). Elaun yang dahulu kurang daripada RM5,000 dinaikkan kepada RM5,000.

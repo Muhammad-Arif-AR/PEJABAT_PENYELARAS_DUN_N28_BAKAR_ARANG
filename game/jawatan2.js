@@ -15,6 +15,10 @@ function namaPeringkat(lv) {
 }
 function namaCawangan() { S.jl ??= {}; if (S.jl.dm == null || !DM[S.jl.dm]) S.jl.dm = 0; return DM[S.jl.dm]?.nama || S.kerusi.dnama || "Kampung"; }
 
+// Elaun minimum semua jawatan: RM5,000 seminggu
+const ELAUN_MIN = 5000;
+const eMin = (v) => Math.max(ELAUN_MIN, Math.round(v));
+
 // ---------- 1. Jawatankuasa Gabungan ----------
 const JAWATAN_GAB = [
   { id: "timbalan", nama: "Timbalan Pengerusi", f: 0.7, sukar: 35, teks: "Hubungan gabungan +0.25 & pengaruh +0.08 seminggu", k: () => { ubahHub(0.25); tambahPengaruh(0.08); } },
@@ -43,7 +47,7 @@ function jwtGab() {
   });
   return S.jwtGab;
 }
-function elaunJG(lv, id) { return Math.round(ELAUN_GABUNGAN[lv] * infoJG(id).f); }
+function elaunJG(lv, id) { return eMin(ELAUN_GABUNGAN[lv] * infoJG(id).f); }
 function bonusKanan() {
   return (S.presiden ? 30 : 0) + (S.pjPusat ? 15 : 0) + (S.pjNegeri || ketuaNegeri() ? 10 : 0) + (S.pj ? 8 : 0)
     + (S.lantik.pusat || S.lantik.negeri || S.lantik.kawasan ? 6 : 0) + (S.adun ? (mp() ? 10 : 8) : 0);
@@ -166,7 +170,6 @@ const JWT_LAJNAH = [
 ];
 const ELAUN_LAJNAH = { kawasan: 1500, negeri: 3000, pusat: 5000 };
 const KOS_MOHON = { cawangan: 200, kawasan: 500, negeri: 1500, pusat: 3000 };
-const KOS_PROGRAM_L = { cawangan: 1000, kawasan: 3000, negeri: 8000, pusat: 20000 };
 const infoL = (id) => LAJNAH.find((l) => l.id === id);
 const infoJL = (id) => JWT_LAJNAH.find((j) => j.id === id);
 function namaLajnah(L) { return `${L.jabatan ? "Jabatan" : kataLajnah()} ${L.nama}`; }
@@ -206,17 +209,91 @@ function mohonLajnah(lv) {
   }
   simpan(); render();
 }
-function elaunJL(lv, r) { return Math.round(ELAUN_LAJNAH[lv] * infoJL(r.jaw).r); }
+function elaunJL(lv, r) { return eMin(ELAUN_LAJNAH[lv] * infoJL(r.jaw).r); }
 function letakJL(lv) { const r = jl().lajnah[lv]; if (!r) return; delete S.jl.lajnah[lv]; log(`Anda meletak jawatan ${r.nama}.`); simpan(); render(); }
-function programLajnah(lv) {
+// Aktiviti & program Lajnah: setiap kategori ada aktiviti sendiri + aktiviti umum.
+// m = pengganda (peringkat × jawatan × kemahiran); kos didarab ikut peringkat.
+const SKALA_KOS_L = { kawasan: 1, negeri: 2.5, pusat: 6 };
+const _sk = (v) => kesanSemua(v), _vir = (v) => (S.viral = clamp(S.viral + v, -50, 50)), _int = (v) => (S.integ = clamp(S.integ + v, 0, 100));
+const _kaum = (o) => kesanKaum(null, { melayu: 0, cina: 0, india: 0, lain: 0, ...o });
+const _jent = (p) => { if (S.jentera < 10 && Math.random() < p) { S.jentera++; return " Jentera +1."; } return ""; };
+const _lemah = (v) => { const i = DM.map((_, i) => i).sort((a, b) => sok(a) - sok(b))[0]; if (i != null) S.bonus[i] += v; };
+const AKTIVITI_LAJNAH = [
+  // Umum (semua Lajnah/Jabatan)
+  { kat: "umum", id: "mesy", ikon: "🗓️", nama: "Mesyuarat jawatankuasa", kos: 500, cd: 2, teks: "Pengaruh & XP kemahiran Lajnah", k: (m) => tambahPengaruh(0.15 * m) },
+  { kat: "umum", id: "derma", ikon: "💰", nama: "Kutipan derma program", kos: 300, cd: 3, teks: "Tabung parti bertambah", k: (m) => masukDana(Math.round(1500 * m), "kutipan derma lajnah", true) },
+  { kat: "umum", id: "laporan", ikon: "📑", nama: "Laporan & kertas cadangan kepada pimpinan", kos: 800, cd: 4, teks: "Pengaruh naik", k: (m) => tambahPengaruh(0.35 * m) },
+  // Politik & Pilihan Raya
+  { kat: "politik", id: "bengkelPR", ikon: "⚙️", nama: "Bengkel jentera pilihan raya", kos: 4000, cd: 4, teks: "Jentera (peluang) & sokongan semua DM", k: (m) => { _sk(0.1 * m); return _jent(0.5); } },
+  { kat: "politik", id: "rumah", ikon: "🚪", nama: "Semakan pengundi rumah ke rumah", kos: 2500, cd: 3, teks: "Sokongan semua DM", k: (m) => { _sk(0.15 * m); xp("pengundi", 8); } },
+  { kat: "politik", id: "tinjauan", ikon: "📊", nama: "Tinjauan pendapat pengundi", kos: 3500, cd: 4, teks: "DM paling lemah naik, XP Analisis Data", k: (m) => { _lemah(0.6 * m); xp("data", 10); } },
+  { kat: "politik", id: "paca", ikon: "🗳️", nama: "Latihan PACA & ejen tempat mengundi", kos: 3000, cd: 6, teks: "Jentera & XP Strategi", k: (m) => { xp("strategi", 12); _sk(0.05 * m); return _jent(0.7); } },
+  { kat: "politik", id: "daftar", ikon: "📝", nama: "Kempen daftar pemilih baru", kos: 2000, cd: 4, teks: "Sokongan semua DM & ahli baru", k: (m) => { _sk(0.08 * m); ahliBaru(Math.round(3 * m)); } },
+  // Tarbiyah & Latihan
+  { kat: "tarbiyah", id: "usrah", ikon: "📖", nama: "Usrah & tamrin ahli", kos: 1000, cd: 2, teks: "Ahli baru & integriti", k: (m) => { ahliBaru(Math.round(4 * m)); _int(0.2 * m); } },
+  { kat: "tarbiyah", id: "kem", ikon: "⛺", nama: "Kem kepimpinan kader", kos: 5000, cd: 6, teks: "Jentera & XP Kepimpinan", k: (m) => { xp("kepimpinan", 15); tambahPengaruh(0.2 * m); return _jent(0.6); } },
+  { kat: "tarbiyah", id: "induksi", ikon: "🎓", nama: "Kursus induksi ahli baru", kos: 2000, cd: 3, teks: "Ramai ahli baru", k: (m) => ahliBaru(Math.round(8 * m)) },
+  { kat: "tarbiyah", id: "tuisyen", ikon: "✏️", nama: "Kelas tuisyen percuma", kos: 2500, cd: 4, teks: "Sokongan semua DM & ahli baru", k: (m) => { _sk(0.08 * m); ahliBaru(Math.round(3 * m)); } },
+  { kat: "tarbiyah", id: "pidatoB", ikon: "🎤", nama: "Latihan pidato pelapis", kos: 1500, cd: 4, teks: "XP Pidato & pengaruh", k: (m) => { xp("pidato", 12); tambahPengaruh(0.15 * m); } },
+  // Penerangan & Media
+  { kat: "media", id: "ceramah", ikon: "📢", nama: "Ceramah umum perdana", kos: 4000, cd: 3, teks: "Sokongan semua DM & tular", k: (m) => { _sk(0.1 * m); _vir(1 * m); } },
+  { kat: "media", id: "video", ikon: "🎬", nama: "Kempen video & media sosial", kos: 2500, cd: 2, teks: "Tular naik", k: (m) => _vir(2 * m) },
+  { kat: "media", id: "risalah", ikon: "📰", nama: "Terbit risalah & buletin parti", kos: 2000, cd: 4, teks: "Tular & hasil jualan", k: (m) => { _vir(0.8 * m); masukDana(Math.round(1000 * m), "jualan buletin", true); } },
+  { kat: "media", id: "sidang", ikon: "🎙️", nama: "Sidang media", kos: 1000, cd: 2, teks: "Tular & pengaruh", k: (m) => { _vir(1.2 * m); tambahPengaruh(0.2 * m); } },
+  { kat: "media", id: "podcast", ikon: "🎧", nama: "Siri podcast & siaran langsung", kos: 1500, cd: 3, teks: "Tular & XP Media", k: (m) => { _vir(1.5 * m); xp("media", 8); } },
+  // Dakwah & Kebajikan
+  { kat: "dakwah", id: "kuliah", ikon: "🕌", nama: "Kuliah & tazkirah masjid/surau", kos: 1000, cd: 2, teks: "Sokongan Melayu naik", k: (m) => _kaum({ melayu: 0.15 * m }) },
+  { kat: "dakwah", id: "qiam", ikon: "🌙", nama: "Program ihya Ramadan & qiamullail", kos: 2000, cd: 4, teks: "Sokongan Melayu & integriti", k: (m) => { _kaum({ melayu: 0.1 * m }); _int(0.2 * m); } },
+  { kat: "dakwah", id: "bencana", ikon: "🌊", nama: "Misi bantuan banjir & bencana", kos: 5000, cd: 4, teks: "Sokongan semua DM naik", k: (m) => { _sk(0.15 * m); xp("sukarelawan", 8); } },
+  { kat: "dakwah", id: "asnaf", ikon: "🤲", nama: "Ziarah asnaf & warga emas", kos: 2500, cd: 3, teks: "Sokongan semua DM", k: (m) => { _sk(0.12 * m); xp("kebajikan", 8); } },
+  { kat: "dakwah", id: "keluarga", ikon: "👨‍👩‍👧", nama: "Program keluarga bahagia & kursus pra-perkahwinan", kos: 2000, cd: 4, teks: "Sokongan semua DM & ahli baru", k: (m) => { _sk(0.08 * m); ahliBaru(Math.round(2 * m)); } },
+  { kat: "dakwah", id: "mualaf", ikon: "🤝", nama: "Kelas bimbingan saudara baru", kos: 1500, cd: 4, teks: "Sokongan kaum lain & Melayu", k: (m) => _kaum({ melayu: 0.05 * m, lain: 0.08 * m, cina: 0.03 * m, india: 0.03 * m }) },
+  // Ekonomi & Kewangan
+  { kat: "ekonomi", id: "bazar", ikon: "🛍️", nama: "Bazar usahawan rakyat", kos: 3000, cd: 3, teks: "Tabung parti & sokongan", k: (m) => { masukDana(Math.round(4000 * m), "bazar usahawan", true); _sk(0.04 * m); } },
+  { kat: "ekonomi", id: "kursusU", ikon: "💼", nama: "Kursus keusahawanan & geran mikro", kos: 3500, cd: 4, teks: "Sokongan semua DM & XP Keusahawanan", k: (m) => { _sk(0.07 * m); xp("perniagaan", 10); } },
+  { kat: "ekonomi", id: "koperasi", ikon: "🏪", nama: "Mesyuarat & dividen koperasi parti", kos: 2000, cd: 6, teks: "Tabung parti bertambah banyak", k: (m) => masukDana(Math.round(7000 * m), "koperasi parti", true) },
+  { kat: "ekonomi", id: "tani", ikon: "🌾", nama: "Jualan hasil tani & nelayan", kos: 2000, cd: 3, teks: "Sokongan Melayu/Bumiputera & tabung", k: (m) => { _kaum({ melayu: 0.06 * m, lain: 0.06 * m }); masukDana(Math.round(1500 * m), "jualan tani", true); } },
+  { kat: "ekonomi", id: "kerja", ikon: "🧑‍🏭", nama: "Karnival kerjaya & padanan pekerjaan", kos: 4000, cd: 5, teks: "Sokongan semua DM & ahli baru", k: (m) => { _sk(0.1 * m); ahliBaru(Math.round(3 * m)); } },
+  // Undang-undang & Integriti
+  { kat: "undang", id: "klinik", ikon: "⚖️", nama: "Klinik guaman percuma", kos: 2000, cd: 3, teks: "Sokongan semua DM & integriti", k: (m) => { _sk(0.08 * m); _int(0.2 * m); } },
+  { kat: "undang", id: "integ", ikon: "🛡️", nama: "Kursus integriti & tatatertib ahli", kos: 1500, cd: 4, teks: "Risiko SPRM turun, integriti naik", k: (m) => { S.sprm = Math.max(0, S.sprm - 0.5 * m); _int(0.3 * m); } },
+  { kat: "undang", id: "forum", ikon: "📜", nama: "Forum perlembagaan & hak rakyat", kos: 2500, cd: 4, teks: "Pengaruh & XP Undang-undang", k: (m) => { tambahPengaruh(0.3 * m); xp("undang", 10); } },
+  { kat: "undang", id: "audit", ikon: "🔍", nama: "Audit dalaman akaun cawangan", kos: 1000, cd: 6, teks: "Risiko SPRM turun", k: (m) => { S.sprm = Math.max(0, S.sprm - 0.4 * m); xp("integriti", 8); } },
+  // Hubungan & Perpaduan
+  { kat: "hubungan", id: "terbuka", ikon: "🏮", nama: "Rumah terbuka pelbagai kaum", kos: 4000, cd: 4, teks: "Sokongan Cina, India & lain-lain", k: (m) => _kaum({ cina: 0.12 * m, india: 0.12 * m, lain: 0.12 * m }) },
+  { kat: "hubungan", id: "dialog", ikon: "🕊️", nama: "Dialog perpaduan & antara agama", kos: 2000, cd: 4, teks: "Sokongan bukan Melayu & hubungan gabungan", k: (m) => { _kaum({ cina: 0.08 * m, india: 0.08 * m, lain: 0.05 * m }); ubahHub(0.5 * m); } },
+  { kat: "hubungan", id: "ngo", ikon: "🤝", nama: "Lawatan NGO & persatuan", kos: 1500, cd: 3, teks: "Pengaruh & hubungan gabungan", k: (m) => { tambahPengaruh(0.2 * m); ubahHub(0.4 * m); } },
+  { kat: "hubungan", id: "kemanusiaan", ikon: "🌍", nama: "Misi kemanusiaan antarabangsa", kos: 8000, cd: 8, teks: "Pengaruh besar & sokongan Melayu", k: (m) => { tambahPengaruh(0.5 * m); _kaum({ melayu: 0.06 * m }); xp("antarabangsa", 12); } },
+  // Kesihatan & Alam Sekitar
+  { kat: "kesihatan", id: "klinikB", ikon: "🩺", nama: "Klinik bergerak & saringan kesihatan", kos: 3500, cd: 3, teks: "Sokongan semua DM", k: (m) => { _sk(0.12 * m); xp("kesihatan", 8); } },
+  { kat: "kesihatan", id: "darah", ikon: "🩸", nama: "Kempen derma darah", kos: 1500, cd: 4, teks: "Sokongan & integriti", k: (m) => { _sk(0.07 * m); _int(0.15 * m); } },
+  { kat: "kesihatan", id: "gotong", ikon: "🧹", nama: "Gotong-royong perdana", kos: 1500, cd: 2, teks: "Sokongan semua DM & ahli baru", k: (m) => { _sk(0.09 * m); ahliBaru(Math.round(2 * m)); } },
+  { kat: "kesihatan", id: "pokok", ikon: "🌳", nama: "Tanam pokok & kitar semula", kos: 1500, cd: 4, teks: "Sokongan & tular", k: (m) => { _sk(0.06 * m); _vir(0.6 * m); xp("alam", 8); } },
+  { kat: "kesihatan", id: "senam", ikon: "🏃", nama: "Senamrobik & program gaya hidup sihat", kos: 1000, cd: 2, teks: "Sokongan semua DM", k: (m) => _sk(0.06 * m) },
+  // Kebudayaan, Belia & Sukan
+  { kat: "budaya", id: "futsal", ikon: "⚽", nama: "Kejohanan futsal & sukan rakyat", kos: 3000, cd: 3, teks: "Ramai ahli baru (belia)", k: (m) => { ahliBaru(Math.round(6 * m)); xp("belia", 8); } },
+  { kat: "budaya", id: "pesta", ikon: "🎭", nama: "Pesta kebudayaan & kesenian", kos: 4000, cd: 5, teks: "Sokongan kaum lain & Cina", k: (m) => _kaum({ lain: 0.1 * m, cina: 0.05 * m, india: 0.05 * m }) },
+  { kat: "budaya", id: "larian", ikon: "🏅", nama: "Larian amal", kos: 2500, cd: 4, teks: "Tabung parti & ahli baru", k: (m) => { masukDana(Math.round(3000 * m), "larian amal", true); ahliBaru(Math.round(3 * m)); } },
+  { kat: "budaya", id: "nasyid", ikon: "🎶", nama: "Pertandingan nasyid & seni khat", kos: 2000, cd: 4, teks: "Sokongan Melayu & ahli baru", k: (m) => { _kaum({ melayu: 0.08 * m }); ahliBaru(Math.round(3 * m)); } },
+  { kat: "budaya", id: "esukan", ikon: "🎮", nama: "Kejohanan e-sukan belia", kos: 2000, cd: 3, teks: "Ahli baru & tular", k: (m) => { ahliBaru(Math.round(4 * m)); _vir(0.5 * m); } },
+  // Jabatan
+  { kat: "jabatan", id: "dataAhli", ikon: "🗂️", nama: "Kemas kini pangkalan data ahli", kos: 1500, cd: 3, teks: "Ahli baru & XP Data", k: (m) => { ahliBaru(Math.round(3 * m)); xp("data", 10); } },
+  { kat: "jabatan", id: "digital", ikon: "💻", nama: "Latihan digital & aplikasi parti", kos: 2500, cd: 4, teks: "Tular & XP Teknologi", k: (m) => { _vir(0.6 * m); xp("teknologi", 12); } },
+  { kat: "jabatan", id: "selaras", ikon: "🧭", nama: "Mesyuarat penyelarasan antara Lajnah", kos: 1000, cd: 2, teks: "Pengaruh & hubungan gabungan", k: (m) => { tambahPengaruh(0.25 * m); ubahHub(0.3 * m); } },
+  { kat: "jabatan", id: "kajian", ikon: "🔬", nama: "Kajian dasar & penerbitan kertas putih", kos: 4000, cd: 6, teks: "Pengaruh besar", k: (m) => { tambahPengaruh(0.5 * m); xp("ekonomi", 8); } },
+];
+function aktivitiUntuk(L) { return AKTIVITI_LAJNAH.filter((a) => a.kat === L.kat || a.kat === "umum"); }
+const kosAktL = (a, lv) => Math.round(a.kos * SKALA_KOS_L[lv]);
+function jalanAktivitiL(lv, aid) {
   const r = jl().lajnah[lv]; if (!r) return;
-  const L = infoL(r.l), J = infoJL(r.jaw);
-  if (sejukLagi("pl_" + lv, 4)) return;
-  const kos = KOS_PROGRAM_L[lv], src = $("#pl-src-" + lv)?.value || "sendiri";
-  if (!bayar(kos, src)) { delete S.cd["pl_" + lv]; return render(); }
-  const m = FAKTOR_LV[lv] * (0.5 + J.r) * naik(L.skill[0], 0.06) * 6;
-  KAT_LAJNAH[L.kat].k(m); L.skill.forEach((s) => xp(s, 15)); tambahPengaruh(0.5 * FAKTOR_LV[lv]);
-  log(`🎪 Program ${namaLajnah(L)} ${namaPeringkat(lv)} berjaya: ${KAT_LAJNAH[L.kat].teks}.`, "baik");
+  const L = infoL(r.l), J = infoJL(r.jaw), a = AKTIVITI_LAJNAH.find((x) => x.id === aid); if (!a) return;
+  const cd = `al_${lv}_${aid}`;
+  if (sejukLagi(cd, a.cd)) return render();
+  if (!bayar(kosAktL(a, lv), $("#pl-src-" + lv)?.value || "sendiri")) { delete S.cd[cd]; return render(); }
+  const m = FAKTOR_LV[lv] * (0.5 + J.r) * naik(L.skill[0], 0.06);
+  const nota = a.k(m) || "";
+  L.skill.forEach((s) => xp(s, 10)); tambahPengaruh(0.1 * FAKTOR_LV[lv]);
+  log(`${a.ikon} ${a.nama} (${namaLajnah(L)} ${namaPeringkat(lv)}) berjaya: ${a.teks}.${nota}`, "baik");
   simpan(); render();
 }
 
@@ -278,20 +355,23 @@ function mohonDewan() {
   } else log(`❌ Permohonan ${J.nama} ${namaDewan(sid, lv)} tidak berjaya.`, "buruk");
   simpan(); render();
 }
-function elaunDewan(r) { return Math.round(ELAUN_LAJNAH[r.lv] * infoDW(r.jaw).r * 0.8); }
+function elaunDewan(r) { return eMin(ELAUN_LAJNAH[r.lv] * infoDW(r.jaw).r * 0.8); }
 function letakDewan() { const r = jl().dewan; if (!r) return; S.jl.dewan = null; log(`Anda meletak jawatan ${r.nama}.`); simpan(); render(); }
 
 // ---------- 5. Majlis Syura Ulamak (PAS) / Majlis Penasihat ----------
 const JWT_SYURA = [
-  { id: "mursyid", nama: "Mursyidul Am", namaN: "Pengerusi Majlis Penasihat", e: 7500, minAgama: 10, minP: 80, teks: "Pengaruh +0.3, integriti +0.1, sokongan Melayu +0.03 seminggu", k: () => { tambahPengaruh(0.3); S.integ = clamp(S.integ + 0.1, 0, 100); kesanKaum(null, { melayu: 0.03, cina: 0, india: 0, lain: 0 }); } },
-  { id: "timbalan", nama: "Timbalan Mursyidul Am", namaN: "Timbalan Pengerusi Majlis Penasihat", e: 5000, minAgama: 8, minP: 65, teks: "Pengaruh +0.2 & sokongan Melayu +0.02 seminggu", k: () => { tambahPengaruh(0.2); kesanKaum(null, { melayu: 0.02, cina: 0, india: 0, lain: 0 }); } },
-  { id: "su", nama: "Setiausaha Majlis Syura Ulamak", namaN: "Setiausaha Majlis Penasihat", e: 4000, minAgama: 7, minP: 55, teks: "Pengaruh +0.12 & +3 XP Agama/Pentadbiran seminggu", k: () => { tambahPengaruh(0.12); xp(adaPAS() ? "agama" : "pentadbiran", 3); } },
-  { id: "ahli", nama: "Ahli Majlis Syura Ulamak", namaN: "Ahli Majlis Penasihat", e: 2500, minAgama: 6, minP: 45, teks: "Pengaruh +0.08 & integriti +0.04 seminggu", k: () => { tambahPengaruh(0.08); S.integ = clamp(S.integ + 0.04, 0, 100); } },
+  { id: "mursyid", nama: "Mursyidul Am", namaN: "Pengerusi Majlis Penasihat", e: 7500, minAgama: 10, minP: 90, teks: "Pengaruh +0.3, integriti +0.1, sokongan Melayu +0.03 seminggu", k: () => { tambahPengaruh(0.3); S.integ = clamp(S.integ + 0.1, 0, 100); kesanKaum(null, { melayu: 0.03, cina: 0, india: 0, lain: 0 }); } },
+  { id: "timbalan", nama: "Timbalan Mursyidul Am", namaN: "Timbalan Pengerusi Majlis Penasihat", e: 6000, minAgama: 9, minP: 80, teks: "Pengaruh +0.2 & sokongan Melayu +0.02 seminggu", k: () => { tambahPengaruh(0.2); kesanKaum(null, { melayu: 0.02, cina: 0, india: 0, lain: 0 }); } },
+  { id: "su", nama: "Setiausaha Majlis Syura Ulamak", namaN: "Setiausaha Majlis Penasihat", e: 5000, minAgama: 9, minP: 75, teks: "Pengaruh +0.12 & +3 XP Agama/Pentadbiran seminggu", k: () => { tambahPengaruh(0.12); xp(adaPAS() ? "agama" : "pentadbiran", 3); } },
+  { id: "ahli", nama: "Ahli Majlis Syura Ulamak", namaN: "Ahli Majlis Penasihat", e: 5000, minAgama: 8, minP: 65, teks: "Pengaruh +0.08 & integriti +0.04 seminggu", k: () => { tambahPengaruh(0.08); S.integ = clamp(S.integ + 0.04, 0, 100); } },
 ];
 const infoSy = (id) => JWT_SYURA.find((j) => j.id === id);
 const namaSy = (J) => `${adaPAS() ? J.nama : J.namaN} ${parti().id}`;
+const BIDANG_AGAMA = ["islam", "dakwah"];
+const phdAgama = () => ijazahSaya().some((x) => BIDANG_AGAMA.some((b) => x === "phd_" + b));
 function sebabTakLayakSy(J) {
-  if (adaPAS() && lvl("agama") < J.minAgama) return `perlu Agama tahap ${J.minAgama}`;
+  if (adaPAS() && !phdAgama()) return "perlu PhD dalam bidang agama (Pengajian Islam atau Dakwah & Kepimpinan Islam)";
+  if (adaPAS() && lvl("agama") < J.minAgama) return `perlu pakar agama: kemahiran Agama tahap ${J.minAgama}`;
   if (S.pengaruh < J.minP) return `perlu pengaruh ${J.minP}`;
   return "";
 }
@@ -305,7 +385,7 @@ function mohonSyura(id) {
   if (Math.random() * 100 < p) {
     S.jl.syura = { jaw: id, penggal: S.pemilihan, parti: S.parti, nama: namaSy(J) };
     log(`🕌 Anda dilantik sebagai ${S.jl.syura.nama}.`, "baik penting");
-    modal(adaPAS() ? "🕌 Majlis Syura Ulamak" : "🧭 Majlis Penasihat", `<p>Anda dilantik sebagai <b>${esc(S.jl.syura.nama)}</b>.</p><p>Elaun ${RM(J.e)} seminggu. ${esc(J.teks)}.</p>`);
+    modal(adaPAS() ? "🕌 Majlis Syura Ulamak" : "🧭 Majlis Penasihat", `<p>Anda dilantik sebagai <b>${esc(S.jl.syura.nama)}</b>.</p><p>Elaun ${RM(eMin(J.e))} seminggu. ${esc(J.teks)}.</p>`);
   } else log(`❌ ${adaPAS() ? "Majlis Syura Ulamak" : "Majlis Penasihat"} belum menerima anda sebagai ${adaPAS() ? J.nama : J.namaN}.`, "buruk");
   simpan(); render();
 }
@@ -340,7 +420,7 @@ function mohonKhas() {
   if (!bayar(KOS_MOHON[J.lv], "sendiri")) { delete S.cd.jl_khas; return render(); }
   if (Math.random() * 100 < peluangMohon(J.lv, J.sukar, J.skill)) {
     S.jl.khas = { jaw: id, penggal: S.pemilihan, parti: S.parti, nama: namaKh(J) };
-    log(`⭐ Anda dilantik sebagai ${S.jl.khas.nama}. Elaun ${RM(J.e)} seminggu.`, "baik penting");
+    log(`⭐ Anda dilantik sebagai ${S.jl.khas.nama}. Elaun ${RM(eMin(J.e))} seminggu.`, "baik penting");
   } else log(`❌ Pimpinan memilih orang lain sebagai ${namaKh(J)}.`, "buruk");
   simpan(); render();
 }
@@ -353,10 +433,10 @@ function elaunJawatanLain() {
   if (!adaParti()) return e;
   const J = jl();
   PERINGKAT_J.forEach((lv) => { const r = J.lajnah[lv]; if (r) e.push([r.nama, elaunJL(lv, r)]); });
-  if (J.caw) e.push([J.caw.nama, infoCaw(J.caw.jaw).e]);
+  if (J.caw) e.push([J.caw.nama, eMin(infoCaw(J.caw.jaw).e)]);
   if (J.dewan) e.push([J.dewan.nama, elaunDewan(J.dewan)]);
-  if (J.syura) e.push([J.syura.nama, infoSy(J.syura.jaw).e]);
-  if (J.khas) e.push([J.khas.nama, infoKh(J.khas.jaw).e]);
+  if (J.syura) e.push([J.syura.nama, eMin(infoSy(J.syura.jaw).e)]);
+  if (J.khas) e.push([J.khas.nama, eMin(infoKh(J.khas.jaw).e)]);
   return e;
 }
 function jawatanLainMingguan() {
@@ -385,7 +465,7 @@ function kadJawatanLain() {
   h += `</section>`;
 
   // Lajnah & Jabatan
-  h += `<section class="kad"><h3>📚 ${Lj} & Jabatan</h3><p class="kecil">Kategori: ${Object.values(KAT_LAJNAH).map((k) => `${k.nama} (${k.teks})`).join(" · ")}. Satu jawatan bagi setiap peringkat. Program ${Lj} boleh dijalankan setiap 4 minggu.</p>`;
+  h += `<section class="kad"><h3>📚 ${Lj} & Jabatan</h3><p class="kecil">Kategori: ${Object.values(KAT_LAJNAH).map((k) => `${k.nama} (${k.teks})`).join(" · ")}. Satu jawatan bagi setiap peringkat. Setiap ${Lj} ada aktiviti & program sendiri (${AKTIVITI_LAJNAH.length} aktiviti keseluruhan) yang boleh dijalankan berulang kali selepas tempoh bertenang.</p>`;
   const kat = Object.entries(KAT_LAJNAH);
   const pilihL = (lv) => `<select id="jl-l-${lv}">${kat.map(([k, K]) => `<optgroup label="${esc(K.nama)}">${LAJNAH.filter((L) => L.kat === k).map((L) => `<option value="${L.id}">${esc(namaLajnah(L))}</option>`).join("")}</optgroup>`).join("")}</select>`;
   PERINGKAT_J.forEach((lv) => {
@@ -393,17 +473,17 @@ function kadJawatanLain() {
     h += `<h4>${esc(namaPeringkat(lv))}</h4>`;
     if (r) {
       const L = infoL(r.l);
-      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/mgg · kesan: ${esc(KAT_LAJNAH[L.kat].teks)}</p><div class="baris">Dana: ${pilihSumber("pl-src-" + lv)}<button onclick="programLajnah('${lv}')">🎪 Jalankan program (${RM(KOS_PROGRAM_L[lv])})${labelCd("pl_" + lv, 4)}</button><button class="kedua" onclick="letakJL('${lv}')">Letak jawatan</button></div>`;
+      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/mgg · kesan: ${esc(KAT_LAJNAH[L.kat].teks)}</p><div class="baris">Dana: ${pilihSumber("pl-src-" + lv)}<button class="kedua" onclick="letakJL('${lv}')">Letak jawatan</button></div><div class="dana-grid">${aktivitiUntuk(L).map((x) => `<button onclick="jalanAktivitiL('${lv}','${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd(`al_${lv}_${x.id}`, x.cd)}<br><span class="kecil">${RM(kosAktL(x, lv))} · ${esc(x.teks)}</span></button>`).join("")}</div>`;
     } else {
-      h += `<div class="baris">${pilihL(lv)}<select id="jl-j-${lv}">${JWT_LAJNAH.map((j) => `<option value="${j.id}">${esc(j.nama)} (${RM(Math.round(ELAUN_LAJNAH[lv] * j.r))}/mgg, ~${peluangMohon(lv, j.sukar).toFixed(0)}%)</option>`).join("")}</select><button onclick="mohonLajnah('${lv}')">📝 Mohon (${RM(KOS_MOHON[lv])})${labelCd("jl_" + lv, 2)}</button></div>`;
+      h += `<div class="baris">${pilihL(lv)}<select id="jl-j-${lv}">${JWT_LAJNAH.map((j) => `<option value="${j.id}">${esc(j.nama)} (${RM(eMin(ELAUN_LAJNAH[lv] * j.r))}/mgg, ~${peluangMohon(lv, j.sukar).toFixed(0)}%)</option>`).join("")}</select><button onclick="mohonLajnah('${lv}')">📝 Mohon (${RM(KOS_MOHON[lv])})${labelCd("jl_" + lv, 2)}</button></div>`;
     }
   });
   h += `</section>`;
 
   // Cawangan
   h += `<section class="kad"><h3>🏘️ Jawatankuasa Cawangan</h3>`;
-  if (J.caw) h += `<p class="hijau">✅ ${esc(J.caw.nama)} · ${RM(infoCaw(J.caw.jaw).e)}/mgg · ${esc(infoCaw(J.caw.jaw).teks)} <button class="kedua" onclick="letakCaw()">Letak jawatan</button></p>`;
-  else h += `<p class="kecil">Cawangan ialah unit paling bawah parti di setiap DM. Jawatan cawangan menguatkan sokongan DM itu sendiri.</p><div class="baris">DM: <select id="jl-cawdm">${DM.map((d, i) => `<option value="${i}" ${i === (S.jl.dm ?? 0) ? "selected" : ""}>${esc(d.nama)}</option>`).join("")}</select><select id="jl-caw">${opt(JWT_CAW.map((j) => [j.id, `${j.nama} (${RM(j.e)}/mgg, ~${peluangMohon("cawangan", j.sukar, j.skill).toFixed(0)}%)`]))}</select><button onclick="mohonCaw()">📝 Bertanding (${RM(KOS_MOHON.cawangan)})${labelCd("jl_caw", 2)}</button></div>`;
+  if (J.caw) h += `<p class="hijau">✅ ${esc(J.caw.nama)} · ${RM(eMin(infoCaw(J.caw.jaw).e))}/mgg · ${esc(infoCaw(J.caw.jaw).teks)} <button class="kedua" onclick="letakCaw()">Letak jawatan</button></p>`;
+  else h += `<p class="kecil">Cawangan ialah unit paling bawah parti di setiap DM. Jawatan cawangan menguatkan sokongan DM itu sendiri.</p><div class="baris">DM: <select id="jl-cawdm">${DM.map((d, i) => `<option value="${i}" ${i === (S.jl.dm ?? 0) ? "selected" : ""}>${esc(d.nama)}</option>`).join("")}</select><select id="jl-caw">${opt(JWT_CAW.map((j) => [j.id, `${j.nama} (${RM(eMin(j.e))}/mgg, ~${peluangMohon("cawangan", j.sukar, j.skill).toFixed(0)}%)`]))}</select><button onclick="mohonCaw()">📝 Bertanding (${RM(KOS_MOHON.cawangan)})${labelCd("jl_caw", 2)}</button></div>`;
   h += `</section>`;
 
   // Dewan
@@ -416,14 +496,14 @@ function kadJawatanLain() {
 
   // Majlis Syura / Penasihat
   h += `<section class="kad"><h3>${adaPAS() ? "🕌 Majlis Syura Ulamak" : "🧭 Majlis Penasihat"}</h3>`;
-  if (J.syura) h += `<p class="hijau">✅ ${esc(J.syura.nama)} · ${RM(infoSy(J.syura.jaw).e)}/mgg · ${esc(infoSy(J.syura.jaw).teks)} <button class="kedua" onclick="letakSyura()">Letak jawatan</button></p>`;
-  else h += `<p class="kecil">${adaPAS() ? "Badan tertinggi ulama parti. Syarat: tahap kemahiran Agama dan pengaruh." : "Badan penasihat kanan parti. Syarat: pengaruh."} Permohonan RM3,000, setiap 8 minggu.</p>${JWT_SYURA.map((j) => { const s = sebabTakLayakSy(j); return `<button class="pilihan" ${s ? "disabled" : ""} onclick="mohonSyura('${j.id}')">${esc(adaPAS() ? j.nama : j.namaN)} — ${RM(j.e)}/mgg${labelCd("jl_syura", 8)}<br><span class="kecil">${esc(j.teks)}${s ? ` · ⛔ ${esc(s)}` : ""}</span></button>`; }).join("")}`;
+  if (J.syura) h += `<p class="hijau">✅ ${esc(J.syura.nama)} · ${RM(eMin(infoSy(J.syura.jaw).e))}/mgg · ${esc(infoSy(J.syura.jaw).teks)} <button class="kedua" onclick="letakSyura()">Letak jawatan</button></p>`;
+  else h += `<p class="kecil">${adaPAS() ? "Badan tertinggi ulama parti. Syarat ketat: <b>PhD dalam bidang agama</b> (Pengajian Islam / Dakwah & Kepimpinan Islam), <b>pakar agama</b> (kemahiran Agama tahap 8–10) dan <b>pengaruh tinggi</b> (65–90)." : "Badan penasihat kanan parti. Syarat: pengaruh tinggi (65–90)."} Permohonan RM3,000, setiap 8 minggu.</p>${JWT_SYURA.map((j) => { const s = sebabTakLayakSy(j); return `<button class="pilihan" ${s ? "disabled" : ""} onclick="mohonSyura('${j.id}')">${esc(adaPAS() ? j.nama : j.namaN)} — ${RM(eMin(j.e))}/mgg${labelCd("jl_syura", 8)}<br><span class="kecil">${esc(j.teks)}${s ? ` · ⛔ ${esc(s)}` : ""}</span></button>`; }).join("")}`;
   h += `</section>`;
 
   // Jawatan khas
   h += `<section class="kad"><h3>⭐ Jawatan Khas</h3>`;
-  if (J.khas) h += `<p class="hijau">✅ ${esc(J.khas.nama)} · ${RM(infoKh(J.khas.jaw).e)}/mgg · ${esc(infoKh(J.khas.jaw).teks)} <button class="kedua" onclick="letakKhas()">Letak jawatan</button></p>`;
-  else h += `<div class="baris"><select id="jl-khas">${opt(JWT_KHAS.filter((j) => (!j.pas || adaPAS()) && !j.bukan?.()).map((j) => [j.id, `${namaKh(j)} — ${RM(j.e)}/mgg, ~${peluangMohon(j.lv, j.sukar, j.skill).toFixed(0)}%: ${j.teks}`]))}</select><button onclick="mohonKhas()">📝 Mohon${labelCd("jl_khas", 3)}</button></div>`;
+  if (J.khas) h += `<p class="hijau">✅ ${esc(J.khas.nama)} · ${RM(eMin(infoKh(J.khas.jaw).e))}/mgg · ${esc(infoKh(J.khas.jaw).teks)} <button class="kedua" onclick="letakKhas()">Letak jawatan</button></p>`;
+  else h += `<div class="baris"><select id="jl-khas">${opt(JWT_KHAS.filter((j) => (!j.pas || adaPAS()) && !j.bukan?.()).map((j) => [j.id, `${namaKh(j)} — ${RM(eMin(j.e))}/mgg, ~${peluangMohon(j.lv, j.sukar, j.skill).toFixed(0)}%: ${j.teks}`]))}</select><button onclick="mohonKhas()">📝 Mohon${labelCd("jl_khas", 3)}</button></div>`;
   h += `</section>`;
   return h;
 }
