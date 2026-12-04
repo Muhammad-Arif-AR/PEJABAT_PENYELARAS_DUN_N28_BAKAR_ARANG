@@ -467,7 +467,7 @@ function jawabIsu(n) {
 
 // ---------- Aktiviti kawasan ----------
 // Program serentak di semua DM: satu bayaran dengan diskaun
-const DISKAUN_SERENTAK = 0.85;
+const DISKAUN_SERENTAK = 0.4; // bayar 40% sahaja daripada jumlah kos biasa
 // Aktiviti di DM sendiri. ceramah & ziarah ada fungsi khas; yang lain guna aktivitiDM()
 const AKSI_DM = [
   { id: "gotong", ikon: "🧹", nama: "Gotong-royong", kos: 1200, kuasa: 1.1, skill: "kepimpinan", k: 0.06, ket: "Bersihkan kawasan bersama penduduk" },
@@ -591,12 +591,24 @@ function sejukLagi(id, mgg) {
   if (lagi > 0) { toast(`Boleh dibuat semula dalam ${lagi} minggu.`); return true; }
   S.cd[id] = S.minggu; return false;
 }
+// Yuran ahli: pendaftaran RM10,000 sekali bayar setiap ahli baru, yuran tahunan RM5,000 setiap ahli.
+// Semua kutipan dibahagi 60% kepada badan induk / pusat dan 40% kepada sayap.
+const YURAN_DAFTAR = 10000, YURAN_TAHUNAN = 5000, AHLI_MIN_KEMPEN = 100;
+function agihYuran(jumlah) {
+  if (!adaTabungParti() || jumlah <= 0) return;
+  const sayapLain = Object.keys(S.tabung).filter((k) => k !== "induk" && sayap(k));
+  const utama = S.presiden ? "pusat" : "induk";
+  const keSayap = sayapLain.length ? jumlah * 0.4 : 0;
+  S.tabung[utama] = (S.tabung[utama] || 0) + jumlah - keSayap;
+  sayapLain.forEach((k) => (S.tabung[k] += keSayap / sayapLain.length));
+}
+function ahliBaru(n) { if (n <= 0) return 0; S.ahli += n; const y = n * YURAN_DAFTAR; agihYuran(y); return y; }
 function kempenAhli() {
   if (!bayar(1000, "sendiri")) return render();
   const c = kali("ahli");
-  const baru = Math.round(rnd(15, 40) * (1 + 0.15 * (lvl("rangkaian") - 1)) * naik("kepimpinan", 0.05) * naik("belia", 0.06) * (sokPurata() / 45) / (1 + c));
-  S.ahli += baru; S.pengaruh = clamp(S.pengaruh + 0.8, 0, 100); xp("rangkaian", 8); xp("belia", 6); xp("kepimpinan", 4);
-  log(`📝 Kempen ahli baru: ${baru} orang mendaftar (jumlah ahli ${S.ahli.toLocaleString()}).`, "baik");
+  const baru = Math.max(AHLI_MIN_KEMPEN, Math.round(rnd(100, 160) * (1 + 0.15 * (lvl("rangkaian") - 1)) * naik("kepimpinan", 0.05) * naik("belia", 0.06) * (sokPurata() / 45) / (1 + c * 0.3)));
+  const y = ahliBaru(baru); S.pengaruh = clamp(S.pengaruh + 0.8, 0, 100); xp("rangkaian", 8); xp("belia", 6); xp("kepimpinan", 4);
+  log(`📝 Kempen ahli baru: ${baru} orang mendaftar (jumlah ahli ${S.ahli.toLocaleString()}). Yuran pendaftaran ${RM(y)} masuk tabung parti.`, "baik");
   simpan(); render();
 }
 function makanMalam() {
@@ -640,10 +652,10 @@ function kadKumpulDana() {
   const u = unitTabung();
   const cd = (id, m) => { const l = (S.cd[id] ?? -99) + m - S.minggu; return l > 0 ? ` <span class="kecil">(${l} mgg lagi)</span>` : ""; };
   return `<section class="kad"><h3>💰 Kumpul Dana Parti</h3>
-    <p class="kecil">Semua kutipan masuk <b>${esc(namaUnit(u))}</b>. Ahli: <b>${S.ahli.toLocaleString()}</b> orang · yuran ahli ~${RM(S.ahli * 0.25)}/minggu (60% badan induk, 40% sayap). Mengumpul dana menaikkan pengaruh anda dalam parti.</p>
+    <p class="kecil">Semua kutipan masuk <b>${esc(namaUnit(u))}</b>. Ahli: <b>${S.ahli.toLocaleString()}</b> orang · yuran pendaftaran ${RM(YURAN_DAFTAR)} sekali bayar setiap ahli baru, yuran tahunan ${RM(YURAN_TAHUNAN)} seorang (≈ ${RM(S.ahli * YURAN_TAHUNAN)} setiap Januari). Semua yuran: 60% badan induk, 40% sayap. Mengumpul dana menaikkan pengaruh anda dalam parti.</p>
     <div class="baris">Modal guna: ${pilihSumber("src-dana")}</div>
     <div class="dana-grid">
-      <button onclick="kempenAhli()">📝 Kempen ahli baru<br><span class="kecil">RM1,000 · tambah ahli & yuran</span></button>
+      <button onclick="kempenAhli()">📝 Kempen ahli baru<br><span class="kecil">RM1,000 · sekurang-kurangnya ${AHLI_MIN_KEMPEN} ahli baru × ${RM(YURAN_DAFTAR)} yuran daftar</span></button>
       <button onclick="makanMalam()">🍽️ Makan malam amal${cd("makan", 8)}<br><span class="kecil">Kos RM6,000 · setiap 8 minggu</span></button>
       <button onclick="jualBarangan()">👕 Jual barangan parti${cd("jual", 4)}<br><span class="kecil">Modal RM3,000 · setiap 4 minggu</span></button>
       <button onclick="lobiKorporat()">🏢 Lobi derma korporat${cd("korporat", 8)}<br><span class="kecil">RM2,000 · Rangkaian tahap 3</span></button>
@@ -1136,6 +1148,10 @@ function mingguSeterusnya() {
   }
   if (t.tahun !== t0.tahun) {
     peruntukanTahunan();
+    if (adaTabungParti() && S.ahli > 0) {
+      const y = S.ahli * YURAN_TAHUNAN; agihYuran(y);
+      log(`💳 Yuran tahunan ${S.ahli.toLocaleString()} ahli (${RM(YURAN_TAHUNAN)} seorang) dikutip: ${RM(y)} masuk tabung parti (60% induk, 40% sayap).`, "baik");
+    }
   }
   // Pendapatan mingguan
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
@@ -1144,15 +1160,8 @@ function mingguSeterusnya() {
   S.wang += bisnes + derma;
   catatAkaun("masuk", bisnes + derma, `Perniagaan sampingan ${RM(bisnes)}${derma >= 1 ? ` + derma penyokong ${RM(derma)}` : ""}`, "mingguan");
   semakPegawai(t.bulan !== t0.bulan);
-  // Yuran ahli: 60% ke badan induk / pusat, selebihnya dibahagi kepada sayap
-  if (adaTabungParti()) {
-    const yuran = S.ahli * 0.25; // ~RM1 seorang sebulan
-    const sayapLain = Object.keys(S.tabung).filter((k) => k !== "induk" && sayap(k));
-    const utama = S.presiden ? "pusat" : "induk";
-    S.tabung[utama] = (S.tabung[utama] || 0) + yuran * 0.6;
-    sayapLain.forEach((k) => (S.tabung[k] += (yuran * 0.4) / Math.max(1, sayapLain.length)));
-  }
-  S.ahli = Math.max(0, Math.round(S.ahli * (1 + (sokPurata() - 45) / 20000)));
+  // Pertambahan / susutan ahli semula jadi; ahli baru membayar yuran pendaftaran
+  { const n = Math.round(S.ahli * (1 + (sokPurata() - 45) / 20000)) - S.ahli; if (n > 0) ahliBaru(n); else S.ahli = Math.max(0, S.ahli + n); }
   // Sokongan merosot perlahan (rakyat cepat lupa)
   S.bonus = S.bonus.map((b) => clamp(b * 0.975, -35, 35));
   S.viral *= 0.85;
