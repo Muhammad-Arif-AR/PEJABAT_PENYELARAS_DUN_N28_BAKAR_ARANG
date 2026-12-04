@@ -387,7 +387,9 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
   - Rombakan kabinet setiap tahun: Timbalan Menteri boleh dinaikkan pangkat, dan Menteri yang bermasalah integriti boleh digugurkan.
   - Lobi PM (RM8,000) sekali sebelum setiap rombakan.
 - PM menentukan kementerian dan boleh menggabungkan dua kementerian di bawah seorang Menteri.
-- Faedah: elaun tambahan, dana kementerian tahunan (Menteri RM600,000 setiap kementerian, Timbalan Menteri RM250,000) yang boleh digunakan sebagai sumber dana, dan lawatan kerja serta pengumuman projek sebulan sekali.
+- Faedah: elaun tambahan, dana kementerian tahunan (Menteri RM1 juta setiap kementerian, Timbalan Menteri RM600,000) yang boleh digunakan untuk semua perbelanjaan, dan lawatan kerja serta pengumuman projek sebulan sekali.
+- **Perdana Menteri:** Ahli Parlimen yang menjadi Presiden parti terkuat dalam gabungan kerajaan, atau Pengerusi gabungan Pusat. Dilantik semasa pembentukan kabinet selepas PRU. Peruntukan khas RM5 juta setahun.
+- **Timbalan Perdana Menteri:** Ahli Parlimen kanan (Presiden, Timbalan Presiden atau Pengerusi gabungan Pusat). Boleh dilantik semasa pembentukan kabinet atau rombakan. Peruntukan khas RM2 juta setahun.
 - Jawatan tamat jika parti hilang Kerajaan Persekutuan, atau pemain bukan lagi Ahli Parlimen atau Senator.
 
 ### 6.4.7 Jadual Gaji dan Elaun (anggaran game, sebulan)
@@ -401,10 +403,28 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 | MB / Ketua Menteri / Premier | +RM12,000 (atas ADUN) |
 | Timbalan Menteri | +RM10,000 (atas Ahli Parlimen/Senator) |
 | Menteri | +RM14,000 (atas Ahli Parlimen/Senator) |
+| Timbalan Perdana Menteri | +RM18,000 (atas Ahli Parlimen) |
+| Perdana Menteri | +RM22,000 (atas Ahli Parlimen) |
 | Ahli Majlis | RM2,000 |
 | Pengerusi gabungan Kawasan / Negeri / Pusat | RM2,000 / RM4,000 / RM8,000 |
 
 Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam tab Kerajaan.
+
+### 6.4.8 Peruntukan dan Dana Tahunan (✅ disahkan)
+| Jawatan | Setahun |
+|---|---|
+| ADUN kerajaan | RM350,000 |
+| Ahli Parlimen kerajaan | RM500,000 |
+| Exco | RM600,000 |
+| MB / Ketua Menteri / Premier | RM1,500,000 |
+| Timbalan Menteri | RM600,000 |
+| Menteri (setiap kementerian) | RM1,000,000 |
+| Timbalan Perdana Menteri (peruntukan khas) | RM2,000,000 |
+| Perdana Menteri (peruntukan khas) | RM5,000,000 |
+
+- Semua dana boleh digunakan untuk apa-apa perbelanjaan.
+- Baki yang tidak habis **dibawa ke tahun depan**, tetapi **hangus semasa pilihan raya** (PRU untuk Parlimen dan kabinet, PRN untuk DUN dan Exco). Selepas pilihan raya, peruntukan baru diberi.
+- Peruntukan boleh ditambah melalui **perbahasan belanjawan** (Oktober–November setiap tahun): +10% setiap kali berjaya, maksimum +50%, set semula selepas pilihan raya. MB dan PM yang menyediakan belanjawan sendiri pasti berjaya.
 
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.

@@ -222,6 +222,7 @@ function sumberDana() {
     src.push({ id: "parti", nama: `${namaUnit(u)} (${RM(S.tabung[u] || 0)})${isKetua() ? "" : " — perlu mohon"}` });
   }
   if (S.adun && kerajaanNegeri()) src.push({ id: "adun", nama: `Peruntukan ${wakil()} kerajaan (${RM(S.peruntukan)})` });
+  if (S.kabinet?.khas) src.push({ id: "khas", nama: `Peruntukan khas ${S.kabinet.jaw === "pm" ? "PM" : "TPM"} (${RM(S.kabinet.khas)})` });
   if (S.exco) src.push({ id: "negeri", nama: `Dana Kerajaan Negeri — portfolio (${RM(S.danaNegeri)})` });
   if (typeof kabinet === "function" && kabinet()) src.push({ id: "kementerian", nama: `Dana Kementerian (${RM(S.kabinet.dana)})` });
   return src;
@@ -255,6 +256,10 @@ function bayar(amt, src) {
   if (src === "negeri") {
     if (S.danaNegeri < amt) return gagal("Dana portfolio tak cukup.");
     S.danaNegeri -= amt; return true;
+  }
+  if (src === "khas") {
+    if ((S.kabinet.khas || 0) < amt) return gagal("Peruntukan khas tak cukup.");
+    S.kabinet.khas -= amt; return true;
   }
   if (src === "kementerian") {
     if (S.kabinet.dana < amt) return gagal("Dana kementerian tak cukup.");
@@ -901,10 +906,11 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
   const mungkir = S.janji.filter((j) => !j.done).length;
   if (mungkir) html += `<p>⚠️ ${mungkir} janji manifesto lalu tidak ditunaikan dan digunakan lawan semasa kempen.</p>`;
   S.rekodPRN.push({ tahun: tarikh().tahun, pr: namaPR(), calon: S.calon, menang, tk, tl });
-  S.adun = menang; S.exco = null; S.mb = false;
+  S.adun = menang; S.exco = null; S.mb = false; S.danaNegeri = 0; S.tambahPeruntukan = 0; // dana lama hangus
+  if (jenisKerusi() === "parlimen" && S.kabinet?.jaw) { log(`🏛️ Kabinet dibubarkan selepas ${namaPR()}. Dana kementerian yang berbaki hangus.`); S.kabinet.jaw = null; S.kabinet.kem = []; S.kabinet.dana = 0; S.kabinet.khas = 0; }
   if (menang) {
     S.janji = S.manifesto ? S.manifesto.calon.map((j) => ({ ...j, done: false })) : [];
-    S.peruntukan = kerajaanNegeri() ? (jenisKerusi() === "dun" ? 250000 : 400000) : 0;
+    S.peruntukan = peruntukanWakil(); // peruntukan baru selepas pilihan raya
     S.pengaruh = clamp(S.pengaruh + 15, 0, 100);
     if (kerajaanNegeri() && jenisKerusi() === "dun") {
       const ketuaInduk = S.presiden || ketuaNegeri() || (S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua");
@@ -919,7 +925,7 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
           html += `<p>🎖️ ${gelaranKetua()} melantik anda sebagai <b>EXCO</b>. Oleh kerana had Exco hanya 10 orang untuk ~30 portfolio, anda memegang 3 portfolio: <b>${S.exco.join(", ")}</b>.</p>`;
         }
       }
-      if (S.exco) S.danaNegeri = 150000 * S.exco.length;
+      if (S.exco) S.danaNegeri = danaPortfolio();
     } else if (kerajaanNegeri()) {
       html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. Perdana Menteri sedang membentuk kabinet...</p>`;
       setTimeout(() => { if (!tawaranKabinet("Pembentukan kabinet baharu")) { log("🏛️ Kabinet baharu diumumkan. Anda tidak tersenarai, tetapi boleh melobi PM (tab Kerajaan)."); render(); } }, 1200);
@@ -975,9 +981,7 @@ function mingguSeterusnya() {
     }
   }
   if (t.tahun !== t0.tahun) {
-    if (S.adun && kerajaanNegeri()) { S.peruntukan = jenisKerusi() === "dun" ? 250000 : 400000; log(`💰 Peruntukan ${wakil()} tahunan diterima: ${RM(S.peruntukan)}.`); }
-    if (S.exco) { S.danaNegeri = 150000 * S.exco.length + (S.tambahanDana || 0); S.tambahanDana = 0; log(`💰 Dana portfolio tahunan: ${RM(S.danaNegeri)}.`); }
-    if (kabinet()) { S.kabinet.dana = danaKabinet(); log(`💰 Dana kementerian tahunan: ${RM(S.kabinet.dana)}.`); }
+    peruntukanTahunan();
   }
   // Pendapatan mingguan
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1));
@@ -1332,14 +1336,14 @@ function vKerajaan() {
   <ul class="kecil"><li>ADUN dan Ahli Parlimen boleh dipegang serentak.</li><li>Exco/MB <b>tidak boleh</b> memegang jawatan Menteri/Timbalan Menteri — pilih negeri atau persekutuan.</li><li>Had Exco: 10 orang (tidak termasuk MB); setiap Exco & MB memegang lebih dari satu portfolio.</li></ul>
   <p>Status: <b>${S.mb ? gelaranKetua() : S.exco ? "Exco Kerajaan Negeri" : S.adun ? `${wakil()} ${kerajaanNegeri() ? "Kerajaan" : "Pembangkang"}` : "Bukan wakil rakyat"}</b></p>
   <p class="kecil">Kerajaan ${jenisKerusi() === "dun" ? "Negeri " + esc(S.kerusi.nnama) : "Persekutuan"}: ${S.kerajaan.join(" + ")}</p>`;
-  if (S.adun && kerajaanNegeri()) h += `<p>Peruntukan ${wakil()} berbaki: <b>${RM(S.peruntukan)}</b></p>`;
   h += `</section>`;
+  h += kadPeruntukan();
   h += kadKabinet();
   h += kadSenator();
   h += kadMajlis();
   h += jadualElaun();
   if (S.exco) {
-    h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana portfolio: <b>${RM(S.danaNegeri)}</b></p></section>`;
+    h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana ${S.mb ? gelaranKetua() : "Exco"}: <b>${RM(S.danaNegeri)}</b></p></section>`;
     const t = tarikh();
     if (S.mb) h += `<section class="kad"><p>👑 Sebagai MB anda wajib membentang Belanjawan Negeri setiap tahun. Penyusunan penuh belanjawan & agihan portfolio Exco akan dibina dalam fasa seterusnya.</p></section>`;
     else if (t.bulan === 10 && S.cadanganTahun !== t.tahun) {

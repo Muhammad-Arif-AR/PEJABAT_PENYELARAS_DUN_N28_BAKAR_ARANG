@@ -32,6 +32,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Mesyuarat bulanan parti dengan agenda isu parti
 - Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan
 - Menteri dan Timbalan Menteri: dilantik PM daripada Ahli Parlimen/Senator kerajaan; dana kementerian, rombakan kabinet tahunan
+- Perdana Menteri dan Timbalan Perdana Menteri, dengan peruntukan khas
+- Peruntukan tahunan (ADUN, Ahli Parlimen, Exco, MB, Menteri, TM, TPM, PM): baki dibawa ke hadapan, hangus semasa pilihan raya, boleh ditambah melalui perbahasan belanjawan
 - Jadual gaji dan elaun semua jawatan dalam tab Kerajaan
 - Senator: dipilih DUN atau dilantik atas nasihat PM; penggal 3 tahun (maksimum 2), elaun dan bahas Dewan Negara
 - Ahli Majlis (PBT): dilantik kerajaan negeri setiap 2 tahun; elaun, rujukan aduan PBT lebih pantas dan Mesyuarat Penuh Majlis

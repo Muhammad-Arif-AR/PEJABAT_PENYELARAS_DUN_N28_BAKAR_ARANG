@@ -179,7 +179,12 @@ const ELAUN_GABUNGAN = { kawasan: 2000, negeri: 4000, pusat: 8000 };
 
 // ---------- Gaji & elaun jawatan kerajaan (RM sebulan, ANGGARAN untuk game) ----------
 // Exco, MB, Menteri dan Timbalan Menteri ialah elaun TAMBAHAN di atas elaun ADUN / Ahli Parlimen / Senator.
-const GAJI_KERAJAAN = { adun: 9000, mp: 16000, senator: 11000, exco: 6000, mb: 12000, menteri: 14000, tmenteri: 10000, majlis: 2000 };
+const GAJI_KERAJAAN = { adun: 9000, mp: 16000, senator: 11000, exco: 6000, mb: 12000, menteri: 14000, tmenteri: 10000, tpm: 18000, pm: 22000, majlis: 2000 };
+// Peruntukan / dana tahunan (RM). Baki yang tidak habis DIBAWA ke tahun depan, tetapi HANGUS apabila
+// pilihan raya (PRU untuk Parlimen & kabinet, PRN untuk DUN & Exco). Selepas pilihan raya, peruntukan baru diberi.
+// mp & adun: peruntukan kawasan wakil rakyat kerajaan. exco/mb: dana portfolio. menteri/tmenteri: dana kementerian.
+// tpm/pm: peruntukan khas (di atas dana kementerian yang dipegang).
+const PERUNTUKAN = { mp: 500000, adun: 350000, exco: 600000, mb: 1500000, menteri: 1000000, tmenteri: 600000, tpm: 2000000, pm: 5000000 };
 
 // Kementerian Persekutuan. PM menentukan bilangan dan boleh menggabung atau memecahkannya.
 const KEMENTERIAN = [
