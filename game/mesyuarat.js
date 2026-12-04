@@ -350,7 +350,7 @@ function kadMajlis() {
 const ELAUN_SENATOR = GAJI_KERAJAAN.senator; // anggaran
 function kerajaanPusatKita() {
   if (!adaParti()) return false;
-  return jenisKerusi() === "parlimen" ? S.kerajaan.includes(gab()) : KERAJAAN_PUSAT.includes(gab());
+  return kerajaanPusat().includes(gab());
 }
 function senator() { return !!S.senator?.aktif; }
 function laluanSenator() {

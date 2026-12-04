@@ -39,7 +39,7 @@ function negeriB() {
   return S.negeriBajet;
 }
 function gandaAdunNegeri() { return adaBajetNegeri() ? negeriB().gandaAdun || 1 : 1; }
-function selarasPusat() { return S.kerajaan.some((g) => KERAJAAN_PUSAT.includes(g)); }
+function selarasPusat() { return S.kerajaan.some((g) => kerajaanPusat().includes(g)); }
 function musimBajetNegeri() { const t = tarikh(); return [9, 10].includes(t.bulan) && negeriB().tahun !== t.tahun + 1; }
 function drafBajetNegeri() {
   const n = negeriB();

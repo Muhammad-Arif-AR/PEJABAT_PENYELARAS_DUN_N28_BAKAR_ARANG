@@ -31,12 +31,14 @@ function agihKerusi(senarai) {
   return bulat.filter((b) => b.n > 0).map((b) => ({ id: b.id, nama: b.id === "LAIN" ? "Bebas & lain-lain" : b.id, kerusi: b.n, gab: blokGab[b.id] })).sort((a, b) => b.kerusi - a.kerusi);
 }
 const _cacheDewan = {};
+// Pemenang kerusi: keputusan pilihan raya dalam permainan (jika ada), atau keputusan sebenar terkini
+function pemenangSemasa(key, undi) { return S.nas?.kerusi?.[key] || pemenangKerusi(undi); }
 function dewanRakyat() {
-  return (_cacheDewan.pr ??= agihKerusi(MALAYSIA.flatMap((n) => n.parlimen.filter((p) => p.pru?.undi).map((p) => ({ blok: pemenangKerusi(p.pru.undi), kaum: p.kaum })))));
+  return (_cacheDewan.pr ??= agihKerusi(MALAYSIA.flatMap((n) => n.parlimen.filter((p) => p.pru?.undi || S.nas?.kerusi?.[`P|${n.id}|${p.kod}`]).map((p) => ({ blok: pemenangSemasa(`P|${n.id}|${p.kod}`, p.pru?.undi), kaum: p.kaum })))));
 }
 function dewanNegeri() {
   const nid = S.kerusi.nid;
-  return (_cacheDewan["n_" + nid] ??= agihKerusi(MALAYSIA.find((n) => n.id === nid).parlimen.flatMap((p) => (p.dun || []).filter((d) => d.prn?.undi).map((d) => ({ blok: pemenangKerusi(d.prn.undi), kaum: d.kaum })))));
+  return (_cacheDewan["n_" + nid] ??= agihKerusi(MALAYSIA.find((n) => n.id === nid).parlimen.flatMap((p) => (p.dun || []).filter((d) => d.prn?.undi || S.nas?.kerusi?.[`D|${nid}|${p.kod}|${d.kod}`]).map((d) => ({ blok: pemenangSemasa(`D|${nid}|${p.kod}|${d.kod}`, d.prn?.undi), kaum: d.kaum })))));
 }
 const NAMA_MAJORITI = { pm: "Perdana Menteri", tpm: "Timbalan Perdana Menteri", mb: null, gab: null };
 function namaJawMajoriti(jaw) { return jaw === "mb" ? `${gelaranKetua()} ${S.kerusi.nnama}` : jaw.startsWith("gab_") ? namaGab(jaw.slice(4)) : NAMA_MAJORITI[jaw]; }
@@ -52,8 +54,7 @@ function blokMajoriti(jaw) {
   const jumlah = blok.reduce((a, b) => a + b.kerusi, 0);
   return { blok, jumlah, perlu: Math.floor(jumlah / 2) + 1, unit: " kerusi" };
 }
-function kerajaanPusat() { return jenisKerusi() === "parlimen" ? S.kerajaan : KERAJAAN_PUSAT; }
-function kunciMajoriti(jaw) { return jaw.startsWith("gab_") ? `${S.pemilihan}|${gab()}` : `${S.prn}`; }
+function kunciMajoriti(jaw) { return jaw.startsWith("gab_") ? `${S.pemilihan}|${gab()}` : `${juris(jaw === "mb" ? S.kerusi.nid : "pusat")?.mula ?? S.prn}`; }
 function rekMajoriti(jaw) {
   S.majoriti ??= {};
   const k = kunciMajoriti(jaw);

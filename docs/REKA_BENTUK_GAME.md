@@ -709,3 +709,15 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 | 13 | MB bentang Belanjawan Negeri setiap tahun (buat sendiri atau cadangan Exco) | 8.1 |
 | 14 | Menteri Kewangan bentang Belanjawan Persekutuan dengan persetujuan PM (buat sendiri atau cadangan Menteri) | 8.2 |
 | 15 | Setiap PRU/PRN wajib ada manifesto parti (diputuskan parti) dan manifesto calon | 9 |
+| 16 | Permulaan game: Parlimen dan semua DUN dibubarkan serentak; selepas itu kerajaan (PM / MB) boleh bubar hanya selepas 3 tahun, bubar automatik selepas 5 tahun | 13 |
+| 17 | Pemain berjawatan Pusat boleh berkempen di mana-mana DM seluruh Malaysia; berjawatan Negeri di negeri sendiri; sokongan semua kawasan boleh dilihat | 13 |
+
+---
+
+## 13. Pilihan Raya Nasional, Jelajah & Peta (✅ disahkan)
+
+- **Pembubaran serentak:** game bermula dengan Parlimen dan semua 13 DUN dibubarkan serentak; hari mengundi 8 minggu dari mula.
+- **Selepas itu:** setiap Dewan ada penggal sendiri. PM (Parlimen) atau MB / Ketua Menteri (DUN negeri sendiri) boleh menasihatkan pembubaran hanya selepas 3 tahun (156 minggu). Penggal tamat automatik pada 5 tahun. Kerajaan NPC mungkin bubar awal selepas 3 tahun; DUN kadang-kadang ikut bubar bersama Parlimen.
+- **Simulasi kerusi:** semua 222 kerusi Parlimen dan 600 DUN diramal daripada keputusan lepas, ayunan nasional dan kempen pemain. Kerajaan dibentuk mengikut kerusi dimenangi (gabungan + rakan gabungan sehingga majoriti).
+- **Tab Kawasan:** sub-tab Kawasan Saya, Jelajah Malaysia (pilih Negeri → Parlimen → DUN → DM; lihat ramalan undi dan sokongan setiap DM) dan Peta Malaysia (kekuatan parti seluruh negara, petak setiap kerusi, unjuran Dewan Rakyat dan DUN, status penggal).
+- **Kempen luar kawasan:** jawatan peringkat Pusat (Presiden, pimpinan pusat, Menteri, Pengerusi gabungan pusat) boleh turun ke mana-mana DM; jawatan Negeri (Ketua Negeri, MB, Exco dan lain-lain) di negeri sendiri. Ceramah RM3,000 / ziarah RM1,200 (termasuk perjalanan); kesannya membantu parti di DUN dan Parlimen berkenaan.

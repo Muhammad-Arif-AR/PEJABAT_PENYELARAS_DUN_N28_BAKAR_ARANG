@@ -89,3 +89,12 @@ select.penuh { width: 100%; margin-top: 4px; }
 nav.subnav { background: var(--kad); margin: 0 0 10px; padding: 4px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); gap: 4px; }
 nav.subnav button { color: #334; background: #eef1f6; border: 0; border-radius: 16px; padding: 7px 12px; font-size: 13px; }
 nav.subnav button.aktif { background: var(--utama); color: #fff; border-bottom-color: transparent; }
+/* Peta & ramalan seluruh Malaysia */
+.bar-undi { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #eee; margin: 6px 0 4px; }
+.bar-undi span { display: block; height: 100%; }
+.petak { display: inline-block; width: 11px; height: 11px; margin: 1px; border-radius: 2px; vertical-align: middle; cursor: pointer; }
+.peta { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
+.peta-n { border: 3px solid #999; border-radius: 8px; padding: 4px; background: #fafafa; font-size: 11px; cursor: pointer; min-height: 40px; }
+.peta-n.pilih { box-shadow: 0 0 0 2px var(--utama); }
+.peta-n b { display: block; font-size: 10px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip.pilih { outline: 2px solid var(--utama); }

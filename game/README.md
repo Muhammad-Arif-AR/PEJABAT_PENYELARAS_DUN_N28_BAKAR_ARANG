@@ -16,6 +16,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `belanjawan.js`: Menteri Kewangan, Belanjawan Persekutuan penuh dan ekonomi negara
 - `majoriti.js`: sokongan majoriti untuk Pengerusi gabungan, PM dan MB
 - `mesyuarat.js`: gabungan, Mesyuarat Agung (usul), mesyuarat bulanan parti, Ahli Majlis dan Senator
+- `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
 - `style.css`: gaya paparan (mesra telefon)
 
 ## Sumber data
@@ -76,7 +77,9 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Pegawai peribadi dengan gaji bulanan dan tahap kecekapan
 - Isu boleh dirujuk kepada agensi; aduan yang perlukan dana tambahan boleh dibiayai pemain
 - GLC: tempoh lantikan 3 tahun, 24 keputusan pengurusan
+- Parlimen dan semua DUN dibubarkan serentak di awal; pembubaran seterusnya oleh PM / MB selepas 3 tahun
+- Jelajah Malaysia, kempen luar kawasan (jawatan Pusat / Negeri) dan Peta Malaysia
 
 ## Belum dibina
-- Bertanding DUN dan Parlimen serentak, serta simulasi penuh 222 kerusi PRU
+- Bertanding DUN dan Parlimen serentak
 - Pembentukan kabinet penuh oleh PM (pemain sebagai PM)
