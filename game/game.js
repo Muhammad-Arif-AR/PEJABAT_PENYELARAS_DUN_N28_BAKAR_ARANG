@@ -223,6 +223,7 @@ function sumberDana() {
   }
   if (S.adun && kerajaanNegeri()) src.push({ id: "adun", nama: `Peruntukan ${wakil()} kerajaan (${RM(S.peruntukan)})` });
   if (S.exco) src.push({ id: "negeri", nama: `Dana Kerajaan Negeri — portfolio (${RM(S.danaNegeri)})` });
+  if (typeof kabinet === "function" && kabinet()) src.push({ id: "kementerian", nama: `Dana Kementerian (${RM(S.kabinet.dana)})` });
   return src;
 }
 function pilihSumber(id) {
@@ -254,6 +255,10 @@ function bayar(amt, src) {
   if (src === "negeri") {
     if (S.danaNegeri < amt) return gagal("Dana portfolio tak cukup.");
     S.danaNegeri -= amt; return true;
+  }
+  if (src === "kementerian") {
+    if (S.kabinet.dana < amt) return gagal("Dana kementerian tak cukup.");
+    S.kabinet.dana -= amt; return true;
   }
   return false;
 }
@@ -915,7 +920,10 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
         }
       }
       if (S.exco) S.danaNegeri = 150000 * S.exco.length;
-    } else if (kerajaanNegeri()) html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. (Pelantikan Menteri belum dibina dalam prototaip.)</p>`;
+    } else if (kerajaanNegeri()) {
+      html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. Perdana Menteri sedang membentuk kabinet...</p>`;
+      setTimeout(() => { if (!tawaranKabinet("Pembentukan kabinet baharu")) { log("🏛️ Kabinet baharu diumumkan. Anda tidak tersenarai, tetapi boleh melobi PM (tab Kerajaan)."); render(); } }, 1200);
+    }
     else html += `<p>Anda ${wakil()} pembangkang: tiada peruntukan kerajaan.</p>`;
   } else S.janji = [];
   S.calon = false; S.calonBebas = false; S.manifesto = null; S.jentera = Math.floor(S.jentera / 2);
@@ -957,15 +965,11 @@ function mingguSeterusnya() {
   const t = tarikh();
   // Gaji & elaun bulanan
   if (t.bulan !== t0.bulan) {
-    let gaji = GAJI_ASAS;
-    if (S.adun) gaji += 9000;
-    if (S.exco) gaji += S.mb ? 12000 : 6000;
-    if (ahliMajlis()) gaji += ELAUN_MAJLIS;
-    if (senator()) gaji += ELAUN_SENATOR;
+    let gaji = GAJI_ASAS + gajiKerajaan();
     const el = elaunParti(); gaji += el;
     S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}).`);
     if (S.adun && S.potongan && adaTabungParti()) {
-      const pot = Math.round((S.exco ? (S.mb ? 21000 : 15000) : 9000) * S.potongan / 100);
+      const pot = Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100);
       S.wang -= pot; masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
       S.pengaruh = clamp(S.pengaruh + S.potongan * 0.08, 0, 100);
     }
@@ -973,6 +977,7 @@ function mingguSeterusnya() {
   if (t.tahun !== t0.tahun) {
     if (S.adun && kerajaanNegeri()) { S.peruntukan = jenisKerusi() === "dun" ? 250000 : 400000; log(`💰 Peruntukan ${wakil()} tahunan diterima: ${RM(S.peruntukan)}.`); }
     if (S.exco) { S.danaNegeri = 150000 * S.exco.length + (S.tambahanDana || 0); S.tambahanDana = 0; log(`💰 Dana portfolio tahunan: ${RM(S.danaNegeri)}.`); }
+    if (kabinet()) { S.kabinet.dana = danaKabinet(); log(`💰 Dana kementerian tahunan: ${RM(S.kabinet.dana)}.`); }
   }
   // Pendapatan mingguan
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1));
@@ -1053,6 +1058,7 @@ function render() {
   const p = parti(), t = tarikh();
   const jaw = [];
   if (S.mb) jaw.push(gelaranKetua()); else if (S.exco) jaw.push("Exco");
+  if (kabinet()) jaw.push(gelaranKabinet());
   if (S.adun) jaw.push(`${wakil()} ${S.kerusi.dkod || S.kerusi.pkod}`);
   if (senator()) jaw.push("Senator");
   if (ahliMajlis()) jaw.push("Ahli Majlis");
@@ -1328,8 +1334,10 @@ function vKerajaan() {
   <p class="kecil">Kerajaan ${jenisKerusi() === "dun" ? "Negeri " + esc(S.kerusi.nnama) : "Persekutuan"}: ${S.kerajaan.join(" + ")}</p>`;
   if (S.adun && kerajaanNegeri()) h += `<p>Peruntukan ${wakil()} berbaki: <b>${RM(S.peruntukan)}</b></p>`;
   h += `</section>`;
+  h += kadKabinet();
   h += kadSenator();
   h += kadMajlis();
+  h += jadualElaun();
   if (S.exco) {
     h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana portfolio: <b>${RM(S.danaNegeri)}</b></p></section>`;
     const t = tarikh();

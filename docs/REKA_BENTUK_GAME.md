@@ -378,6 +378,34 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Pemain boleh melobi kerusi Senator (RM5,000) sekali bagi setiap kekosongan.
 - Faedah: elaun anggaran RM11,000 sebulan, pengaruh +5 apabila dilantik, dan berbahas di Dewan Negara sebulan sekali (pengaruh, liputan media dan sokongan).
 
+### 6.4.6 Menteri dan Timbalan Menteri
+- Dilantik Perdana Menteri daripada **Ahli Parlimen atau Senator** parti Kerajaan Persekutuan.
+- **Exco atau MB tidak boleh menjadi Menteri.** Jika menerima tawaran, jawatan negeri dilepaskan (pilih negeri atau persekutuan).
+- Bila tawaran berlaku:
+  - Selepas menang PRU sebagai Ahli Parlimen kerajaan (pembentukan kabinet).
+  - Selepas dilantik Senator Persekutuan (laluan "pintu belakang" ke kabinet).
+  - Rombakan kabinet setiap tahun: Timbalan Menteri boleh dinaikkan pangkat, dan Menteri yang bermasalah integriti boleh digugurkan.
+  - Lobi PM (RM8,000) sekali sebelum setiap rombakan.
+- PM menentukan kementerian dan boleh menggabungkan dua kementerian di bawah seorang Menteri.
+- Faedah: elaun tambahan, dana kementerian tahunan (Menteri RM600,000 setiap kementerian, Timbalan Menteri RM250,000) yang boleh digunakan sebagai sumber dana, dan lawatan kerja serta pengumuman projek sebulan sekali.
+- Jawatan tamat jika parti hilang Kerajaan Persekutuan, atau pemain bukan lagi Ahli Parlimen atau Senator.
+
+### 6.4.7 Jadual Gaji dan Elaun (anggaran game, sebulan)
+| Jawatan | Elaun |
+|---|---|
+| Gaji asas semua pemain | RM2,500 |
+| ADUN | RM9,000 |
+| Ahli Parlimen | RM16,000 |
+| Senator | RM11,000 |
+| Exco | +RM6,000 (atas ADUN) |
+| MB / Ketua Menteri / Premier | +RM12,000 (atas ADUN) |
+| Timbalan Menteri | +RM10,000 (atas Ahli Parlimen/Senator) |
+| Menteri | +RM14,000 (atas Ahli Parlimen/Senator) |
+| Ahli Majlis | RM2,000 |
+| Pengerusi gabungan Kawasan / Negeri / Pusat | RM2,000 / RM4,000 / RM8,000 |
+
+Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam tab Kerajaan.
+
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
 - Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.

@@ -298,6 +298,7 @@ function mingguanParti(bulanBaru) {
   semakGabungan();
   semakMajlis();
   semakSenator();
+  semakKabinet();
 }
 
 // ============================================================
@@ -305,7 +306,7 @@ function mingguanParti(bulanBaru) {
 // Dilantik oleh Kerajaan Negeri (Wilayah: Kerajaan Persekutuan) setiap 2 tahun,
 // daripada calon parti-parti kerajaan. Wakil rakyat tidak dilantik sebagai Ahli Majlis.
 // ============================================================
-const ELAUN_MAJLIS = 2000;
+const ELAUN_MAJLIS = GAJI_KERAJAAN.majlis;
 const KATEGORI_PBT = ["Infrastruktur", "Alam Sekitar", "Pembangunan", "Pentadbiran"];
 function namaMajlis() { return S.kerusi.nid.startsWith("kuala-lumpur") || S.kerusi.nid === "putrajaya" || S.kerusi.nid === "labuan" ? `Majlis / Dewan Bandaraya (${S.kerusi.pnama})` : `Majlis Daerah / Perbandaran ${S.kerusi.pnama}`; }
 function ahliMajlis() { return !!S.majlis?.ahli; }
@@ -381,7 +382,7 @@ function kadMajlis() {
 // atau dilantik Yang di-Pertuan Agong atas nasihat Perdana Menteri jika parti dalam Kerajaan Persekutuan.
 // Penggal 3 tahun, maksimum 2 penggal. Umur minimum 30. Tidak boleh serentak menjadi ADUN atau Ahli Parlimen.
 // ============================================================
-const ELAUN_SENATOR = 11000; // anggaran
+const ELAUN_SENATOR = GAJI_KERAJAAN.senator; // anggaran
 function kerajaanPusatKita() {
   if (!adaParti()) return false;
   return jenisKerusi() === "parlimen" ? S.kerajaan.includes(gab()) : KERAJAAN_PUSAT.includes(gab());
@@ -409,6 +410,7 @@ function peluangSenator(laluan) {
   return clamp(p, 2, 85);
 }
 function lantikSenator(laluan, sebab) {
+  if (laluan === "pusat") setTimeout(() => { if (Math.random() < 0.35) tawaranKabinet("Senator lantikan Persekutuan"); }, 300);
   const s = S.senator;
   s.aktif = true; s.laluan = laluan; s.tamat = S.minggu + 156; s.penggal = (s.penggal || 0) + 1;
   S.pengaruh = clamp(S.pengaruh + 5, 0, 100);

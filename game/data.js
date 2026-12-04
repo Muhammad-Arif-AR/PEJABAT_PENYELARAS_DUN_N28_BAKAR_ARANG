@@ -176,3 +176,17 @@ const KEKUATAN_PARTI = {
 };
 // Elaun bulanan Pengerusi gabungan
 const ELAUN_GABUNGAN = { kawasan: 2000, negeri: 4000, pusat: 8000 };
+
+// ---------- Gaji & elaun jawatan kerajaan (RM sebulan, ANGGARAN untuk game) ----------
+// Exco, MB, Menteri dan Timbalan Menteri ialah elaun TAMBAHAN di atas elaun ADUN / Ahli Parlimen / Senator.
+const GAJI_KERAJAAN = { adun: 9000, mp: 16000, senator: 11000, exco: 6000, mb: 12000, menteri: 14000, tmenteri: 10000, majlis: 2000 };
+
+// Kementerian Persekutuan. PM menentukan bilangan dan boleh menggabung atau memecahkannya.
+const KEMENTERIAN = [
+  "Kewangan", "Pendidikan", "Pengajian Tinggi", "Kesihatan", "Dalam Negeri", "Pertahanan", "Luar Negeri", "Kerja Raya",
+  "Pengangkutan", "Pertanian dan Keterjaminan Makanan", "Perdagangan Dalam Negeri dan Kos Sara Hidup", "Pelaburan, Perdagangan dan Industri",
+  "Ekonomi", "Belia dan Sukan", "Pembangunan Wanita, Keluarga dan Masyarakat", "Perumahan dan Kerajaan Tempatan", "Sumber Manusia",
+  "Komunikasi", "Digital", "Pelancongan, Seni dan Budaya", "Sumber Asli dan Kelestarian Alam", "Kemajuan Desa dan Wilayah",
+  "Perladangan dan Komoditi", "Perpaduan Negara", "Hal Ehwal Agama (JPM)", "Wilayah Persekutuan (JPM)", "Undang-Undang dan Reformasi Institusi (JPM)",
+  "Hal Ehwal Sabah dan Sarawak (JPM)", "Peralihan Tenaga dan Transformasi Air", "Sains, Teknologi dan Inovasi",
+];
