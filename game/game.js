@@ -591,9 +591,9 @@ function sejukLagi(id, mgg) {
   if (lagi > 0) { toast(`Boleh dibuat semula dalam ${lagi} minggu.`); return true; }
   S.cd[id] = S.minggu; return false;
 }
-// Yuran ahli: pendaftaran RM10,000 sekali bayar setiap ahli baru, yuran tahunan RM5,000 setiap ahli.
+// Yuran ahli: pendaftaran RM10,000 sekali bayar setiap ahli baru, yuran bulanan RM1,000 dan yuran tahunan RM5,000 setiap ahli.
 // Semua kutipan dibahagi 60% kepada badan induk / pusat dan 40% kepada sayap.
-const YURAN_DAFTAR = 10000, YURAN_TAHUNAN = 5000, AHLI_MIN_KEMPEN = 100;
+const YURAN_DAFTAR = 10000, YURAN_TAHUNAN = 5000, YURAN_BULANAN = 1000, AHLI_MIN_KEMPEN = 100;
 function agihYuran(jumlah) {
   if (!adaTabungParti() || jumlah <= 0) return;
   const sayapLain = Object.keys(S.tabung).filter((k) => k !== "induk" && sayap(k));
@@ -652,7 +652,7 @@ function kadKumpulDana() {
   const u = unitTabung();
   const cd = (id, m) => { const l = (S.cd[id] ?? -99) + m - S.minggu; return l > 0 ? ` <span class="kecil">(${l} mgg lagi)</span>` : ""; };
   return `<section class="kad"><h3>💰 Kumpul Dana Parti</h3>
-    <p class="kecil">Semua kutipan masuk <b>${esc(namaUnit(u))}</b>. Ahli: <b>${S.ahli.toLocaleString()}</b> orang · yuran pendaftaran ${RM(YURAN_DAFTAR)} sekali bayar setiap ahli baru, yuran tahunan ${RM(YURAN_TAHUNAN)} seorang (≈ ${RM(S.ahli * YURAN_TAHUNAN)} setiap Januari). Semua yuran: 60% badan induk, 40% sayap. Mengumpul dana menaikkan pengaruh anda dalam parti.</p>
+    <p class="kecil">Semua kutipan masuk <b>${esc(namaUnit(u))}</b>. Ahli: <b>${S.ahli.toLocaleString()}</b> orang · yuran pendaftaran ${RM(YURAN_DAFTAR)} sekali bayar setiap ahli baru, yuran bulanan ${RM(YURAN_BULANAN)} seorang (≈ ${RM(S.ahli * YURAN_BULANAN)} setiap bulan) dan yuran tahunan ${RM(YURAN_TAHUNAN)} seorang (≈ ${RM(S.ahli * YURAN_TAHUNAN)} setiap Januari). Semua yuran: 60% badan induk, 40% sayap. Mengumpul dana menaikkan pengaruh anda dalam parti.</p>
     <div class="baris">Modal guna: ${pilihSumber("src-dana")}</div>
     <div class="dana-grid">
       <button onclick="kempenAhli()">📝 Kempen ahli baru<br><span class="kecil">RM1,000 · sekurang-kurangnya ${AHLI_MIN_KEMPEN} ahli baru × ${RM(YURAN_DAFTAR)} yuran daftar</span></button>
@@ -1145,6 +1145,10 @@ function mingguSeterusnya() {
       S.wang -= pot; catatAkaun("keluar", pot, `Potongan ${S.potongan}% elaun ${wakil()} ke tabung parti`, "sendiri"); masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
       S.pengaruh = clamp(S.pengaruh + S.potongan * 0.08, 0, 100);
     }
+  }
+  if (t.bulan !== t0.bulan && adaTabungParti() && S.ahli > 0) {
+    const y = S.ahli * YURAN_BULANAN; agihYuran(y);
+    log(`💳 Yuran bulanan ${S.ahli.toLocaleString()} ahli (${RM(YURAN_BULANAN)} seorang): ${RM(y)} masuk tabung parti (60% induk, 40% sayap).`);
   }
   if (t.tahun !== t0.tahun) {
     peruntukanTahunan();
