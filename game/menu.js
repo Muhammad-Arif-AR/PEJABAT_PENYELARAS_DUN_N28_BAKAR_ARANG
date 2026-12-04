@@ -29,7 +29,7 @@ function menuSimpanan() {
   const ada = !!S;
   let h = "";
   if (ada) h += `<section class="kad"><h3>💾 Permainan semasa</h3>
-    <p class="kecil"><b>${esc(S.nama)}</b> · ${esc(parti().id)} · ${esc(kerusiLabel())} · Minggu ${S.minggu + 1} (${tarikh().teks})<br>Disimpan terakhir: ${masaTeks(S._disimpan)}${TETAPAN.autosimpan ? " · auto-simpan aktif" : " · <b class='merah'>auto-simpan dimatikan</b>"}</p>
+    <p class="kecil"><b>${esc(namaPenuh())}</b> · ${esc(parti().id)} · ${esc(kerusiLabel())} · Minggu ${S.minggu + 1} (${tarikh().teks})<br>Disimpan terakhir: ${masaTeks(S._disimpan)}${TETAPAN.autosimpan ? " · auto-simpan aktif" : " · <b class='merah'>auto-simpan dimatikan</b>"}</p>
     <div class="baris"><button onclick="simpanManual()">💾 Simpan sekarang</button><button class="kedua" onclick="eksportSimpanan()">⬇️ Eksport ke fail</button></div></section>`;
   h += `<section class="kad"><h3>🗂️ Slot simpanan</h3><p class="kecil">Simpan salinan permainan dalam slot supaya boleh kembali kemudian atau cuba strategi lain.</p>`;
   for (let n = 1; n <= BIL_SLOT; n++) {

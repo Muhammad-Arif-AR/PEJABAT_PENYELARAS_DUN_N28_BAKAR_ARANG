@@ -960,7 +960,7 @@ function hariMengundi() {
     return { d, kita, lawan: undi - kita - lain, lain };
   });
   const lawanNama = "Calon " + lawanUtama(g);
-  const kitaNama = S.calon ? `${S.nama} (${parti().id})` : `Calon ${parti().id} (NPC)`;
+  const kitaNama = S.calon ? `${namaPenuh()} (${parti().id})` : `Calon ${parti().id} (NPC)`;
   let i = 0, tk = 0, tl = 0;
   // Butang "Teruskan" hanya aktif selepas semua DM dikira (bukan ikut masa), dan "Percepat" melangkau animasi.
   // Pengiraan tetap selesai walaupun modal tertutup, dan keputusan hanya diumumkan sekali.
@@ -1002,7 +1002,7 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
   const runding = !!nasional().runding?.[idJurisSaya()];
   let html = prk ? `<p class="kecil">Pilihan Raya Kecil: kerajaan tidak berubah.</p>` : "";
   if (S.calon) {
-    html += menang ? `<p class="besar">🎉 <b>${esc(S.nama)} MENANG</b> ${esc(kerusiLabel())} dengan majoriti ${majoriti.toLocaleString()} undi!</p>` : `<p class="besar">😞 Anda kalah kepada ${lawanNama} dengan beza ${majoriti.toLocaleString()} undi.</p>`;
+    html += menang ? `<p class="besar">🎉 <b>${esc(namaPenuh())} MENANG</b> ${esc(kerusiLabel())} dengan majoriti ${majoriti.toLocaleString()} undi!</p>` : `<p class="besar">😞 Anda kalah kepada ${lawanNama} dengan beza ${majoriti.toLocaleString()} undi.</p>`;
   } else if (adaCalon) {
     html += tk > tl ? `<p>Calon ${esc(parti().id)} menang ${esc(kerusiLabel())} dengan majoriti ${majoriti.toLocaleString()}. Kerja kempen anda membantu, dan pengaruh anda dalam parti naik.</p>` : `<p>Calon ${esc(parti().id)} kalah ${esc(kerusiLabel())} dengan beza ${majoriti.toLocaleString()} undi.</p>`;
     if (tk > tl) S.pengaruh = clamp(S.pengaruh + 8, 0, 100);
@@ -1172,7 +1172,7 @@ function mingguSeterusnya() {
     const denda = Math.round(S.wang * 0.4 * (1 - 0.04 * (lvl("undang") - 1)));
     S.wang -= denda; catatAkaun("keluar", denda, "Kos guaman & penalti siasatan SPRM", "sendiri"); kesanSemua(-6); S.pengaruh = clamp(S.pengaruh - 15, 0, 100); S.integ = clamp(S.integ - 10, 0, 100);
     const html = `<p>🚨 <b>SPRM membuka siasatan</b> terhadap anda atas penerimaan sumbangan meragukan.</p><p>Kos guaman & penalti: ${RM(denda)}. Sokongan jatuh di semua DM.</p>`;
-    S.sprm = 0; log("🚨 Disiasat SPRM!", "buruk"); modal("SPRM", html);
+    S.sprm = 0; log("🚨 Disiasat SPRM!", "buruk"); modal("SPRM", html); semakTarikGelaran();
   }
   S.sprm = Math.max(0, S.sprm - 0.5 - 0.08 * (lvl("integriti") - 1));
   if (lvl("integriti") > 1 && S.integ < 50 + lvl("integriti") * 4) S.integ = clamp(S.integ + 0.03 * (lvl("integriti") - 1), 0, 100);
@@ -1180,6 +1180,7 @@ function mingguSeterusnya() {
   if (S.partiBaru && !S.partiBaru.lulus && S.minggu >= S.partiBaru.siap) keputusanRoS();
   // Pemilihan parti
   mingguanParti(t.bulan !== t0.bulan);
+  if (t.bulan !== t0.bulan) istiadatGelaran(t.bulan);
   if (adaParti() && templat()) {
     if (S.minggu === S.pemilihan - 4) log("🗳️ Pencalonan pemilihan parti dibuka! Pilih jawatan dalam tab Parti.", "penting");
     if (S.minggu >= S.pemilihan) jalankanPemilihanParti();
@@ -1213,7 +1214,7 @@ function render() {
   $("#app").innerHTML = `
   <header>
     <div class="top">
-      <div><div class="nama">${esc(S.nama)} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
+      <div><div class="nama">${esc(namaPenuh())} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
       <div class="sub">${esc(jaw.join(" · "))}</div></div>
       <div class="kanan"><button class="btn-menu" onclick="bukaMenu()" title="Menu" aria-label="Menu">☰</button><div class="wang">${RM(S.wang)}</div><div class="sub">Minggu ${S.minggu + 1} · ${t.teks}</div></div>
     </div>
@@ -1524,6 +1525,7 @@ function vKerajaan() {
     ["glc", "🏢 GLC", kadGLC],
     ["pegawai", `👔 Pegawai (${Object.keys(S.pegawai || {}).length})`, kadPegawai],
     ["elaun", "💵 Gaji & Elaun", jadualElaun],
+    ["gelaran", "🎖️ Gelaran", vGelaran],
   ]);
 }
 function vKerajaanStatus() {
