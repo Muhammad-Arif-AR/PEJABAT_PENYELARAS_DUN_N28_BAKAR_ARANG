@@ -277,6 +277,23 @@
 - Untuk guna tabung unit lain (contohnya tabung induk atau tabung Negeri), Ketua juga **perlu memohon** kepada Ketua unit tersebut.
 - Penggunaan dana direkod. Penyalahgunaan dana boleh mencetuskan **audit dalaman, tindakan disiplin atau digugurkan dalam pemilihan parti**.
 
+### 6.3.2 Mengumpul Dana Parti
+Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk Kawasan). Setiap kutipan menaikkan pengaruh pemain dalam parti.
+
+| Cara | Kos | Had | Hasil |
+|---|---|---|---|
+| Yuran ahli | – | Automatik setiap minggu | ~RM0.25 seorang ahli; 60% badan induk, 40% dibahagi kepada sayap. Bilangan ahli naik atau turun ikut sokongan |
+| Kempen ahli baru | RM1,000 | – | Tambah ahli (lebih ramai jika sokongan tinggi) |
+| Majlis makan malam amal | RM6,000 | Sekali setiap 8 minggu | Jualan meja (RM1,000 semeja) ikut sokongan dan kemahiran Rangkaian |
+| Jual barangan parti | RM3,000 | Sekali setiap 4 minggu | Jualan baju, bendera dan cenderamata |
+| Lobi derma korporat | RM2,000 | Sekali setiap 12 minggu; perlu Rangkaian tahap 3 | Derma syarikat yang diisytihar dan sah; ×1.5 jika parti dalam kerajaan |
+| Kutipan derma ceramah | – | Boleh dihidupkan atau dimatikan | Derma kecil setiap kali berceramah |
+| Sumbangan peribadi | Ikut jumlah | – | Duit sendiri masuk tabung, menaikkan pengaruh |
+| Potongan elaun wakil rakyat | 0/5/10/20% elaun | Bulanan, untuk ADUN | Masuk tabung, menaikkan pengaruh |
+
+- Modal untuk makan malam dan barangan boleh diambil daripada duit sendiri atau tabung parti (ikut 6.3.1).
+- "Sumbangan" tauke yang meragukan (dalam isu semasa) tetap berisiko siasatan SPRM; derma korporat di sini adalah sah.
+
 ### 6.4 Peraturan Had Jawatan (PENTING)
 1. **Satu jawatan bertanding sahaja bagi setiap peringkat.** Ini termasuk semua sayap (Induk, Pemuda, Muslimat dan lain-lain) pada peringkat yang sama.
    - Contoh: jika bertanding **Ketua Pemuda Kawasan**, pemain **tidak boleh** bertanding AJK, Naib atau Timbalan Ketua Pemuda Kawasan.

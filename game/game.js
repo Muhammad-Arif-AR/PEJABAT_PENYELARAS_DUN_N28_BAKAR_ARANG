@@ -230,11 +230,13 @@ async function gameBaru(f) {
     adun: false, exco: null, mb: false, peruntukan: 0, danaNegeri: 0,
     janji: [], cadanganTahun: 0,
     musim: {}, log: [], tamat: false, rekodPRN: [],
+    ahli: 0, kutipan: true, potongan: 0, cd: {},
   };
   S.prn = tarikhPR(n.id);
   try { await muatDM(n.id); } catch (e) { S = null; return toast("Data DM gagal dimuat. Cuba lagi."); }
   binaDM();
   isiTabung();
+  S.ahli = gab() === "BEBAS" ? 0 : Math.round((S.kerusi.pemilih || 40000) * sokKerusi(gab()) / 100 * 0.04);
   for (let i = 0; i < 3; i++) aduanBaru();
   log(`Selamat datang ${S.nama}! Anda ahli ${parti().id} di ${kerusiLabel()}, ${S.kerusi.nnama}. ${namaPR()} dijangka sekitar ${tarikh(S.prn).teks}.`);
   TAB = "kawasan"; simpan(); render();
@@ -302,6 +304,10 @@ function ceramah(i) {
   let v = 1.6 * (1 + 0.12 * (lvl("pidato") - 1)) / (1 + c);
   if (S.calon && S.minggu >= S.prn - 8) v *= 1.5;
   S.bonus[i] += v; xp("pidato", 12);
+  if (S.kutipan && gab() !== "BEBAS" || S.kutipan && S.presiden) {
+    const k = Math.round(rnd(150, 600) * (sok(i) / 50) * (1 + 0.08 * (lvl("pidato") - 1)) / (1 + c));
+    masukDana(k, "kutipan derma ceramah");
+  }
   log(`🎤 Ceramah di ${DM[i].nama} (+${v.toFixed(1)}%).`);
   simpan(); render();
 }
@@ -363,6 +369,83 @@ function programParti() {
   log(`🕌 Hadir program & mesyuarat parti (pengaruh +${v.toFixed(1)}).`);
   simpan(); render();
 }
+// ---------- Kumpul dana parti ----------
+function adaTabungParti() { return S.presiden || (gab() !== "BEBAS" && Object.keys(S.tabung).length > 0); }
+function masukDana(amt, sebab, senyap) {
+  if (!adaTabungParti() || amt <= 0) return;
+  const u = unitTabung();
+  S.tabung[u] = (S.tabung[u] || 0) + amt;
+  if (!senyap) log(`💰 ${RM(amt)} masuk ${namaUnit(u)} (${sebab}).`, "baik");
+}
+function sejukLagi(id, mgg) {
+  const lagi = (S.cd[id] ?? -99) + mgg - S.minggu;
+  if (lagi > 0) { toast(`Boleh dibuat semula dalam ${lagi} minggu.`); return true; }
+  S.cd[id] = S.minggu; return false;
+}
+function kempenAhli() {
+  if (!bayar(1000, "sendiri")) return render();
+  const c = kali("ahli");
+  const baru = Math.round(rnd(15, 40) * (1 + 0.15 * (lvl("rangkaian") - 1)) * (sokPurata() / 45) / (1 + c));
+  S.ahli += baru; S.pengaruh = clamp(S.pengaruh + 0.8, 0, 100); xp("rangkaian", 8);
+  log(`📝 Kempen ahli baru: ${baru} orang mendaftar (jumlah ahli ${S.ahli.toLocaleString()}).`, "baik");
+  simpan(); render();
+}
+function makanMalam() {
+  if (sejukLagi("makan", 8)) return render();
+  const src = $("#src-dana").value;
+  if (!bayar(6000, src)) { S.cd.makan = -99; return render(); }
+  const hasil = Math.round(rnd(0.6, 1.4) * (5000 + S.pengaruh * 120 + lvl("rangkaian") * 1500 + sokPurata() * 120 + S.ahli * 2));
+  masukDana(hasil, "majlis makan malam amal (kos RM6,000)");
+  S.pengaruh = clamp(S.pengaruh + 2, 0, 100); xp("rangkaian", 15);
+  modal("🍽️ Majlis Makan Malam Amal", `<p>${Math.max(5, Math.round(hasil / 1000))} meja (RM1,000 semeja) terjual dan derma dikutip.</p><p>Kutipan kasar: <b>${RM(hasil)}</b> · Kos: RM6,000 · Bersih: <b class="${hasil > 6000 ? "hijau" : "merah"}">${RM(hasil - 6000)}</b></p>`);
+  simpan(); render();
+}
+function jualBarangan() {
+  if (sejukLagi("jual", 4)) return render();
+  const src = $("#src-dana").value;
+  if (!bayar(3000, src)) { S.cd.jual = -99; return render(); }
+  const hasil = Math.round(3000 * rnd(0.8, 1.2) * (1 + Math.min(1.2, S.ahli / 1500)));
+  masukDana(hasil, "jualan baju, bendera & barangan parti (modal RM3,000)");
+  xp("media", 6); simpan(); render();
+}
+function lobiKorporat() {
+  if (lvl("rangkaian") < 3) return toast("Perlu kemahiran Rangkaian tahap 3.");
+  if (sejukLagi("korporat", 12)) return render();
+  if (!bayar(2000, "sendiri")) { S.cd.korporat = -99; return render(); }
+  if (Math.random() * 100 < 35 + lvl("rangkaian") * 5 + S.pengaruh * 0.2) {
+    const hasil = Math.round(rnd(8000, 30000) * (kerajaanNegeri() ? 1.5 : 1));
+    masukDana(hasil, "derma korporat sah, diisytihar kepada parti");
+  } else { log("Penderma korporat menolak permintaan derma.", "buruk"); toast("Penderma menolak."); }
+  xp("rangkaian", 10); simpan(); render();
+}
+function dermaSendiri() {
+  const amt = Math.round(+$("#derma-amt").value || 0);
+  if (amt <= 0) return toast("Masukkan jumlah.");
+  if (!bayar(amt, "sendiri")) return render();
+  masukDana(amt, "sumbangan peribadi anda");
+  S.pengaruh = clamp(S.pengaruh + Math.min(10, amt / 2000), 0, 100);
+  simpan(); render();
+}
+function kadKumpulDana() {
+  if (!adaTabungParti()) return "";
+  const u = unitTabung();
+  const cd = (id, m) => { const l = (S.cd[id] ?? -99) + m - S.minggu; return l > 0 ? ` <span class="kecil">(${l} mgg lagi)</span>` : ""; };
+  return `<section class="kad"><h3>💰 Kumpul Dana Parti</h3>
+    <p class="kecil">Semua kutipan masuk <b>${esc(namaUnit(u))}</b>. Ahli: <b>${S.ahli.toLocaleString()}</b> orang · yuran ahli ~${RM(S.ahli * 0.25)}/minggu (60% badan induk, 40% sayap). Mengumpul dana menaikkan pengaruh anda dalam parti.</p>
+    <div class="baris">Modal guna: ${pilihSumber("src-dana")}</div>
+    <div class="dana-grid">
+      <button onclick="kempenAhli()">📝 Kempen ahli baru<br><span class="kecil">RM1,000 · tambah ahli & yuran</span></button>
+      <button onclick="makanMalam()">🍽️ Makan malam amal${cd("makan", 8)}<br><span class="kecil">Kos RM6,000 · setiap 8 minggu</span></button>
+      <button onclick="jualBarangan()">👕 Jual barangan parti${cd("jual", 4)}<br><span class="kecil">Modal RM3,000 · setiap 4 minggu</span></button>
+      <button onclick="lobiKorporat()">🏢 Lobi derma korporat${cd("korporat", 12)}<br><span class="kecil">RM2,000 · Rangkaian tahap 3</span></button>
+    </div>
+    <label class="baris"><input type="checkbox" ${S.kutipan ? "checked" : ""} onchange="S.kutipan=this.checked;simpan()"> Buat kutipan derma setiap kali ceramah</label>
+    <div class="baris">Sumbang duit sendiri: <input id="derma-amt" type="number" min="100" step="100" value="1000" style="width:100px"><button onclick="dermaSendiri()">Sumbang</button></div>
+    ${S.adun ? `<div class="baris">Potongan elaun ${wakil()} untuk parti setiap bulan: <select onchange="S.potongan=+this.value;simpan();render()">${[0, 5, 10, 20].map((v) => `<option value="${v}" ${S.potongan === v ? "selected" : ""}>${v}%</option>`).join("")}</select></div>` : ""}
+    <p class="kecil">⚠️ "Sumbangan" tauke yang meragukan (dalam tab Isu) boleh membawa kepada siasatan SPRM. Derma korporat di sini diisytiharkan dan sah.</p>
+  </section>`;
+}
+
 function kempenDalamParti() {
   if (!bayar(2000, "sendiri")) return render();
   S.kempenParti += 4 / (1 + S.kempenParti * 0.08);
@@ -429,7 +512,7 @@ function keputusanRoS() {
   const pb = S.partiBaru;
   if (Math.random() < 0.75) {
     const lamaAdun = S.adun;
-    pb.lulus = true; S.presiden = true; S.pj = null; S.lantikan = false; S.parti = pb.id;
+    pb.lulus = true; S.presiden = true; S.pj = null; S.lantikan = false; S.parti = pb.id; S.ahli = 30;
     S.tabung = { pusat: 5000 }; isiTabung(); S.tabung.pusat = 5000;
     S.pengaruh = 60; S.calon = false;
     let html = `<p>✅ RoS meluluskan pendaftaran <b>${esc(pb.nama)} (${esc(pb.id)})</b>. Anda Presiden pengasas.</p><p>Parti baru bermula kecil: sokongan asas sangat rendah sehingga anda membina jentera atau menyertai gabungan.</p>`;
@@ -461,7 +544,7 @@ function lompatParti(id) {
   const html = S.adun ? "<p>⚠️ Anda " + wakil() + ". Di bawah undang-undang anti-lompat parti, kerusi anda akan dikosongkan dan PRK diadakan.</p>" : "";
   modal("Lompat parti?", html + `<p>Sertai <b>${esc(id)}</b>? Semua jawatan parti anda akan gugur.</p>`, [["Ya, sertai", () => {
     S.parti = id; S.partiBaru = null; S.presiden = false; S.pj = null; S.lantikan = false; S.calon = false; S.calonJawatan = undefined;
-    isiTabung(); S.pengaruh = 10; kesanSemua(-2);
+    isiTabung(); S.pengaruh = 10; kesanSemua(-2); S.ahli = Math.round((S.kerusi.pemilih || 40000) * sokKerusi(gab()) / 100 * 0.04);
     if (S.adun) { S.adun = false; S.exco = null; S.mb = false; S.prn = S.minggu + 9; log("⚠️ Kerusi dikosongkan, PRK diadakan.", "buruk"); }
     log(`🐸 Anda menyertai ${id}. Lawan memanggil anda "katak".`, "buruk");
     simpan(); render();
@@ -682,6 +765,11 @@ function mingguSeterusnya() {
     if (S.exco) gaji += S.mb ? 12000 : 6000;
     const el = elaunParti(); gaji += el;
     if (gaji) { S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)}${el ? ` (termasuk elaun parti ${RM(el)})` : ""}.`); }
+    if (S.adun && S.potongan && adaTabungParti()) {
+      const pot = Math.round((S.exco ? (S.mb ? 21000 : 15000) : 9000) * S.potongan / 100);
+      S.wang -= pot; masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
+      S.pengaruh = clamp(S.pengaruh + S.potongan * 0.08, 0, 100);
+    }
   }
   if (t.tahun !== t0.tahun) {
     if (S.adun && kerajaanNegeri()) { S.peruntukan = jenisKerusi() === "dun" ? 250000 : 400000; log(`💰 Peruntukan ${wakil()} tahunan diterima: ${RM(S.peruntukan)}.`); }
@@ -691,7 +779,15 @@ function mingguSeterusnya() {
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1));
   const derma = Math.max(0, (sokPurata() - 30) * 15);
   S.wang += bisnes + derma;
-  Object.keys(S.tabung).forEach((k) => (S.tabung[k] += k === "pusat" ? 200 + sokPurata() * 10 : 400));
+  // Yuran ahli: 60% ke badan induk / pusat, selebihnya dibahagi kepada sayap
+  if (adaTabungParti()) {
+    const yuran = S.ahli * 0.25; // ~RM1 seorang sebulan
+    const sayapLain = Object.keys(S.tabung).filter((k) => k !== "induk" && k !== "pusat");
+    const utama = S.presiden ? "pusat" : "induk";
+    S.tabung[utama] = (S.tabung[utama] || 0) + yuran * 0.6;
+    sayapLain.forEach((k) => (S.tabung[k] += (yuran * 0.4) / Math.max(1, sayapLain.length)));
+  }
+  S.ahli = Math.max(0, Math.round(S.ahli * (1 + (sokPurata() - 45) / 20000)));
   // Sokongan merosot perlahan (rakyat cepat lupa)
   S.bonus = S.bonus.map((b) => clamp(b * 0.975, -35, 35));
   S.viral *= 0.85;
@@ -888,6 +984,7 @@ function vParti() {
     h += `<section class="kad"><h3>💰 Tabung Parti</h3>${Object.entries(S.tabung).filter(([k]) => k !== "pusat" || S.presiden).map(([k, v]) => `<div class="baris-s"><span>${esc(namaUnit(k))}</span><b>${RM(v)}</b></div>`).join("")}
     <p class="kecil">${isKetua() ? `✅ Anda Ketua: boleh guna <b>${esc(namaUnit(unitTabung()))}</b> terus.` : `Anda bukan Ketua peringkat ${t?.unit || "Kawasan"}: guna dana parti perlu <b>memohon</b> dahulu (boleh ditolak).`} Ketua hanya boleh guna tabung unit yang dipimpinnya.</p></section>`;
   }
+  h += kadKumpulDana();
   // Pemilihan parti
   if (t && !S.presiden && gab() !== "BEBAS") {
     const buka = S.minggu >= S.pemilihan - 4;
@@ -1054,6 +1151,7 @@ function toast(msg) {
 (async () => {
   try { S = JSON.parse(localStorage.getItem(SIMPAN)); } catch (e) { S = null; }
   if (S && S.kerusi) {
+    S.ahli ??= 0; S.cd ??= {}; S.kutipan ??= true; S.potongan ??= 0;
     try { await muatDM(S.kerusi.nid); binaDM(); } catch (e) { S = null; }
   } else S = null;
   render();
