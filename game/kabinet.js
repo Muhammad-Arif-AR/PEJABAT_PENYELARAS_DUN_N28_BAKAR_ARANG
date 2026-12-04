@@ -174,12 +174,13 @@ function jadualElaun() {
     ${baris("Timbalan Menteri (tambahan atas Ahli Parlimen/Senator)", "+" + RM(G.tmenteri))}${baris("Menteri (tambahan atas Ahli Parlimen/Senator)", "+" + RM(G.menteri))}
     ${baris("Timbalan Perdana Menteri (tambahan atas Ahli Parlimen)", "+" + RM(G.tpm))}${baris("Perdana Menteri (tambahan atas Ahli Parlimen)", "+" + RM(G.pm))}
     ${baris("Ahli Majlis (PBT)", RM(G.majlis))}
+    ${baris("Pengerusi / Pengarah Urusan / CEO GLC", RM(JAWATAN_GLC.pengerusi.elaun))}${baris("Ahli Lembaga Pengarah GLC (setiap lembaga)", RM(JAWATAN_GLC.alp.elaun))}
     <h3>Peruntukan & dana tahunan</h3><p class="kecil">Baki dibawa ke tahun depan; hangus semasa pilihan raya. Boleh ditambah melalui perbahasan belanjawan.</p>
     ${baris("Peruntukan ADUN kerajaan", RM(PERUNTUKAN.adun))}${baris("Peruntukan Ahli Parlimen kerajaan", RM(PERUNTUKAN.mp))}
     ${baris("Dana Exco", RM(PERUNTUKAN.exco))}${baris("Dana " + gelaranKetua(), RM(PERUNTUKAN.mb))}
     ${baris("Dana kementerian: Timbalan Menteri", RM(PERUNTUKAN.tmenteri))}${baris("Dana kementerian: Menteri (setiap kementerian)", RM(PERUNTUKAN.menteri))}
     ${baris("Peruntukan khas ADUN pembangkang (hangus jika tak habis)", RM(PERUNTUKAN.adunPembangkang))}${baris("Peruntukan khas Ahli Parlimen pembangkang (hangus jika tak habis)", RM(PERUNTUKAN.mpPembangkang))}
-    ${baris("Peruntukan Ahli Majlis", RM(PERUNTUKAN.majlis))}${baris("Peruntukan khas TPM", RM(PERUNTUKAN.tpm))}${baris("Peruntukan khas PM", RM(PERUNTUKAN.pm))}
+    ${baris("Peruntukan Ahli Majlis", RM(PERUNTUKAN.majlis))}${baris("Peruntukan khas Pengerusi / Pengarah Urusan / CEO GLC (tidak hangus)", RM(JAWATAN_GLC.pengerusi.peruntukan))}${baris("Peruntukan khas ALP GLC, setiap lembaga (tidak hangus)", RM(JAWATAN_GLC.alp.peruntukan))}${baris("Peruntukan khas TPM", RM(PERUNTUKAN.tpm))}${baris("Peruntukan khas PM", RM(PERUNTUKAN.pm))}
     <h3>Parti: Pusat</h3>${Object.values(PUSAT_INDUK).map((j) => baris(j.nama, RM(j.elaun))).join("")}
     ${baris("Ketua / Timbalan / Naib / AJK sayap Pusat", Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join(" / "))}
     ${LANTIKAN.pusat.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RM(j.elaun))).join("")}

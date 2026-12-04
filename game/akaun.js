@@ -5,7 +5,7 @@
 const NAMA_SUMBER_AKAUN = {
   sendiri: "Duit sendiri", parti: "Dana parti", adun: "Peruntukan wakil rakyat", negeri: "Dana portfolio negeri",
   khas: "Peruntukan khas PM/TPM", kementerian: "Dana kementerian", majlis: "Peruntukan Ahli Majlis",
-  gaji: "Gaji & elaun bulanan", mingguan: "Pendapatan mingguan", lain: "Lain-lain",
+  glc: "Peruntukan khas GLC", gaji: "Gaji & elaun bulanan", mingguan: "Pendapatan mingguan", lain: "Lain-lain",
 };
 function catatAkaun(jenis, amt, ket, src) {
   amt = Math.round(amt); if (!amt) return;
@@ -62,6 +62,7 @@ function pecahanPendapatanBulanan() {
   if (kabinet()) r.push([gelaranKabinet(), G[kabinet()]]);
   if (ahliMajlis()) r.push(["Ahli Majlis", G.majlis]);
   elaunPartiPecahan().forEach(([n, v]) => r.push([n + " (elaun parti)", v]));
+  elaunGLCPecahan().forEach(([n, v]) => r.push([n + " (elaun GLC)", v]));
   return r;
 }
 function ringkasAkaun(minggu) {
@@ -97,6 +98,7 @@ function vKewangan() {
   if (S.adun) dana.push([pembangkang() ? "Peruntukan khas pembangkang" : "Peruntukan " + wakil(), S.peruntukan]);
   if (S.exco) dana.push(["Dana portfolio", S.danaNegeri]);
   if (ahliMajlis()) dana.push(["Peruntukan Ahli Majlis", S.majlis.dana || 0]);
+  if (S.glc?.dana) dana.push(["Peruntukan khas GLC (tidak hangus)", S.glc.dana]);
   if (kabinet()) { dana.push(["Dana kementerian", S.kabinet.dana]); if (S.kabinet.khas) dana.push(["Peruntukan khas", S.kabinet.khas]); }
   if (dana.length) h += `<section class="kad"><h3>🏦 Dana lain yang boleh digunakan</h3>${dana.map(([n, v]) => baris(esc(n), RM(v))).join("")}<p class="kecil">Dana ini bukan duit peribadi: ia digunakan melalui pilihan "sumber dana" semasa berbelanja.</p></section>`;
   // Belanja pengaruh

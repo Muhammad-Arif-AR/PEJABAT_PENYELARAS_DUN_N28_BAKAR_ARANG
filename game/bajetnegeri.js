@@ -24,7 +24,7 @@ const BAJET_NEGERI_KAT = [ // bahagian (%) daripada saiz belanjawan
 const TETAP_NEGERI = 0.4; // emolumen & pentadbiran: 40% daripada saiz belanjawan
 const HASIL_NEGERI = { tanah: 0.35, sumber: 0.25, geran: 0.25, lain: 0.06 };
 // GLC negeri (perbadanan kemajuan negeri, syarikat pelaburan negeri): dividen wajib 30%–70% daripada keuntungan
-function untungGLCNegeri() { const n = negeriB(); return Math.round(n.B * 0.15 * (1 + (n.pertumbuhan - 3.5) / 20)); }
+function untungGLCNegeri() { const n = negeriB(); return Math.round(n.B * 0.15 * (1 + (n.pertumbuhan - 3.5) / 20) * (typeof faktorGLC === "function" ? faktorGLC("negeri") : 1)); }
 function glcNegeri(d) { return clamp(d.glc ?? negeriB().glc ?? 40, GLC_MIN, GLC_MAX); } // ikut bahagian saiz belanjawan
 
 const J = (x) => `RM${Math.round(x).toLocaleString()}j`; // RM juta

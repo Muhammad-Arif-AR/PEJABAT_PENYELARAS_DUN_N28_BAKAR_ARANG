@@ -10,6 +10,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `game.js`: logik dan paparan game
 - `kabinet.js`: Menteri, Timbalan Menteri dan jadual gaji & elaun
 - `bajetnegeri.js`: Belanjawan Negeri penuh oleh MB / Ketua Menteri / Premier
+- `glc.js`: GLC Persekutuan dan negeri, lantikan Pengerusi / Pengarah Urusan / CEO / ALP, pengurusan keuntungan
 - `akaun.js`: tab Kewangan (pendapatan, rekod transaksi, belanja untuk pengaruh)
 - `belanjawan.js`: Menteri Kewangan, Belanjawan Persekutuan penuh dan ekonomi negara
 - `majoriti.js`: sokongan majoriti untuk Pengerusi gabungan, PM dan MB
@@ -41,6 +42,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - 32 kementerian ikut struktur kabinet terkini (termasuk Kewangan II, Peralihan Tenaga dan Transformasi Air, dan Menteri di JPM)
 - Perdana Menteri (sokongan majoriti) dan Timbalan Perdana Menteri (dilantik PM), dengan peruntukan khas
 - Belanjawan Negeri penuh oleh MB: agih 9 kategori, cukai tanah & premium, dividen GLC negeri (30%–70%), eksploitasi sumber asli, rizab negeri; diundi di DUN; menentukan peruntukan ADUN dan dana Exco tahun depan
+- GLC: Pengerusi / Pengarah Urusan / CEO (elaun RM100k/bln, peruntukan RM500k/thn) dan ALP (RM35k/bln, RM100k/thn setiap lembaga, maksimum 20 setiap GLC) dilantik PM atau MB; PM, MB, Menteri, TM dan Exco hanya ALP; pengurusan GLC menaikkan keuntungan dan dividen kepada kerajaan; PM/MB boleh menubuhkan GLC baharu
 - Tab Kewangan: pecahan pendapatan bulanan (gaji asas, gaji kerajaan, setiap elaun parti dan gabungan), pendapatan mingguan, ringkasan 4 dan 52 minggu, baki dana lain, rekod transaksi, dan 7 jenis belanja untuk menambah pengaruh (kesan makin kecil apabila pengaruh sudah tinggi)
 - Peruntukan khas pembangkang: Ahli Parlimen RM300k, ADUN RM100k setahun, hangus jika tidak habis
 - Malam pengiraan undi dengan butang Percepat; Teruskan hanya aktif selepas semua DM dikira

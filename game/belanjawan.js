@@ -35,7 +35,7 @@ function negaraAwal() {
 function negara() { const n = (S.negara ??= negaraAwal()); n.glc ??= 40; return n; }
 // Dividen GLC Persekutuan (Petronas, Khazanah, PNB dan lain-lain): wajib 30%–70% daripada keuntungan
 const GLC_MIN = 30, GLC_MAX = 70;
-function untungGLC() { const n = negara(); return Math.round(n.kdnk * 0.04 * (1 + (n.pertumbuhan - 4) / 20)); }
+function untungGLC() { const n = negara(); return Math.round(n.kdnk * 0.04 * (1 + (n.pertumbuhan - 4) / 20) * (typeof faktorGLC === "function" ? faktorGLC("pusat") : 1)); }
 function glcDraf(d) { return clamp(d.glc ?? negara().glc, GLC_MIN, GLC_MAX); }
 function menteriKewangan() { return !!S.kabinet?.jaw && S.kabinet.jaw !== "tmenteri" && S.kabinet.kem.includes("Kewangan"); }
 function pembantuKewangan() { return !!S.kabinet?.jaw && !menteriKewangan() && S.kabinet.kem.some((k) => k === "Kewangan" || k === "Kewangan II"); }

@@ -419,6 +419,18 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Kesan: sokongan ikut kaum, pengaruh, pertumbuhan dan kepuasan rakyat negeri. Belanjawan tidak popular boleh ditolak DUN; jika MB tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan MB, MB NPC membentang pada November.
 - Exco masih boleh menghantar cadangan portfolio pada Oktober.
 
+### 6.4.6.3 GLC: Pengerusi, Pengarah Urusan, CEO dan ALP (✅ disahkan)
+- GLC Persekutuan (15, contohnya Petronas, Khazanah, PNB, TNB, TM, FELDA, Tabung Haji) dan GLC negeri (5 setiap negeri, nama generik: Perbadanan Kemajuan Negeri, Kumpulan Pelaburan, Syarikat Air, Perbadanan Pembangunan Pertanian, Yayasan).
+- Pengerusi, Pengarah Urusan dan CEO dilantik **PM** (GLC Persekutuan) atau **MB** (GLC negeri) daripada mana-mana ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. Seorang hanya boleh memegang satu jawatan Pengerusi / Pengarah Urusan / CEO.
+- **ALP (Ahli Lembaga Pengarah):** maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
+- **PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi ALP.** Jika pemegang jawatan Pengerusi / Pengarah Urusan / CEO dilantik ke jawatan eksekutif kerajaan, jawatan itu ditukar menjadi ALP.
+- Elaun (sebulan): Pengerusi / Pengarah Urusan / CEO RM100,000; ALP RM35,000 setiap lembaga.
+- Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM500,000; ALP RM100,000 setiap lembaga.
+- Tempoh lantikan 2 tahun; disambung ikut prestasi GLC, pengaruh dan integriti. Lantikan tamat jika parti hilang kuasa kerajaan.
+- Lobi untuk dilantik: ALP RM3,000, jawatan atasan RM10,000, sekali setiap 13 minggu bagi setiap GLC.
+- **Pengurusan** (Pengerusi / Pengarah Urusan / CEO, sebulan sekali): kecekapan kos, pelaburan & pengembangan, tadbir urus, naikkan tarif (rakyat marah), CSR di kawasan (sokongan naik), atau kontrak kepada kroni (pengaruh naik, integriti jatuh, risiko SPRM). Prestasi GLC menentukan keuntungan, dan keuntungan menentukan dividen GLC kepada kerajaan dalam Belanjawan Persekutuan / Negeri.
+- **PM / MB:** boleh melantik pemimpin parti sebagai ALP (pengaruh naik), melantik diri sebagai ALP, dan menubuhkan GLC baharu (Persekutuan RM2 juta daripada peruntukan khas PM; negeri RM1 juta daripada dana portfolio).
+
 ### 6.4.7 Jadual Gaji dan Elaun (anggaran game, sebulan)
 | Jawatan | Elaun |
 |---|---|

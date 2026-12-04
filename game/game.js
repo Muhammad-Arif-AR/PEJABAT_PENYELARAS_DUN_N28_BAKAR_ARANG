@@ -230,6 +230,7 @@ function sumberDana() {
   }
   if (S.adun) src.push({ id: "adun", nama: kerajaanNegeri() ? `Peruntukan ${wakil()} kerajaan (${RM(S.peruntukan)})` : `Peruntukan khas ${wakil()} pembangkang (${RM(S.peruntukan)})` });
   if (S.majlis?.ahli) src.push({ id: "majlis", nama: `Peruntukan Ahli Majlis (${RM(S.majlis.dana || 0)})` });
+  if (S.glc?.dana) src.push({ id: "glc", nama: `Peruntukan khas GLC (${RM(S.glc.dana)})` });
   if (S.kabinet?.khas) src.push({ id: "khas", nama: `Peruntukan khas ${S.kabinet.jaw === "pm" ? "PM" : "TPM"} (${RM(S.kabinet.khas)})` });
   if (S.exco) src.push({ id: "negeri", nama: `Dana Kerajaan Negeri — portfolio (${RM(S.danaNegeri)})` });
   if (typeof kabinet === "function" && kabinet()) src.push({ id: "kementerian", nama: `Dana Kementerian (${RM(S.kabinet.dana)})` });
@@ -268,6 +269,10 @@ function bayar(amt, src) {
   if (src === "majlis") {
     if ((S.majlis?.dana || 0) < amt) return gagal("Peruntukan Ahli Majlis tak cukup.");
     S.majlis.dana -= amt; return true;
+  }
+  if (src === "glc") {
+    if ((S.glc?.dana || 0) < amt) return gagal("Peruntukan khas GLC tak cukup.");
+    S.glc.dana -= amt; return true;
   }
   if (src === "khas") {
     if ((S.kabinet.khas || 0) < amt) return gagal("Peruntukan khas tak cukup.");
@@ -1001,8 +1006,8 @@ function mingguSeterusnya() {
   // Gaji & elaun bulanan
   if (t.bulan !== t0.bulan) {
     let gaji = GAJI_ASAS + gajiKerajaan();
-    const el = elaunParti(); gaji += el;
-    S.wang += gaji; catatAkaun("masuk", gaji, "Gaji asas, gaji kerajaan & elaun parti", "gaji"); log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}).`);
+    const el = elaunParti(), eg = elaunGLC(); gaji += el + eg;
+    S.wang += gaji; catatAkaun("masuk", gaji, `Gaji asas, gaji kerajaan & elaun parti${eg ? " & GLC" : ""}`, "gaji"); log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}${eg ? `, elaun GLC ${RM(eg)}` : ""}).`);
     if (S.adun && S.potongan && adaTabungParti()) {
       const pot = Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100);
       S.wang -= pot; catatAkaun("keluar", pot, `Potongan ${S.potongan}% elaun ${wakil()} ke tabung parti`, "sendiri"); masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
@@ -1096,6 +1101,7 @@ function render() {
   if (S.adun) jaw.push(`${wakil()} ${S.kerusi.dkod || S.kerusi.pkod}`);
   if (senator()) jaw.push("Senator");
   if (ahliMajlis()) jaw.push("Ahli Majlis");
+  { const gl = jawatanGLCSenarai(), atas = gl.filter((x) => !x.startsWith("ALP")); jaw.push(...atas); if (gl.length > atas.length) jaw.push(`ALP ${gl.length - atas.length} GLC`); }
   jaw.push(...senaraiJawatan());
   if (!jaw.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
   const navLama = document.querySelector("#app nav"), navX = navLama ? navLama.scrollLeft : 0; // kekalkan kedudukan skrol tab
@@ -1382,6 +1388,7 @@ function vKerajaan() {
   h += kadBelanjawanNegeri();
   h += kadSenator();
   h += kadMajlis();
+  h += kadGLC();
   h += jadualElaun();
   if (S.exco) {
     h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana ${S.mb ? gelaranKetua() : "Exco"}: <b>${RM(S.danaNegeri)}</b></p></section>`;

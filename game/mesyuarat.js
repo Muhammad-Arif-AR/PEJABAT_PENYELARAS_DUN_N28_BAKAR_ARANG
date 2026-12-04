@@ -261,6 +261,7 @@ function mingguanParti(bulanBaru) {
   semakKabinet();
   semakBelanjawan();
   semakBelanjawanNegeri();
+  semakGLC(tarikh().tahun !== tarikh(S.minggu - 1).tahun);
 }
 
 // ============================================================
