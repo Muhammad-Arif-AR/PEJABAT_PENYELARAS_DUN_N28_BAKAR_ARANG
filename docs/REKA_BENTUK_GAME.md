@@ -456,7 +456,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - **ALP (Ahli Lembaga Pengarah):** maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
 - **PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi ALP.** Jika pemegang jawatan Pengerusi / Pengarah Urusan / CEO dilantik ke jawatan eksekutif kerajaan, jawatan itu ditukar menjadi ALP.
 - Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM250,000; ALP RM87,500 setiap lembaga.
-- Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM500,000; ALP RM100,000 setiap lembaga.
+- Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM1,750,000; ALP RM350,000 setiap lembaga.
 - Tempoh lantikan **3 tahun**; disambung ikut prestasi GLC, pengaruh dan integriti. Lantikan tamat jika parti hilang kuasa kerajaan.
 - Lobi untuk dilantik: ALP RM3,000, jawatan atasan RM10,000, sekali setiap 13 minggu bagi setiap GLC.
 - **Pengurusan** (Pengerusi / Pengarah Urusan / CEO, setiap 4 minggu), 24 keputusan: kecekapan kos, pelaburan & pengembangan, tadbir urus, naikkan tarif (rakyat marah), CSR di kawasan, kontrak kepada kroni (pengaruh naik, integriti jatuh, risiko SPRM), transformasi digital, pasaran eksport (berisiko), usahasama asing (berisiko), R&D (hasil tahun depan), ESG & tenaga hijau, latihan pekerja, bonus pekerja, rasionalisasi pekerja / VSS (rakyat marah), jual aset (tambah peruntukan GLC), pinjaman bank (berisiko), tender terbuka (integriti naik, kroni kecewa), penjenamaan semula, turunkan harga untuk rakyat, bawa projek ke kawasan sendiri, ambil alih syarikat lain (berisiko), naikkan gaji minimum pekerja, dividen khas kepada kerajaan (pengaruh naik) dan audit forensik. Keputusan berisiko boleh gagal dan menurunkan prestasi; peluang gagal berkurang dengan kemahiran Ekonomi. Prestasi GLC menentukan keuntungan, dan keuntungan menentukan dividen GLC kepada kerajaan dalam Belanjawan Persekutuan / Negeri.
@@ -488,20 +488,22 @@ Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam t
 ### 6.4.8 Peruntukan dan Dana Tahunan (✅ disahkan)
 | Jawatan | Setahun |
 |---|---|
-| ADUN kerajaan | RM350,000 |
-| Ahli Parlimen kerajaan | RM500,000 |
-| Exco | RM600,000 |
-| MB / Ketua Menteri / Premier | RM1,500,000 |
-| Timbalan Menteri | RM600,000 |
-| Menteri (setiap kementerian) | RM1,000,000 |
-| Timbalan Perdana Menteri (peruntukan khas) | RM2,000,000 |
-| Perdana Menteri (peruntukan khas) | RM5,000,000 |
-| Ahli Majlis | RM50,000 |
-| ADUN pembangkang (peruntukan khas) | RM100,000 |
-| Ahli Parlimen pembangkang (peruntukan khas) | RM300,000 |
+| ADUN kerajaan | RM1,225,000 |
+| Ahli Parlimen kerajaan | RM1,750,000 |
+| Exco | RM2,100,000 |
+| MB / Ketua Menteri / Premier | RM5,250,000 |
+| Timbalan Menteri | RM2,100,000 |
+| Menteri (setiap kementerian) | RM3,500,000 |
+| Timbalan Perdana Menteri (peruntukan khas) | RM7,000,000 |
+| Perdana Menteri (peruntukan khas) | RM17,500,000 |
+| Ahli Majlis | RM175,000 |
+| ADUN pembangkang (peruntukan khas) | RM350,000 |
+| Ahli Parlimen pembangkang (peruntukan khas) | RM1,050,000 |
+
+**✅ Disahkan (Dis 2026):** semua peruntukan dan dana tahunan (termasuk peruntukan khas GLC) dinaikkan **3.5 kali ganda**.
 
 - Semua dana boleh digunakan untuk apa-apa perbelanjaan.
-- **Peruntukan khas pembangkang** (✅ disahkan): Ahli Parlimen pembangkang RM300,000 dan ADUN pembangkang RM100,000 setahun. Berbeza dengan wakil kerajaan, baki **hangus jika tidak habis** dalam tahun itu (tidak dibawa ke hadapan).
+- **Peruntukan khas pembangkang** (✅ disahkan): Ahli Parlimen pembangkang RM1,050,000 dan ADUN pembangkang RM350,000 setahun. Berbeza dengan wakil kerajaan, baki **hangus jika tidak habis** dalam tahun itu (tidak dibawa ke hadapan).
 - Baki yang tidak habis **dibawa ke tahun depan**, tetapi **hangus semasa pilihan raya** (PRU untuk Parlimen dan kabinet, PRN untuk DUN dan Exco). Selepas pilihan raya, peruntukan baru diberi.
 - Peruntukan boleh ditambah melalui **perbahasan belanjawan** (Oktober–November setiap tahun): +10% setiap kali berjaya, maksimum +50%, set semula selepas pilihan raya. MB dan PM yang menyediakan belanjawan sendiri pasti berjaya.
 
@@ -741,8 +743,12 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - Dikurnia sempena hari keputeraan Agong / Raja / Yang di-Pertua Negeri (bulan anggaran). Pemain layak daripada Persekutuan dan negeri sendiri (Wilayah bagi KL / Putrajaya / Labuan).
 - Merit: jawatan (ADUN, Exco, MB, Menteri, TPM, PM, Presiden), pengaruh, tempoh berkhidmat, kemahiran Kebajikan & Rangkaian, integriti. Dikurnia satu demi satu, jarak minimum 2 tahun daripada pengurnia sama. Tun untuk PM / bekas PM.
 - Gelaran tertinggi dipapar di hadapan nama (cth. "Dato' Seri Ahmad"). Pengaruh dan sokongan naik apabila dianugerahkan. Boleh ditarik balik jika disiasat SPRM ketika integriti sangat rendah.
-- **Program serentak semua DM:** dalam Peta sokongan (Kawasan Saya dan Jelajah Malaysia) ada pilihan "🌐 Semua DM": aktiviti dijalankan di kesemua DM kerusi itu sekali gus dengan satu bayaran berdiskaun (Kawasan Saya 60%; Jelajah Malaysia 95%).
+- **Program serentak semua DM:** dalam Peta sokongan (Kawasan Saya dan Jelajah Malaysia) ada pilihan "🌐 Semua DM": aktiviti dijalankan di kesemua DM kerusi itu sekali gus dengan satu bayaran berdiskaun (Kawasan Saya 60%; Jelajah Malaysia 99%).
 - **Aktiviti DM sendiri (tab DM):** ceramah RM1,500, ziarah RM600, gotong-royong RM1,200, agih barangan dapur RM2,500, program belia & sukan RM1,800 (peluang rekrut jentera), klinik kesihatan percuma RM3,000, kelas tuisyen percuma RM2,000, kenduri rakyat RM4,000, jualan murah / pasar tani RM2,200, sesi dialog / town hall RM800 (viral naik). Setiap aktiviti dibantu kemahiran berkaitan; ulangan aktiviti sama di DM sama kurang berkesan; kesan +30% bagi calon dalam tempoh kempen. Semua boleh dijalankan serentak di semua DM (Kawasan Saya).
 - **Yuran ahli:** pendaftaran RM10,000 sekali bayar setiap ahli baru; yuran bulanan RM1,000 setiap ahli (dikutip setiap awal bulan); yuran tahunan RM5,000 setiap ahli (dikutip setiap Januari). Semua yuran dibahagi 60% badan induk / pusat dan 40% sayap. Kempen ahli (RM1,000) membawa sekurang-kurangnya 100 ahli baru.
 - **Program serentak:** kos hanya 40% daripada jumlah kos biasa semua DM (diskaun 60%).
-- **Skop Jelajah:** 🇲🇾 Seluruh Malaysia, 🏛️ Negeri, Parlimen atau DUN. Skop luas memaparkan ramalan kerusi Parlimen & DUN, kerusi paling sengit untuk gabungan pemain, dan program serentak di semua DM dalam skop (cth. ~7,700 DM seluruh Malaysia), kawasan sendiri dikecualikan. Semua program serentak Jelajah (negara, negeri, Parlimen, DUN) diberi **diskaun 95%** (bayar 5% sahaja).
+- **Skop Jelajah:** 🇲🇾 Seluruh Malaysia, 🏛️ Negeri, Parlimen atau DUN. Skop luas memaparkan ramalan kerusi Parlimen & DUN, kerusi paling sengit untuk gabungan pemain, dan program serentak di semua DM dalam skop (cth. ~7,700 DM seluruh Malaysia), kawasan sendiri dikecualikan. Semua program serentak Jelajah (negara, negeri, Parlimen, DUN) diberi **diskaun 99%** (bayar 1% sahaja).
+
+- **Kumpul dana parti (tambahan, `dana.js`):** 10 aktiviti lagi: larian amal, konsert amal, bazar, golf amal korporat (Rangkaian tahap 2), kutipan dalam talian, cabutan bertuah ahli, rayuan sumbangan ahli, lelongan amal, rumah terbuka, kutipan diaspora. Setiap satu ada kos, tempoh bertenang dan hasil ikut ahli, pengaruh, sokongan, tular dan kemahiran.
+- **Pelaburan parti:** koperasi (RM100k, ~18%/thn), bangunan pejabat (RM500k, ~12%), syarikat media (RM250k, ~20%), ladang (RM300k, ~16%), dewan serbaguna (RM150k, ~14%). Pulangan masuk tabung parti setiap minggu (turun naik ikut risiko); boleh dijual semula pada 80%–110% modal.
+- **Program Parti (sub-tab baru):** 12 program anjuran parti: ceramah perdana, kursus kader, latihan jentera & PACA, karnival belia, program wanita, kebajikan asnaf, misi bantuan banjir, klinik bergerak, forum dasar, kempen media sosial, konvensyen parti, program keagamaan. Bayar dengan tabung parti atau sumber lain; butang "jalankan semua program yang sedia" sekali gus.

@@ -23,7 +23,7 @@ const AKSI_LUAR = [
   { id: "media", ikon: "📱", nama: "Iklan media sosial setempat", kos: 2000, kuasa: 1.0, skill: "media", k: 0.08 },
 ];
 const KOS_LUAR = Object.fromEntries(AKSI_LUAR.map((a) => [a.id, a.kos]));
-const DISKAUN_JELAJAH = 0.05; // program serentak Jelajah (negara/negeri/parlimen/DUN): bayar 5% sahaja, diskaun 95%
+const DISKAUN_JELAJAH = 0.01; // program serentak Jelajah (negara/negeri/parlimen/DUN): bayar 1% sahaja, diskaun 99%
 const kosJelajah = (kos, n) => Math.max(100, Math.round((kos * n * DISKAUN_JELAJAH) / 100) * 100);
 // Pemimpin berjawatan tinggi menarik lebih ramai orang (kesan lebih besar), tetapi semua boleh turun
 const tarikanJawatan = () => ({ nasional: 1.3, negeri: 1.15 })[skopKempen()] || 1;

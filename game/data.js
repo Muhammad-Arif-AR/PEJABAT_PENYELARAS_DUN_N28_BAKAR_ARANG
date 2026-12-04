@@ -187,7 +187,7 @@ const GAJI_KERAJAAN = { adun: 22500, mp: 40000, senator: 27500, exco: 15000, mb:
 // pilihan raya (PRU untuk Parlimen & kabinet, PRN untuk DUN & Exco). Selepas pilihan raya, peruntukan baru diberi.
 // mp & adun: peruntukan kawasan wakil rakyat kerajaan. exco/mb: dana portfolio. menteri/tmenteri: dana kementerian.
 // tpm/pm: peruntukan khas (di atas dana kementerian yang dipegang).
-const PERUNTUKAN = { mp: 500000, adun: 350000, exco: 600000, mb: 1500000, menteri: 1000000, tmenteri: 600000, tpm: 2000000, pm: 5000000, majlis: 50000, mpPembangkang: 300000, adunPembangkang: 100000 };
+const PERUNTUKAN = { mp: 1750000, adun: 1225000, exco: 2100000, mb: 5250000, menteri: 3500000, tmenteri: 2100000, tpm: 7000000, pm: 17500000, majlis: 175000, mpPembangkang: 1050000, adunPembangkang: 350000 };
 
 // Kementerian Persekutuan. PM menentukan bilangan dan boleh menggabung atau memecahkannya.
 // Ikut senarai kabinet (Disember 2026). PM boleh memecah atau menggabungkan kementerian.

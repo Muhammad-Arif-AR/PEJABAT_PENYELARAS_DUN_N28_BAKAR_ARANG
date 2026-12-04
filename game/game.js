@@ -1157,6 +1157,7 @@ function mingguSeterusnya() {
       log(`💳 Yuran tahunan ${S.ahli.toLocaleString()} ahli (${RM(YURAN_TAHUNAN)} seorang) dikutip: ${RM(y)} masuk tabung parti (60% induk, 40% sayap).`, "baik");
     }
   }
+  danaMingguan(t.bulan !== t0.bulan);
   // Pendapatan mingguan
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
   xp("perniagaan", 2);
@@ -1428,7 +1429,8 @@ function vParti() {
     ["info", "ℹ️ Info & Tabung", vPartiInfo],
     ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + kadAGM()],
     ["gabungan", "🤝 Gabungan", () => kadGabungan() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
-    ["dana", "💰 Kumpul Dana", kadKumpulDana],
+    ["dana", "💰 Kumpul Dana", () => kadKumpulDana() + kadDanaTambahan()],
+    ["program", "🎪 Program Parti", kadProgramParti],
     ["lantikan", "📋 Lantikan", kadLantikan],
     ["pemilihan", "🗳️ Pemilihan", vPartiPemilihan],
     ["tubuh", "🏗️ Parti Baru / Lompat", vPartiTubuh],
