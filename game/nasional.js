@@ -23,6 +23,8 @@ const AKSI_LUAR = [
   { id: "media", ikon: "📱", nama: "Iklan media sosial setempat", kos: 2000, kuasa: 1.0, skill: "media", k: 0.08 },
 ];
 const KOS_LUAR = Object.fromEntries(AKSI_LUAR.map((a) => [a.id, a.kos]));
+const DISKAUN_JELAJAH = 0.05; // program serentak Jelajah (negara/negeri/parlimen/DUN): bayar 5% sahaja, diskaun 95%
+const kosJelajah = (kos, n) => Math.max(100, Math.round((kos * n * DISKAUN_JELAJAH) / 100) * 100);
 // Pemimpin berjawatan tinggi menarik lebih ramai orang (kesan lebih besar), tetapi semua boleh turun
 const tarikanJawatan = () => ({ nasional: 1.3, negeri: 1.15 })[skopKempen()] || 1;
 
@@ -454,7 +456,7 @@ function kempenSkop(jenis) {
     ukur = () => `${(ramalUndi(k)[pengundiBlok(ramalUndi(k), gab())] || 0).toFixed(1)}%`;
   }
   if (!senarai?.length) return toast("Data DM belum dimuat.");
-  const kos = kosSerentak(A.kos, senarai.length);
+  const kos = kosJelajah(A.kos, senarai.length);
   if (!bayar(kos, src)) return render();
   const c = kali("luarS" + jenis + kunci) * (1 - 0.06 * (lvl("stamina") - 1));
   const v = (A.kuasa * naik(A.skill, A.k) * naik("stamina", 0.03) * tarikanJawatan()) / (1 + c);
@@ -488,9 +490,9 @@ function vJelajahLuas(j) {
   const cacheU = new Map(), purata = dms.reduce((a, { k, d }) => { if (!cacheU.has(k.key)) cacheU.set(k.key, ramalUndi(k, true)); return a + sokDMLuar(k, d, cacheU.get(k.key)) * d.pemilih; }, 0) / tot;
   h += `<section class="kad"><h3>🌐 Program serentak · ${dms.length.toLocaleString()} DM</h3>
     <div class="dm-b">${bar(purata, purata >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${purata >= 50 ? "hijau" : "merah"}">${purata.toFixed(1)}%</b></div>
-    <p class="kecil">Jalankan aktiviti di semua DM ${j.skop === "negara" ? "seluruh Malaysia" : "dalam negeri ini"} sekali gus (~${tot.toLocaleString()} pemilih), satu bayaran dengan diskaun ${Math.round((1 - DISKAUN_SERENTAK) * 100)}%. Kawasan anda sendiri dikecualikan (guna Kawasan Saya).</p>
+    <p class="kecil">Jalankan aktiviti di semua DM ${j.skop === "negara" ? "seluruh Malaysia" : "dalam negeri ini"} sekali gus (~${tot.toLocaleString()} pemilih), satu bayaran dengan diskaun ${Math.round((1 - DISKAUN_JELAJAH) * 100)}%. Kawasan anda sendiri dikecualikan (guna Kawasan Saya).</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-luar")}</div>
-    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenSkop('${A.id}')">${A.ikon} ${A.nama}<span>${RM(kosSerentak(A.kos, dms.length))} <s>${RM(A.kos * dms.length)}</s></span></button>`).join("")}</div></section>`;
+    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenSkop('${A.id}')">${A.ikon} ${A.nama}<span>${RM(kosJelajah(A.kos, dms.length))} <s>${RM(A.kos * dms.length)}</s></span></button>`).join("")}</div></section>`;
   return h;
 }
 function kempenLuar(jenis, i, serentak) {
@@ -557,9 +559,9 @@ function vJelajah() {
   h += `<section class="kad"><h3>Peta sokongan DM (${gab()})</h3><div class="chips"><button class="chip semua ${semua ? "pilih" : ""}" onclick="S.jelajah.dm=-1;render()">🌐 Semua DM (${dms.length}) <b>${purata.toFixed(0)}%</b></button>${dms.map((x, m) => { const v = sokDMLuar(k, x, u2); return `<button class="chip ${v >= 50 ? "c-hijau" : "c-merah"} ${m === i && !semua ? "pilih" : ""}" onclick="S.jelajah.dm=${m};render()">${esc(x.nama)} <b>${v.toFixed(0)}%</b></button>`; }).join("")}</div></section>
   ${semua ? `<section class="kad"><h2>🌐 Semua ${dms.length} DM · ${esc(k.label)}</h2>
     <div class="dm-b">${bar(purata, purata >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${purata >= 50 ? "hijau" : "merah"}">${purata.toFixed(1)}%</b></div>
-    <p class="kecil">Program serentak di kesemua DM sekali gus, satu bayaran dengan diskaun ${Math.round((1 - DISKAUN_SERENTAK) * 100)}% (kos termasuk perjalanan). ~${dms.reduce((a, x) => a + x.pemilih, 0).toLocaleString()} pemilih.</p>
+    <p class="kecil">Program serentak di kesemua DM sekali gus, satu bayaran dengan diskaun ${Math.round((1 - DISKAUN_JELAJAH) * 100)}% (kos termasuk perjalanan). ~${dms.reduce((a, x) => a + x.pemilih, 0).toLocaleString()} pemilih.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-luar")}</div>
-    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenSkop('${A.id}')">${A.ikon} ${A.nama}<span>${RM(kosSerentak(A.kos, dms.length))} <s>${RM(A.kos * dms.length)}</s></span></button>`).join("")}</div>
+    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenSkop('${A.id}')">${A.ikon} ${A.nama}<span>${RM(kosJelajah(A.kos, dms.length))} <s>${RM(A.kos * dms.length)}</s></span></button>`).join("")}</div>
   </section>` : `<section class="kad"><h2>${esc(d.nama)} <span class="kecil">${esc(d.kod)}</span></h2>
     <div class="dm-b">${bar(s, s >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${s >= 50 ? "hijau" : "merah"}">${s.toFixed(1)}%</b></div>
     <p class="kecil">Pusat mengundi: ${esc(d.pusat || "-")} · ~${d.pemilih.toLocaleString()} pemilih* · Melayu ${d.kaum.melayu}% · Cina ${d.kaum.cina}% · India ${d.kaum.india}% · Lain ${d.kaum.lain}%*</p>
