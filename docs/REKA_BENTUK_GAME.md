@@ -1,4 +1,4 @@
-# Reka Bentuk Game Politik Malaysia (Versi 2)
+# Reka Bentuk Game Politik Malaysia (Versi 3)
 
 > Dokumen ini ialah senarai features yang dipersetujui. Ia dikemas kini mengikut maklum balas pemilik projek.
 
@@ -257,7 +257,99 @@
 
 ---
 
-## 7. Features Teras Lain (dikekalkan dari versi 1)
+## 7. Bantuan Musim & Sumber Dana
+
+### 7.1 Jenis Bantuan Musim
+| Musim | Contoh bantuan | Kumpulan sasaran utama |
+|---|---|---|
+| Ramadan & Aidilfitri | Hamper Raya, duit raya, bubur lambuk, juadah berbuka, baju raya anak yatim | Melayu/Muslim |
+| Aidiladha | Agihan daging korban, sumbangan lembu korban | Melayu/Muslim |
+| Tahun Baru Cina | Hamper CNY, angpau warga emas, sumbangan persatuan Cina | Cina |
+| Deepavali | Hamper Deepavali, sumbangan kuil, duit kepada keluarga miskin | India |
+| Thaipusam | Sumbangan air minuman/makanan kepada penganut, bantuan kuil | India |
+| Krismas | Hamper Krismas, sumbangan gereja | Kristian |
+| Musim persekolahan | Beg & baju sekolah, bantuan yuran | Keluarga B40 |
+| Selepas banjir | Bakul makanan, tilam, bantuan tunai | Mangsa banjir |
+| Hari Kebangsaan / Malaysia | Program komuniti, bendera, sukan rakyat | Semua |
+
+- Pemain pilih **jenis bantuan, bilangan, kos seunit dan DM sasaran**.
+- Bantuan kepada komuniti lain (contohnya ADUN Melayu beri hamper Deepavali) memberi **bonus sokongan rentas kaum**.
+- Bantuan yang tidak sampai atau tidak cukup boleh **tular** dan menjejaskan sokongan.
+
+### 7.2 Sumber Dana Ikut Status
+| Status pemain | Dana yang boleh digunakan |
+|---|---|
+| **Pembangkang** (bukan Kerajaan) | Duit sendiri, tabung parti (perlu kelulusan pimpinan parti ikut baki tabung), derma penaja |
+| **Kerajaan Negeri** | Duit sendiri, tabung parti, **peruntukan ADUN kerajaan**, **dana Kerajaan Negeri** (melalui Exco atau agensi negeri) |
+| **Kerajaan Pusat** | Duit sendiri, tabung parti, **peruntukan Ahli Parlimen kerajaan**, **dana Kerajaan Pusat** (melalui kementerian) |
+| **Kerajaan di kedua-dua peringkat** | Semua sumber di atas |
+
+- Dana kerajaan **hanya boleh diguna di peringkat parti pemain memerintah**.
+  - Contoh: parti pemain memerintah Kedah tetapi menjadi pembangkang di Persekutuan. Pemain boleh guna dana Kerajaan Negeri, tetapi **tidak boleh** guna dana Kerajaan Pusat.
+- Dana kerajaan diambil daripada **peruntukan belanjawan** (lihat Bahagian 8). Jika peruntukan habis, bantuan tidak boleh dibuat dari sumber itu.
+- **Risiko:** menggunakan dana kerajaan dengan logo parti, atau mengagih hanya kepada penyokong sendiri, menaikkan risiko **teguran Laporan Audit Negara** dan **siasatan SPRM**, dan menurunkan integrity score.
+
+---
+
+## 8. Belanjawan
+
+### 8.1 Belanjawan Negeri
+- **Menteri Besar wajib membentangkan Belanjawan Negeri setiap tahun** dalam sidang DUN.
+- **Cara penyediaan** (pemain pilih):
+  1. **Buat sendiri**: MB menetapkan peruntukan setiap sektor.
+  2. **Cadangan Exco**: setiap Exco menghantar cadangan ikut portfolio (contohnya pertanian, agama, perumahan, kebajikan, infrastruktur). MB boleh **terima, ubah atau tolak** setiap cadangan.
+  3. **Gabungan** kedua-duanya.
+- **Hasil negeri:** cukai tanah, premium tanah, hasil hutan, air, pelaburan negeri, dividen syarikat negeri dan **geran Persekutuan**.
+- **Perbelanjaan:** mengurus (gaji kakitangan negeri) dan pembangunan (projek, bantuan, peruntukan ADUN dan bantuan musim).
+- **Pengundian di DUN:** belanjawan perlu diluluskan oleh majoriti.
+  - Jika **ditolak**, ia dianggap tanda hilang kepercayaan: krisis politik, kemungkinan undi tidak percaya, atau pembubaran DUN.
+- **Kesan:** defisit atau lebihan, hutang negeri, kepuasan kumpulan pengundi ikut sektor yang dibantu, dan reaksi media.
+- Jika pemain menjadi **Exco**, pemain menghantar cadangan untuk portfolionya. Cadangan itu boleh diterima atau ditolak MB.
+
+### 8.2 Belanjawan Persekutuan
+- **Dibentang oleh Menteri Kewangan setiap tahun** di Dewan Rakyat **dengan persetujuan Perdana Menteri**.
+  - Perdana Menteri boleh juga memegang jawatan Menteri Kewangan sendiri.
+- **Cara penyediaan:**
+  1. **Dibuat sendiri** oleh Menteri Kewangan.
+  2. **Cadangan Menteri-menteri**: setiap kementerian menghantar permohonan peruntukan dan dasar baru.
+  3. **Gabungan** kedua-duanya.
+  - Draf akhir mesti **diluluskan PM** sebelum dibentang. PM boleh minta pindaan.
+- **Peranan pemain ikut jawatan:**
+  - **Menteri Kewangan:** menyusun belanjawan dan merundingkannya dengan PM.
+  - **Perdana Menteri:** meluluskan, meminda atau menolak draf.
+  - **Menteri lain:** menghantar cadangan untuk kementerian sendiri.
+  - **Pembangkang:** membahas, mengundi menentang dan membentang **belanjawan alternatif** untuk mendapat sokongan rakyat.
+- **Kandungan:** subsidi (minyak, elektrik, beras), bantuan tunai rakyat, gaji penjawat awam, projek pembangunan, peruntukan kepada negeri dan peruntukan Ahli Parlimen.
+- **Pengundian di Dewan Rakyat:** peringkat dasar dan peringkat jawatankuasa.
+  - Jika belanjawan **gagal diluluskan**, kerajaan dianggap hilang kepercayaan.
+- **Kesan:** ekonomi negara (inflasi, ringgit, hutang negara), kepuasan rakyat, dan peruntukan yang diterima setiap negeri. Negeri pembangkang mungkin dapat peruntukan lebih kecil, dan ini membuka isu Persekutuan–Negeri.
+
+---
+
+## 9. Manifesto PRU & PRN
+
+### 9.1 Manifesto Parti / Gabungan
+- **Setiap PRU dan PRN, parti mesti mengeluarkan manifesto.**
+- **Parti yang memutuskan kandungan manifesto:**
+  - Jika pemain memegang **jawatan tertinggi** di peringkat berkaitan, contohnya Presiden (PRU) atau Pesuruhjaya/Pengerusi Negeri (PRN), atau pemain ialah pengasas parti sendiri, **pemain memutuskan** manifesto.
+  - Jika tidak, pemain hanya boleh **menghantar cadangan**. Peluang cadangan diterima bergantung pada jawatan parti, kemahiran Rangkaian/Lobi dan hubungan dengan pimpinan.
+- Untuk **gabungan**, parti-parti anggota berunding untuk **manifesto bersama**.
+- Setiap janji ada **anggaran kos** dan **kumpulan sasaran**. Janji yang terlalu mahal boleh dikritik media sebagai "tidak realistik".
+
+### 9.2 Manifesto Calon (Diri Sendiri)
+- **Setiap calon wajib mempunyai manifesto sendiri** untuk kerusi DUN dan/atau Parlimen yang ditandingi.
+- Kandungannya janji tempatan, contohnya baiki jalan X, bina dewan di DM Y, pusat tuisyen percuma, atau atasi banjir di kampung Z.
+- Manifesto calon **tidak boleh bercanggah** dengan manifesto parti. Jika bercanggah, pemain boleh **dikenakan tindakan disiplin parti** dan dikritik lawan.
+
+### 9.3 Penjejak Janji
+- Jika menang, semua janji (parti dan calon) masuk ke **Penjejak Janji**.
+- Janji yang ditunaikan menaikkan **kepercayaan rakyat**. Janji yang dimungkiri digunakan oleh lawan dalam pilihan raya akan datang.
+- Janji kerajaan perlu dimasukkan dalam **belanjawan** (Bahagian 8) supaya dapat dilaksanakan.
+- Pesaing AI juga mengeluarkan manifesto masing-masing, dan setiap kumpulan pengundi menilai janji yang relevan kepada mereka.
+
+---
+
+## 10. Features Teras Lain (dikekalkan dari versi 1)
 - **Peta kawasan** ikut DM, dengan meter sokongan bagi setiap DM.
 - **Tinjauan pendapat** dengan margin ralat.
 - **Malam pilihan raya**: keputusan keluar satu DM demi satu.
@@ -269,12 +361,13 @@
 
 ---
 
-## 8. Keutamaan Pembinaan (Cadangan)
+## 11. Keutamaan Pembinaan (Cadangan)
 1. Data geografi sebenar untuk Kedah (Negeri → Parlimen → DUN → DM)
 2. Sistem duit tanpa had masa + kalendar mingguan
-3. Aduan rakyat + isu semasa rawak
+3. Aduan rakyat + isu semasa rawak + bantuan musim & sumber dana
 4. Sistem kemahiran boleh dilatih
 5. Struktur parti + pemilihan 2 tahun + peraturan had jawatan + elaun
 6. Jawatan kerajaan + peraturan negeri vs persekutuan
-7. Tubuh parti baru + gabungan
-8. PRU/PRN + malam pengiraan undi
+7. Belanjawan Negeri & Persekutuan
+8. Tubuh parti baru + gabungan
+9. PRU/PRN + manifesto + malam pengiraan undi + penjejak janji
