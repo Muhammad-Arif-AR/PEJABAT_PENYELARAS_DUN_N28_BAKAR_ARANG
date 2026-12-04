@@ -217,6 +217,7 @@
   - ❌ **Tidak dapat diselesaikan**, dengan alasan (contohnya tiada peruntukan atau bukan bidang kuasa). Pemain boleh selesaikan sendiri atau **desak agensi** sekali (RM500) untuk peluang lebih tinggi.
 - Peluang berjaya bergantung pada kemahiran Rangkaian dan sama ada pemain ADUN kerajaan.
 - **Dana tambahan (✅ disahkan):** jika agensi hanya selesai sebahagian, atau gagal kerana kekurangan peruntukan, agensi menyatakan jumlah dana tambahan yang diperlukan. Pemain boleh memilih untuk memberi dana itu (duit sendiri, dana parti atau peruntukan); agensi kemudian menyelesaikan aduan sepenuhnya dalam 1 minggu. Pemain juga masih boleh selesaikan sendiri atau desak agensi.
+- **Urusan agama (✅ disahkan):** Jabatan Agama Islam Negeri **hanya mengurus hal ehwal Islam** (contohnya KAFA, surau, tanah perkuburan Islam). Aduan berkaitan agama lain (kuil, tokong, gereja, tanah perkuburan bukan Islam) dirujuk kepada Unit Hal Ehwal Bukan Islam di Pejabat Setiausaha Kerajaan Negeri. **Peruntukan hal ehwal agama Islam** (Exco Hal Ehwal Agama Islam, Menteri di JPM Hal Ehwal Agama, kategori agama dalam Belanjawan Negeri) hanya untuk urusan Islam: tidak boleh digunakan untuk membina atau membaiki rumah ibadat bukan Islam atau untuk sambutan Tahun Baru Cina, Thaipusam, Deepavali dan Krismas. Pemain perlu guna duit sendiri, dana parti atau peruntukan lain untuk urusan itu.
 - **Rekod Rujukan Agensi** dipaparkan dalam tab Aduan dan tab DM.
 
 ### 5.2 Isu Semasa Rawak

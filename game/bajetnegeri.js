@@ -13,7 +13,7 @@ const SAIZ_BAJET_NEGERI = { // anggaran saiz belanjawan tahunan (RM juta)
 const BAJET_NEGERI_KAT = [ // bahagian (%) daripada saiz belanjawan
   { id: "infra", nama: "Infrastruktur & jalan negeri", bhg: 14, rakyat: 3 },
   { id: "kebajikan", nama: "Kebajikan (warga emas, ibu tunggal, OKU)", bhg: 8, rakyat: 6 },
-  { id: "agama", nama: "Pendidikan & hal ehwal agama", bhg: 9, rakyat: 5 },
+  { id: "agama", nama: "Pendidikan & hal ehwal agama Islam (untuk umat Islam sahaja)", bhg: 9, rakyat: 5 },
   { id: "perumahan", nama: "Perumahan mampu milik", bhg: 5, rakyat: 4 },
   { id: "pertanian", nama: "Pertanian & pembangunan luar bandar", bhg: 6, rakyat: 4 },
   { id: "pelancongan", nama: "Pelancongan & kebudayaan", bhg: 3, rakyat: 1 },

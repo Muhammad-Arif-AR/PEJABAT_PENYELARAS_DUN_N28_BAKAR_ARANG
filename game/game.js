@@ -58,7 +58,7 @@ function isi(t) {
 
 const PORTFOLIO_NEGERI = [
   "Kewangan", "Tanah", "Pelaburan", "Perindustrian", "Pertanian", "Industri Asas Tani",
-  "Hal Ehwal Agama", "Pendidikan", "Pengajian Tinggi", "Kesihatan", "Perumahan",
+  "Hal Ehwal Agama Islam", "Pendidikan", "Pengajian Tinggi", "Kesihatan", "Perumahan",
   "Kerajaan Tempatan", "Kerja Raya", "Infrastruktur", "Pengangkutan", "Belia",
   "Sukan", "Pelancongan", "Kebudayaan", "Wanita", "Keluarga", "Kebajikan Masyarakat",
   "Alam Sekitar", "Sumber Air", "Pembangunan Luar Bandar", "Perdagangan", "Koperasi",
@@ -341,6 +341,7 @@ function kosAduan(a) { return Math.round(a.kos * (1 - 0.04 * (lvl("pentadbiran")
 // Agensi perlukan dana tambahan: pemain boleh menyalurkannya supaya agensi menyelesaikan aduan sepenuhnya
 function danaAgensi(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a || !a.perluDana) return;
+  if (sekatDanaAgama(a.bukanIslam, $(`#src-a${id}`).value)) return;
   if (!bayar(a.perluDana, $(`#src-a${id}`).value)) return render();
   log(`💰 Anda menyalurkan ${RM(a.perluDana)} kepada ${a.agensi} untuk menyelesaikan aduan "${a.t}". Tindakan penuh dalam 1 minggu.`, "baik");
   a.dibiayai = true; a.rujuk = 1; a.separa = false; a.gagal = false; delete a.perluDana; a.had = Math.max(a.had, a.umur + 2);
@@ -349,6 +350,7 @@ function danaAgensi(id) {
 function selesaiAduan(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a) return;
   const src = $(`#src-a${id}`).value;
+  if (sekatDanaAgama(a.bukanIslam, src)) return;
   if (!bayar(kosAduan(a), src)) return render();
   S.aduan = S.aduan.filter((x) => x.id !== id);
   const k = { melayu: 2.5, cina: 2.5, india: 2.5 };
@@ -360,7 +362,17 @@ function selesaiAduan(id) {
   log(`✅ Aduan selesai: "${a.t}" di DM ${DM[a.dm].nama}.`, "baik");
   simpan(); render();
 }
-function agensiAduan(a) { return AGENSI[a.k] || "Pejabat Daerah"; }
+function agensiAduan(a) { return a.agensiKhas || AGENSI[a.k] || "Pejabat Daerah"; }
+// Dana hal ehwal agama Islam (portfolio Exco Hal Ehwal Agama / Menteri di JPM Hal Ehwal Agama) hanya untuk urusan Islam
+function danaAgamaIslam(src) {
+  if (src === "kementerian") return !!S.kabinet?.kem?.length && S.kabinet.kem.every((k) => /Agama/.test(k));
+  if (src === "negeri") return !!S.exco?.length && S.exco.every((p) => /Agama/.test(p));
+  return false;
+}
+function sekatDanaAgama(bukanIslam, src) {
+  if (bukanIslam && danaAgamaIslam(src)) { toast("Peruntukan hal ehwal agama Islam hanya untuk urusan Islam: tidak boleh digunakan untuk rumah ibadat atau sambutan agama lain."); return true; }
+  return false;
+}
 function rujukAduan(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a || a.rujuk || a.separa || a.gagal) return;
   const pbt = ahliMajlis() && KATEGORI_PBT.includes(a.k);
@@ -808,6 +820,7 @@ function agihBantuan(id) {
   const m = MUSIM.find((x) => x.id === id);
   const dmv = ($(`#bm-dm-${id}`) || { value: String(S.dmPilih) }).value, qty = +$(`#bm-q-${id}`).value, src = $(`#bm-src-${id}`).value;
   if (!(qty > 0)) return toast("Masukkan bilangan.");
+  if (sekatDanaAgama(m.bukanIslam, src)) return;
   if (!bayar(qty * m.seunit, src)) return render();
   const targets = dmv === "semua" ? DM.map((_, i) => i) : [+dmv];
   const perDM = qty / targets.length;
@@ -1282,7 +1295,8 @@ function vBantuan() {
   const t = tarikh();
   const akan = MUSIM.filter((m) => m.bulan > t.bulan).slice(0, 3);
   let h = `<section class="kad"><h2>🎁 Bantuan Musim</h2>
-    <p class="kecil">Pembangkang guna duit sendiri, dana parti atau peruntukan khas pembangkang (hangus jika tak habis setahun). Kerajaan boleh guna peruntukan wakil rakyat / dana kerajaan. Dana parti: Ketua peringkat ${templat()?.unit || "Kawasan"} ke atas guna terus; jawatan lain perlu memohon. Bantuan kepada komuniti yang kurang menyokong parti anda dapat <b>bonus rentas kaum</b>.</p></section>`;
+    <p class="kecil">Pembangkang guna duit sendiri, dana parti atau peruntukan khas pembangkang (hangus jika tak habis setahun). Kerajaan boleh guna peruntukan wakil rakyat / dana kerajaan. Dana parti: Ketua peringkat ${templat()?.unit || "Kawasan"} ke atas guna terus; jawatan lain perlu memohon. Bantuan kepada komuniti yang kurang menyokong parti anda dapat <b>bonus rentas kaum</b>.</p>
+    <p class="kecil">🕌 Peruntukan hal ehwal agama Islam (portfolio Exco Hal Ehwal Agama / Menteri di JPM Hal Ehwal Agama) hanya untuk urusan Islam: tidak boleh digunakan untuk sambutan agama lain (Tahun Baru Cina, Thaipusam, Deepavali, Krismas) atau rumah ibadat bukan Islam. Gunakan duit sendiri, dana parti atau peruntukan lain.</p></section>`;
   if (!ms.length) h += `<section class="kad"><p>Tiada musim perayaan bulan ini.</p><p class="kecil">Akan datang: ${akan.map((m) => `${m.nama} (${BULAN[m.bulan - 1]})`).join(", ") || "tahun depan"}</p></section>`;
   ms.forEach((m) => {
     h += `<section class="kad"><h3>${m.nama}: ${m.barang}</h3><p class="kecil">${RM(m.seunit)} seunit${m.kaum ? ` · sasaran utama: komuniti ${m.kaum}` : ""}</p>

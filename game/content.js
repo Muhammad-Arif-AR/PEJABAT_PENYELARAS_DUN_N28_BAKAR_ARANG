@@ -94,11 +94,15 @@ const ADUAN = [
   { k: "Pendidikan", t: "Sekolah sesak, kelas lebih 40 murid", kos: [5000, 15000] },
   { k: "Pendidikan", t: "SJK(C) perlukan dana baik pulih bangunan", kos: [5000, 15000], kaum: "cina" },
   { k: "Pendidikan", t: "SJK(T) kekurangan peralatan makmal komputer", kos: [4000, 12000], kaum: "india" },
-  { k: "Agama", t: "KAFA kekurangan peruntukan guru", kos: [2000, 6000], kaum: "melayu" },
-  { k: "Agama", t: "Surau perlukan baik pulih bumbung", kos: [5000, 15000], kaum: "melayu" },
-  { k: "Agama", t: "Kuil perlukan sumbangan baik pulih", kos: [4000, 12000], kaum: "india" },
-  { k: "Agama", t: "Tokong perlukan sumbangan sambutan perayaan", kos: [2000, 6000], kaum: "cina" },
-  { k: "Agama", t: "Tanah perkuburan hampir penuh", kos: [8000, 20000] },
+  // Agama: Jabatan Agama Islam Negeri HANYA mengurus hal ehwal Islam. Urusan agama lain dirujuk ke unit hal ehwal bukan Islam,
+  // dan peruntukan / dana hal ehwal agama Islam tidak boleh digunakan untuk rumah ibadat atau sambutan agama lain.
+  { k: "Agama", t: "KAFA kekurangan peruntukan guru", kos: [2000, 6000], kaum: "melayu", islam: true },
+  { k: "Agama", t: "Surau perlukan baik pulih bumbung", kos: [5000, 15000], kaum: "melayu", islam: true },
+  { k: "Agama", t: "Tanah perkuburan Islam hampir penuh", kos: [8000, 20000], kaum: "melayu", islam: true },
+  { k: "Agama", t: "Kuil perlukan sumbangan baik pulih", kos: [4000, 12000], kaum: "india", bukanIslam: true, agensiKhas: "Unit Hal Ehwal Bukan Islam (Pejabat Setiausaha Kerajaan Negeri)" },
+  { k: "Agama", t: "Tokong perlukan sumbangan sambutan perayaan", kos: [2000, 6000], kaum: "cina", bukanIslam: true, agensiKhas: "Unit Hal Ehwal Bukan Islam (Pejabat Setiausaha Kerajaan Negeri)" },
+  { k: "Agama", t: "Gereja perlukan baik pulih dewan serbaguna", kos: [3000, 10000], kaum: "lain", bukanIslam: true, agensiKhas: "Unit Hal Ehwal Bukan Islam (Pejabat Setiausaha Kerajaan Negeri)" },
+  { k: "Agama", t: "Tanah perkuburan bukan Islam hampir penuh", kos: [8000, 20000], kaum: "cina", bukanIslam: true, agensiKhas: "Majlis Daerah & Unit Hal Ehwal Bukan Islam" },
   // Kesihatan & Alam Sekitar
   { k: "Kesihatan", t: "Klinik kesihatan sesak, menunggu 5 jam", kos: [3000, 10000] },
   { k: "Kesihatan", t: "Kes denggi meningkat, perlu fogging", kos: [1000, 3000] },
@@ -212,17 +216,17 @@ const ISU = [
 // Bantuan musim ikut bulan (1-12). Bulan perayaan berubah setiap tahun;
 // prototaip guna anggaran bulan.
 const MUSIM = [
-  { id: "cny", nama: "Tahun Baru Cina", bulan: 2, kaum: "cina", barang: "Hamper CNY & angpau warga emas", seunit: 80 },
-  { id: "thaipusam", nama: "Thaipusam", bulan: 2, kaum: "india", barang: "Sumbangan air & makanan penganut", seunit: 30 },
+  { id: "cny", nama: "Tahun Baru Cina", bulan: 2, kaum: "cina", bukanIslam: true, barang: "Hamper CNY & angpau warga emas", seunit: 80 },
+  { id: "thaipusam", nama: "Thaipusam", bulan: 2, kaum: "india", bukanIslam: true, barang: "Sumbangan air & makanan penganut", seunit: 30 },
   { id: "ramadan", nama: "Ramadan", bulan: 3, kaum: "melayu", barang: "Bubur lambuk & juadah berbuka", seunit: 20 },
   { id: "raya", nama: "Aidilfitri", bulan: 4, kaum: "melayu", barang: "Hamper Raya & duit raya", seunit: 80 },
   { id: "korban", nama: "Aidiladha", bulan: 6, kaum: "melayu", barang: "Agihan daging korban", seunit: 50 },
   { id: "merdeka", nama: "Hari Kebangsaan", bulan: 8, kaum: null, barang: "Program komuniti & sukan rakyat", seunit: 15 },
-  { id: "deepavali", nama: "Deepavali", bulan: 10, kaum: "india", barang: "Hamper Deepavali", seunit: 80 },
+  { id: "deepavali", nama: "Deepavali", bulan: 10, kaum: "india", bukanIslam: true, barang: "Hamper Deepavali", seunit: 80 },
   { id: "banjir", nama: "Musim Banjir", bulan: 11, kaum: null, barang: "Bakul makanan & tilam mangsa banjir", seunit: 100 },
   { id: "kaamatan", nama: "Pesta Kaamatan", bulan: 5, kaum: "lain", barang: "Hamper Kaamatan & sumbangan komuniti", seunit: 70, negeri: ["sabah", "labuan"] },
   { id: "gawai", nama: "Hari Gawai", bulan: 6, kaum: "lain", barang: "Hamper Gawai & sumbangan rumah panjang", seunit: 70, negeri: ["sarawak"] },
-  { id: "krismas", nama: "Krismas", bulan: 12, kaum: null, barang: "Hamper Krismas", seunit: 70 },
+  { id: "krismas", nama: "Krismas", bulan: 12, kaum: null, bukanIslam: true, barang: "Hamper Krismas", seunit: 70 },
   { id: "sekolah", nama: "Musim Persekolahan", bulan: 1, kaum: null, barang: "Beg & baju sekolah B40", seunit: 60 },
 ];
 
