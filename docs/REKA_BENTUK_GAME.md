@@ -789,3 +789,17 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
     - Muslimat/Wanita: kelas masakan, saringan kesihatan, bantuan ibu tunggal, bazar usahawanita, tadika, kuliah muslimat, ziarah suri rumah
     - Ulama: muzakarah, majlis tahfiz, kuliah masjid, agihan zakat, kenyataan pandangan syarak (kadangkala kontroversi), ziarah pondok
   - Aktiviti Dewan juga boleh dijalankan oleh Ketua, Timbalan, Naib dan AJK sayap yang dipilih dalam pemilihan parti.
+- **Aktiviti Cawangan (15):** antaranya mesyuarat agung dan bulanan, gotong-royong, ziarah rumah ke rumah, jamuan rakyat, usrah, bacaan Yasin & tahlil, ceramah kelompok, semakan daftar pengundi, kutipan yuran, sukaneka, bantuan asnaf, khairat kematian, latihan PACA, dan kelas tuisyen & fardu ain. Kesannya tertumpu pada DM cawangan. Ketua Cawangan mendapat kesan penuh.
+- **Aktiviti jawatan khas (26):** 3 aktiviti umum (taklimat pimpinan, laporan khas, lawatan kerja) dan 2–3 aktiviti khusus bagi setiap jawatan. Contohnya:
+  - Pengarah Operasi: bilik gerakan
+  - Pengarah Strategik: pelan kerusi sasaran
+  - Pengarah Komunikasi: kempen naratif
+  - Pengarah Media Digital: kolaborasi pempengaruh
+  - Pengarah Data: peta panas pengundi
+  - Pengarah Latihan: akademi kepimpinan
+  - Ketua Pengarah PR: jelajah jentera dan tapisan calon
+  - Pegawai Khas: iring pemimpin, atur jadual, urus aduan
+  - Ketua Urusan Ulamak: kuliah surau dan ziarah pondok
+  - Kos dan kesan ikut peringkat jawatan.
+- **Dewan Muslimat Muda (Ameerah) — PAS:** sayap baharu bagi ahli wanita berumur 35 tahun ke bawah. Ada jawatan khusus (Biro Kampus & Siswi, Biro Dakwah Remaja) dan aktiviti khusus (usrah remaja puteri, program siswi IPT, kem jati diri).
+- **Jawatankuasa gabungan:** setiap peringkat kini ada 4 kerusi Timbalan Pengerusi dan 5 kerusi Naib Pengerusi, diagih kepada parti komponen.

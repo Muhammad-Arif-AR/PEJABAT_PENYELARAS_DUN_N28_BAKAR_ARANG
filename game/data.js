@@ -55,6 +55,7 @@ const TEMPLAT = {
       { id: "pemuda", nama: "Dewan Pemuda Kawasan", ketua: "Ketua Dewan Pemuda Kawasan", syarat: "pemuda" },
       { id: "muslimat", nama: "Dewan Muslimat Kawasan", ketua: "Ketua Dewan Muslimat Kawasan", syarat: "wanita" },
       { id: "ulama", nama: "Dewan Ulama Kawasan", ketua: "Ketua Dewan Ulama Kawasan", syarat: "ulama" },
+      { id: "ameerah", nama: "Dewan Muslimat Muda (Ameerah) Kawasan", ketua: "Ketua Ameerah Kawasan", syarat: "puteri" },
     ],
   },
   UMNO: {
