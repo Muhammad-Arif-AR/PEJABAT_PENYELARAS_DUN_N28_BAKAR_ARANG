@@ -712,6 +712,7 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 | 16 | Permulaan game: Parlimen dan semua DUN dibubarkan serentak; selepas itu kerajaan (PM / MB) boleh bubar hanya selepas 3 tahun, bubar automatik selepas 5 tahun | 13 |
 | 17 | Pemain berjawatan Pusat boleh berkempen di mana-mana DM seluruh Malaysia; berjawatan Negeri di negeri sendiri; sokongan semua kawasan boleh dilihat | 13 |
 | 18 | Gabungan yang memenangi majoriti mudah kerusi mesti membentuk kerajaan | 13 |
+| 21 | Tiada majoriti: gabungan kerusi terbanyak diberi giliran pertama mengajak gabungan lain; jika gagal, giliran gabungan kedua terbesar (sehingga 3 giliran, kemudian kerajaan minoriti). PM / MB kemudian dipilih dengan sokongan majoriti dalam gabungan kerajaan | 13 |
 | 19 | Gaji pegawai peribadi RM1,000–RM2,000 sebulan (ikut jawatan & kecekapan) | 6.4 |
 | 20 | Aduan termasuk permohonan rakyat (khemah berniaga, bantuan kewangan dan lain-lain): lulus, rujuk agensi atau tolak | 5 |
 
@@ -730,3 +731,4 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 ## 14. Lain-lain (✅ disahkan)
 - Pilihan sumber dana (duit sendiri / parti / peruntukan) diingat selepas setiap tindakan.
 - Bantuan musim memaparkan jumlah kos terus (contoh 100 unit = RM8,000) dengan butang pantas 10/50/100/500/1000 unit.
+- **Rundingan pembentukan kerajaan:** jemputan diterima ikut keserasian gabungan (cth. PH–BN tinggi, PH–PN sangat rendah) dan kepentingan kerusi. Presiden parti / Pengerusi gabungan (Pusat), atau Ketua / Pengerusi negeri (DUN sendiri) membuat keputusan sendiri: ajak gabungan (RM20,000 Pusat / RM8,000 negeri setiap pelawaan), serah giliran, atau terima / tolak jemputan. Tempoh 2 minggu; selepas itu keputusan dibuat secara automatik.

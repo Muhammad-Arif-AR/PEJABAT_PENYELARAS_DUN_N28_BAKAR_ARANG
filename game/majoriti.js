@@ -50,7 +50,9 @@ function blokMajoriti(jaw) {
     return { blok, jumlah: 100, perlu: 50.1, unit: "%" };
   }
   let blok = jaw === "mb" ? dewanNegeri() : dewanRakyat();
-  if (jaw === "tpm") { const k = kerajaanPusat(); blok = blok.filter((b) => k.includes(b.gab)); }
+  // PM / MB dipilih daripada gabungan yang sudah membentuk kerajaan: perlu sokongan majoriti wakil rakyat kerajaan
+  const k = jaw === "mb" ? juris(S.kerusi.nid)?.kerajaan || [] : kerajaanPusat();
+  if (k.length) blok = blok.filter((b) => k.includes(b.gab));
   const jumlah = blok.reduce((a, b) => a + b.kerusi, 0);
   return { blok, jumlah, perlu: Math.floor(jumlah / 2) + 1, unit: " kerusi" };
 }
@@ -70,6 +72,12 @@ function sebabTakLayakMajoriti(jaw) {
     if (r.pemain) return "anda sudah Pengerusi";
     if (!r.dicalon) return `anda belum dicalonkan oleh ${pencalonGab(jaw.slice(4))}`;
     return null;
+  }
+  if (jaw === "pm" || jaw === "mb") {
+    const id = jaw === "mb" ? S.kerusi.nid : "pusat";
+    if (nasional().runding?.[id]) return "kerajaan belum terbentuk: rundingan gabungan sedang berlangsung";
+    const k = juris(id)?.kerajaan || [];
+    if (!k.includes(gab())) return `${gab()} bukan sebahagian daripada kerajaan (${k.join(" + ") || "-"})`;
   }
   if (jaw === "mb") { if (!(S.adun && jenisKerusi() === "dun")) return "perlu menjadi ADUN"; if (S.mb) return `anda sudah ${gelaranKetua()}`; return null; }
   if (!mp()) return "perlu menjadi Ahli Parlimen";
@@ -166,7 +174,7 @@ function kadSokongan(jaw, { ringkas = false } = {}) {
 function kadMajoriti() {
   const adaDun = MALAYSIA.find((n) => n.id === S.kerusi.nid).parlimen.some((p) => p.dun?.length);
   const jaws = ["pm", "mb"].filter((j) => !(j === "mb" && !adaDun));
-  let h = `<section class="kad"><h3>🗳️ Sokongan Majoriti</h3><p class="kecil"><b>Perdana Menteri</b> dan <b>${esc(gelaranKetua())}</b> tidak semestinya Presiden atau Ketua parti terkuat. Mana-mana Ahli Parlimen (atau ADUN untuk ${esc(gelaranKetua())}) boleh dilantik dengan syarat mendapat <b>sokongan majoriti</b>: contohnya parti mengangkat teknokrat sebagai pemimpin. Lobi setiap parti; parti sendiri lebih mudah jika anda berpengaruh. Timbalan Perdana Menteri tidak memerlukan sokongan: ia dilantik terus oleh Perdana Menteri (kad Kabinet).</p>`;
+  let h = `<section class="kad"><h3>🗳️ Sokongan Majoriti</h3><p class="kecil"><b>Perdana Menteri</b> dan <b>${esc(gelaranKetua())}</b> tidak semestinya Presiden atau Ketua parti terkuat. <b>Langkah 1:</b> selepas pilihan raya, gabungan dengan kerusi terbanyak diberi peluang pertama membentuk kerajaan; jika belum majoriti, ia mengajak gabungan lain bergabung (jika gagal, giliran gabungan kedua terbesar). <b>Langkah 2:</b> mana-mana Ahli Parlimen (atau ADUN untuk ${esc(gelaranKetua())}) boleh dilantik dengan syarat mendapat <b>sokongan majoriti</b>: contohnya parti mengangkat teknokrat sebagai pemimpin. Lobi setiap parti; parti sendiri lebih mudah jika anda berpengaruh. Timbalan Perdana Menteri tidak memerlukan sokongan: ia dilantik terus oleh Perdana Menteri (kad Kabinet).</p>`;
   h += jaws.map((j) => kadSokongan(j)).join("");
   h += `<p class="kecil">* Kerusi setiap parti ialah anggaran daripada keputusan pilihan raya terkini setiap kerusi.</p>`;
   return h + `</section>`;

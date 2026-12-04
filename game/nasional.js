@@ -108,6 +108,7 @@ function kerusiSemasa(senarai) {
 function semakKerajaan(senyap) {
   const N = nasional();
   ["pusat", ...Object.keys(N.negeri)].forEach((id) => {
+    if (N.runding?.[id]) return;
     const J = juris(id), r = kerusiSemasa(senaraiJuris(id)), perlu = Math.floor(r.jumlah / 2) + 1;
     const maj = Object.entries(r.kiraan).find(([g, v]) => v >= perlu && g !== "LAIN" && g !== "BEBAS");
     if (maj && J.kerajaan[0] !== maj[0]) {
@@ -116,7 +117,7 @@ function semakKerajaan(senyap) {
     }
   });
   const J = juris(idJurisSaya());
-  if (J && J.kerajaan.join() !== S.kerajaan.join()) S.kerajaan = [...J.kerajaan];
+  if (J && !N.runding?.[idJurisSaya()] && J.kerajaan.join() !== S.kerajaan.join()) S.kerajaan = [...J.kerajaan];
   Object.keys(_cacheDewan).forEach((x) => delete _cacheDewan[x]);
 }
 
@@ -134,19 +135,162 @@ function jalankanPilihanRaya(id, keputusanSaya) {
     N.hasil[k.key] = u; N.kerusi[k.key] = w; kiraan[w] = (kiraan[w] || 0) + 1;
     delete N.luarK[k.key];
   });
-  const kerajaan = bentukKerajaan(kiraan, senarai.length);
-  const J = juris(id); J.kerajaan = kerajaan; J.mula = S.minggu; J.tarikh = null;
+  const J = juris(id); J.mula = S.minggu; J.tarikh = null;
   N.versi++;
   if (id === "pusat") Object.keys(_cacheDewan).forEach((x) => delete _cacheDewan[x]); else delete _cacheDewan["n_" + id];
-  const rek = { w: S.minggu, id, kiraan, jumlah: senarai.length, kerajaan };
+  const rek = { w: S.minggu, id, kiraan, jumlah: senarai.length, kerajaan: [], langkah: [] };
   N.rekod.unshift(rek); N.rekod = N.rekod.slice(0, 40);
-  // Kerajaan yang dilihat pemain
-  if (id === idJurisSaya()) S.kerajaan = [...kerajaan];
+  mulaRunding(id, rek);
   return rek;
+}
+
+// ---------- Rundingan pembentukan kerajaan ----------
+// Gabungan paling banyak kerusi diberi peluang pertama. Jika belum majoriti, ia memilih gabungan lain untuk diajak bergabung
+// (setiap jemputan boleh diterima atau ditolak). Jika gagal, giliran berpindah kepada gabungan kedua terbesar, dan seterusnya.
+const SERASI = {
+  "PH|BN": 0.75, "PH|GPS": 0.6, "PH|GRS": 0.65, "PH|WARISAN": 0.7, "PH|PN": 0.04, "PH|LAIN": 0.5,
+  "PN|BN": 0.45, "PN|GPS": 0.5, "PN|GRS": 0.4, "PN|WARISAN": 0.15, "PN|LAIN": 0.45,
+  "BN|GPS": 0.75, "BN|GRS": 0.7, "BN|WARISAN": 0.4, "BN|LAIN": 0.5,
+  "GPS|GRS": 0.6, "GPS|WARISAN": 0.3, "GPS|LAIN": 0.5, "GRS|WARISAN": 0.3, "GRS|LAIN": 0.55, "WARISAN|LAIN": 0.5,
+};
+const serasi = (a, b) => SERASI[a + "|" + b] ?? SERASI[b + "|" + a] ?? 0.3;
+const MAKS_GILIRAN = 3;
+// Pemain membuat keputusan rundingan bagi gabungannya: Presiden parti / Pengerusi gabungan (Pusat), atau Ketua / Pengerusi negeri (DUN negeri sendiri)
+function pemainRunding(id) {
+  if (gab() === "BEBAS") return false;
+  if (id === "pusat") return !!(S.presiden || S.gabKerusi?.pusat?.pemain);
+  return id === S.kerusi.nid && !!(S.presiden || ketuaNegeri() || S.gabKerusi?.negeri?.pemain);
+}
+function peluangTerima(id, F, c, R) {
+  const perlu = Math.floor(R.jumlah / 2) + 1, ada = kerusiGabung(R), penting = ada + (R.kiraan[c] || 0) >= perlu ? 0.1 : 0;
+  const sr = serasi(F, c);
+  let p = 0.05 + sr * 0.85 + penting * Math.min(1, sr * 2); // musuh tradisi (cth. PH–PN) jarang bersetuju
+  if (F === gab() && pemainRunding(id)) p += 0.02 * (lvl("rundingan") - 1) + 0.01 * (lvl("rangkaian") - 1);
+  return clamp(p, 0.03, 0.95);
+}
+const kerusiGabung = (R) => R.gabung.reduce((a, g) => a + (R.kiraan[g] || 0), 0);
+function calonRakan(R) {
+  return Object.keys(R.kiraan).filter((g) => g !== "BEBAS" && !R.gabung.includes(g) && !R.tolak.includes(g) && R.kiraan[g] > 0)
+    .sort((a, b) => serasi(R.gabung[0], b) - serasi(R.gabung[0], a) || R.kiraan[b] - R.kiraan[a]);
+}
+function mulaRunding(id, rek) {
+  const N = nasional(), J = juris(id);
+  const urut = Object.entries(rek.kiraan).filter(([g]) => g !== "LAIN" && g !== "BEBAS").sort((a, b) => b[1] - a[1]).map(([g]) => g);
+  if (!urut.length) { J.kerajaan = []; return; }
+  (N.runding ??= {})[id] = { kiraan: rek.kiraan, jumlah: rek.jumlah, urut, f: 0, gabung: [urut[0]], tolak: [], jemput: null, tamat: S.minggu + 2, auto: false, rekW: rek.w, terbaik: [urut[0]] };
+  J.kerajaan = [];
+  if (id === idJurisSaya()) S.kerajaan = [];
+  langkahRunding(id);
+}
+function nota(id, t) { const R = nasional().runding?.[id]; const rek = nasional().rekod.find((x) => x.id === id && x.w === R?.rekW); if (rek) rek.langkah.push(t); }
+function langkahRunding(id) {
+  const N = nasional(), R = N.runding?.[id]; if (!R) return;
+  const perlu = Math.floor(R.jumlah / 2) + 1;
+  for (let guard = 0; guard < 40; guard++) {
+    const F = R.urut[R.f];
+    if (kerusiGabung(R) >= perlu) return selesaiRunding(id, R.gabung, false);
+    if (R.jemput) return; // menunggu jawapan pemain
+    if (!R.auto && F === gab() && pemainRunding(id)) return; // giliran pemain memilih rakan
+    const c = calonRakan(R)[0];
+    if (!c) { pindahGiliran(id); if (!N.runding?.[id]) return; continue; }
+    if (!R.auto && c === gab() && pemainRunding(id)) { R.jemput = F; return; }
+    const p = peluangTerima(id, F, c, R);
+    if (Math.random() < p) { R.gabung.push(c); nota(id, `✅ ${c} menerima pelawaan ${F}`); }
+    else { R.tolak.push(c); nota(id, `❌ ${c} menolak pelawaan ${F}`); }
+  }
+}
+function pindahGiliran(id) {
+  const N = nasional(), R = N.runding[id], F = R.urut[R.f];
+  if (kerusiGabung(R) > R.terbaik.reduce((a, g) => a + (R.kiraan[g] || 0), 0)) R.terbaik = [...R.gabung];
+  nota(id, `⛔ ${F} gagal mendapat majoriti (${kerusiGabung(R)} kerusi)`);
+  R.f++;
+  if (R.f >= Math.min(MAKS_GILIRAN, R.urut.length)) return selesaiRunding(id, R.terbaik, true);
+  R.gabung = [R.urut[R.f]]; R.tolak = []; R.jemput = null;
+  nota(id, `🔁 Giliran ${R.urut[R.f]} membentuk kerajaan`);
+}
+function selesaiRunding(id, gabs, minoriti) {
+  const N = nasional(), R = N.runding[id], J = juris(id), saya = id === idJurisSaya();
+  J.kerajaan = [...gabs];
+  const rek = N.rekod.find((x) => x.id === id && x.w === R.rekW); if (rek) { rek.kerajaan = [...gabs]; rek.minoriti = minoriti; }
+  delete N.runding[id];
+  Object.keys(_cacheDewan).forEach((x) => delete _cacheDewan[x]);
+  const n = gabs.reduce((a, g) => a + (R.kiraan[g] || 0), 0);
+  const teks = `🏛️ ${namaJuris(id).replace(/ \((PRU|PRN)\)/, "")}: kerajaan ${minoriti ? "minoriti " : ""}dibentuk oleh ${gabs.join(" + ")} (${n}/${R.jumlah} kerusi).`;
+  if (saya) {
+    const lama = S.kerajaan.join();
+    S.kerajaan = [...gabs];
+    if (!_dalamPilihanRaya) { log(teks, "penting"); if (lama !== S.kerajaan.join()) kesanKerajaanBaru(); }
+  } else if (!_dalamPilihanRaya) log(teks, "penting");
+}
+let _dalamPilihanRaya = false;
+// Selepas kerajaan terbentuk (lewat, melalui rundingan): kemas kini peruntukan / Exco / kabinet pemain
+function kesanKerajaanBaru() {
+  if (!S.adun) return;
+  S.peruntukan = Math.max(S.peruntukan, peruntukanWakil());
+  if (!kerajaanNegeri()) return;
+  if (jenisKerusi() === "dun") {
+    const peluang = clamp(20 + S.pengaruh * 0.4 + lvl("rangkaian") * 3 + (S.presiden || ketuaNegeri() ? 15 : 0), 5, 90);
+    if (!S.exco && Math.random() * 100 < peluang) {
+      const pool = PORTFOLIO_NEGERI.filter((p) => !["Kewangan", "Tanah", "Pelaburan"].includes(p));
+      S.exco = []; while (S.exco.length < 3) { const p = pick(pool); if (!S.exco.includes(p)) S.exco.push(p); }
+      S.danaNegeri = danaPortfolio();
+      modal("🎖️ Lantikan Exco", `<p>Kerajaan baharu dibentuk dan ${gelaranKetua()} melantik anda sebagai <b>EXCO</b>: <b>${S.exco.join(", ")}</b>.</p>`);
+    }
+  } else setTimeout(() => { if (!tawaranKabinet("Pembentukan kabinet baharu")) { log("🏛️ Kabinet baharu diumumkan. Anda tidak tersenarai."); render(); } }, 800);
+}
+// ---- Tindakan pemain ----
+function jemputGab(id, c) {
+  const R = nasional().runding?.[id]; if (!R || R.urut[R.f] !== gab() || !pemainRunding(id)) return;
+  const kos = id === "pusat" ? 20000 : 8000;
+  if (!bayar(kos, "sendiri")) return render();
+  xp("rundingan", 12); xp("rangkaian", 6);
+  const p = peluangTerima(id, gab(), c, R);
+  if (Math.random() < p) { R.gabung.push(c); nota(id, `✅ ${c} menerima pelawaan ${gab()}`); toast(`${c} bersetuju bergabung!`); log(`🤝 ${c} bersetuju menyertai kerajaan pimpinan ${gab()}.`, "baik"); }
+  else { R.tolak.push(c); nota(id, `❌ ${c} menolak pelawaan ${gab()}`); toast(`${c} menolak pelawaan.`); log(`❌ ${c} menolak pelawaan ${gab()} untuk membentuk kerajaan.`, "buruk"); }
+  langkahRunding(id); simpan(); render();
+}
+function serahGiliran(id) {
+  const R = nasional().runding?.[id]; if (!R || R.urut[R.f] !== gab()) return;
+  log(`🏳️ ${gab()} menyerahkan giliran membentuk kerajaan.`);
+  pindahGiliran(id); langkahRunding(id); simpan(); render();
+}
+function jawabJemputan(id, terima) {
+  const R = nasional().runding?.[id]; if (!R?.jemput) return;
+  const F = R.jemput; R.jemput = null;
+  if (terima) { R.gabung.push(gab()); nota(id, `✅ ${gab()} menerima pelawaan ${F}`); log(`🤝 ${gab()} bersetuju menyertai kerajaan pimpinan ${F}.`, "baik"); }
+  else { R.tolak.push(gab()); nota(id, `❌ ${gab()} menolak pelawaan ${F}`); log(`🙅 ${gab()} menolak pelawaan ${F}.`); }
+  langkahRunding(id); simpan(); render();
+}
+// Mingguan: rundingan yang tidak dilayan pemain diteruskan secara automatik
+function rundinganMingguan() {
+  const N = nasional();
+  Object.keys(N.runding || {}).forEach((id) => { const R = N.runding[id]; if (S.minggu >= R.tamat) { R.auto = true; R.jemput = null; langkahRunding(id); } });
+}
+function adaRundingSaya() { const N = nasional(); return Object.keys(N.runding || {}).filter((id) => { const R = N.runding[id]; return R.jemput || (R.urut[R.f] === gab() && pemainRunding(id) && !R.auto); }); }
+function kadRunding() {
+  const N = nasional(), ids = Object.keys(N.runding || {});
+  if (!ids.length) return "";
+  return ids.map((id) => {
+    const R = N.runding[id], F = R.urut[R.f], perlu = Math.floor(R.jumlah / 2) + 1, ada = kerusiGabung(R);
+    let h = `<section class="kad runding"><h3>🤝 Rundingan Pembentukan Kerajaan · ${esc(namaJuris(id))}</h3>
+      ${ringkasKiraan(R.kiraan, R.jumlah)}
+      <p>Giliran: <b style="color:${WARNA_GAB[F]}">${F}</b> (gabungan ke-${R.f + 1} terbesar) · gabungan semasa <b>${R.gabung.join(" + ")}</b> = <b>${ada}</b> / perlu <b>${perlu}</b></p>
+      <div class="bar-undi">${R.gabung.map((g) => `<span style="width:${((R.kiraan[g] || 0) / R.jumlah) * 100}%;background:${WARNA_GAB[g] || "#999"}"></span>`).join("")}<span style="width:0.5%;background:#000;margin-left:${Math.max(0, (perlu - ada) / R.jumlah * 100 - 0.5)}%"></span></div>
+      <p class="kecil">Tempoh rundingan sehingga ${tarikh(R.tamat).teks}; selepas itu keputusan dibuat tanpa anda.${R.tolak.length ? ` Menolak: ${R.tolak.join(", ")}.` : ""}</p>`;
+    if (R.jemput) h += `<div class="info-kerusi"><b>📩 ${R.jemput}</b> mengajak <b>${gab()}</b> (${R.kiraan[gab()] || 0} kerusi) menyertai kerajaan.<div class="baris"><button onclick="jawabJemputan('${id}',true)">Terima & sertai kerajaan</button><button class="kedua" onclick="jawabJemputan('${id}',false)">Tolak, kekal pembangkang</button></div></div>`;
+    else if (F === gab() && pemainRunding(id) && !R.auto) {
+      const kos = id === "pusat" ? 20000 : 8000;
+      h += `<p class="kecil">Anda mengetuai rundingan ${gab()}. Pilih gabungan untuk diajak bergabung (kos rundingan ${RM(kos)} setiap pelawaan). Peluang bergantung pada keserasian gabungan, kepentingan kerusi mereka dan kemahiran Rundingan anda.</p>`;
+      h += calonRakan(R).map((c) => `<div class="baris-s"><span>${petak(c, c)} <b>${c}</b> · ${R.kiraan[c]} kerusi${ada + R.kiraan[c] >= perlu ? " · <span class='hijau'>cukup majoriti</span>" : ""}</span><button class="kecil" onclick="jemputGab('${id}','${c}')">Ajak (~${Math.round(peluangTerima(id, gab(), c, R) * 100)}%)</button></div>`).join("") || `<p class="kecil">Tiada lagi gabungan untuk diajak.</p>`;
+      h += `<div class="baris"><button class="kedua" onclick="serahGiliran('${id}')">🏳️ Serah giliran kepada gabungan seterusnya</button></div>`;
+    } else h += `<p class="kecil">${F} sedang berunding dengan gabungan lain.</p>`;
+    return h + `</section>`;
+  }).join("");
 }
 function teksKeputusan(r) {
   const k = Object.entries(r.kiraan).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<b style="color:${WARNA_GAB[g] || "#555"}">${g} ${n}</b>`).join(" · ");
-  return `<p>🗳️ <b>${esc(namaJuris(r.id))}</b> (${r.jumlah} kerusi, majoriti ${Math.floor(r.jumlah / 2) + 1}): ${k}<br>➡️ Kerajaan: <b>${r.kerajaan.join(" + ") || "tergantung"}</b></p>`;
+  const proses = r.langkah?.length ? `<br><span class="kecil">${r.langkah.map(esc).join(" · ")}</span>` : "";
+  return `<p>🗳️ <b>${esc(namaJuris(r.id))}</b> (${r.jumlah} kerusi, majoriti ${Math.floor(r.jumlah / 2) + 1}): ${k}<br>➡️ Kerajaan: <b>${r.kerajaan.join(" + ") || (nasional().runding?.[r.id] ? "🤝 rundingan sedang berlangsung" : "tergantung")}</b>${r.minoriti ? " (minoriti)" : ""}${proses}</p>`;
 }
 let _keputusanLain = [];
 // Dipanggil setiap minggu sebelum semakan PRN pemain
@@ -162,15 +306,15 @@ function pilihanRayaMingguan() {
     const J = juris(id);
     if (J.tarikh == null || J.tarikh !== S.minggu) return;
     if (id === idJurisSaya() && !S.prk) return; // pilihan raya pemain: malam pengiraan
-    const r = jalankanPilihanRaya(id);
+    _dalamPilihanRaya = true; const r = jalankanPilihanRaya(id); _dalamPilihanRaya = false;
     _keputusanLain.push(r);
-    log(`🗳️ Keputusan ${namaJuris(id)}: kerajaan dibentuk oleh ${r.kerajaan.join(" + ")}.`, "penting");
+    log(`🗳️ Keputusan ${namaJuris(id)}: ${r.kerajaan.length ? "kerajaan dibentuk oleh " + r.kerajaan.join(" + ") : "rundingan pembentukan kerajaan bermula"}.`, "penting");
   });
   segerakPRN();
 }
 function tunjukKeputusanLain() {
   if (!_keputusanLain.length) return;
-  modal("📺 Keputusan Pilihan Raya", _keputusanLain.map(teksKeputusan).join(""));
+  modal("📺 Keputusan Pilihan Raya", _keputusanLain.map(teksKeputusan).join("") + (adaRundingSaya().length ? `<p>🤝 <b>Anda perlu membuat keputusan rundingan pembentukan kerajaan</b> di tab Kerajaan.</p>` : ""));
   _keputusanLain = [];
 }
 function semakPembubaran() {
