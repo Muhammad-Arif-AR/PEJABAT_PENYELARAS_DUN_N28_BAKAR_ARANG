@@ -1,4 +1,4 @@
-# Reka Bentuk Game Politik Malaysia (Versi 3)
+# Reka Bentuk Game Politik Malaysia (Versi 4)
 
 > Dokumen ini ialah senarai features yang dipersetujui. Ia dikemas kini mengikut maklum balas pemilik projek.
 
@@ -65,6 +65,30 @@
    - Jika ditawarkan jawatan Menteri semasa menjadi Exco atau MB, pemain kena **letak jawatan negeri dahulu**, atau tolak tawaran itu.
 3. **Laluan kerjaya:** Ahli biasa → Penyelaras DUN → Calon → ADUN/Ahli Parlimen → Exco/Timbalan Menteri → MB/Menteri → (Timbalan) Perdana Menteri.
 4. **Pelantikan** MB, Exco dan Menteri bergantung pada kemenangan gabungan, kedudukan dalam parti, kemahiran dan hubungan dengan pemimpin.
+
+### 3.1 Pembentukan Kabinet Persekutuan (oleh PM)
+- **PM menentukan bilangan kementerian dan kerusi Menteri** yang dikehendaki. Tiada bilangan tetap.
+- **PM boleh pecahkan atau gabungkan kementerian.**
+  - Contoh gabung: Kementerian Pendidikan + Kementerian Pengajian Tinggi menjadi **Kementerian Pendidikan** sahaja.
+  - Contoh pecah: Kementerian Pendidikan dipecah kepada **Kementerian Pendidikan** dan **Kementerian Pengajian Tinggi**.
+  - PM juga boleh menamakan semula kementerian atau mewujudkan kementerian baru.
+- **PM boleh memegang lebih dari satu jawatan Menteri**, contohnya PM + Menteri Kewangan + Menteri Pelaburan.
+- PM melantik Menteri dan Timbalan Menteri, sambil menjaga **keseimbangan parti gabungan, negeri dan kaum**. Rakan gabungan yang kurang kerusi kabinet boleh merajuk atau mengugut keluar gabungan.
+- **Kesan saiz kabinet:**
+  - Kabinet besar: lebih mudah memuaskan rakan gabungan, tetapi **kos gaji lebih tinggi** dan dikritik sebagai "kabinet gemuk".
+  - Kabinet kecil: dipuji jimat, tetapi setiap Menteri memegang beban yang lebih besar dan rakan gabungan mungkin tidak puas hati.
+- Rombakan kabinet boleh dibuat bila-bila masa oleh PM.
+
+### 3.2 Pembentukan Majlis Mesyuarat Kerajaan Negeri (oleh MB)
+- **Had Exco: maksimum 10 orang** (selain MB).
+- Portfolio negeri mengikut bidang yang sama seperti kementerian Persekutuan (contohnya pendidikan, agama, pertanian, perumahan, kesihatan, belia & sukan, pelancongan, infrastruktur dan lain-lain). Bilangannya **boleh mencecah sekitar 30 portfolio**.
+- Oleh kerana Exco hanya 10, **setiap Exco wajib memegang lebih dari satu portfolio**.
+- **MB juga wajib memegang lebih dari satu portfolio**, biasanya portfolio utama seperti kewangan, tanah dan pelaburan.
+- MB menentukan senarai portfolio (boleh pecah, gabung atau namakan semula) dan **mengagihkan semua portfolio** antara dirinya dan Exco.
+  - **Semua portfolio mesti ada pemegang.** Sistem tidak membenarkan portfolio dibiarkan kosong.
+- **Kesan agihan:**
+  - Exco yang pegang terlalu banyak portfolio bekerja lebih perlahan. Aduan dalam portfolio itu lambat selesai.
+  - Portfolio penting yang diberi kepada Exco yang lemah dalam kemahiran berkaitan menurunkan prestasi kerajaan negeri.
 
 ---
 
@@ -239,6 +263,18 @@
 - Jika pemain memegang jawatan di beberapa peringkat, contohnya Kawasan dan Negeri, **elaun setiap jawatan diterima**.
 - Elaun dibayar daripada tabung parti. Jika tabung parti kosong, elaun boleh lewat atau dipotong.
 
+### 6.3.1 Penggunaan Dana Parti
+- **Pemegang jawatan Ketua boleh guna dana parti terus tanpa memohon.** Jawatan paling rendah yang layak ialah **Ketua di peringkat Kawasan**:
+  - Yang Dipertua Kawasan (badan induk)
+  - Ketua Dewan Pemuda Kawasan
+  - Ketua Dewan Muslimat Kawasan
+  - Ketua Dewan Ulama Kawasan
+  - Semua jawatan Ketua di peringkat lebih tinggi (Negeri dan Pusat) juga layak.
+  - Untuk parti lain, jawatan Ketua peringkat Bahagian atau Cabang adalah setara.
+- **Ahli atau pemegang jawatan lain** (contohnya AJK, Naib, Timbalan, atau Ketua Cawangan) **perlu memohon dahulu**. Permohonan diluluskan atau ditolak oleh Ketua berkenaan, bergantung pada baki tabung dan hubungan pemain dengan Ketua.
+- Ketua hanya boleh guna **tabung unit yang dipimpinnya**. Contohnya, Ketua Pemuda Kawasan guna tabung Pemuda Kawasan.
+- Penggunaan dana direkod. Penyalahgunaan dana boleh mencetuskan **audit dalaman, tindakan disiplin atau digugurkan dalam pemilihan parti**.
+
 ### 6.4 Peraturan Had Jawatan (PENTING)
 1. **Satu jawatan bertanding sahaja bagi setiap peringkat.** Ini termasuk semua sayap (Induk, Pemuda, Muslimat dan lain-lain) pada peringkat yang sama.
    - Contoh: jika bertanding **Ketua Pemuda Kawasan**, pemain **tidak boleh** bertanding AJK, Naib atau Timbalan Ketua Pemuda Kawasan.
@@ -279,7 +315,7 @@
 ### 7.2 Sumber Dana Ikut Status
 | Status pemain | Dana yang boleh digunakan |
 |---|---|
-| **Pembangkang** (bukan Kerajaan) | Duit sendiri, tabung parti (perlu kelulusan pimpinan parti ikut baki tabung), derma penaja |
+| **Pembangkang** (bukan Kerajaan) | Duit sendiri, tabung parti (terus jika pemain Ketua peringkat Kawasan atau lebih tinggi; jika tidak, perlu memohon dahulu, lihat 6.3.1), derma penaja |
 | **Kerajaan Negeri** | Duit sendiri, tabung parti, **peruntukan ADUN kerajaan**, **dana Kerajaan Negeri** (melalui Exco atau agensi negeri) |
 | **Kerajaan Pusat** | Duit sendiri, tabung parti, **peruntukan Ahli Parlimen kerajaan**, **dana Kerajaan Pusat** (melalui kementerian) |
 | **Kerajaan di kedua-dua peringkat** | Semua sumber di atas |
