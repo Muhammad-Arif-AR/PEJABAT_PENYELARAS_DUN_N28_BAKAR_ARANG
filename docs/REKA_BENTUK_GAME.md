@@ -189,9 +189,12 @@
   - 🟡 **Selesai sebahagian:** baki kos dikurangkan separuh dan tempoh sebelum tular dilanjutkan 2 minggu.
   - ❌ **Tidak dapat diselesaikan**, dengan alasan (contohnya tiada peruntukan atau bukan bidang kuasa). Pemain boleh selesaikan sendiri atau **desak agensi** sekali (RM500) untuk peluang lebih tinggi.
 - Peluang berjaya bergantung pada kemahiran Rangkaian dan sama ada pemain ADUN kerajaan.
+- **Dana tambahan (✅ disahkan):** jika agensi hanya selesai sebahagian, atau gagal kerana kekurangan peruntukan, agensi menyatakan jumlah dana tambahan yang diperlukan. Pemain boleh memilih untuk memberi dana itu (duit sendiri, dana parti atau peruntukan); agensi kemudian menyelesaikan aduan sepenuhnya dalam 1 minggu. Pemain juga masih boleh selesaikan sendiri atau desak agensi.
 - **Rekod Rujukan Agensi** dipaparkan dalam tab Aduan dan tab DM.
 
 ### 5.2 Isu Semasa Rawak
+
+**Rujuk agensi untuk tindakan (✅ disahkan):** selain belanja duit sendiri, kenyataan media atau diam, setiap isu (kecuali isu politik) ada pilihan merujuk kepada agensi berkaitan, contohnya Ekonomi → KPDN, Skandal → SPRM, Bencana → NADMA & JPS, Keselamatan → PDRM. Tiada kos; maklum balas dalam 1–3 minggu. Jika agensi bertindak, sokongan naik hampir sama seperti pilihan terbaik isu itu; jika tidak, rakyat sedikit kecewa. Peluang naik dengan kemahiran Rangkaian, status parti kerajaan dan Pegawai Pusat Khidmat.
 
 **Ekonomi**
 - Harga barang naik (ayam, telur, minyak masak, beras)
@@ -421,17 +424,20 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 
 ### 6.4.6.3 GLC: Pengerusi, Pengarah Urusan, CEO dan ALP (✅ disahkan)
 - GLC Persekutuan (15, contohnya Petronas, Khazanah, PNB, TNB, TM, FELDA, Tabung Haji) dan GLC negeri (5 setiap negeri, nama generik: Perbadanan Kemajuan Negeri, Kumpulan Pelaburan, Syarikat Air, Perbadanan Pembangunan Pertanian, Yayasan).
-- Pengerusi, Pengarah Urusan dan CEO dilantik **PM** (GLC Persekutuan) atau **MB** (GLC negeri) daripada mana-mana ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. Seorang hanya boleh memegang satu jawatan Pengerusi / Pengarah Urusan / CEO.
+- Pengerusi, Pengarah Urusan dan CEO dilantik **PM** (GLC Persekutuan) atau **MB** (GLC negeri) daripada mana-mana ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. Seorang hanya boleh memegang satu jawatan Pengerusi / Pengarah Urusan / CEO; Pengerusi tidak boleh mempengerusikan lebih daripada satu GLC.
 - **ALP (Ahli Lembaga Pengarah):** maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
 - **PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi ALP.** Jika pemegang jawatan Pengerusi / Pengarah Urusan / CEO dilantik ke jawatan eksekutif kerajaan, jawatan itu ditukar menjadi ALP.
-- Elaun (sebulan): Pengerusi / Pengarah Urusan / CEO RM100,000; ALP RM35,000 setiap lembaga.
+- Elaun (kadar bulanan, dibayar mingguan): Pengerusi / Pengarah Urusan / CEO RM100,000 (≈RM23,077 seminggu); ALP RM35,000 (≈RM8,077 seminggu) setiap lembaga.
 - Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM500,000; ALP RM100,000 setiap lembaga.
-- Tempoh lantikan 2 tahun; disambung ikut prestasi GLC, pengaruh dan integriti. Lantikan tamat jika parti hilang kuasa kerajaan.
+- Tempoh lantikan **3 tahun**; disambung ikut prestasi GLC, pengaruh dan integriti. Lantikan tamat jika parti hilang kuasa kerajaan.
 - Lobi untuk dilantik: ALP RM3,000, jawatan atasan RM10,000, sekali setiap 13 minggu bagi setiap GLC.
-- **Pengurusan** (Pengerusi / Pengarah Urusan / CEO, sebulan sekali): kecekapan kos, pelaburan & pengembangan, tadbir urus, naikkan tarif (rakyat marah), CSR di kawasan (sokongan naik), atau kontrak kepada kroni (pengaruh naik, integriti jatuh, risiko SPRM). Prestasi GLC menentukan keuntungan, dan keuntungan menentukan dividen GLC kepada kerajaan dalam Belanjawan Persekutuan / Negeri.
+- **Pengurusan** (Pengerusi / Pengarah Urusan / CEO, setiap 4 minggu), 24 keputusan: kecekapan kos, pelaburan & pengembangan, tadbir urus, naikkan tarif (rakyat marah), CSR di kawasan, kontrak kepada kroni (pengaruh naik, integriti jatuh, risiko SPRM), transformasi digital, pasaran eksport (berisiko), usahasama asing (berisiko), R&D (hasil tahun depan), ESG & tenaga hijau, latihan pekerja, bonus pekerja, rasionalisasi pekerja / VSS (rakyat marah), jual aset (tambah peruntukan GLC), pinjaman bank (berisiko), tender terbuka (integriti naik, kroni kecewa), penjenamaan semula, turunkan harga untuk rakyat, bawa projek ke kawasan sendiri, ambil alih syarikat lain (berisiko), naikkan gaji minimum pekerja, dividen khas kepada kerajaan (pengaruh naik) dan audit forensik. Keputusan berisiko boleh gagal dan menurunkan prestasi; peluang gagal berkurang dengan kemahiran Ekonomi. Prestasi GLC menentukan keuntungan, dan keuntungan menentukan dividen GLC kepada kerajaan dalam Belanjawan Persekutuan / Negeri.
 - **PM / MB:** boleh melantik pemimpin parti sebagai ALP (pengaruh naik), melantik diri sebagai ALP, dan menubuhkan GLC baharu (Persekutuan RM2 juta daripada peruntukan khas PM; negeri RM1 juta daripada dana portfolio).
 
-### 6.4.7 Jadual Gaji dan Elaun (anggaran game, sebulan)
+### 6.4.7 Jadual Gaji dan Elaun (anggaran game; kadar bulanan, DIBAYAR MINGGUAN)
+
+**✅ Disahkan: semua gaji dan elaun dikira dan dibayar setiap minggu**, bukan sebulan sekali. Kadar di bawah ialah kadar bulanan rujukan; jumlah seminggu = kadar bulanan × 12 ÷ 52 (contohnya ADUN RM9,000 sebulan = RM2,077 seminggu). Potongan elaun ke tabung parti juga dibuat mingguan. Tab Kewangan dan jadual dalam tab Kerajaan memaparkan jumlah seminggu.
+
 | Jawatan | Elaun |
 |---|---|
 | Gaji asas semua pemain | RM2,500 |
@@ -484,8 +490,33 @@ Jawatan **Pengerusi gabungan, Perdana Menteri dan Menteri Besar** tidak semestin
 - Apabila majoriti dicapai, pemain menghadap Agong / Ketua Negeri (atau membawa ke mesyuarat gabungan) dan terus dilantik. Kerajaan baharu dibentuk oleh gabungan para penyokong.
 - PM tidak lagi ditawarkan secara rawak dalam pembentukan kabinet. **TPM tidak perlu sokongan majoriti**: ia dilantik oleh PM (lihat 6.4.6). MB tidak lagi dilantik secara automatik selepas PRN.
 
+### 6.4.10.1 Pegawai Peribadi (✅ disahkan)
+Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan ada 3 calon rekaan dengan kecekapan 1–5 bintang; lebih cekap = kesan lebih besar dan gaji lebih tinggi. Gaji dibayar mingguan.
+
+| Pegawai | Gaji (seminggu, ikut kecekapan) | Kesan |
+|---|---|---|
+| Setiausaha Politik* | RM1,190–RM2,030 | Pengaruh parti naik |
+| Setiausaha Akhbar* | RM980–RM1,670 | Viral naik, kesan buruk isu dikurangkan |
+| Setiausaha Sulit* | RM890–RM1,520 | XP Pentadbiran, kos aduan lebih rendah |
+| Pegawai Khas* | RM810–RM1,380 | Sokongan semua DM naik sedikit |
+| Pegawai Pusat Khidmat (Aduan) | RM600–RM1,020 | Rujukan aduan & isu lebih mudah berjaya |
+| Pegawai Media Sosial | RM680–RM1,160 | Viral naik, XP Media |
+| Pegawai Penyelidik | RM680–RM1,160 | XP Ekonomi & Strategi |
+| Penyelaras Jentera | RM640–RM1,090 | Jentera bertambah secara berkala |
+| Pegawai Kewangan & Akaun | RM720–RM1,230 | Integriti naik, risiko SPRM turun |
+| Pegawai Protokol & Perhubungan | RM550–RM940 | Pengaruh & XP Rangkaian |
+| Pembantu Peribadi | RM470–RM800 | Pendapatan perniagaan sampingan naik |
+| Pemandu & Pengawal Peribadi | RM430–RM730 | Sokongan kecil di DM rawak |
+
+\* Dibayar kerajaan jika pemain PM / TPM / Menteri / Timbalan Menteri / MB / Exco; selain itu semua gaji daripada duit sendiri. Jika duit tidak cukup, pegawai paling mahal meletak jawatan. Pecat pegawai yang dibayar sendiri: pampasan 2 minggu gaji. Pegawai kecekapan 1–2 kadang-kadang tersilap langkah (viral jatuh).
+
+### 6.4.10.2 Sub-tab (✅ disahkan)
+- **Tab Kerajaan:** Jawatan · Peruntukan · Majoriti · Kabinet · Belanjawan · Senator & Majlis · GLC · Pegawai · Gaji & Elaun.
+- **Tab Parti:** Info & Tabung · Mesyuarat · Gabungan · Kumpul Dana · Lantikan · Pemilihan · Parti Baru / Lompat.
+- Sub-tab yang tiada kandungan disembunyikan; kedudukan skrol bar sub-tab dikekalkan.
+
 ### 6.4.10 Tab Kewangan (✅ disahkan)
-- Pecahan pendapatan: gaji asas, gaji setiap jawatan kerajaan, elaun setiap jawatan parti dan gabungan, potongan ke tabung parti, serta pendapatan mingguan (perniagaan sampingan dan derma penyokong).
+- Pecahan pendapatan **seminggu**: gaji asas, gaji setiap jawatan kerajaan, elaun setiap jawatan parti dan gabungan, potongan ke tabung parti, serta pendapatan mingguan (perniagaan sampingan dan derma penyokong).
 - Ringkasan duit masuk dan keluar bagi 4 dan 52 minggu, ikut sumber; baki semua dana lain (tabung parti, peruntukan, dana portfolio, kementerian).
 - Rekod transaksi: setiap duit masuk dan keluar dicatat bersama keterangan.
 - Belanja untuk menambah pengaruh (duit sendiri, ada tempoh menunggu):

@@ -4,7 +4,7 @@
 //   Boleh dilantik daripada mana-mana ahli parti kerajaan, termasuk Ahli Parlimen dan ADUN.
 // - PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh memegang jawatan ALP (Ahli Lembaga Pengarah).
 // - ALP: maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
-// - Elaun (sebulan): Pengerusi / Pengarah Urusan / CEO RM100,000; ALP RM35,000 setiap lembaga.
+// - Elaun (kadar bulanan RM100,000 / RM35,000, dibayar mingguan ≈ RM23,077 / RM8,077 seminggu).
 // - Peruntukan khas (setahun, tidak hangus): Pengerusi / Pengarah Urusan / CEO RM500,000; ALP RM100,000 setiap lembaga.
 // - Pengerusi / Pengarah Urusan / CEO mengurus GLC untuk menaikkan keuntungan yang dibayar sebagai dividen kepada kerajaan.
 // ============================================================
@@ -14,7 +14,7 @@ const JAWATAN_GLC = {
   ceo: { nama: "CEO", elaun: 100000, peruntukan: 500000, atas: true },
   alp: { nama: "Ahli Lembaga Pengarah", elaun: 35000, peruntukan: 100000, atas: false },
 };
-const MAX_ALP = 20, PENGGAL_GLC = 104;
+const MAX_ALP = 20, PENGGAL_GLC = 156;
 // bhg = bahagian keuntungan GLC Persekutuan (%), anggaran untuk game
 const GLC_PUSAT = [
   ["petronas", "Petronas", "Minyak & gas", 50], ["khazanah", "Khazanah Nasional", "Pelaburan", 8], ["pnb", "Permodalan Nasional Berhad (PNB)", "Pengurusan dana", 8],
@@ -83,8 +83,8 @@ function lantikGLC(g, jaw, sebab) {
   G.jawatan[g.id] = jaw; G.tamat[g.id] = S.minggu + PENGGAL_GLC;
   const J = JAWATAN_GLC[jaw]; G.dana += J.peruntukan;
   S.pengaruh = clamp(S.pengaruh + (J.atas ? 4 : 2), 0, 100);
-  log(`🏢 ${sebab}: anda dilantik ${J.nama} ${g.nama} (elaun ${RM(J.elaun)}/bln, peruntukan khas ${RM(J.peruntukan)} setahun).`, "baik penting");
-  modal("🏢 Lantikan GLC", `<p>${esc(sebab)}: anda dilantik sebagai <b>${esc(J.nama)} ${esc(g.nama)}</b> untuk tempoh 2 tahun.</p><ul class="kecil"><li>Elaun ${RM(J.elaun)} sebulan</li><li>Peruntukan khas ${RM(J.peruntukan)} setahun (tidak hangus, dibawa ke tahun depan)</li>${J.atas ? "<li>Anda boleh mengurus GLC ini untuk menaikkan keuntungan dan dividen kepada kerajaan</li>" : "<li>Anda boleh menjadi ALP di GLC lain juga</li>"}</ul>`);
+  log(`🏢 ${sebab}: anda dilantik ${J.nama} ${g.nama} (elaun ${RM(MGG(J.elaun))}/mgg, peruntukan khas ${RM(J.peruntukan)} setahun).`, "baik penting");
+  modal("🏢 Lantikan GLC", `<p>${esc(sebab)}: anda dilantik sebagai <b>${esc(J.nama)} ${esc(g.nama)}</b> untuk tempoh 3 tahun.</p><ul class="kecil"><li>Elaun ${RM(MGG(J.elaun))} seminggu</li><li>Peruntukan khas ${RM(J.peruntukan)} setahun (tidak hangus, dibawa ke tahun depan)</li>${J.atas ? "<li>Anda boleh mengurus GLC ini untuk menaikkan keuntungan dan dividen kepada kerajaan</li>" : "<li>Anda boleh menjadi ALP di GLC lain juga</li>"}</ul>`);
 }
 function lobiGLC(id) {
   const G = glcData(), g = G.senarai[id], jaw = $(`#glc-j-${id}`)?.value || "alp";
@@ -140,6 +140,24 @@ const STRATEGI_GLC = [
   { id: "tarif", nama: "Naikkan harga / tarif", kos: 0, prestasi: 0.08, rakyat: -1.2, teks: "Harga dinaikkan: keuntungan naik tetapi rakyat merungut." },
   { id: "csr", nama: "Program CSR di kawasan anda", kos: 100000, prestasi: -0.01, rakyat: 1.2, teks: "Program tanggungjawab sosial dilaksanakan." },
   { id: "kroni", nama: "Beri kontrak kepada kroni parti", kos: 0, prestasi: -0.04, integ: -6, sprm: 1.5, pengaruh: 2, teks: "Kontrak diberi kepada syarikat rakan parti." },
+  { id: "digital", nama: "Transformasi digital & automasi", kos: 250000, prestasi: 0.06, teks: "Sistem lama diganti platform digital.", bidang: "ekonomi" },
+  { id: "eksport", nama: "Teroka pasaran eksport baharu", kos: 300000, prestasi: 0.08, risiko: 0.35, teks: "Pejabat jualan dibuka di luar negara." },
+  { id: "usahasama", nama: "Usahasama dengan syarikat asing", kos: 150000, prestasi: 0.07, risiko: 0.25, rakyat: -0.3, teks: "Rakan strategik asing dibawa masuk; sebahagian pihak bimbang kedaulatan ekonomi." },
+  { id: "rnd", nama: "Pelaburan R&D & inovasi", kos: 200000, prestasi: 0.03, lambat: 0.06, teks: "Pusat penyelidikan ditubuhkan; hasil dijangka tahun depan." },
+  { id: "hijau", nama: "Agenda ESG & tenaga hijau", kos: 180000, prestasi: 0.03, integ: 2, rakyat: 0.4, teks: "Sasaran pelepasan karbon diumumkan; pelabur ESG tertarik." },
+  { id: "latih", nama: "Program latihan & naik taraf pekerja", kos: 80000, prestasi: 0.03, rakyat: 0.3, teks: "Ribuan pekerja dihantar berkursus." },
+  { id: "bonus", nama: "Bayar bonus khas pekerja", kos: 120000, prestasi: -0.02, rakyat: 0.8, pengaruh: 1, teks: "Pekerja gembira; kesatuan sekerja memuji pengurusan." },
+  { id: "vss", nama: "Rasionalisasi pekerja (VSS)", kos: 100000, prestasi: 0.07, rakyat: -1.5, teks: "Skim pemisahan sukarela dilaksanakan; kesatuan sekerja membantah." },
+  { id: "jualaset", nama: "Jual aset tidak strategik", kos: 0, prestasi: 0.02, dana: 300000, rakyat: -0.3, teks: "Aset dijual; hasil jualan masuk ke peruntukan GLC." },
+  { id: "pinjam", nama: "Pinjaman bank untuk projek besar", kos: 0, prestasi: 0.05, risiko: 0.4, teks: "Pinjaman sindiket diperoleh untuk mengembangkan kapasiti." },
+  { id: "tender", nama: "Tender terbuka semua kontrak", kos: 30000, prestasi: 0.03, integ: 4, pengaruh: -1, teks: "Semua perolehan melalui tender terbuka; kroni parti kecewa." },
+  { id: "jenama", nama: "Penjenamaan semula & pemasaran", kos: 120000, prestasi: 0.04, teks: "Logo dan kempen pemasaran baharu dilancarkan.", bidang: "media" },
+  { id: "subsidi", nama: "Turunkan harga / tarif untuk rakyat", kos: 0, prestasi: -0.06, rakyat: 1.8, pengaruh: 1, teks: "Harga diturunkan: rakyat gembira, keuntungan berkurang." },
+  { id: "kawasan", nama: "Bawa projek GLC ke kawasan anda", kos: 250000, prestasi: 0.01, kawasan: 2.5, teks: "Cawangan / projek GLC dibuka di kawasan anda; peluang kerja untuk penduduk tempatan." },
+  { id: "ambil", nama: "Ambil alih syarikat lain", kos: 400000, prestasi: 0.1, risiko: 0.45, integ: -1, teks: "Syarikat sasaran diambil alih untuk kembangkan pegangan pasaran." },
+  { id: "kenaikanGaji", nama: "Naikkan gaji minimum pekerja GLC", kos: 0, prestasi: -0.03, rakyat: 1, teks: "Gaji minimum pekerja GLC dinaikkan." },
+  { id: "dividenKhas", nama: "Bayar dividen khas kepada kerajaan", kos: 0, prestasi: -0.05, pengaruh: 3, teks: "Dividen khas dibayar; pemimpin kerajaan berpuas hati tetapi rizab syarikat berkurang." },
+  { id: "auditForensik", nama: "Audit forensik pengurusan lama", kos: 60000, prestasi: 0.02, integ: 4, pengaruh: -1.5, teks: "Ketirisan lama didedahkan; ada pemimpin parti tersinggung." },
 ];
 function urusGLC(id, sid) {
   const G = S.glc, g = G.senarai[id], s = STRATEGI_GLC.find((x) => x.id === sid);
@@ -148,14 +166,19 @@ function urusGLC(id, sid) {
   if (s.kos && !bayar(s.kos, "glc")) return render();
   G.cd[id] = S.minggu;
   const mahir = 1 + (lvl("ekonomi") - 1) * 0.06 + (lvl("pentadbiran") - 1) * 0.03;
-  const ubah = s.prestasi > 0 ? s.prestasi * mahir * (0.6 + Math.random() * 0.8) : s.prestasi;
+  if (s.bidang) xp(s.bidang, 5);
+  let ubah = s.prestasi > 0 ? s.prestasi * mahir * (0.6 + Math.random() * 0.8) : s.prestasi, gagal = false;
+  if (s.risiko && Math.random() < s.risiko * (1 - (lvl("ekonomi") - 1) * 0.05)) { ubah = -Math.abs(s.prestasi) * 0.6; gagal = true; }
+  if (s.lambat) g.rnd = (g.rnd || 0) + s.lambat * mahir;
+  if (s.dana) { S.glc.dana += s.dana; catatAkaun?.("masuk", s.dana, `Jualan aset ${g.nama}`, "glc"); }
+  if (s.kawasan) S.bonus = S.bonus.map((b) => clamp(b + s.kawasan * (0.6 + Math.random() * 0.8), -35, 35));
   g.prestasi = clamp(+(g.prestasi + ubah).toFixed(3), 0.4, 2);
   if (s.integ) S.integ = clamp(S.integ + s.integ, 0, 100);
   if (s.sprm) S.sprm += s.sprm;
   if (s.rakyat) kesanSemua(s.rakyat);
   if (s.pengaruh) S.pengaruh = clamp(S.pengaruh + s.pengaruh, 0, 100);
   xp("ekonomi", 8); xp("pentadbiran", 6);
-  log(`🏢 ${g.nama}: ${s.nama}. ${s.teks} Prestasi kini ×${g.prestasi.toFixed(2)} (keuntungan ~${fmtUntung(untungSatuGLC(g))} setahun).`, ubah >= 0 ? "baik" : "");
+  log(`🏢 ${g.nama}: ${s.nama}. ${gagal ? "⚠️ Namun langkah ini tidak menjadi seperti dirancang dan merugikan syarikat." : s.teks} Prestasi kini ×${g.prestasi.toFixed(2)} (keuntungan ~${fmtUntung(untungSatuGLC(g))} setahun).`, ubah >= 0 ? "baik" : "");
   simpan(); render();
 }
 // ---------- Semakan mingguan & tahunan ----------
@@ -172,12 +195,13 @@ function semakGLC(tahunBaru) {
     }
     if (S.minggu >= (G.tamat[id] ?? Infinity)) {
       const pel = clamp(45 + (g.prestasi - 1) * 120 + S.pengaruh * 0.3 + (S.integ - 50) * 0.3, 5, 95);
-      if (Math.random() * 100 < pel) { G.tamat[id] = S.minggu + PENGGAL_GLC; log(`🏢 Kontrak anda sebagai ${JAWATAN_GLC[j].nama} ${g.nama} disambung 2 tahun lagi.`, "baik"); }
+      if (Math.random() * 100 < pel) { G.tamat[id] = S.minggu + PENGGAL_GLC; log(`🏢 Kontrak anda sebagai ${JAWATAN_GLC[j].nama} ${g.nama} disambung 3 tahun lagi.`, "baik"); }
       else { if (j === "alp") g.alp--; delete G.jawatan[id]; delete G.tamat[id]; log(`🏢 Kontrak anda sebagai ${JAWATAN_GLC[j].nama} ${g.nama} tamat dan tidak disambung.`, "buruk"); }
     }
   });
   if (tahunBaru) {
     // GLC yang tidak diurus pemain kembali perlahan ke prestasi biasa
+    Object.values(G.senarai).forEach((g) => { if (g.rnd) { g.prestasi = clamp(+(g.prestasi + g.rnd).toFixed(3), 0.4, 2); log(`🔬 Hasil R&D ${g.nama} mula membuahkan keuntungan (prestasi +${Math.round(g.rnd * 100)}%).`, "baik"); g.rnd = 0; } });
     Object.values(G.senarai).forEach((g) => { if (!JAWATAN_GLC[G.jawatan[g.id]]?.atas) g.prestasi = clamp(+(g.prestasi + (1 - g.prestasi) * 0.2 + (Math.random() - 0.5) * 0.06).toFixed(3), 0.4, 2); });
     const p = Object.values(G.jawatan).reduce((a, j) => a + JAWATAN_GLC[j].peruntukan, 0);
     if (p) { G.dana += p; log(`🏢 Peruntukan khas GLC ${RM(p)} diterima (baki tahun lepas dibawa ke hadapan).`, "baik"); }
@@ -196,17 +220,17 @@ function jawatanGLCSenarai() { const G = S.glc; return Object.entries(G?.jawatan
 function kadGLC() {
   const G = glcData();
   const pegang = Object.entries(G.jawatan);
-  let h = `<section class="kad"><h3>🏢 GLC (Syarikat Berkaitan Kerajaan)</h3><p class="kecil">Pengerusi, Pengarah Urusan dan CEO dilantik <b>PM</b> (GLC Persekutuan) atau <b>${esc(gelaranKetua())}</b> (GLC negeri) daripada ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi <b>ALP</b>. Maksimum ${MAX_ALP} ALP setiap GLC; anda boleh menjadi ALP di banyak GLC. Tempoh lantikan 2 tahun.</p>
-    <div class="baris-s"><span>Elaun Pengerusi / Pengarah Urusan / CEO</span><b>${RM(100000)}/bln + ${RM(500000)}/thn</b></div><div class="baris-s"><span>Elaun ALP (setiap lembaga)</span><b>${RM(35000)}/bln + ${RM(100000)}/thn</b></div>
+  let h = `<section class="kad"><h3>🏢 GLC (Syarikat Berkaitan Kerajaan)</h3><p class="kecil">Pengerusi, Pengarah Urusan dan CEO dilantik <b>PM</b> (GLC Persekutuan) atau <b>${esc(gelaranKetua())}</b> (GLC negeri) daripada ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi <b>ALP</b>. Maksimum ${MAX_ALP} ALP setiap GLC; anda boleh menjadi ALP di banyak GLC. Tempoh lantikan <b>3 tahun</b> (boleh disambung jika prestasi baik). Seorang hanya boleh memegang <b>satu</b> jawatan Pengerusi / Pengarah Urusan / CEO pada satu masa (tidak boleh menjadi Pengerusi lebih daripada satu GLC).</p>
+    <div class="baris-s"><span>Elaun Pengerusi / Pengarah Urusan / CEO</span><b>${RM(MGG(100000))}/mgg + ${RM(500000)}/thn</b></div><div class="baris-s"><span>Elaun ALP (setiap lembaga)</span><b>${RM(MGG(35000))}/mgg + ${RM(100000)}/thn</b></div>
     <div class="baris-s"><span>Peruntukan khas GLC anda (tidak hangus)</span><b>${RM(G.dana)}</b></div>`;
   if (pegang.length) {
-    h += `<h3>Jawatan anda (${pegang.length}) · elaun ${RM(elaunGLC())}/bln</h3>`;
+    h += `<h3>Jawatan anda (${pegang.length}) · elaun ${RM(MGG(elaunGLC()))}/mgg</h3>`;
     pegang.forEach(([id, j]) => {
       const g = G.senarai[id], J = JAWATAN_GLC[j];
       h += `<div class="info-kerusi"><b>${esc(J.nama)} ${esc(g.nama)}</b><p class="kecil">${esc(g.sektor)} · keuntungan ~${fmtUntung(untungSatuGLC(g))}/thn · prestasi ×${g.prestasi.toFixed(2)} · tamat ${tarikh(G.tamat[id]).teks}</p>`;
       if (J.atas) {
         const lagi = (G.cd[id] ?? -99) + 4 - S.minggu;
-        h += lagi > 0 ? `<p class="kecil">Keputusan pengurusan seterusnya dalam ${lagi} minggu.</p>` : `<div class="dana-grid">${STRATEGI_GLC.map((s) => `<button class="${s.id === "kroni" ? "kedua" : ""}" onclick="urusGLC('${id}','${s.id}')"><b>${esc(s.nama)}</b><br><span class="kecil">${s.kos ? RM(s.kos) + " peruntukan GLC · " : ""}prestasi ${s.prestasi > 0 ? "+" : ""}${Math.round(s.prestasi * 100)}%${s.rakyat ? ` · rakyat ${s.rakyat > 0 ? "+" : ""}${s.rakyat}` : ""}${s.integ ? ` · integriti ${s.integ > 0 ? "+" : ""}${s.integ}` : ""}${s.pengaruh ? ` · pengaruh +${s.pengaruh}` : ""}</span></button>`).join("")}</div>`;
+        h += lagi > 0 ? `<p class="kecil">Keputusan pengurusan seterusnya dalam ${lagi} minggu.</p>` : `<div class="dana-grid">${STRATEGI_GLC.map((s) => `<button class="${["kroni", "vss", "tarif"].includes(s.id) ? "kedua" : ""}" onclick="urusGLC('${id}','${s.id}')"><b>${esc(s.nama)}</b><br><span class="kecil">${s.kos ? RM(s.kos) + " peruntukan GLC · " : ""}prestasi ${s.prestasi > 0 ? "+" : ""}${Math.round(s.prestasi * 100)}%${s.rakyat ? ` · rakyat ${s.rakyat > 0 ? "+" : ""}${s.rakyat}` : ""}${s.integ ? ` · integriti ${s.integ > 0 ? "+" : ""}${s.integ}` : ""}${s.pengaruh ? ` · pengaruh ${s.pengaruh > 0 ? "+" : ""}${s.pengaruh}` : ""}${s.risiko ? ` · risiko gagal ${Math.round(s.risiko * 100)}%` : ""}${s.lambat ? ` · +${Math.round(s.lambat * 100)}% tahun depan` : ""}${s.dana ? ` · +${RM(s.dana)} peruntukan GLC` : ""}${s.kawasan ? " · sokongan kawasan +" : ""}</span></button>`).join("")}</div>`;
       }
       h += `<button class="kedua" onclick="letakGLC('${id}')">Lepaskan jawatan</button></div>`;
     });

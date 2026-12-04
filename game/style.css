@@ -85,3 +85,7 @@ select.penuh { width: 100%; margin-top: 4px; }
 .dana-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 8px 0; }
 .dana-grid button { margin: 0; text-align: left; line-height: 1.3; height: auto; white-space: normal; }
 .dana-grid .kecil { color: #c9d3e0; }
+/* Sub-tab dalam tab Kerajaan / Parti */
+nav.subnav { background: var(--kad); margin: 0 0 10px; padding: 4px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); gap: 4px; }
+nav.subnav button { color: #334; background: #eef1f6; border: 0; border-radius: 16px; padding: 7px 12px; font-size: 13px; }
+nav.subnav button.aktif { background: var(--utama); color: #fff; border-bottom-color: transparent; }

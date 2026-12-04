@@ -336,7 +336,15 @@ function aduanBaru() {
   S.aduan.push({ id: S.nextId++, ...a, dm: rint(0, DM.length - 1), kos: Math.round(rnd(a.kos[0], a.kos[1]) / 100) * 100,
     had: rint(4, 8), umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
 }
-function kosAduan(a) { return Math.round(a.kos * (1 - 0.04 * (lvl("pentadbiran") - 1))); }
+function kosAduan(a) { return Math.round(a.kos * (1 - 0.04 * (lvl("pentadbiran") - 1) - diskaunAduanPeg())); }
+// Agensi perlukan dana tambahan: pemain boleh menyalurkannya supaya agensi menyelesaikan aduan sepenuhnya
+function danaAgensi(id) {
+  const a = S.aduan.find((x) => x.id === id); if (!a || !a.perluDana) return;
+  if (!bayar(a.perluDana, $(`#src-a${id}`).value)) return render();
+  log(`💰 Anda menyalurkan ${RM(a.perluDana)} kepada ${a.agensi} untuk menyelesaikan aduan "${a.t}". Tindakan penuh dalam 1 minggu.`, "baik");
+  a.dibiayai = true; a.rujuk = 1; a.separa = false; a.gagal = false; delete a.perluDana; a.had = Math.max(a.had, a.umur + 2);
+  xp("rangkaian", 4); simpan(); render();
+}
 function selesaiAduan(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a) return;
   const src = $(`#src-a${id}`).value;
@@ -362,7 +370,7 @@ function rujukAduan(id) {
 function desakAgensi(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a || !a.gagal || a.desak) return;
   if (!bayar(500, "sendiri")) return render();
-  a.desak = true; a.gagal = false; a.rujuk = 2; xp("rangkaian", 6);
+  a.desak = true; a.gagal = false; a.rujuk = 2; delete a.perluDana; xp("rangkaian", 6);
   log(`📞 Anda mendesak ${a.agensi} menyemak semula aduan "${a.t}". Maklum balas dalam 2 minggu.`);
   simpan(); render();
 }
@@ -378,11 +386,28 @@ function isuBaru() {
   const sedia = ISU.filter((x) => x !== S._isuLepas);
   const isu = pick(sedia); S._isuLepas = isu;
   S.isu = { k: isu.k, t: isi(isu.t), p: isu.p.filter((p) => !p.cond || (p.cond === "kerajaan") === (S.adun && kerajaanNegeri())).map((p) => ({ ...p, t: isi(p.t) })) };
+  // Pilihan tambahan: rujuk agensi untuk tindakan
+  const ag = isu.k in AGENSI_ISU ? AGENSI_ISU[isu.k] : AGENSI[isu.k];
+  if (ag) {
+    const opsyen = { t: `📨 Rujuk ${ag} untuk tindakan`, kos: 0, kesan: {}, rujuk: ag };
+    const iDiam = S.isu.p.findIndex((p) => /^Diam/.test(p.t));
+    S.isu.p.splice(iDiam < 0 ? S.isu.p.length : iDiam, 0, opsyen);
+  }
+}
+const jumKesan = (k) => Object.values(k || {}).reduce((a, b) => a + b, 0);
+function rujukIsu(p) {
+  const i = S.isu;
+  const terbaik = i.p.filter((x) => !x.rujuk && jumKesan(x.kesan) > 0).sort((a, b) => jumKesan(b.kesan) - jumKesan(a.kesan))[0]?.kesan || { melayu: 1.5, cina: 1.5, india: 1.5 };
+  (S.isuRujuk ??= []).push({ t: i.t, k: i.k, agensi: p.rujuk, w: S.minggu + rint(1, 3), kesan: terbaik });
+  xp("rangkaian", 5); kesanSemua(0.1);
+  log(`📨 Isu "${i.t}" dirujuk kepada ${p.rujuk} untuk tindakan. Maklum balas dalam 1–3 minggu.`);
+  S.isu = null; simpan(); render();
 }
 function jawabIsu(n) {
   const p = S.isu.p[n];
+  if (p.rujuk) return rujukIsu(p);
   if (p.kos > 0) { const src = $("#src-isu").value; if (!bayar(p.kos, src)) return render(); }
-  kesanKaum(null, Object.fromEntries(Object.entries(p.kesan).map(([k, v]) => [k, v * 0.35])));
+  kesanKaum(null, Object.fromEntries(Object.entries(p.kesan).map(([k, v]) => [k, v * 0.35 * (v < 0 ? redaIsuPeg() : 1)])));
   if (p.vir) { const v = p.vir > 0 ? p.vir : p.vir * (1 - 0.06 * (lvl("media") - 1)); S.viral = clamp(S.viral + v, -50, 50); kesanSemua(v * 0.05); }
   if (p.integ) S.integ = clamp(S.integ + p.integ, 0, 100);
   if (p.sprm) S.sprm += p.sprm;
@@ -691,7 +716,7 @@ function kadLantikan() {
     S.tawaran.forEach((t, i) => {
       const sl = slotLantik(t.lv, t.id);
       const oleh = t.lv === "pusat" || (t.lv === "negeri" && t.id === "ketua") ? "Presiden" : t.lv === "negeri" ? isiNama("{ketuaNegeri}") : "Ketua " + sayap("induk").nama;
-      h += `<div class="baris-s"><span><b>${esc(namaLantik(t.lv, t.id))}</b><br><span class="kecil">Oleh ${esc(oleh)} · ${RM(sl.elaun)}/bln</span></span><span><button onclick="terimaTawaran(${i})">Terima</button><button class="kedua" onclick="tolakTawaran(${i})">Tolak</button></span></div>`;
+      h += `<div class="baris-s"><span><b>${esc(namaLantik(t.lv, t.id))}</b><br><span class="kecil">Oleh ${esc(oleh)} · ${RM(MGG(sl.elaun))}/mgg</span></span><span><button onclick="terimaTawaran(${i})">Terima</button><button class="kedua" onclick="tolakTawaran(${i})">Tolak</button></span></div>`;
     });
     h += `</section>`;
   }
@@ -710,7 +735,7 @@ function kadLantikan() {
   }
   return h;
 }
-const GAJI_ASAS = 2500; // gaji minimum bulanan walaupun tiada jawatan
+const GAJI_ASAS = 2500; // kadar bulanan gaji minimum (dibayar mingguan melalui MGG) walaupun tiada jawatan
 // Pecahan elaun parti satu demi satu (untuk tab Kewangan)
 function elaunPartiPecahan() {
   const e = [];
@@ -1003,13 +1028,13 @@ function mingguSeterusnya() {
   if (S.isu) { kesanSemua(-0.5); log(`Anda tidak memberi respons kepada isu "${S.isu.t}". Rakyat kecewa.`, "buruk"); S.isu = null; }
   S.minggu++; S.cnt = {};
   const t = tarikh();
-  // Gaji & elaun bulanan
-  if (t.bulan !== t0.bulan) {
-    let gaji = GAJI_ASAS + gajiKerajaan();
-    const el = elaunParti(), eg = elaunGLC(); gaji += el + eg;
-    S.wang += gaji; catatAkaun("masuk", gaji, `Gaji asas, gaji kerajaan & elaun parti${eg ? " & GLC" : ""}`, "gaji"); log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}${eg ? `, elaun GLC ${RM(eg)}` : ""}).`);
+  // Gaji & elaun MINGGUAN (kadar bulanan × 12 ÷ 52)
+  {
+    const asas = MGG(GAJI_ASAS), gk = MGG(gajiKerajaan()), el = MGG(elaunParti()), eg = MGG(elaunGLC());
+    const gaji = asas + gk + el + eg;
+    S.wang += gaji; catatAkaun("masuk", gaji, `Gaji & elaun mingguan: gaji asas${gk ? ", gaji kerajaan" : ""}${el ? ", elaun parti" : ""}${eg ? ", elaun GLC" : ""}`, "gaji");
     if (S.adun && S.potongan && adaTabungParti()) {
-      const pot = Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100);
+      const pot = Math.round(MGG(gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100);
       S.wang -= pot; catatAkaun("keluar", pot, `Potongan ${S.potongan}% elaun ${wakil()} ke tabung parti`, "sendiri"); masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
       S.pengaruh = clamp(S.pengaruh + S.potongan * 0.08, 0, 100);
     }
@@ -1022,6 +1047,7 @@ function mingguSeterusnya() {
   const derma = Math.max(0, (sokPurata() - 30) * 15);
   S.wang += bisnes + derma;
   catatAkaun("masuk", bisnes + derma, `Perniagaan sampingan ${RM(bisnes)}${derma >= 1 ? ` + derma penyokong ${RM(derma)}` : ""}`, "mingguan");
+  semakPegawai();
   // Yuran ahli: 60% ke badan induk / pusat, selebihnya dibahagi kepada sayap
   if (adaTabungParti()) {
     const yuran = S.ahli * 0.25; // ~RM1 seorang sebulan
@@ -1042,19 +1068,34 @@ function mingguSeterusnya() {
       a.rujuk--;
       if (a.rujuk === 0) {
         a.agensi ??= agensiAduan(a);
-        const p = 35 + lvl("rangkaian") * 5 + (S.adun && kerajaanNegeri() ? 20 : 0) + (a.desak ? 15 : 0) + (a.pbt ? 25 : 0), r = Math.random() * 100;
+        const p = a.dibiayai ? 1000 : 35 + lvl("rangkaian") * 5 + (S.adun && kerajaanNegeri() ? 20 : 0) + (a.desak ? 15 : 0) + (a.pbt ? 25 : 0) + bonusRujukPeg(), r = Math.random() * 100;
         let hasil;
         if (r < p * 0.7) { hasil = "selesai"; a.nota = pick(NOTA_SELESAI); a.selesai = true; S.bonus[a.dm] += 1.2; }
-        else if (r < p) { hasil = "separa"; a.nota = pick(NOTA_SEPARA); a.separa = true; a.kos = Math.max(500, Math.round(a.kos * 0.5 / 100) * 100); a.had += 2; S.bonus[a.dm] += 0.4; }
-        else { hasil = "gagal"; a.nota = pick(ALASAN_AGENSI); a.gagal = true; }
-        const rek = { w: S.minggu, t: a.t, dm: a.dm, agensi: a.agensi, hasil, nota: a.nota };
+        else if (r < p) { hasil = "separa"; a.nota = pick(NOTA_SEPARA); a.separa = true; a.kos = Math.max(500, Math.round(a.kos * 0.5 / 100) * 100); a.perluDana = Math.max(300, Math.round(a.kos * 0.8 / 100) * 100); a.had += 2; S.bonus[a.dm] += 0.4; }
+        else {
+          hasil = "gagal"; a.gagal = true;
+          if (Math.random() < 0.6) { a.nota = "kekurangan peruntukan; agensi perlukan dana tambahan untuk bertindak"; a.perluDana = Math.max(300, Math.round(a.kos * 0.7 / 100) * 100); }
+          else a.nota = pick(ALASAN_AGENSI);
+        }
+        const rek = { w: S.minggu, t: a.t, dm: a.dm, agensi: a.agensi, hasil, nota: a.nota, perluDana: a.perluDana };
         S.rujukan.unshift(rek); maklum.push(rek);
         log(`${hasil === "selesai" ? "✅" : hasil === "separa" ? "🟡" : "❌"} ${a.agensi}: aduan "${a.t}" (${DM[a.dm].nama}) — ${a.nota}.`, hasil === "gagal" ? "buruk" : "baik");
       }
     }
   });
   S.rujukan = S.rujukan.slice(0, 40);
-  if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">DM ${esc(DM[r.dm].nama)} · ${esc(r.agensi)}: ${esc(r.nota)}.${r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}</span></p>`).join(""));
+  // Isu yang dirujuk kepada agensi
+  (S.isuRujuk || []).filter((r) => r.w <= S.minggu).forEach((r) => {
+    const p = 40 + lvl("rangkaian") * 5 + (kerajaanNegeri() || kerajaanPusatKita() ? 15 : 0) + bonusRujukPeg(), x = Math.random() * 100;
+    let hasil, nota;
+    if (x < p * 0.75) { hasil = "selesai"; nota = pick(["agensi mengambil tindakan tegas dan rakyat berpuas hati", "kenyataan rasmi agensi mengesahkan tindakan susulan", "operasi bersepadu dijalankan dan isu reda"]); kesanKaum(null, Object.fromEntries(Object.entries(r.kesan).map(([k, v]) => [k, v * 0.3]))); S.pengaruh = clamp(S.pengaruh + 0.5, 0, 100); }
+    else if (x < p) { hasil = "separa"; nota = "agensi mengambil tindakan awal, isu belum selesai sepenuhnya"; kesanKaum(null, Object.fromEntries(Object.entries(r.kesan).map(([k, v]) => [k, v * 0.12]))); }
+    else { hasil = "gagal"; nota = pick(ALASAN_AGENSI); kesanSemua(-0.3); }
+    log(`${hasil === "selesai" ? "✅" : hasil === "separa" ? "🟡" : "❌"} ${r.agensi}: isu "${r.t}" — ${nota}.`, hasil === "gagal" ? "buruk" : "baik");
+    maklum.push({ w: S.minggu, t: "Isu: " + r.t, dm: null, agensi: r.agensi, hasil, nota });
+  });
+  if (S.isuRujuk) S.isuRujuk = S.isuRujuk.filter((r) => r.w > S.minggu);
+  if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">${r.dm != null ? `DM ${esc(DM[r.dm].nama)} · ` : ""}${esc(r.agensi)}: ${esc(r.nota)}.${r.dm == null ? "" : r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}${r.perluDana ? ` <b>Agensi perlukan dana tambahan ${RM(r.perluDana)}: anda boleh menyalurkannya di tab Aduan.</b>` : ""}</span></p>`).join(""));
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had).forEach((a) => {
     a.tular = true; S.bonus[a.dm] -= 1.5; kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)));
     S.viral = clamp(S.viral - 3, -50, 50);
@@ -1104,7 +1145,8 @@ function render() {
   { const gl = jawatanGLCSenarai(), atas = gl.filter((x) => !x.startsWith("ALP")); jaw.push(...atas); if (gl.length > atas.length) jaw.push(`ALP ${gl.length - atas.length} GLC`); }
   jaw.push(...senaraiJawatan());
   if (!jaw.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
-  const navLama = document.querySelector("#app nav"), navX = navLama ? navLama.scrollLeft : 0; // kekalkan kedudukan skrol tab
+  const navLama = document.querySelector("#app header nav"), navX = navLama ? navLama.scrollLeft : 0; // kekalkan kedudukan skrol tab
+  const subLama = document.querySelector("#app nav.subnav"), subX = subLama ? [subLama.dataset.k, subLama.scrollLeft] : null;
   $("#app").innerHTML = `
   <header>
     <div class="top">
@@ -1124,13 +1166,16 @@ function render() {
   </header>
   <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, kewangan: vKewangan, log: vLog })[TAB]()}</main>
   <footer><button class="besar" onclick="mingguSeterusnya()">Minggu Seterusnya ▶</button></footer>`;
-  const nav = document.querySelector("#app nav");
-  if (nav) {
-    nav.scrollLeft = navX;
+  const kekal = (nav, x) => {
+    if (!nav) return;
+    nav.scrollLeft = x;
     // Pastikan tab aktif kelihatan, tanpa menggerakkan skrol halaman
     const b = nav.querySelector("button.aktif");
     if (b) { const kiri = b.offsetLeft - nav.offsetLeft, kanan = kiri + b.offsetWidth; if (kiri < nav.scrollLeft) nav.scrollLeft = kiri - 8; else if (kanan > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = kanan - nav.clientWidth + 8; }
-  }
+  };
+  kekal(document.querySelector("#app header nav"), navX);
+  const sub = document.querySelector("#app nav.subnav");
+  kekal(sub, sub && subX && subX[0] === sub.dataset.k ? subX[1] : 0);
 }
 
 function bar(v, warna) { return `<div class="bar"><div style="width:${clamp(v, 0, 100)}%;background:${warna}"></div></div>`; }
@@ -1202,10 +1247,10 @@ function kadAduan(a) {
       <div class="kecil">${esc(a.k)} · <a href="#" onclick="bukaDM(${a.dm});return false">DM ${esc(DM[a.dm].nama)}</a> · daripada ${esc(a.nama)}</div>
       <div><b>${esc(a.t)}</b></div>
       <div class="kecil ${a.had - a.umur <= 1 ? "merah" : ""}">⏳ ${a.had - a.umur} minggu sebelum tular</div>
-      ${a.rujuk ? `<div class="kecil">📨 Dirujuk ke <b>${esc(a.agensi)}</b> · maklum balas dalam ${a.rujuk} minggu</div>` : ""}
-      ${a.separa ? `<div class="kecil">🟡 <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. Baki kos dikurangkan.</div>` : ""}
-      ${a.gagal ? `<div class="kecil merah">❌ <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. ${a.desak ? "Perlu selesaikan sendiri." : "Selesaikan sendiri atau desak agensi."}</div>` : ""}
-      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">Selesaikan ${RM(kosAduan(a))}</button>${!a.rujuk && !a.separa && !a.gagal ? `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk ${esc(agensiAduan(a))}</button>` : ""}${a.gagal && !a.desak ? `<button class="kedua" onclick="desakAgensi(${a.id})">📞 Desak agensi (RM500)</button>` : ""}${ahliMajlis() && KATEGORI_PBT.includes(a.k) && !a.rujuk ? `<button class="kedua" onclick="bawaMesyuaratMajlis(${a.id})">🏛️ Bawa ke Mesyuarat Majlis</button>` : ""}</div>
+      ${a.rujuk ? `<div class="kecil">📨 ${a.dibiayai ? "Dibiayai anda, sedang diselesaikan oleh" : "Dirujuk ke"} <b>${esc(a.agensi)}</b> · maklum balas dalam ${a.rujuk} minggu</div>` : ""}
+      ${a.separa ? `<div class="kecil">🟡 <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. Baki kos dikurangkan.${a.perluDana ? ` Agensi boleh selesaikan sepenuhnya jika diberi dana tambahan <b>${RM(a.perluDana)}</b>.` : ""}</div>` : ""}
+      ${a.gagal ? `<div class="kecil merah">❌ <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. ${a.perluDana ? `Beri dana tambahan <b>${RM(a.perluDana)}</b> kepada agensi, selesaikan sendiri${a.desak ? "" : " atau desak agensi"}.` : a.desak ? "Perlu selesaikan sendiri." : "Selesaikan sendiri atau desak agensi."}</div>` : ""}
+      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">Selesaikan ${RM(kosAduan(a))}</button>${!a.rujuk && !a.separa && !a.gagal ? `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk ${esc(agensiAduan(a))}</button>` : ""}${a.perluDana ? `<button onclick="danaAgensi(${a.id})">💰 Beri dana tambahan ${RM(a.perluDana)} kepada agensi</button>` : ""}${a.gagal && !a.desak ? `<button class="kedua" onclick="desakAgensi(${a.id})">📞 Desak agensi (RM500)</button>` : ""}${ahliMajlis() && KATEGORI_PBT.includes(a.k) && !a.rujuk ? `<button class="kedua" onclick="bawaMesyuaratMajlis(${a.id})">🏛️ Bawa ke Mesyuarat Majlis</button>` : ""}</div>
     </div>`;
 }
 
@@ -1241,10 +1286,31 @@ function vBantuan() {
   return h;
 }
 
+// ---------- Sub-tab (tab dalam tab) ----------
+let SUBTAB = {};
+// senarai: [[id, label, fungsi]] — sub-tab yang kandungannya kosong disembunyikan
+function subTab(kunci, senarai) {
+  const ada = senarai.map(([id, n, f]) => [id, n, f()]).filter((x) => x[2]);
+  if (!ada.length) return "";
+  if (!ada.some((x) => x[0] === SUBTAB[kunci])) SUBTAB[kunci] = ada[0][0];
+  return `<nav class="subnav" data-k="${kunci}">${ada.map(([id, n]) => `<button class="${id === SUBTAB[kunci] ? "aktif" : ""}" onclick="SUBTAB['${kunci}']='${id}';render()">${n}</button>`).join("")}</nav>` + ada.find((x) => x[0] === SUBTAB[kunci])[2];
+}
+
 function vParti() {
+  return subTab("parti", [
+    ["info", "ℹ️ Info & Tabung", vPartiInfo],
+    ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + kadAGM()],
+    ["gabungan", "🤝 Gabungan", () => kadGabungan() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
+    ["dana", "💰 Kumpul Dana", kadKumpulDana],
+    ["lantikan", "📋 Lantikan", kadLantikan],
+    ["pemilihan", "🗳️ Pemilihan", vPartiPemilihan],
+    ["tubuh", "🏗️ Parti Baru / Lompat", vPartiTubuh],
+  ]);
+}
+function vPartiInfo() {
   const p = parti(), t = templat();
   let h = `<section class="kad"><h2>${esc(p.nama)} (${esc(p.id)})</h2><p class="kecil">Gabungan: ${esc(gab())}${p.ideologi ? " · Ideologi: " + esc(p.ideologi) : ""}</p>`;
-  h += `<p>Jawatan: <b>${esc(senaraiJawatan().join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> sebulan</p>`;
+  h += `<p>Jawatan: <b>${esc(senaraiJawatan().join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(MGG(GAJI_ASAS))}</b> + elaun parti: <b>${RM(MGG(elaunParti()))}</b> seminggu</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") h += `<p class="kecil">ℹ️ Ahli ex-officio mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   h += `<div class="baris"><button onclick="programParti()">🕌 Hadir program parti (RM500)</button></div></section>`;
   // Tabung
@@ -1252,11 +1318,10 @@ function vParti() {
     h += `<section class="kad"><h3>💰 Tabung Parti</h3>${Object.entries(S.tabung).filter(([k]) => sayap(k) || k === unitTabung()).map(([k, v]) => `<div class="baris-s"><span>${esc(namaUnit(k))}</span><b>${RM(v)}</b></div>`).join("")}
     <p class="kecil">${isKetua() ? `✅ Anda Ketua: boleh guna <b>${esc(namaUnit(unitTabung()))}</b> terus.` : `Anda bukan Ketua peringkat ${t?.unit || "Kawasan"}: guna dana parti perlu <b>memohon</b> dahulu (boleh ditolak).`} Ketua hanya boleh guna tabung unit yang dipimpinnya.</p></section>`;
   }
-  h += kadMesyuarat();
-  h += kadAGM();
-  h += kadGabungan();
-  h += kadKumpulDana();
-  h += kadLantikan();
+  return h;
+}
+function vPartiPemilihan() {
+  const t = templat(); let h = "";
   // Pemilihan parti
   if (t && adaParti()) {
     const buka = S.minggu >= S.pemilihan - 4;
@@ -1267,20 +1332,20 @@ function vParti() {
       <li><b>Sayap peringkat Negeri dipertandingkan</b>, tetapi <b>badan induk Negeri dilantik</b>: Presiden melantik ${esc(isiNama("{ketuaNegeri}"))}, dan beliau melantik Timbalan, Setiausaha dan lain-lain.</li>
       <li>Ketua sayap ialah <b>ex-officio</b> dalam mesyuarat harian badan induk.</li>
       <li>Jawatan di peringkat berbeza boleh dipegang serentak: anda boleh bertanding satu jawatan ${t.unit}, satu jawatan sayap Negeri <b>dan</b> satu jawatan Pusat.</li></ol></details>
-    <details><summary>Elaun jawatan (sebulan, di atas gaji asas ${RM(GAJI_ASAS)})</summary><div class="kecil">
-      <b>Pusat (bertanding):</b> ${Object.values(PUSAT_INDUK).map((j) => `${j.nama} ${RM(j.elaun)}`).join(" · ")} · Ketua/Timbalan/Naib/AJK sayap Pusat ${Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
-      <b>Pusat (lantikan):</b> ${LANTIKAN.pusat.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
-      <b>Sayap Negeri (bertanding):</b> Ketua/Timbalan/Naib/AJK ${Object.values(NEGERI_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
-      <b>Negeri (lantikan):</b> ${LANTIKAN.negeri.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
-      <b>${t.unit} (bertanding, badan induk ×${GANDA_INDUK}):</b> ${JAWATAN_SAYAP.map((j) => `${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} ${RM(j.elaun)} (induk ${RM(j.elaun * GANDA_INDUK)})`).join(" · ")}<br>
-      <b>${t.unit} (lantikan):</b> ${LANTIKAN.kawasan.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}</div></details>`;
+    <details><summary>Elaun jawatan (seminggu, di atas gaji asas ${RM(MGG(GAJI_ASAS))})</summary><div class="kecil">
+      <b>Pusat (bertanding):</b> ${Object.values(PUSAT_INDUK).map((j) => `${j.nama} ${RM(MGG(j.elaun))}`).join(" · ")} · Ketua/Timbalan/Naib/AJK sayap Pusat ${Object.values(PUSAT_SAYAP).map((j) => RM(MGG(j.elaun))).join("/")}<br>
+      <b>Pusat (lantikan):</b> ${LANTIKAN.pusat.map((j) => `${esc(isiNama(j.nama))} ${RM(MGG(j.elaun))}`).join(" · ")}<br>
+      <b>Sayap Negeri (bertanding):</b> Ketua/Timbalan/Naib/AJK ${Object.values(NEGERI_SAYAP).map((j) => RM(MGG(j.elaun))).join("/")}<br>
+      <b>Negeri (lantikan):</b> ${LANTIKAN.negeri.map((j) => `${esc(isiNama(j.nama))} ${RM(MGG(j.elaun))}`).join(" · ")}<br>
+      <b>${t.unit} (bertanding, badan induk ×${GANDA_INDUK}):</b> ${JAWATAN_SAYAP.map((j) => `${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} ${RM(MGG(j.elaun))} (induk ${RM(MGG(j.elaun * GANDA_INDUK))})`).join(" · ")}<br>
+      <b>${t.unit} (lantikan):</b> ${LANTIKAN.kawasan.map((j) => `${esc(isiNama(j.nama))} ${RM(MGG(j.elaun))}`).join(" · ")}</div></details>`;
     if (buka && S.calonJawatan === undefined) {
       h += `<p><b>Pencalonan dibuka!</b> Pilih SATU jawatan di peringkat ${t.unit}:</p><div class="pilih-jaw">`;
       t.sayap.forEach((s) => {
         const ok = layakSayap(s);
         h += `<div class="sayap"><b>${esc(s.nama)}</b>${ok ? "" : ` <span class="kecil merah">(tidak layak: ${sebabTakLayak(s)})</span>`}`;
         JAWATAN_SAYAP.forEach((j) => {
-          h += `<label class="${ok ? "" : "mati"}"><input type="radio" name="jaw" ${ok ? "" : "disabled"} value='${JSON.stringify({ sayap: s.id, jaw: j.id })}'> ${esc(j.nama(s))} <span class="kecil">(${RM(j.elaun * (s.id === "induk" ? GANDA_INDUK : 1))}/bln)</span></label>`;
+          h += `<label class="${ok ? "" : "mati"}"><input type="radio" name="jaw" ${ok ? "" : "disabled"} value='${JSON.stringify({ sayap: s.id, jaw: j.id })}'> ${esc(j.nama(s))} <span class="kecil">(${RM(MGG(j.elaun * (s.id === "induk" ? GANDA_INDUK : 1)))}/mgg)</span></label>`;
         });
         h += `</div>`;
       });
@@ -1293,7 +1358,7 @@ function vParti() {
         JAWATAN_SAYAP.forEach((j) => {
           const pj = { sayap: s.id, jaw: j.id }, info = NEGERI_SAYAP[j.id], v = JSON.stringify(pj);
           const boleh = ok && S.pengaruh >= info.min;
-          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawn" ${boleh ? "" : "disabled"} ${v === kiniN && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanNegeri(pj))}${v === kiniN ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/bln${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
+          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawn" ${boleh ? "" : "disabled"} ${v === kiniN && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanNegeri(pj))}${v === kiniN ? " (penyandang)" : ""} <span class="kecil">(${RM(MGG(info.elaun))}/mgg${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
         });
         h += `</div>`;
       });
@@ -1306,7 +1371,7 @@ function vParti() {
         JAWATAN_SAYAP.forEach((j) => {
           const pj = { sayap: s.id, jaw: j.id }, info = infoPusat(pj), v = JSON.stringify(pj);
           const boleh = ok && S.pengaruh >= info.min;
-          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawp" ${boleh ? "" : "disabled"} ${v === kiniP && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanPusat(pj))}${v === kiniP ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/bln${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
+          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawp" ${boleh ? "" : "disabled"} ${v === kiniP && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanPusat(pj))}${v === kiniP ? " (penyandang)" : ""} <span class="kecil">(${RM(MGG(info.elaun))}/mgg${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
         });
         h += `</div>`;
       });
@@ -1316,10 +1381,10 @@ function vParti() {
     } else if (buka) h += `<p>Anda tidak bertanding kali ini.</p>`;
     h += `</section>`;
   }
-  // Gabungan untuk parti baru
-  if (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS") {
-    h += `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>`;
-  }
+  return h;
+}
+function vPartiTubuh() {
+  let h = "";
   // Tubuh parti
   if (!S.presiden) {
     if (S.partiBaru && !S.partiBaru.lulus) h += `<section class="kad"><p>📄 Permohonan parti <b>${esc(S.partiBaru.nama)}</b> sedang diproses RoS (keputusan ${tarikh(S.partiBaru.siap).teks}).</p></section>`;
@@ -1376,20 +1441,24 @@ function vPRN() {
 }
 
 function vKerajaan() {
+  return subTab("kerajaan", [
+    ["status", "📋 Jawatan", vKerajaanStatus],
+    ["peruntukan", "💰 Peruntukan", kadPeruntukan],
+    ["majoriti", "🤝 Majoriti", kadMajoriti],
+    ["kabinet", "🏛️ Kabinet", kadKabinet],
+    ["belanjawan", "📊 Belanjawan", () => kadBelanjawan() + kadBelanjawanNegeri()],
+    ["dewan", "⚖️ Senator & Majlis", () => kadSenator() + kadMajlis()],
+    ["glc", "🏢 GLC", kadGLC],
+    ["pegawai", `👔 Pegawai (${Object.keys(S.pegawai || {}).length})`, kadPegawai],
+    ["elaun", "💵 Gaji & Elaun", jadualElaun],
+  ]);
+}
+function vKerajaanStatus() {
   let h = `<section class="kad"><h2>🏢 Jawatan Kerajaan</h2>
   <ul class="kecil"><li>ADUN dan Ahli Parlimen boleh dipegang serentak.</li><li>Exco/MB <b>tidak boleh</b> memegang jawatan Menteri/Timbalan Menteri — pilih negeri atau persekutuan.</li><li>Had Exco: 10 orang (tidak termasuk MB); setiap Exco & MB memegang lebih dari satu portfolio.</li></ul>
   <p>Status: <b>${S.mb ? gelaranKetua() : S.exco ? "Exco Kerajaan Negeri" : S.adun ? `${wakil()} ${kerajaanNegeri() ? "Kerajaan" : "Pembangkang"}` : "Bukan wakil rakyat"}</b></p>
   <p class="kecil">Kerajaan ${jenisKerusi() === "dun" ? "Negeri " + esc(S.kerusi.nnama) : "Persekutuan"}: ${S.kerajaan.join(" + ")}</p>`;
   h += `</section>`;
-  h += kadPeruntukan();
-  h += kadMajoriti();
-  h += kadKabinet();
-  h += kadBelanjawan();
-  h += kadBelanjawanNegeri();
-  h += kadSenator();
-  h += kadMajlis();
-  h += kadGLC();
-  h += jadualElaun();
   if (S.exco) {
     h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana ${S.mb ? gelaranKetua() : "Exco"}: <b>${RM(S.danaNegeri)}</b></p></section>`;
     const t = tarikh();

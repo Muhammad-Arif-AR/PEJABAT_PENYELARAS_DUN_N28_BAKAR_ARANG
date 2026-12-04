@@ -11,6 +11,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `kabinet.js`: Menteri, Timbalan Menteri dan jadual gaji & elaun
 - `bajetnegeri.js`: Belanjawan Negeri penuh oleh MB / Ketua Menteri / Premier
 - `glc.js`: GLC Persekutuan dan negeri, lantikan Pengerusi / Pengarah Urusan / CEO / ALP, pengurusan keuntungan
+- `pegawai.js`: pegawai peribadi (Setiausaha Politik, Akhbar, Sulit, Pegawai Khas dan lain-lain)
 - `akaun.js`: tab Kewangan (pendapatan, rekod transaksi, belanja untuk pengaruh)
 - `belanjawan.js`: Menteri Kewangan, Belanjawan Persekutuan penuh dan ekonomi negara
 - `majoriti.js`: sokongan majoriti untuk Pengerusi gabungan, PM dan MB
@@ -58,7 +59,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
   - Jawatan lantikan bernama (Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan); selepas penuh, hanya AJK Lantikan
   - Pemain yang menjadi Ketua melantik barisan pimpinannya sendiri
   - Ketua sayap ex-officio dalam badan induk
-  - Gaji asas RM2,500 sebulan untuk semua, ditambah elaun jawatan parti
+  - Gaji asas RM2,500 sebulan untuk semua, ditambah elaun jawatan parti; semua gaji & elaun dibayar **mingguan** (× 12 ÷ 52)
 - Dana parti: Ketua guna terus, jawatan lain perlu memohon, Ketua hanya guna tabung unit sendiri
 - Kumpul dana parti (tab Parti): yuran ahli mingguan, kempen ahli baru, majlis makan malam amal, jual barangan parti, lobi derma korporat (setiap 8 minggu, perlu Rangkaian 3), kutipan derma ceramah, sumbangan peribadi dan potongan elaun wakil rakyat
 - Bantuan musim dengan sumber dana ikut status (pembangkang atau kerajaan) dan bonus rentas kaum
@@ -71,6 +72,10 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
   - Penjejak janji
 - Selepas PRN: ADUN, Exco (beberapa portfolio) dan MB, cadangan belanjawan negeri oleh Exco, serta peruntukan ADUN dan dana portfolio
 - SPRM dan integriti
+- Sub-tab dalam tab Kerajaan dan Parti
+- Pegawai peribadi dengan gaji mingguan dan tahap kecekapan
+- Isu boleh dirujuk kepada agensi; aduan yang perlukan dana tambahan boleh dibiayai pemain
+- GLC: tempoh lantikan 3 tahun, 24 keputusan pengurusan
 
 ## Belum dibina
 - Bertanding DUN dan Parlimen serentak, serta simulasi penuh 222 kerusi PRU

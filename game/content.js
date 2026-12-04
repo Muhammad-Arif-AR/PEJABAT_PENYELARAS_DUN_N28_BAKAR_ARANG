@@ -238,6 +238,8 @@ const AGENSI = {
   "Tanah": "Pejabat Tanah & Galian", "Alam Sekitar": "Jabatan Alam Sekitar", "Agama": "Jabatan Agama Islam Negeri",
   "Sosial": "JKM & AADK", "Politik": "Pejabat Daerah", "Skandal": "Pejabat Daerah",
 };
+// Agensi untuk isu (pilihan "Rujuk agensi untuk tindakan"); null = tiada agensi sesuai
+const AGENSI_ISU = { "Ekonomi": "KPDN & agensi ekonomi negeri", "Skandal": "SPRM", "Politik": null, "Bencana": "NADMA & JPS", "Keselamatan": "PDRM", "Kesihatan": "Kementerian Kesihatan (KKM)", "Alam Sekitar": "Jabatan Alam Sekitar (JAS)" };
 const ALASAN_AGENSI = [
   "tiada peruntukan untuk tahun ini", "bukan bidang kuasa jabatan, dirujuk ke jabatan lain", "masih menunggu kelulusan ibu pejabat",
   "tapak terlibat ialah tanah persendirian", "kontraktor belum dilantik", "permohonan tidak lengkap, dokumen tambahan diperlukan",

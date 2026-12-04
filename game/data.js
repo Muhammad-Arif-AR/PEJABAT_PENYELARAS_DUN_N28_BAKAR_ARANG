@@ -178,7 +178,10 @@ const KEKUATAN_PARTI = {
 // Elaun bulanan Pengerusi gabungan
 const ELAUN_GABUNGAN = { kawasan: 2000, negeri: 4000, pusat: 8000 };
 
-// ---------- Gaji & elaun jawatan kerajaan (RM sebulan, ANGGARAN untuk game) ----------
+// Semua gaji & elaun DIBAYAR MINGGUAN. Kadar di bawah ditulis sebagai kadar bulanan (rujukan),
+// dan ditukar kepada mingguan dengan MGG(): bulanan × 12 ÷ 52.
+const MGG = (bulan) => Math.round((bulan * 12) / 52);
+// ---------- Gaji & elaun jawatan kerajaan (RM sebulan sebagai rujukan, dibayar mingguan; ANGGARAN untuk game) ----------
 // Exco, MB, Menteri dan Timbalan Menteri ialah elaun TAMBAHAN di atas elaun ADUN / Ahli Parlimen / Senator.
 const GAJI_KERAJAAN = { adun: 9000, mp: 16000, senator: 11000, exco: 6000, mb: 12000, menteri: 14000, tmenteri: 10000, tpm: 18000, pm: 22000, majlis: 2000 };
 // Peruntukan / dana tahunan (RM). Baki yang tidak habis DIBAWA ke tahun depan, tetapi HANGUS apabila
