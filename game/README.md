@@ -20,6 +20,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `dana.js`: aktiviti kumpul dana parti tambahan, pelaburan parti (pulangan mingguan) dan program anjuran parti
 - `gabdinamik.js`: keahlian gabungan dinamik (tendang/jemput/keluar) dan mesyuarat gabungan setiap 2 bulan
 - `peribadi.js`: kelebihan kemahiran, latihan & pengajian, perniagaan dan pelaburan peribadi
+- `jawatan2.js`: jawatankuasa gabungan (Timbalan, Naib, Setiausaha Agung dll.) dan jawatan parti lain (Lajnah/Biro, Jabatan, Cawangan, Dewan, Majlis Syura/Penasihat, jawatan khas)
 - `menu.js`: menu ☰ (simpan, 3 slot simpanan, eksport/import fail, reset permainan, tetapan: auto-simpan, tema gelap, saiz teks, kelajuan pengiraan undi)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
 - `style.css`: gaya paparan (mesra telefon)

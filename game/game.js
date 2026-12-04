@@ -851,6 +851,7 @@ function elaunPartiPecahan() {
   else if (S.presiden) e.push(["Presiden", PUSAT_INDUK.ketua.elaun]);
   ["pusat", "negeri", "kawasan"].forEach((lv) => { if (S.lantik[lv]) e.push([namaLantik(lv, S.lantik[lv]), slotLantik(lv, S.lantik[lv]).elaun]); });
   pengerusiGab().forEach((lv) => e.push([namaGab(lv), ELAUN_GABUNGAN[lv]]));
+  if (typeof elaunJawatanLain === "function") e.push(...elaunJawatanLain());
   return e.map(([n, v]) => [n, Math.round(v)]);
 }
 function elaunParti() { return elaunPartiPecahan().reduce((a, b) => a + b[1], 0); }
@@ -1167,6 +1168,7 @@ function mingguSeterusnya() {
   }
   danaMingguan(t.bulan !== t0.bulan);
   peribadiMingguan(t.bulan !== t0.bulan);
+  jawatanLainMingguan();
   // Pendapatan mingguan
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
   xp("perniagaan", 2);
@@ -1271,6 +1273,7 @@ function render() {
   if (ahliMajlis()) jaw.push("Ahli Majlis");
   { const gl = jawatanGLCSenarai(), atas = gl.filter((x) => !x.startsWith("ALP")); jaw.push(...atas); if (gl.length > atas.length) jaw.push(`ALP ${gl.length - atas.length} GLC`); }
   jaw.push(...senaraiJawatan());
+  { const n = elaunJawatanLain().length; if (n) jaw.push(`+${n} jawatan lain`); }
   if (!jaw.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
   const navLama = document.querySelector("#app header nav"), navX = navLama ? navLama.scrollLeft : 0; // kekalkan kedudukan skrol tab
   const subLama = document.querySelector("#app nav.subnav"), subX = subLama ? [subLama.dataset.k, subLama.scrollLeft] : null;
@@ -1437,10 +1440,11 @@ function vParti() {
   return subTab("parti", [
     ["info", "ℹ️ Info & Tabung", vPartiInfo],
     ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + kadAGM()],
-    ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + kadGabungan() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
+    ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + kadGabungan() + kadJawatanGab() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
     ["dana", "💰 Kumpul Dana", () => kadKumpulDana() + kadDanaTambahan()],
     ["program", "🎪 Program Parti", kadProgramParti],
     ["lantikan", "📋 Lantikan", kadLantikan],
+    ["jawatanLain", "🏛️ Lajnah & Jawatan Lain", kadJawatanLain],
     ["pemilihan", "🗳️ Pemilihan", vPartiPemilihan],
     ["tubuh", "🏗️ Parti Baru / Lompat", vPartiTubuh],
   ]);
@@ -1448,7 +1452,7 @@ function vParti() {
 function vPartiInfo() {
   const p = parti(), t = templat();
   let h = `<section class="kad"><h2>${esc(p.nama)} (${esc(p.id)})</h2><p class="kecil">Gabungan: ${esc(gab())}${p.ideologi ? " · Ideologi: " + esc(p.ideologi) : ""}</p>`;
-  h += `<p>Jawatan: <b>${esc(senaraiJawatan().join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> seminggu</p>`;
+  h += `<p>Jawatan: <b>${esc([...senaraiJawatan(), ...elaunJawatanLain().map((x) => x[0])].join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> seminggu</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") h += `<p class="kecil">ℹ️ Ahli ex-officio mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   h += `<div class="baris"><button onclick="programParti()">🕌 Hadir program parti (RM500)</button></div></section>`;
   // Tabung

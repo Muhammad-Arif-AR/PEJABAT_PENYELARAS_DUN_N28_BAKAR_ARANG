@@ -58,7 +58,7 @@ function sokongKerajaanBlok(dari, ke, kekal) {
 }
 
 // ---------- Siapa boleh membuat keputusan gabungan ----------
-const pemimpinGab = () => !!(S.presiden || S.gabKerusi?.pusat?.pemain);
+const pemimpinGab = () => !!(S.presiden || S.gabKerusi?.pusat?.pemain || ["timbalan", "su"].includes(S.jwtGab?.pusat?.jaw));
 function hubGab() { return (S.hubGab ??= 60); }
 function ubahHub(v) { S.hubGab = clamp(hubGab() + v, 0, 100); }
 function kuasaPct(id) { const k = kekuatanGab("pusat").find((x) => x.id === id); return k ? k.pct : 0; }
@@ -203,7 +203,7 @@ function bulananGab(bulanBaru) {
   if (!wakilGab()) autoMesyGab();
 }
 // Pemain mewakili parti dalam mesyuarat gabungan jika memegang jawatan kanan / Pengerusi gabungan
-function wakilGab() { return !!(pemimpinGab() || S.pjPusat || ketuaNegeri() || S.lantik?.pusat || S.gabKerusi?.negeri?.pemain || S.gabKerusi?.kawasan?.pemain); }
+function wakilGab() { return !!(pemimpinGab() || S.jwtGab?.pusat || S.jwtGab?.negeri || S.pjPusat || ketuaNegeri() || S.lantik?.pusat || S.gabKerusi?.negeri?.pemain || S.gabKerusi?.kawasan?.pemain); }
 // Mesyuarat tanpa pemain: pimpinan parti membuat keputusan sendiri
 function autoMesyGab() {
   const M = S.mesyGab; if (!M) return;
@@ -277,7 +277,7 @@ function kadGabDinamik() {
     const t = tarikh(); h += `<p class="kecil">📅 Mesyuarat Majlis Presiden ${esc(g)} diadakan <b>setiap 2 bulan</b> (bulan genap). Seterusnya: awal ${["", "Februari", "Februari", "April", "April", "Jun", "Jun", "Ogos", "Ogos", "Oktober", "Oktober", "Disember", "Disember"][t.bulan] || "bulan genap"}${t.bulan === 12 ? " (tahun depan: Februari)" : ""}.</p>`;
   }
   const calon = calonJemputan();
-  h += `<h4>Usul anda ${pemimpinGab() ? "" : "<span class='kecil'>(hanya Presiden / Pengerusi gabungan Pusat)</span>"}</h4>
+  h += `<h4>Usul anda ${pemimpinGab() ? "" : "<span class='kecil'>(hanya Presiden / Pengerusi, Timbalan Pengerusi atau Setiausaha Agung gabungan)</span>"}</h4>
     <div class="baris">Singkir: <select id="usul-tendang">${lain.map((c) => `<option>${c}</option>`).join("")}</select><button ${pemimpinGab() ? "" : "disabled"} onclick="cadangUsul('tendang')">📜 Usul singkir (RM5,000)</button></div>
     <div class="baris">Jemput: <select id="usul-jemput">${calon.map((c) => `<option value="${c}">${c} (${namaBlok(gabParti(c))})</option>`).join("")}</select><button ${pemimpinGab() ? "" : "disabled"} onclick="cadangUsul('jemput')">📜 Usul jemput (RM5,000)</button></div>
     ${(S.usulGabTunggu || []).length ? `<p class="kecil">Usul menunggu mesyuarat akan datang: ${S.usulGabTunggu.map((u) => `${u.jenis} ${u.sasaran}`).join(", ")}</p>` : ""}

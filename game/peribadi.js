@@ -31,6 +31,30 @@ const KELEBIHAN = {
   perniagaan: { t5: "Untung perniagaan peribadi +15%", t10: "+35%", f: () => {} },
   dana: { t5: "Tabung parti +RM2,000 seminggu", t10: "+RM6,000 seminggu", f: (n) => typeof masukDana === "function" && masukDana(n >= 10 ? 6000 : 2000, "kelebihan Kutipan Dana", true) },
   stamina: { t5: "+5 XP seminggu kepada satu kemahiran rawak", t10: "+12 XP seminggu", f: (n) => xp(KEMAHIRAN[rint(0, KEMAHIRAN.length - 1)].id, n >= 10 ? 12 : 5) },
+  // Kemahiran tambahan
+  penulisan: { t5: "Tular +0.2 seminggu", t10: "+0.5 seminggu", f: (n) => (S.viral = clamp(S.viral + (n >= 10 ? 0.5 : 0.2), -50, 50)) },
+  pr: { t5: "Hubungan gabungan +0.15 & tular +0.1 seminggu", t10: "+0.3 & +0.2", f: (n) => { typeof ubahHub === "function" && ubahHub(n >= 10 ? 0.3 : 0.15); S.viral = clamp(S.viral + (n >= 10 ? 0.2 : 0.1), -50, 50); } },
+  visual: { t5: "Tabung parti +RM1,000 seminggu (bahan kempen)", t10: "+RM3,000 seminggu", f: (n) => typeof masukDana === "function" && masukDana(n >= 10 ? 3000 : 1000, "kelebihan Reka Grafik & Video", true) },
+  organisasi: { t5: "3 ahli baru seminggu", t10: "8 ahli baru seminggu", f: (n) => { if (adaParti() && typeof ahliBaru === "function") ahliBaru(n >= 10 ? 8 : 3); } },
+  pengundi: { t5: "Sokongan semua DM +0.03 seminggu", t10: "+0.06 seminggu", f: (n) => kesanSemua(n >= 10 ? 0.06 : 0.03) },
+  risikan: { t5: "Pengaruh +0.08 & hubungan gabungan +0.1 seminggu", t10: "+0.2 & +0.25", f: (n) => { tambahPengaruh(n >= 10 ? 0.2 : 0.08); typeof ubahHub === "function" && ubahHub(n >= 10 ? 0.25 : 0.1); } },
+  protokol: { t5: "Pengaruh +0.08 seminggu", t10: "+0.2 seminggu", f: (n) => tambahPengaruh(n >= 10 ? 0.2 : 0.08) },
+  kewangan: { t5: "Penjimatan RM800 seminggu ke duit sendiri", t10: "RM2,500 seminggu", f: (n) => pendapatanPeribadi(n >= 10 ? 2500 : 800, "Penjimatan perbelanjaan (kelebihan Kewangan Awam)") },
+  teknologi: { t5: "+4 XP Media & +4 XP Analisis Data seminggu", t10: "+10 XP setiap satu", f: (n) => { xp("media", n >= 10 ? 10 : 4); xp("data", n >= 10 ? 10 : 4); } },
+  alam: { t5: "Sokongan semua DM +0.02 seminggu", t10: "+0.05 seminggu", f: (n) => kesanSemua(n >= 10 ? 0.05 : 0.02) },
+  kesihatan: { t5: "Sokongan semua DM +0.02 seminggu", t10: "+0.05 seminggu", f: (n) => kesanSemua(n >= 10 ? 0.05 : 0.02) },
+  pendidikan: { t5: "2 ahli baru & +3 XP kemahiran rawak seminggu", t10: "4 ahli & +8 XP", f: (n) => { if (adaParti() && typeof ahliBaru === "function") ahliBaru(n >= 10 ? 4 : 2); xp(KEMAHIRAN[rint(0, KEMAHIRAN.length - 1)].id, n >= 10 ? 8 : 3); } },
+  keselamatan: { t5: "Risiko SPRM -0.1 & integriti +0.03 seminggu", t10: "-0.25 & +0.08", f: (n) => { S.sprm = Math.max(0, S.sprm - (n >= 10 ? 0.25 : 0.1)); S.integ = clamp(S.integ + (n >= 10 ? 0.08 : 0.03), 0, 100); } },
+  perancangan: { t5: "Peruntukan wakil rakyat +RM1,000 seminggu", t10: "+RM3,000 seminggu", f: (n) => { if (S.adun) S.peruntukan += n >= 10 ? 3000 : 1000; } },
+  pertanian: { t5: "Sokongan Melayu & Bumiputera +0.02 seminggu", t10: "+0.04", f: (n) => kesanKaum(null, { melayu: n >= 10 ? 0.04 : 0.02, lain: n >= 10 ? 0.04 : 0.02, cina: 0, india: 0 }) },
+  dakwah: { t5: "Pengaruh +0.05 & sokongan Melayu +0.02 seminggu", t10: "+0.12 & +0.04", f: (n) => { tambahPengaruh(n >= 10 ? 0.12 : 0.05); kesanKaum(null, { melayu: n >= 10 ? 0.04 : 0.02, cina: 0, india: 0, lain: 0 }); } },
+  sukarelawan: { t5: "Jentera bertambah sendiri sekali-sekala", t10: "Lebih kerap", f: (n) => { if (S.jentera < 10 && Math.random() < (n >= 10 ? 0.1 : 0.04)) S.jentera++; } },
+  wanita: { t5: "Sokongan semua DM +0.02 seminggu", t10: "+0.05 seminggu", f: (n) => kesanSemua(n >= 10 ? 0.05 : 0.02) },
+  luarBandar: { t5: "Sokongan Melayu & Bumiputera +0.02 seminggu", t10: "+0.05", f: (n) => kesanKaum(null, { melayu: n >= 10 ? 0.05 : 0.02, lain: n >= 10 ? 0.05 : 0.02, cina: 0, india: 0 }) },
+  pekerja: { t5: "Sokongan Cina & India +0.02 seminggu", t10: "+0.04", f: (n) => kesanKaum(null, { cina: n >= 10 ? 0.04 : 0.02, india: n >= 10 ? 0.04 : 0.02, melayu: 0, lain: 0 }) },
+  emosi: { t5: "Hubungan gabungan +0.15 & integriti +0.03 seminggu", t10: "+0.35 & +0.08", f: (n) => { typeof ubahHub === "function" && ubahHub(n >= 10 ? 0.35 : 0.15); S.integ = clamp(S.integ + (n >= 10 ? 0.08 : 0.03), 0, 100); } },
+  masa: { t5: "+5 XP seminggu kepada kemahiran paling lemah", t10: "+12 XP", f: (n) => { const k = [...KEMAHIRAN].sort((a, b) => lvl(a.id) - lvl(b.id))[0]; xp(k.id, n >= 10 ? 12 : 5); } },
+  pelaburan: { t5: "Pulangan pelaburan peribadi +10%", t10: "+25%", f: () => {} },
 };
 const gandaKelebihan = (id, a5, a10) => (lvl(id) >= 10 ? a10 : lvl(id) >= 5 ? a5 : 1);
 function pendapatanPeribadi(amt, ket) { amt = Math.round(amt); if (!amt) return; S.wang += amt; catatAkaun(amt > 0 ? "masuk" : "keluar", Math.abs(amt), ket, "mingguan"); }
@@ -61,12 +85,20 @@ const BIDANG_PENGAJIAN = [
   { id: "budaya", nama: "Sejarah & Kebudayaan", skill: ["budaya", "bahasa", "agama"] },
   { id: "sukan", nama: "Sains Sukan & Rekreasi", skill: ["stamina", "belia", "kepimpinan"] },
   { id: "rundingan", nama: "Pengurusan Konflik & Rundingan", skill: ["rundingan", "rangkaian", "debat"] },
+  { id: "alam", nama: "Sains Alam Sekitar", skill: ["alam", "pertanian", "luarBandar"] },
+  { id: "kesihatan", nama: "Kesihatan Awam", skill: ["kesihatan", "kebajikan", "wanita"] },
+  { id: "perancangan", nama: "Perancangan Bandar & Wilayah", skill: ["perancangan", "pentadbiran", "luarBandar"] },
+  { id: "kejuruteraan", nama: "Kejuruteraan & Teknologi", skill: ["teknologi", "perancangan", "data"] },
+  { id: "pertanian", nama: "Sains Pertanian", skill: ["pertanian", "luarBandar", "ekonomi"] },
+  { id: "dakwah", nama: "Dakwah & Kepimpinan Islam", skill: ["dakwah", "agama", "pidato"] },
+  { id: "kewanganAwam", nama: "Perakaunan & Kewangan Awam", skill: ["kewangan", "pelaburan", "integriti"] },
+  { id: "pr", nama: "Perhubungan Awam & Pengiklanan", skill: ["pr", "penulisan", "visual"] },
 ];
 const TAHAP_PENGAJIAN = [
-  { id: "diploma", nama: "Diploma", kos: 25000, mgg: 12, naik: 1, bil: 2, pengaruh: 1 },
-  { id: "ijazah", nama: "Ijazah Sarjana Muda", kos: 60000, mgg: 20, naik: 1, bil: 3, pengaruh: 2 },
-  { id: "sarjana", nama: "Sarjana", kos: 100000, mgg: 26, naik: 1, bil: 3, pengaruh: 3, xp: 50, perlu: "ijazah" },
-  { id: "phd", nama: "PhD (Doktor Falsafah)", kos: 200000, mgg: 52, naik: 2, bil: 3, pengaruh: 5, integ: 2, perlu: "sarjana" },
+  { id: "diploma", nama: "Diploma", kos: 25000, mgg: 8, naik: 1, bil: 2, pengaruh: 1 },
+  { id: "ijazah", nama: "Ijazah Sarjana Muda", kos: 60000, mgg: 14, naik: 1, bil: 3, pengaruh: 2 },
+  { id: "sarjana", nama: "Sarjana", kos: 100000, mgg: 18, naik: 1, bil: 3, pengaruh: 3, xp: 50, perlu: "ijazah" },
+  { id: "phd", nama: "PhD (Doktor Falsafah)", kos: 200000, mgg: 36, naik: 2, bil: 3, pengaruh: 5, integ: 2, perlu: "sarjana" },
 ];
 const PENGAJIAN = TAHAP_PENGAJIAN.flatMap((T) => BIDANG_PENGAJIAN.map((B) => ({
   id: `${T.id}_${B.id}`, tahap: T.id, bidang: B.id, nama: B.gelar?.[T.id] || (T.id === "phd" ? `PhD ${B.nama}` : `${T.nama} ${B.nama}`),
@@ -214,7 +246,7 @@ function jualLaburSaya(id, semua) {
   log(`${P.ikon} Menjual ${P.nama}: ${RM(amt)} masuk duit sendiri.`); simpan(); render();
 }
 function laburMingguan(bulanBaru) {
-  const L = laburData(), g = gandaKelebihan("ekonomi", 1.1, 1.25) * (lvl("antarabangsa") >= 10 ? 1.2 : 1) * (1 + 0.1 * ganda("ekonomiPeg"));
+  const L = laburData(), g = gandaKelebihan("ekonomi", 1.1, 1.25) * gandaKelebihan("pelaburan", 1.1, 1.25) * (lvl("antarabangsa") >= 10 ? 1.2 : 1) * (1 + 0.1 * ganda("ekonomiPeg"));
   let sewa = 0;
   Object.entries(L).forEach(([id, x]) => {
     const P = PELABURAN.find((p) => p.id === id); if (!P) return;

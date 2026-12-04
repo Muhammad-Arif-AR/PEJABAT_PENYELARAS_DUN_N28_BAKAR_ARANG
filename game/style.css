@@ -218,3 +218,4 @@ body.gelap button.kedua, body.gelap button.kedua.kecil { color: var(--teks); }
 .togol.skop { display: flex; width: 100%; margin: 8px 0; }
 .togol.skop button { flex: 1; padding: 8px 4px; font-size: 12px; }
 footer button.sekat { background: #c0392b; color: #fff; }
+.jadual{width:100%;border-collapse:collapse;font-size:13px}.jadual td,.jadual th{padding:3px 6px;border-bottom:1px solid #8882;text-align:left}
