@@ -32,9 +32,9 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
   - Peraturan satu jawatan bertanding sahaja
   - AJK lantikan
   - Ketua sayap ex-officio dalam badan induk
-  - Elaun jawatan
+  - Gaji asas RM2,500 sebulan untuk semua, ditambah elaun jawatan parti
 - Dana parti: Ketua guna terus, jawatan lain perlu memohon, Ketua hanya guna tabung unit sendiri
-- Kumpul dana parti (tab Parti): yuran ahli mingguan, kempen ahli baru, majlis makan malam amal, jual barangan parti, lobi derma korporat (perlu Rangkaian 3), kutipan derma ceramah, sumbangan peribadi dan potongan elaun wakil rakyat
+- Kumpul dana parti (tab Parti): yuran ahli mingguan, kempen ahli baru, majlis makan malam amal, jual barangan parti, lobi derma korporat (setiap 8 minggu, perlu Rangkaian 3), kutipan derma ceramah, sumbangan peribadi dan potongan elaun wakil rakyat
 - Bantuan musim dengan sumber dana ikut status (pembangkang atau kerajaan) dan bonus rentas kaum
 - Tubuh parti baru (RoS), mohon masuk gabungan, lompat parti dan anti-lompat parti (PRK)
 - PRN:

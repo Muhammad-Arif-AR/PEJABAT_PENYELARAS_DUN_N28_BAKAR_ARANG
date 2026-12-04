@@ -410,7 +410,7 @@ function jualBarangan() {
 }
 function lobiKorporat() {
   if (lvl("rangkaian") < 3) return toast("Perlu kemahiran Rangkaian tahap 3.");
-  if (sejukLagi("korporat", 12)) return render();
+  if (sejukLagi("korporat", 8)) return render();
   if (!bayar(2000, "sendiri")) { S.cd.korporat = -99; return render(); }
   if (Math.random() * 100 < 35 + lvl("rangkaian") * 5 + S.pengaruh * 0.2) {
     const hasil = Math.round(rnd(8000, 30000) * (kerajaanNegeri() ? 1.5 : 1));
@@ -437,7 +437,7 @@ function kadKumpulDana() {
       <button onclick="kempenAhli()">📝 Kempen ahli baru<br><span class="kecil">RM1,000 · tambah ahli & yuran</span></button>
       <button onclick="makanMalam()">🍽️ Makan malam amal${cd("makan", 8)}<br><span class="kecil">Kos RM6,000 · setiap 8 minggu</span></button>
       <button onclick="jualBarangan()">👕 Jual barangan parti${cd("jual", 4)}<br><span class="kecil">Modal RM3,000 · setiap 4 minggu</span></button>
-      <button onclick="lobiKorporat()">🏢 Lobi derma korporat${cd("korporat", 12)}<br><span class="kecil">RM2,000 · Rangkaian tahap 3</span></button>
+      <button onclick="lobiKorporat()">🏢 Lobi derma korporat${cd("korporat", 8)}<br><span class="kecil">RM2,000 · Rangkaian tahap 3</span></button>
     </div>
     <label class="baris"><input type="checkbox" ${S.kutipan ? "checked" : ""} onchange="S.kutipan=this.checked;simpan()"> Buat kutipan derma setiap kali ceramah</label>
     <div class="baris">Sumbang duit sendiri: <input id="derma-amt" type="number" min="100" step="100" value="1000" style="width:100px"><button onclick="dermaSendiri()">Sumbang</button></div>
@@ -492,6 +492,7 @@ function jalankanPemilihanParti() {
   const btn = S._tawaranLantikan ? [["Terima lantikan AJK", () => { S.lantikan = true; S._tawaranLantikan = false; log("Dilantik AJK Lantikan " + sayap("induk").nama + "."); simpan(); render(); }], ["Tolak", () => { S._tawaranLantikan = false; simpan(); }]] : [["OK", null]];
   modal("🗳️ Keputusan Pemilihan Parti", html, btn);
 }
+const GAJI_ASAS = 2500; // gaji minimum bulanan walaupun tiada jawatan
 function elaunParti() {
   let e = 0;
   if (S.pj) e += JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? 1.3 : 1);
@@ -760,11 +761,11 @@ function mingguSeterusnya() {
   const t = tarikh();
   // Gaji & elaun bulanan
   if (t.bulan !== t0.bulan) {
-    let gaji = 0;
+    let gaji = GAJI_ASAS;
     if (S.adun) gaji += 9000;
     if (S.exco) gaji += S.mb ? 12000 : 6000;
     const el = elaunParti(); gaji += el;
-    if (gaji) { S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)}${el ? ` (termasuk elaun parti ${RM(el)})` : ""}.`); }
+    S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}).`);
     if (S.adun && S.potongan && adaTabungParti()) {
       const pot = Math.round((S.exco ? (S.mb ? 21000 : 15000) : 9000) * S.potongan / 100);
       S.wang -= pot; masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
@@ -976,7 +977,7 @@ function vBantuan() {
 function vParti() {
   const p = parti(), t = templat();
   let h = `<section class="kad"><h2>${esc(p.nama)} (${esc(p.id)})</h2><p class="kecil">Gabungan: ${esc(gab())}${p.ideologi ? " · Ideologi: " + esc(p.ideologi) : ""}</p>`;
-  h += `<p>Jawatan: <b>${esc([S.presiden ? "Presiden" : null, namaJawatan(S.pj), S.lantikan ? "AJK Lantikan " + sayap("induk").nama : null].filter(Boolean).join(", ") || "Ahli biasa")}</b> · Elaun bulanan: <b>${RM(elaunParti())}</b></p>`;
+  h += `<p>Jawatan: <b>${esc([S.presiden ? "Presiden" : null, namaJawatan(S.pj), S.lantikan ? "AJK Lantikan " + sayap("induk").nama : null].filter(Boolean).join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> sebulan</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") h += `<p class="kecil">ℹ️ Ahli ex-officio mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   h += `<div class="baris"><button onclick="programParti()">🕌 Hadir program parti (RM500)</button></div></section>`;
   // Tabung

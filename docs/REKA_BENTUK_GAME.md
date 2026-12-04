@@ -259,7 +259,8 @@
 > Parti lain guna nama jawatan masing-masing, contohnya UMNO "Ketua Bahagian" dan PKR "Ketua Cabang". Parti yang ditubuhkan pemain guna templat yang dipilih.
 
 ### 6.3 Gaji / Elaun Jawatan Parti
-- **Setiap jawatan ada elaun bulanan** ikut kedudukan. Jawatan yang lebih tinggi menerima elaun yang lebih besar.
+- **Gaji asas minimum RM2,500 sebulan** untuk semua pemain, walaupun tiada jawatan.
+- **Setiap jawatan ada elaun bulanan tambahan** ikut kedudukan, di atas gaji asas. Jawatan yang lebih tinggi menerima elaun yang lebih besar.
   - Contoh: AJK Kawasan < Naib < Timbalan < Ketua/YDP Kawasan < jawatan peringkat Negeri < jawatan peringkat Pusat.
 - Jika pemain memegang jawatan di beberapa peringkat, contohnya Kawasan dan Negeri, **elaun setiap jawatan diterima**.
 - Elaun dibayar daripada tabung parti. Jika tabung parti kosong, elaun boleh lewat atau dipotong.
@@ -286,7 +287,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 | Kempen ahli baru | RM1,000 | – | Tambah ahli (lebih ramai jika sokongan tinggi) |
 | Majlis makan malam amal | RM6,000 | Sekali setiap 8 minggu | Jualan meja (RM1,000 semeja) ikut sokongan dan kemahiran Rangkaian |
 | Jual barangan parti | RM3,000 | Sekali setiap 4 minggu | Jualan baju, bendera dan cenderamata |
-| Lobi derma korporat | RM2,000 | Sekali setiap 12 minggu; perlu Rangkaian tahap 3 | Derma syarikat yang diisytihar dan sah; ×1.5 jika parti dalam kerajaan |
+| Lobi derma korporat | RM2,000 | Sekali setiap 8 minggu; perlu Rangkaian tahap 3 | Derma syarikat yang diisytihar dan sah; ×1.5 jika parti dalam kerajaan |
 | Kutipan derma ceramah | – | Boleh dihidupkan atau dimatikan | Derma kecil setiap kali berceramah |
 | Sumbangan peribadi | Ikut jumlah | – | Duit sendiri masuk tabung, menaikkan pengaruh |
 | Potongan elaun wakil rakyat | 0/5/10/20% elaun | Bulanan, untuk ADUN | Masuk tabung, menaikkan pengaruh |
@@ -445,7 +446,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 | 6 | PM tentukan bilangan kementerian, boleh pecah/gabung kementerian, dan boleh pegang lebih dari satu jawatan Menteri | 3.1 |
 | 7 | Exco maksimum 10 (tidak termasuk MB); MB dan setiap Exco pegang lebih dari satu portfolio; semua portfolio mesti ada pemegang | 3.2 |
 | 8 | Semua kemahiran boleh dilatih | 4 |
-| 9 | Pemilihan parti setiap 2 tahun; setiap jawatan parti dapat elaun | 6.1, 6.3 |
+| 9 | Pemilihan parti setiap 2 tahun; gaji asas RM2,500 untuk semua, setiap jawatan parti dapat elaun tambahan | 6.1, 6.3 |
 | 10 | Dana parti: Ketua peringkat Kawasan ke atas guna terus; yang lain mohon dahulu; Ketua hanya guna tabung unit sendiri | 6.3.1 |
 | 11 | Satu jawatan bertanding bagi setiap peringkat; jawatan lantikan dikecualikan; Ketua sayap ex-officio dalam badan induk | 6.4 |
 | 12 | Bantuan musim: pembangkang guna duit sendiri/parti; kerajaan boleh guna dana kerajaan di peringkat yang diperintah | 7 |
