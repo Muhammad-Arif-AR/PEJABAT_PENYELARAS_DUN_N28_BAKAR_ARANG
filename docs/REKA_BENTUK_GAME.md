@@ -398,7 +398,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Belanjawan disediakan dan dibentang pada **September–Oktober** setiap tahun:
   - Perbelanjaan tetap: emolumen RM95b, pencen RM35b, bayaran hutang (~4.5% daripada hutang).
   - 11 kategori pilihan (50%–160% daripada asas): Pendidikan 70, Kesihatan 42, Keselamatan 25, Infrastruktur 30, Subsidi 25, Bantuan tunai 15, Luar bandar 8, Pelaburan/PKS 8, Perumahan 3, Belia 2, Alam sekitar 3 (RM bilion).
-  - Cukai: SST 6/8/10%, cukai syarikat 22/24/26%, cukai individu tertinggi 28/30/32%. Hasil asas ~17% KDNK.
+  - Cukai (slider, ✅ disahkan): SST 1–15% (asal 8%), cukai syarikat 1–35% (asal 24%), cukai individu tertinggi 1–40% (asal 30%). Hasil asas ~17% KDNK. Kenaikan melebihi kadar asal semakin kurang menambah hasil (pengelakan cukai); penurunan cukai menggembirakan rakyat tetapi menambah defisit.
   - Paparan langsung: jumlah belanjawan, hasil, defisit (% KDNK), jangkaan pertumbuhan dan inflasi, reaksi rakyat dan kesan ikut kaum.
 - Diundi di Dewan Rakyat: belanjawan yang tidak popular atau defisit melebihi 6% boleh **ditolak** oleh penyokong kerajaan sendiri; Menteri perlu meminda dan membentang semula.
 - Kesan selepas lulus: KDNK, pertumbuhan, inflasi, hutang dan **penarafan kredit** (turun jika defisit > 6% atau hutang > 70% KDNK). Sokongan berubah ikut kaum, pengaruh naik.
@@ -435,8 +435,11 @@ Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam t
 | Timbalan Perdana Menteri (peruntukan khas) | RM2,000,000 |
 | Perdana Menteri (peruntukan khas) | RM5,000,000 |
 | Ahli Majlis | RM50,000 |
+| ADUN pembangkang (peruntukan khas) | RM100,000 |
+| Ahli Parlimen pembangkang (peruntukan khas) | RM300,000 |
 
 - Semua dana boleh digunakan untuk apa-apa perbelanjaan.
+- **Peruntukan khas pembangkang** (✅ disahkan): Ahli Parlimen pembangkang RM300,000 dan ADUN pembangkang RM100,000 setahun. Berbeza dengan wakil kerajaan, baki **hangus jika tidak habis** dalam tahun itu (tidak dibawa ke hadapan).
 - Baki yang tidak habis **dibawa ke tahun depan**, tetapi **hangus semasa pilihan raya** (PRU untuk Parlimen dan kabinet, PRN untuk DUN dan Exco). Selepas pilihan raya, peruntukan baru diberi.
 - Peruntukan boleh ditambah melalui **perbahasan belanjawan** (Oktober–November setiap tahun): +10% setiap kali berjaya, maksimum +50%, set semula selepas pilihan raya. MB dan PM yang menyediakan belanjawan sendiri pasti berjaya.
 

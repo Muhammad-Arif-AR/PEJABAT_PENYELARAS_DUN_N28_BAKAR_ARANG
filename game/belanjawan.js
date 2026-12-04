@@ -20,10 +20,14 @@ const BAJET_KATEGORI = [
   { id: "alam", nama: "Alam sekitar & peralihan tenaga", asas: 3, rakyat: 1 },
 ];
 const CUKAI = {
-  sst: { nama: "Cukai Jualan & Perkhidmatan (SST)", pilihan: [6, 8, 10], asas: 8, hasil: 9, marah: 3 },
-  korporat: { nama: "Cukai pendapatan syarikat", pilihan: [22, 24, 26], asas: 24, hasil: 4, marah: 0.5 },
-  individu: { nama: "Cukai pendapatan individu (kadar tertinggi)", pilihan: [28, 30, 32], asas: 30, hasil: 1.5, marah: 1.2 },
+  sst: { nama: "Cukai Jualan & Perkhidmatan (SST)", min: 1, max: 15, asas: 8, hasil: 9, marah: 3 },
+  korporat: { nama: "Cukai pendapatan syarikat", min: 1, max: 35, asas: 24, hasil: 4, marah: 0.5 },
+  individu: { nama: "Cukai pendapatan individu (kadar tertinggi)", min: 1, max: 40, asas: 30, hasil: 1.5, marah: 1.2 },
 };
+// Hasil cukai: kenaikan melebihi kadar asas semakin kurang berkesan (pengelakan cukai, pelabur lari)
+function hasilCukai(k, v) { const c = CUKAI[k], x = v - c.asas; return x <= 0 ? x * c.hasil : x * c.hasil * (1 - (x / (c.max - c.asas)) * 0.5); }
+// Rakyat marah apabila cukai naik; gembira apabila turun, tetapi kesannya lebih kecil
+function marahCukai(k, v) { const c = CUKAI[k], x = v - c.asas; return x > 0 ? x * c.marah : x * c.marah * 0.6; }
 const PENARAFAN = ["BBB", "BBB+", "A-", "A", "A+"];
 function negaraAwal() {
   return { kdnk: 2000, pertumbuhan: 4.4, inflasi: 2.0, hutang: 1300, rating: 2, sst: 8, korporat: 24, individu: 30, kepuasan: 50, tahun: 0, gagal: 0, draf: null, sejarah: [], cadangan: null };
@@ -47,12 +51,12 @@ function kiraBajet(d) {
   const urus = Object.values(tetap).reduce((a, b) => a + b, 0);
   const pilih = BAJET_KATEGORI.reduce((a, c) => a + (+d.agihan[c.id] || 0), 0);
   const belanja = urus + pilih;
-  const hasil = Math.round(n.kdnk * 0.17 + Object.entries(CUKAI).reduce((a, [k, c]) => a + (d[k] - c.asas) * c.hasil, 0));
+  const hasil = Math.round(n.kdnk * 0.17 + Object.keys(CUKAI).reduce((a, k) => a + hasilCukai(k, d[k]), 0));
   const defisit = belanja - hasil, defPct = (defisit / n.kdnk) * 100;
   const dlt = Object.fromEntries(BAJET_KATEGORI.map((c) => [c.id, (d.agihan[c.id] - c.asas) / c.asas]));
-  let rakyat = BAJET_KATEGORI.reduce((a, c) => a + c.rakyat * dlt[c.id], 0) - Object.entries(CUKAI).reduce((a, [k, c]) => a + (d[k] - c.asas) * c.marah, 0);
+  let rakyat = BAJET_KATEGORI.reduce((a, c) => a + c.rakyat * dlt[c.id], 0) - Object.keys(CUKAI).reduce((a, k) => a + marahCukai(k, d[k]), 0);
   if (defPct > 5) rakyat -= (defPct - 5) * 2; // pasaran & rakyat bimbang defisit tinggi
-  const pertumbuhan = 4.3 + dlt.infra * 1.5 + dlt.ekonomi * 1.2 + dlt.pendidikan * 0.5 + dlt.alam * 0.3 - (d.korporat - 24) * 0.25 - (d.sst - 8) * 0.15 + clamp(defPct - 3.8, -3, 3) * 0.12;
+  const pertumbuhan = 4.3 + dlt.infra * 1.5 + dlt.ekonomi * 1.2 + dlt.pendidikan * 0.5 + dlt.alam * 0.3 - (d.korporat - 24) * 0.25 - (d.sst - 8) * 0.15 - Math.max(0, d.individu - 30) * 0.05 + clamp(defPct - 3.8, -3, 3) * 0.12;
   const inflasi = 2 - dlt.subsidi * 2.5 + (d.sst - 8) * 0.3;
   const kaum = {
     melayu: clamp(dlt.desa * 4 + dlt.subsidi * 3 + dlt.tunai * 3 + rakyat * 0.15, -6, 6),
@@ -166,7 +170,7 @@ function kadBelanjawan() {
       const d = drafBajet(), k = kiraBajet(d);
       h += `<h3>💼 Draf Belanjawan ${d.untuk}</h3><p class="kecil">Agih perbelanjaan (RM bilion) dan tetapkan kadar cukai, kemudian bentang di Dewan Rakyat sebelum hujung Oktober.${n.gagal ? ` <b class="merah">Belanjawan ditolak ${n.gagal} kali: pinda sebelum bentang semula.</b>` : ""}</p>`;
       h += BAJET_KATEGORI.map((c) => `<div class="baris-s"><span>${esc(c.nama)}</span><b id="bj-${c.id}">RM${d.agihan[c.id]}b</b></div><input type="range" style="width:100%" min="${Math.round(c.asas * 0.5)}" max="${Math.round(c.asas * 1.6)}" step="1" value="${d.agihan[c.id]}" oninput="ubahBajet('agihan','${c.id}',this.value)">`).join("");
-      h += Object.entries(CUKAI).map(([id, c]) => `<div class="baris-s"><span>${esc(c.nama)}</span><select onchange="ubahBajet('cukai','${id}',this.value)">${c.pilihan.map((p) => `<option value="${p}" ${+d[id] === p ? "selected" : ""}>${p}%</option>`).join("")}</select></div>`).join("");
+      h += `<h3>Kadar cukai</h3>` + Object.entries(CUKAI).map(([id, c]) => `<div class="baris-s"><span>${esc(c.nama)} <span class="kecil">(${c.min}–${c.max}%, asal ${c.asas}%)</span></span><b id="bj-${id}">${d[id]}%</b></div><input type="range" style="width:100%" min="${c.min}" max="${c.max}" step="1" value="${d[id]}" oninput="ubahBajet('cukai','${id}',this.value)">`).join("");
       h += `<div id="bajet-ringkas">${ringkasBajet(d)}</div><button onclick="bentangBajet()">🏛️ Bentang Belanjawan ${d.untuk} di Dewan Rakyat · lulus ~${Math.round(peluangLulusBajet(k))}%</button>`;
     }
   } else if (pembantuKewangan()) {

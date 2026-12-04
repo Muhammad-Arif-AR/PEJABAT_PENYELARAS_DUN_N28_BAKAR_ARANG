@@ -13,13 +13,23 @@ function gelaranKabinet() {
 }
 // Gandaan hasil perbahasan belanjawan (maksimum +50%), set semula selepas pilihan raya
 function gandaPeruntukan() { return 1 + (S.tambahPeruntukan || 0); }
-function peruntukanWakil() { return S.adun && kerajaanNegeri() ? Math.round((mp() ? PERUNTUKAN.mp : PERUNTUKAN.adun) * gandaPeruntukan()) : 0; }
+// Wakil kerajaan: baki dibawa ke hadapan. Wakil pembangkang: peruntukan khas pembangkang, hangus jika tidak habis dalam setahun.
+function pembangkang() { return !!S.adun && !kerajaanNegeri(); }
+function peruntukanWakil() {
+  if (!S.adun) return 0;
+  const asas = kerajaanNegeri() ? (mp() ? PERUNTUKAN.mp : PERUNTUKAN.adun) : (mp() ? PERUNTUKAN.mpPembangkang : PERUNTUKAN.adunPembangkang);
+  return Math.round(asas * gandaPeruntukan());
+}
 function danaPortfolio() { return S.exco ? Math.round((S.mb ? PERUNTUKAN.mb : PERUNTUKAN.exco) * gandaPeruntukan()) : 0; }
 function danaKhas() { const j = S.kabinet?.jaw; return j === "pm" || j === "tpm" ? Math.round(PERUNTUKAN[j] * gandaPeruntukan()) : 0; }
 // Peruntukan tahunan: baki dibawa ke hadapan
 function peruntukanTahunan() {
   const b = [];
-  const w = peruntukanWakil(); if (w) { S.peruntukan += w; b.push(`${wakil()} ${RM(w)}`); }
+  const w = peruntukanWakil();
+  if (w && pembangkang()) {
+    if (S.peruntukan > 0) log(`🔥 Baki peruntukan khas pembangkang ${RM(S.peruntukan)} hangus kerana tidak digunakan dalam tahun lepas.`, "buruk");
+    S.peruntukan = w; b.push(`peruntukan khas pembangkang ${RM(w)}`);
+  } else if (w) { S.peruntukan += w; b.push(`${wakil()} ${RM(w)}`); }
   const d = danaPortfolio(); if (d) { S.danaNegeri += d + (S.tambahanDana || 0); b.push(`portfolio ${RM(d + (S.tambahanDana || 0))}`); }
   S.tambahanDana = 0;
   if (ahliMajlis()) { const m = Math.round(PERUNTUKAN.majlis * gandaPeruntukan()); S.majlis.dana = (S.majlis.dana || 0) + m; b.push(`Ahli Majlis ${RM(m)}`); }
@@ -28,7 +38,7 @@ function peruntukanTahunan() {
     S.kabinet.dana += k; if (k) b.push(`kementerian ${RM(k)}`);
     if (kh) { S.kabinet.khas = (S.kabinet.khas || 0) + kh; b.push(`peruntukan khas ${RM(kh)}`); }
   }
-  if (b.length) log(`💰 Peruntukan tahunan diterima: ${b.join(", ")}. Baki tahun lepas dibawa ke hadapan.`, "baik");
+  if (b.length) log(`💰 Peruntukan tahunan diterima: ${b.join(", ")}. ${pembangkang() ? "Peruntukan pembangkang tidak dibawa ke hadapan." : "Baki tahun lepas dibawa ke hadapan."}`, "baik");
 }
 function layakKabinet() { return kerajaanPusatKita() && (mp() || senator()); }
 function peluangKabinet(jaw) {
@@ -168,6 +178,7 @@ function jadualElaun() {
     ${baris("Peruntukan ADUN kerajaan", RM(PERUNTUKAN.adun))}${baris("Peruntukan Ahli Parlimen kerajaan", RM(PERUNTUKAN.mp))}
     ${baris("Dana Exco", RM(PERUNTUKAN.exco))}${baris("Dana " + gelaranKetua(), RM(PERUNTUKAN.mb))}
     ${baris("Dana kementerian: Timbalan Menteri", RM(PERUNTUKAN.tmenteri))}${baris("Dana kementerian: Menteri (setiap kementerian)", RM(PERUNTUKAN.menteri))}
+    ${baris("Peruntukan khas ADUN pembangkang (hangus jika tak habis)", RM(PERUNTUKAN.adunPembangkang))}${baris("Peruntukan khas Ahli Parlimen pembangkang (hangus jika tak habis)", RM(PERUNTUKAN.mpPembangkang))}
     ${baris("Peruntukan Ahli Majlis", RM(PERUNTUKAN.majlis))}${baris("Peruntukan khas TPM", RM(PERUNTUKAN.tpm))}${baris("Peruntukan khas PM", RM(PERUNTUKAN.pm))}
     <h3>Parti: Pusat</h3>${Object.values(PUSAT_INDUK).map((j) => baris(j.nama, RM(j.elaun))).join("")}
     ${baris("Ketua / Timbalan / Naib / AJK sayap Pusat", Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join(" / "))}
@@ -213,13 +224,13 @@ function bahasBelanjawan() {
   simpan(); render();
 }
 function kadPeruntukan() {
-  const ada = S.peruntukan || S.danaNegeri || S.kabinet?.dana || S.kabinet?.khas || ahliMajlis();
+  const ada = S.adun || S.danaNegeri || S.kabinet?.dana || S.kabinet?.khas || ahliMajlis();
   let h = `<section class="kad"><h3>💰 Peruntukan & Dana</h3>`;
-  if (S.adun && kerajaanNegeri()) h += `<div class="baris-s"><span>Peruntukan ${wakil()}</span><b>${RM(S.peruntukan)}</b></div>`;
+  if (S.adun) h += `<div class="baris-s"><span>${pembangkang() ? `Peruntukan khas ${wakil()} pembangkang` : `Peruntukan ${wakil()}`}</span><b>${RM(S.peruntukan)}</b></div>` + (pembangkang() ? `<p class="kecil">🔥 Peruntukan khas pembangkang ${RM(peruntukanWakil())} setahun <b>hangus</b> jika tidak habis digunakan sebelum tahun baru (tidak dibawa ke hadapan).</p>` : "");
   if (S.exco) h += `<div class="baris-s"><span>Dana ${S.mb ? gelaranKetua() : "Exco"}</span><b>${RM(S.danaNegeri)}</b></div>`;
   if (ahliMajlis()) h += `<div class="baris-s"><span>Peruntukan Ahli Majlis</span><b>${RM(S.majlis.dana || 0)}</b></div>`;
   if (kabinet()) h += `<div class="baris-s"><span>Dana kementerian</span><b>${RM(S.kabinet.dana)}</b></div>` + (S.kabinet.khas ? `<div class="baris-s"><span>Peruntukan khas ${kabinet() === "pm" ? "PM" : "TPM"}</span><b>${RM(S.kabinet.khas)}</b></div>` : "");
-  if (!ada && !(S.adun && kerajaanNegeri())) h += `<p class="kecil">Tiada peruntukan kerajaan. Pembangkang guna duit sendiri atau dana parti.</p>`;
+  if (!ada) h += `<p class="kecil">Tiada peruntukan kerajaan. Bukan wakil rakyat: guna duit sendiri atau dana parti.</p>`;
   h += `<p class="kecil">Semua boleh digunakan untuk apa-apa perbelanjaan (pilih dalam senarai sumber dana). Baki dibawa ke tahun depan, tetapi <b>hangus</b> semasa pilihan raya. Tambahan hasil perbahasan belanjawan: <b>+${Math.round((S.tambahPeruntukan || 0) * 100)}%</b>.</p>`;
   if (S.adun || senator()) {
     if (bolehBahasBelanjawan()) h += `<button onclick="bahasBelanjawan()">📊 Bahas Belanjawan: tuntut tambahan peruntukan · ~${Math.round(peluangBahas())}%</button>`;

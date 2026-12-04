@@ -35,9 +35,11 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan
 - Menteri dan Timbalan Menteri: dilantik PM daripada Ahli Parlimen/Senator kerajaan; dana kementerian, rombakan kabinet tahunan
 - Sokongan majoriti: PM, MB dan Pengerusi gabungan tidak semestinya Presiden atau parti terkuat. Lobi setiap parti sehingga majoriti, kemudian menghadap Agong / Ketua Negeri
-- Menteri Kewangan dengan Belanjawan Persekutuan penuh: agih 11 kategori perbelanjaan, tetapkan cukai (SST, syarikat, individu), bentang dan undi di Dewan Rakyat; kesan kepada KDNK, pertumbuhan, inflasi, hutang, penarafan kredit dan sokongan ikut kaum. PM boleh memegang sendiri portfolio Kewangan; Menteri Kewangan II / Timbalan boleh mencadangkan keutamaan
+- Menteri Kewangan dengan Belanjawan Persekutuan penuh: agih 11 kategori perbelanjaan, tetapkan cukai dari 1% hingga maksimum (SST 15%, syarikat 35%, individu 40%), bentang dan undi di Dewan Rakyat; kesan kepada KDNK, pertumbuhan, inflasi, hutang, penarafan kredit dan sokongan ikut kaum. PM boleh memegang sendiri portfolio Kewangan; Menteri Kewangan II / Timbalan boleh mencadangkan keutamaan
 - 32 kementerian ikut struktur kabinet terkini (termasuk Kewangan II, Peralihan Tenaga dan Transformasi Air, dan Menteri di JPM)
 - Perdana Menteri (sokongan majoriti) dan Timbalan Perdana Menteri (dilantik PM), dengan peruntukan khas
+- Peruntukan khas pembangkang: Ahli Parlimen RM300k, ADUN RM100k setahun, hangus jika tidak habis
+- Malam pengiraan undi dengan butang Percepat; Teruskan hanya aktif selepas semua DM dikira
 - Peruntukan tahunan (Ahli Majlis RM50k, ADUN, Ahli Parlimen, Exco, MB, Menteri, TM, TPM, PM): baki dibawa ke hadapan, hangus semasa pilihan raya, boleh ditambah melalui perbahasan belanjawan
 - Jadual gaji dan elaun semua jawatan dalam tab Kerajaan
 - Senator: dipilih DUN atau dilantik atas nasihat PM; penggal 3 tahun (maksimum 2), elaun dan bahas Dewan Negara

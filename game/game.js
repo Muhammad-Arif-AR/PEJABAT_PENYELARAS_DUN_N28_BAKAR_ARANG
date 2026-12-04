@@ -221,7 +221,7 @@ function sumberDana() {
     const u = unitTabung();
     src.push({ id: "parti", nama: `${namaUnit(u)} (${RM(S.tabung[u] || 0)})${isKetua() ? "" : " — perlu mohon"}` });
   }
-  if (S.adun && kerajaanNegeri()) src.push({ id: "adun", nama: `Peruntukan ${wakil()} kerajaan (${RM(S.peruntukan)})` });
+  if (S.adun) src.push({ id: "adun", nama: kerajaanNegeri() ? `Peruntukan ${wakil()} kerajaan (${RM(S.peruntukan)})` : `Peruntukan khas ${wakil()} pembangkang (${RM(S.peruntukan)})` });
   if (S.majlis?.ahli) src.push({ id: "majlis", nama: `Peruntukan Ahli Majlis (${RM(S.majlis.dana || 0)})` });
   if (S.kabinet?.khas) src.push({ id: "khas", nama: `Peruntukan khas ${S.kabinet.jaw === "pm" ? "PM" : "TPM"} (${RM(S.kabinet.khas)})` });
   if (S.exco) src.push({ id: "negeri", nama: `Dana Kerajaan Negeri — portfolio (${RM(S.danaNegeri)})` });
@@ -783,7 +783,7 @@ function agihBantuan(id) {
       S.bonus[i] += 6 * cov / (1 + c);
     }
   });
-  if ((src === "adun" || src === "negeri") && Math.random() < 0.25) {
+  if (((src === "adun" && kerajaanNegeri()) || src === "negeri") && Math.random() < 0.25) {
     S.integ = clamp(S.integ - 3, 0, 100); S.sprm += 3;
     log("⚠️ Pembangkang dakwa bantuan guna dana kerajaan dicop logo parti. Laporan Audit mungkin menegur.", "buruk");
   }
@@ -873,16 +873,32 @@ function hariMengundi() {
   const lawanNama = "Calon " + lawanUtama(g);
   const kitaNama = S.calon ? `${S.nama} (${parti().id})` : `Calon ${parti().id} (NPC)`;
   let i = 0, tk = 0, tl = 0;
-  modal("🗳️ Malam Pengiraan Undi — " + esc(kerusiLabel()), `<div id="kira"></div><div id="kira-jum" class="jum"></div>`, [["Teruskan", null]], true);
-  const box = $("#kira");
-  const tick = setInterval(() => {
-    if (i >= hasil.length) { clearInterval(tick); selesaiPRN(hasil, tk, tl, lawanNama, adaCalon); return; }
+  // Butang "Teruskan" hanya aktif selepas semua DM dikira (bukan ikut masa), dan "Percepat" melangkau animasi.
+  // Pengiraan tetap selesai walaupun modal tertutup, dan keputusan hanya diumumkan sekali.
+  _kiraJalan = true;
+  modal("🗳️ Malam Pengiraan Undi — " + esc(kerusiLabel()), `<div id="kira"></div><div id="kira-jum" class="jum"></div>`, [["Teruskan", null], ["⏩ Percepat", () => { laju = true; }]]);
+  const mod = [...document.querySelectorAll(".modal")].pop(), [bTerus, bLaju] = mod.querySelectorAll(".modal-b button");
+  bTerus.disabled = true;
+  bLaju.onclick = () => { laju = true; bLaju.disabled = true; };
+  let laju = false, siap = false;
+  const satu = () => {
     const h = hasil[i++]; tk += h.kita; tl += h.lawan;
-    box.insertAdjacentHTML("beforeend", `<div class="kira-row"><span>${h.d.kod} ${esc(h.d.nama)}</span><b class="${h.kita > h.lawan ? "hijau" : "merah"}">${adaCalon ? h.kita.toLocaleString() : "-"}</b><span>${h.lawan.toLocaleString()}</span></div>`);
-    box.scrollTop = box.scrollHeight;
-    $("#kira-jum").innerHTML = adaCalon ? `${esc(kitaNama)}: <b>${tk.toLocaleString()}</b> &nbsp;|&nbsp; ${lawanNama}: <b>${tl.toLocaleString()}</b> <span class="kecil">(${i}/${hasil.length} DM)</span>` : `Anda tidak bertanding. Pengiraan ${i}/${hasil.length} DM.`;
+    const box = mod.querySelector("#kira"), jum = mod.querySelector("#kira-jum");
+    if (box) { box.insertAdjacentHTML("beforeend", `<div class="kira-row"><span>${h.d.kod} ${esc(h.d.nama)}</span><b class="${h.kita > h.lawan ? "hijau" : "merah"}">${adaCalon ? h.kita.toLocaleString() : "-"}</b><span>${h.lawan.toLocaleString()}</span></div>`); box.scrollTop = box.scrollHeight; }
+    if (jum) jum.innerHTML = adaCalon ? `${esc(kitaNama)}: <b>${tk.toLocaleString()}</b> &nbsp;|&nbsp; ${lawanNama}: <b>${tl.toLocaleString()}</b> <span class="kecil">(${i}/${hasil.length} DM)</span>` : `Anda tidak bertanding. Pengiraan ${i}/${hasil.length} DM.`;
+  };
+  const tick = setInterval(() => {
+    if (siap) return;
+    if (laju) while (i < hasil.length) satu();
+    else if (i < hasil.length) satu();
+    if (i >= hasil.length) {
+      siap = true; clearInterval(tick); _kiraJalan = false;
+      bTerus.disabled = false; bLaju.remove();
+      selesaiPRN(hasil, tk, tl, lawanNama, adaCalon);
+    }
   }, LAJU());
 }
+let _kiraJalan = false;
 const LAJU = () => Math.max(120, Math.min(450, 9000 / Math.max(1, DM.length)));
 const gelaranKetua = () => ({ "pulau-pinang": "Ketua Menteri", "melaka": "Ketua Menteri", "sabah": "Ketua Menteri", "sarawak": "Premier" })[S.kerusi.nid] || "Menteri Besar";
 function simulasiKerajaan() {
@@ -933,7 +949,7 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
       html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. Perdana Menteri sedang membentuk kabinet...</p><p class="kecil">Perdana Menteri dan TPM tidak semestinya Presiden parti: sesiapa yang mendapat sokongan majoriti boleh dilantik (tab Kerajaan).</p>`;
       setTimeout(() => { if (!tawaranKabinet("Pembentukan kabinet baharu")) { log("🏛️ Kabinet baharu diumumkan. Anda tidak tersenarai, tetapi boleh melobi PM (tab Kerajaan)."); render(); } }, 1200);
     }
-    else html += `<p>Anda ${wakil()} pembangkang: tiada peruntukan kerajaan.</p>`;
+    else html += `<p>Anda ${wakil()} pembangkang: peruntukan khas pembangkang ${RM(S.peruntukan)} setahun. Baki <b>hangus</b> jika tidak habis dalam tahun itu.</p>`;
   } else S.janji = [];
   S.calon = false; S.calonBebas = false; S.manifesto = null; S.jentera = Math.floor(S.jentera / 2);
   S.prn = S.minggu + 260 + rint(-8, 4);
@@ -967,6 +983,7 @@ function hantarCadangan() {
 
 // ---------- Minggu seterusnya ----------
 function mingguSeterusnya() {
+  if (_kiraJalan) return toast("Pengiraan undi sedang berjalan.");
   if (S.tamat) return;
   const t0 = tarikh();
   if (S.isu) { kesanSemua(-0.5); log(`Anda tidak memberi respons kepada isu "${S.isu.t}". Rakyat kecewa.`, "buruk"); S.isu = null; }
@@ -1189,7 +1206,7 @@ function vBantuan() {
   const t = tarikh();
   const akan = MUSIM.filter((m) => m.bulan > t.bulan).slice(0, 3);
   let h = `<section class="kad"><h2>🎁 Bantuan Musim</h2>
-    <p class="kecil">Pembangkang guna duit sendiri atau dana parti. Kerajaan boleh guna peruntukan wakil rakyat / dana kerajaan. Dana parti: Ketua peringkat ${templat()?.unit || "Kawasan"} ke atas guna terus; jawatan lain perlu memohon. Bantuan kepada komuniti yang kurang menyokong parti anda dapat <b>bonus rentas kaum</b>.</p></section>`;
+    <p class="kecil">Pembangkang guna duit sendiri, dana parti atau peruntukan khas pembangkang (hangus jika tak habis setahun). Kerajaan boleh guna peruntukan wakil rakyat / dana kerajaan. Dana parti: Ketua peringkat ${templat()?.unit || "Kawasan"} ke atas guna terus; jawatan lain perlu memohon. Bantuan kepada komuniti yang kurang menyokong parti anda dapat <b>bonus rentas kaum</b>.</p></section>`;
   if (!ms.length) h += `<section class="kad"><p>Tiada musim perayaan bulan ini.</p><p class="kecil">Akan datang: ${akan.map((m) => `${m.nama} (${BULAN[m.bulan - 1]})`).join(", ") || "tahun depan"}</p></section>`;
   ms.forEach((m) => {
     h += `<section class="kad"><h3>${m.nama}: ${m.barang}</h3><p class="kecil">${RM(m.seunit)} seunit${m.kaum ? ` · sasaran utama: komuniti ${m.kaum}` : ""}</p>
