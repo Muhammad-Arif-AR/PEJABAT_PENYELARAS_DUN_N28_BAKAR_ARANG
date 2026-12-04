@@ -310,14 +310,14 @@
 > Parti lain guna nama jawatan masing-masing, contohnya UMNO "Ketua Bahagian" dan PKR "Ketua Cabang". Parti yang ditubuhkan pemain guna templat yang dipilih.
 
 ### 6.3 Gaji / Elaun Jawatan Parti
-- **Gaji asas minimum RM2,500 seminggu** (dibayar penuh setiap minggu) untuk semua pemain, walaupun tiada jawatan.
-- **Setiap jawatan ada elaun bulanan tambahan** ikut kedudukan, di atas gaji asas.
-  - Elaun tambahan minimum **RM2,000**: Kawasan: AJK RM2,000, Naib RM2,200, Timbalan RM2,500, Ketua RM3,000 untuk sayap; badan induk **×2.0** (✅ disahkan): AJK RM4,000, Naib RM4,400, Timbalan RM5,000, Ketua RM6,000; AJK lantikan RM2,000.
-  - Kawasan (lantikan): AJK Lantikan RM2,000, Ketua Penerangan RM2,200, Bendahari RM2,400, Pengarah Pilihan Raya RM2,400, Setiausaha RM2,600.
-  - Sayap Negeri (bertanding): AJK RM2,200, Naib RM2,500, Timbalan RM2,800, Ketua RM3,500.
-  - Negeri (lantikan): AJK Lantikan RM2,500, Ketua Penerangan RM3,000, Bendahari RM3,500, Pengarah Pilihan Raya RM3,500, Setiausaha RM4,000, Timbalan Ketua Negeri RM4,500, **Ketua Negeri (Pesuruhjaya) RM7,000**.
-  - Pusat (bertanding): AJK Pusat RM3,500, Naib Presiden RM6,000, **Timbalan Presiden RM10,000**, **Presiden RM20,000**. Sayap Pusat: AJK RM2,800, Naib RM3,200, Timbalan RM3,800, Ketua RM5,000.
-  - Pusat (lantikan): AJK Lantikan RM3,000, Ketua Penerangan RM4,500, Bendahari Agung RM6,000, Pengarah Pilihan Raya RM6,000, Setiausaha Agung RM8,000.
+- **Gaji asas minimum RM20,000 seminggu** (dibayar penuh setiap minggu) untuk semua pemain, walaupun tiada jawatan.
+- **Setiap jawatan ada elaun mingguan tambahan** ikut kedudukan, di atas gaji asas.
+  - Elaun tambahan minimum **RM5,000**: Kawasan: AJK RM5,000, Naib RM5,500, Timbalan RM6,250, Ketua RM7,500 untuk sayap; badan induk **×2.0** (✅ disahkan): AJK RM10,000, Naib RM11,000, Timbalan RM12,500, Ketua RM15,000; AJK lantikan RM5,000.
+  - Kawasan (lantikan): AJK Lantikan RM5,000, Ketua Penerangan RM5,500, Bendahari RM6,000, Pengarah Pilihan Raya RM6,000, Setiausaha RM6,500.
+  - Sayap Negeri (bertanding): AJK RM5,500, Naib RM6,250, Timbalan RM7,000, Ketua RM8,750.
+  - Negeri (lantikan): AJK Lantikan RM6,250, Ketua Penerangan RM7,500, Bendahari RM8,750, Pengarah Pilihan Raya RM8,750, Setiausaha RM10,000, Timbalan Ketua Negeri RM11,250, **Ketua Negeri (Pesuruhjaya) RM17,500**.
+  - Pusat (bertanding): AJK Pusat RM8,750, Naib Presiden RM15,000, **Timbalan Presiden RM25,000**, **Presiden RM50,000**. Sayap Pusat: AJK RM7,000, Naib RM8,000, Timbalan RM9,500, Ketua RM12,500.
+  - Pusat (lantikan): AJK Lantikan RM7,500, Ketua Penerangan RM11,250, Bendahari Agung RM15,000, Pengarah Pilihan Raya RM15,000, Setiausaha Agung RM20,000.
   - Syarat pengaruh minimum untuk bertanding di Pusat: AJK Pusat 30, Naib Presiden 45, Timbalan Presiden 60, Presiden 75. Jawatan yang lebih tinggi menerima elaun yang lebih besar.
   - Contoh: AJK Kawasan < Naib < Timbalan < Ketua/YDP Kawasan < jawatan peringkat Negeri < jawatan peringkat Pusat.
 - Jika pemain memegang jawatan di beberapa peringkat, contohnya Kawasan dan Negeri, **elaun setiap jawatan diterima**.
@@ -455,7 +455,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Pengerusi, Pengarah Urusan dan CEO dilantik **PM** (GLC Persekutuan) atau **MB** (GLC negeri) daripada mana-mana ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. Seorang hanya boleh memegang satu jawatan Pengerusi / Pengarah Urusan / CEO; Pengerusi tidak boleh mempengerusikan lebih daripada satu GLC.
 - **ALP (Ahli Lembaga Pengarah):** maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
 - **PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi ALP.** Jika pemegang jawatan Pengerusi / Pengarah Urusan / CEO dilantik ke jawatan eksekutif kerajaan, jawatan itu ditukar menjadi ALP.
-- Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM100,000; ALP RM35,000 setiap lembaga.
+- Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM250,000; ALP RM87,500 setiap lembaga.
 - Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM500,000; ALP RM100,000 setiap lembaga.
 - Tempoh lantikan **3 tahun**; disambung ikut prestasi GLC, pengaruh dan integriti. Lantikan tamat jika parti hilang kuasa kerajaan.
 - Lobi untuk dilantik: ALP RM3,000, jawatan atasan RM10,000, sekali setiap 13 minggu bagi setiap GLC.
@@ -464,22 +464,24 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 
 ### 6.4.7 Jadual Gaji dan Elaun (anggaran game; DIBAYAR PENUH SETIAP MINGGU)
 
-**✅ Disahkan: semua gaji dan elaun jawatan dibayar PENUH setiap minggu**, tidak dibahagi. Contohnya gaji asas RM2,500 masuk setiap minggu, ADUN RM9,000 setiap minggu. **Pengecualian:** gaji pegawai peribadi dan potongan elaun ke tabung parti dikira **sebulan sekali** (awal bulan).
+**✅ Disahkan: semua gaji dan elaun jawatan dibayar PENUH setiap minggu**, tidak dibahagi. Contohnya gaji asas RM20,000 masuk setiap minggu, ADUN RM22,500 setiap minggu. **Pengecualian:** gaji pegawai peribadi dan potongan elaun ke tabung parti dikira **sebulan sekali** (awal bulan).
+
+**✅ Disahkan (Dis 2026):** gaji asas dinaikkan ke **RM20,000 seminggu**, dan semua gaji & elaun jawatan (kerajaan, parti, gabungan, GLC) dinaikkan **2.5 kali ganda**. Peruntukan/dana tahunan dan gaji pegawai peribadi tidak berubah.
 
 | Jawatan | Elaun |
 |---|---|
-| Gaji asas semua pemain | RM2,500 |
-| ADUN | RM9,000 |
-| Ahli Parlimen | RM16,000 |
-| Senator | RM11,000 |
-| Exco | +RM6,000 (atas ADUN) |
-| MB / Ketua Menteri / Premier | +RM12,000 (atas ADUN) |
-| Timbalan Menteri | +RM10,000 (atas Ahli Parlimen/Senator) |
-| Menteri | +RM14,000 (atas Ahli Parlimen/Senator) |
-| Timbalan Perdana Menteri | +RM18,000 (atas Ahli Parlimen) |
-| Perdana Menteri | +RM22,000 (atas Ahli Parlimen) |
-| Ahli Majlis | RM2,000 |
-| Pengerusi gabungan Kawasan / Negeri / Pusat | RM2,000 / RM4,000 / RM8,000 |
+| Gaji asas semua pemain | RM20,000 |
+| ADUN | RM22,500 |
+| Ahli Parlimen | RM40,000 |
+| Senator | RM27,500 |
+| Exco | +RM15,000 (atas ADUN) |
+| MB / Ketua Menteri / Premier | +RM30,000 (atas ADUN) |
+| Timbalan Menteri | +RM25,000 (atas Ahli Parlimen/Senator) |
+| Menteri | +RM35,000 (atas Ahli Parlimen/Senator) |
+| Timbalan Perdana Menteri | +RM45,000 (atas Ahli Parlimen) |
+| Perdana Menteri | +RM55,000 (atas Ahli Parlimen) |
+| Ahli Majlis | RM5,000 |
+| Pengerusi gabungan Kawasan / Negeri / Pusat | RM5,000 / RM10,000 / RM20,000 |
 
 Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam tab Kerajaan.
 
@@ -702,7 +704,7 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 | 6 | PM tentukan bilangan kementerian, boleh pecah/gabung kementerian, dan boleh pegang lebih dari satu jawatan Menteri | 3.1 |
 | 7 | Exco maksimum 10 (tidak termasuk MB); MB dan setiap Exco pegang lebih dari satu portfolio; semua portfolio mesti ada pemegang | 3.2 |
 | 8 | Semua kemahiran boleh dilatih | 4 |
-| 9 | Pemilihan parti setiap 2 tahun; gaji asas RM2,500 untuk semua, setiap jawatan parti dapat elaun tambahan | 6.1, 6.3 |
+| 9 | Pemilihan parti setiap 2 tahun; gaji asas RM20,000 untuk semua, setiap jawatan parti dapat elaun tambahan | 6.1, 6.3 |
 | 10 | Dana parti: Ketua peringkat Kawasan ke atas guna terus; yang lain mohon dahulu; Ketua hanya guna tabung unit sendiri | 6.3.1 |
 | 11 | Satu jawatan bertanding bagi setiap peringkat; jawatan lantikan dikecualikan; Ketua sayap ex-officio dalam badan induk | 6.4 |
 | 12 | Bantuan musim: pembangkang guna duit sendiri/parti; kerajaan boleh guna dana kerajaan di peringkat yang diperintah | 7 |

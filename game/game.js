@@ -834,7 +834,7 @@ function kadLantikan() {
   }
   return h;
 }
-const GAJI_ASAS = 2500; // gaji asas, dibayar penuh SETIAP MINGGU walaupun tiada jawatan
+const GAJI_ASAS = 20000; // gaji asas, dibayar penuh SETIAP MINGGU walaupun tiada jawatan
 // Pecahan elaun parti satu demi satu (untuk tab Kewangan)
 function elaunPartiPecahan() {
   const e = [];
@@ -1132,7 +1132,7 @@ function mingguSeterusnya() {
   if (S.isu) { kesanSemua(-0.5); log(`Anda tidak memberi respons kepada isu "${S.isu.t}". Rakyat kecewa.`, "buruk"); S.isu = null; }
   S.minggu++; S.cnt = {};
   const t = tarikh();
-  // Gaji & elaun dibayar PENUH setiap minggu (contoh: gaji asas RM2,500 masuk setiap minggu)
+  // Gaji & elaun dibayar PENUH setiap minggu (contoh: gaji asas RM20,000 masuk setiap minggu)
   {
     const asas = GAJI_ASAS, gk = gajiKerajaan(), el = elaunParti(), eg = elaunGLC();
     const gaji = asas + gk + el + eg;

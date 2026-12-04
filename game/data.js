@@ -84,36 +84,36 @@ const TEMPLAT = {
   },
 };
 
-// Jawatan dalam setiap sayap (elaun bulanan RM).
+// Jawatan dalam setiap sayap (elaun RM seminggu).
 const GANDA_INDUK = 2.0; // elaun badan induk Kawasan = 2 kali ganda kadar sayap
 const JAWATAN_SAYAP = [
-  { id: "ketua", nama: (s) => s.ketua, elaun: 3000 },
-  { id: "timbalan", nama: (s) => "Timbalan " + s.ketua, elaun: 2500 },
-  { id: "naib", nama: (s) => "Naib " + s.ketua, elaun: 2200 },
-  { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 2000 },
+  { id: "ketua", nama: (s) => s.ketua, elaun: 7500 },
+  { id: "timbalan", nama: (s) => "Timbalan " + s.ketua, elaun: 6250 },
+  { id: "naib", nama: (s) => "Naib " + s.ketua, elaun: 5500 },
+  { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 5000 },
 ];
 
 // Peringkat Pusat: SEMUA jawatan dari Presiden ke bawah dipertandingkan (badan induk & setiap sayap).
 // [elaun RM, pengaruh minimum untuk layak, kesukaran menang]
 const PUSAT_INDUK = {
-  ketua: { nama: "Presiden", elaun: 20000, min: 75, susah: 55 },
-  timbalan: { nama: "Timbalan Presiden", elaun: 10000, min: 60, susah: 45 },
-  naib: { nama: "Naib Presiden", elaun: 6000, min: 45, susah: 35 },
-  ajk: { nama: "AJK Pusat", elaun: 3500, min: 30, susah: 20 },
+  ketua: { nama: "Presiden", elaun: 50000, min: 75, susah: 55 },
+  timbalan: { nama: "Timbalan Presiden", elaun: 25000, min: 60, susah: 45 },
+  naib: { nama: "Naib Presiden", elaun: 15000, min: 45, susah: 35 },
+  ajk: { nama: "AJK Pusat", elaun: 8750, min: 30, susah: 20 },
 };
 const PUSAT_SAYAP = {
-  ketua: { elaun: 5000, min: 50, susah: 38 },
-  timbalan: { elaun: 3800, min: 40, susah: 30 },
-  naib: { elaun: 3200, min: 35, susah: 25 },
-  ajk: { elaun: 2800, min: 25, susah: 15 },
+  ketua: { elaun: 12500, min: 50, susah: 38 },
+  timbalan: { elaun: 9500, min: 40, susah: 30 },
+  naib: { elaun: 8000, min: 35, susah: 25 },
+  ajk: { elaun: 7000, min: 25, susah: 15 },
 };
 
 // Peringkat Negeri: badan induk dilantik, tetapi SAYAP peringkat Negeri dipertandingkan.
 const NEGERI_SAYAP = {
-  ketua: { elaun: 3500, min: 35, susah: 28 },
-  timbalan: { elaun: 2800, min: 28, susah: 20 },
-  naib: { elaun: 2500, min: 22, susah: 15 },
-  ajk: { elaun: 2200, min: 15, susah: 8 },
+  ketua: { elaun: 8750, min: 35, susah: 28 },
+  timbalan: { elaun: 7000, min: 28, susah: 20 },
+  naib: { elaun: 6250, min: 22, susah: 15 },
+  ajk: { elaun: 5500, min: 15, susah: 8 },
 };
 
 // Jawatan LANTIKAN (tidak dipertandingkan, tidak dikira dalam had satu jawatan bertanding).
@@ -122,27 +122,27 @@ const NEGERI_SAYAP = {
 // yang lain hanya AJK Lantikan.
 const LANTIKAN = {
   pusat: [
-    { id: "su", nama: "Setiausaha Agung", elaun: 8000, min: 55 },
-    { id: "bendahari", nama: "Bendahari Agung", elaun: 6000, min: 50 },
-    { id: "pengarah", nama: "Pengarah Pilihan Raya Pusat", elaun: 6000, min: 50 },
-    { id: "penerangan", nama: "Ketua Penerangan Pusat", elaun: 4500, min: 40 },
-    { id: "ajk", nama: "AJK Lantikan Pusat", elaun: 3000, min: 35 },
+    { id: "su", nama: "Setiausaha Agung", elaun: 20000, min: 55 },
+    { id: "bendahari", nama: "Bendahari Agung", elaun: 15000, min: 50 },
+    { id: "pengarah", nama: "Pengarah Pilihan Raya Pusat", elaun: 15000, min: 50 },
+    { id: "penerangan", nama: "Ketua Penerangan Pusat", elaun: 11250, min: 40 },
+    { id: "ajk", nama: "AJK Lantikan Pusat", elaun: 7500, min: 35 },
   ],
   negeri: [
-    { id: "ketua", nama: "{ketuaNegeri}", elaun: 7000, min: 60 },
-    { id: "timbalan", nama: "Timbalan {ketuaNegeri}", elaun: 4500, min: 45 },
-    { id: "su", nama: "Setiausaha {parti} {negeri}", elaun: 4000, min: 40 },
-    { id: "bendahari", nama: "Bendahari {parti} {negeri}", elaun: 3500, min: 35 },
-    { id: "pengarah", nama: "Pengarah Pilihan Raya {parti} {negeri}", elaun: 3500, min: 35 },
-    { id: "penerangan", nama: "Ketua Penerangan {parti} {negeri}", elaun: 3000, min: 30 },
-    { id: "ajk", nama: "AJK Lantikan {parti} {negeri}", elaun: 2500, min: 20 },
+    { id: "ketua", nama: "{ketuaNegeri}", elaun: 17500, min: 60 },
+    { id: "timbalan", nama: "Timbalan {ketuaNegeri}", elaun: 11250, min: 45 },
+    { id: "su", nama: "Setiausaha {parti} {negeri}", elaun: 10000, min: 40 },
+    { id: "bendahari", nama: "Bendahari {parti} {negeri}", elaun: 8750, min: 35 },
+    { id: "pengarah", nama: "Pengarah Pilihan Raya {parti} {negeri}", elaun: 8750, min: 35 },
+    { id: "penerangan", nama: "Ketua Penerangan {parti} {negeri}", elaun: 7500, min: 30 },
+    { id: "ajk", nama: "AJK Lantikan {parti} {negeri}", elaun: 6250, min: 20 },
   ],
   kawasan: [
-    { id: "su", nama: "Setiausaha {induk}", elaun: 2600, min: 25 },
-    { id: "bendahari", nama: "Bendahari {induk}", elaun: 2400, min: 20 },
-    { id: "pengarah", nama: "Pengarah Pilihan Raya {induk}", elaun: 2400, min: 20 },
-    { id: "penerangan", nama: "Ketua Penerangan {induk}", elaun: 2200, min: 15 },
-    { id: "ajk", nama: "AJK Lantikan {induk}", elaun: 2000, min: 0 },
+    { id: "su", nama: "Setiausaha {induk}", elaun: 6500, min: 25 },
+    { id: "bendahari", nama: "Bendahari {induk}", elaun: 6000, min: 20 },
+    { id: "pengarah", nama: "Pengarah Pilihan Raya {induk}", elaun: 6000, min: 20 },
+    { id: "penerangan", nama: "Ketua Penerangan {induk}", elaun: 5500, min: 15 },
+    { id: "ajk", nama: "AJK Lantikan {induk}", elaun: 5000, min: 0 },
   ],
 };
 
@@ -175,14 +175,14 @@ const KEKUATAN_PARTI = {
   PBB: { kerusi: 14, kaum: "lain" }, SUPP: { kerusi: 2, kaum: "cina" }, PRS: { kerusi: 5, kaum: "lain" }, PDP: { kerusi: 2, kaum: "campur" },
   GAGASAN: { kerusi: 3, kaum: "campur" }, PBS: { kerusi: 1, kaum: "lain" }, WARISAN: { kerusi: 3, kaum: "campur" },
 };
-// Elaun bulanan Pengerusi gabungan
-const ELAUN_GABUNGAN = { kawasan: 2000, negeri: 4000, pusat: 8000 };
+// Elaun mingguan Pengerusi gabungan
+const ELAUN_GABUNGAN = { kawasan: 5000, negeri: 10000, pusat: 20000 };
 
 // ---------- Gaji & elaun jawatan kerajaan (RM, dibayar PENUH setiap minggu; ANGGARAN untuk game) ----------
 // Semua gaji & elaun jawatan (kerajaan, parti, gabungan, GLC) masuk sepenuhnya setiap minggu.
 // Pengecualian: gaji pegawai peribadi dan potongan elaun ke tabung parti dikira sebulan sekali.
 // Exco, MB, Menteri dan Timbalan Menteri ialah elaun TAMBAHAN di atas elaun ADUN / Ahli Parlimen / Senator.
-const GAJI_KERAJAAN = { adun: 9000, mp: 16000, senator: 11000, exco: 6000, mb: 12000, menteri: 14000, tmenteri: 10000, tpm: 18000, pm: 22000, majlis: 2000 };
+const GAJI_KERAJAAN = { adun: 22500, mp: 40000, senator: 27500, exco: 15000, mb: 30000, menteri: 35000, tmenteri: 25000, tpm: 45000, pm: 55000, majlis: 5000 };
 // Peruntukan / dana tahunan (RM). Baki yang tidak habis DIBAWA ke tahun depan, tetapi HANGUS apabila
 // pilihan raya (PRU untuk Parlimen & kabinet, PRN untuk DUN & Exco). Selepas pilihan raya, peruntukan baru diberi.
 // mp & adun: peruntukan kawasan wakil rakyat kerajaan. exco/mb: dana portfolio. menteri/tmenteri: dana kementerian.
