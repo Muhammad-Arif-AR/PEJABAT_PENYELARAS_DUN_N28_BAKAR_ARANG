@@ -18,7 +18,57 @@ const PEGAWAI = [
   { id: "protokol", nama: "Pegawai Protokol & Perhubungan", gaji: 2800, kesan: "Hubungan dengan pemimpin & agensi: pengaruh dan XP Rangkaian" },
   { id: "pa", nama: "Pembantu Peribadi", gaji: 2400, kesan: "Pendapatan perniagaan sampingan naik 10–20%" },
   { id: "pemandu", nama: "Pemandu & Pengawal Peribadi", gaji: 2200, kesan: "Lebih banyak program: sokongan kecil di DM rawak" },
+  { id: "undang", nama: "Penasihat Undang-undang", gaji: 4800, kesan: "Risiko SPRM berkurang; XP Undang-undang" },
+  { id: "agama", nama: "Pegawai Hal Ehwal Agama", gaji: 2600, kesan: "Sokongan pengundi Melayu naik sedikit; XP Agama" },
+  { id: "masyarakat", nama: "Pegawai Perhubungan Masyarakat (Cina, India & Bumiputera)", gaji: 2700, kesan: "Sokongan pengundi bukan Melayu naik sedikit; XP Bahasa & Budaya" },
+  { id: "beliaPeg", nama: "Pegawai Belia & Sukan", gaji: 2500, kesan: "Ahli parti baru setiap minggu; XP Belia" },
+  { id: "ekonomiPeg", nama: "Pegawai Ekonomi & Pelaburan", gaji: 4200, kesan: "Untung perniagaan & pelaburan peribadi naik; XP Ekonomi" },
 ];
+// Unit berkumpulan: setiap unit perlu sekurang-kurangnya `min` orang untuk berfungsi.
+const UNIT_PEG = [
+  { id: "utk", ikon: "🛡️", nama: "Unit Tindakan Khas (UTK) / pengawal keselamatan", min: 2, max: 4, rasmi: true, kesan: "Keselamatan program besar: pengaruh +0.05 seorang, kurang insiden memalukan" },
+  { id: "urusetia", ikon: "🗂️", nama: "Unit Urus Setia Pusat Khidmat", min: 2, max: 5, kesan: "Aduan lebih cepat selesai; sokongan semua DM naik sedikit" },
+  { id: "mediaU", ikon: "🎥", nama: "Unit Media & Digital", min: 2, max: 4, kesan: "Tular naik setiap minggu; XP Media" },
+  { id: "data", ikon: "📊", nama: "Unit Penyelidikan & Data", min: 2, max: 3, kesan: "XP Data & Strategi; sokongan DM paling lemah naik" },
+  { id: "gerakan", ikon: "🚩", nama: "Bilik Gerakan / Unit Jentera", min: 3, max: 6, kesan: "Jentera bertambah lebih kerap" },
+  { id: "kebajikanU", ikon: "🤲", nama: "Unit Kebajikan & Bantuan", min: 2, max: 4, kesan: "Sokongan semua DM naik setiap minggu" },
+];
+const gajiAhliUnit = (kec) => clamp(1000 + (kec - 1) * 250, 1000, 2000);
+function unitData() { return (S.unitPeg ??= {}); }
+function unitAktif(id) { const U = UNIT_PEG.find((x) => x.id === id), a = unitData()[id] || []; return a.length >= U.min ? a.reduce((s, x) => s + x.kec / 3, 0) : 0; }
+function unitDibayarKerajaan(id) { return !!(UNIT_PEG.find((x) => x.id === id)?.rasmi && (kabinet() || S.mb || S.exco)); }
+function rekrutUnit(id) {
+  const U = UNIT_PEG.find((x) => x.id === id), a = (unitData()[id] ??= []);
+  if (a.length >= U.max) return toast(`Unit ini maksimum ${U.max} orang.`);
+  const kec = clamp(rint(1, 3) + (Math.random() < 0.1 + lvl("rangkaian") * 0.04 ? 2 : Math.random() < 0.4 ? 1 : 0), 1, 5);
+  const c = { nama: `${pick(NAMA_DEPAN_PEG)} ${pick(NAMA_BLKG_PEG)}`, kec, gaji: gajiAhliUnit(kec), mula: S.minggu };
+  a.push(c); xp("rangkaian", 2);
+  log(`${U.ikon} ${c.nama} menyertai ${U.nama} (kecekapan ${kec}/5, ${RM(c.gaji)}/bln). Ahli unit: ${a.length}/${U.max}${a.length < U.min ? ` — perlu ${U.min} orang untuk berfungsi` : ""}.`, "baik");
+  simpan(); render();
+}
+function lepasAhliUnit(id, n) {
+  const a = unitData()[id]; if (!a?.[n]) return;
+  const c = a.splice(n, 1)[0]; if (!a.length) delete unitData()[id];
+  log(`${c.nama} dilepaskan daripada ${UNIT_PEG.find((x) => x.id === id).nama}.`); simpan(); render();
+}
+function gajiUnitBulanan(semua) { return Object.entries(unitData()).reduce((t, [id, a]) => t + (semua || !unitDibayarKerajaan(id) ? a.reduce((s, x) => s + x.gaji, 0) : 0), 0); }
+function kesanUnitMingguan() {
+  const u = unitAktif;
+  if (u("utk")) tambahPengaruh(0.05 * u("utk"));
+  if (u("urusetia")) { kesanSemua(0.02 * u("urusetia")); xp("pentadbiran", Math.round(u("urusetia"))); }
+  if (u("mediaU")) { S.viral = clamp(S.viral + 0.4 * u("mediaU"), -50, 50); xp("media", Math.round(u("mediaU"))); }
+  if (u("data")) { xp("data", Math.round(2 * u("data"))); xp("strategi", Math.round(u("data"))); const i = DM.map((_, i) => i).sort((a, b) => sok(a) - sok(b))[0]; if (i != null) S.bonus[i] += 0.05 * u("data"); }
+  if (u("gerakan") && S.jentera < 10 && Math.random() < 0.025 * u("gerakan")) { S.jentera++; log(`🚩 Bilik Gerakan menambah petugas: jentera ${S.jentera}/10.`, "baik"); }
+  if (u("kebajikanU")) kesanSemua(0.03 * u("kebajikanU"));
+}
+function kadUnitPeg() {
+  const D = unitData();
+  return `<section class="kad"><h3>👥 Unit Pegawai (berkumpulan)</h3><p class="kecil">Setiap unit perlu bilangan minimum ahli untuk berfungsi. Gaji ${RM(1000)}–${RM(2000)} sebulan seorang ikut kecekapan. Gaji UTK dibayar kerajaan jika anda Menteri/MB/Exco. Jumlah gaji unit daripada wang sendiri: <b class="merah">${RM(gajiUnitBulanan())}/bln</b>.</p>
+    ${UNIT_PEG.map((U) => { const a = D[U.id] || [], ok = a.length >= U.min;
+      return `<div class="info-kerusi"><b>${U.ikon} ${esc(U.nama)}</b> <span class="lencana${ok ? "" : " mohon"}">${a.length}/${U.max} · ${ok ? "berfungsi" : `perlu ${U.min}`}</span><p class="kecil">${esc(U.kesan)}${U.rasmi ? " · dibayar kerajaan jika anda Menteri/MB/Exco" : ""}</p>
+        ${a.map((c, n) => `<div class="baris-s"><span>${esc(c.nama)} · ${"★".repeat(c.kec)}${"☆".repeat(5 - c.kec)} · ${RM(c.gaji)}/bln</span><button class="kedua kecil" onclick="lepasAhliUnit('${U.id}',${n})">Lepas</button></div>`).join("")}
+        ${a.length < U.max ? `<button class="kedua" onclick="rekrutUnit('${U.id}')">➕ Rekrut ahli unit</button>` : ""}</div>`; }).join("")}</section>`;
+}
 const NAMA_DEPAN_PEG = ["Amirul", "Syafiq", "Nurul", "Farah", "Hafiz", "Izzat", "Aisyah", "Khairul", "Liyana", "Faizal", "Tan", "Wong", "Kavitha", "Suresh", "Daniel", "Hidayah", "Zulkifli", "Nadia", "Ikhwan", "Shalini"];
 const NAMA_BLKG_PEG = ["Rahman", "Ismail", "Hassan", "Yusof", "Abdullah", "Mahmud", "Kee Leong", "Mei Ling", "Muthu", "Kumar", "Osman", "Salleh", "Bakar", "Hamid", "Arumugam"];
 // Gaji pegawai: minimum RM1,000, maksimum RM2,000 sebulan (ikut jawatan & kecekapan)
@@ -74,6 +124,9 @@ function pecatPeg(id) {
 // Dipanggil setiap minggu dari mingguSeterusnya
 function semakPegawai(bulanBaru) {
   const P = pegData();
+  kesanUnitMingguan();
+  const gu = gajiUnitBulanan();
+  if (gu && bulanBaru) { S.wang -= gu; catatAkaun("keluar", gu, `Gaji bulanan ahli unit pegawai`, "sendiri"); }
   if (!Object.keys(P).length) return;
   // Gaji bulanan (awal setiap bulan)
   let kerajaan = 0, sendiri = 0;
@@ -100,13 +153,18 @@ function semakPegawai(bulanBaru) {
   if (P.kewangan) { S.integ = clamp(S.integ + 0.08 * g("kewangan"), 0, 100); S.sprm = Math.max(0, S.sprm - 0.05 * g("kewangan")); }
   if (P.protokol) { S.pengaruh = clamp(S.pengaruh + 0.1 * g("protokol"), 0, 100); xp("rangkaian", Math.round(2 * g("protokol"))); }
   if (P.pemandu) { const i = rint(0, S.bonus.length - 1); S.bonus[i] = clamp(S.bonus[i] + 0.25 * g("pemandu"), -35, 35); }
+  if (P.undang) { S.sprm = Math.max(0, S.sprm - 0.08 * g("undang")); xp("undang", Math.round(2 * g("undang"))); }
+  if (P.agama) { kesanKaum(null, { melayu: 0.03 * g("agama"), cina: 0, india: 0, lain: 0 }); xp("agama", Math.round(2 * g("agama"))); }
+  if (P.masyarakat) { kesanKaum(null, { melayu: 0, cina: 0.03 * g("masyarakat"), india: 0.03 * g("masyarakat"), lain: 0.03 * g("masyarakat") }); xp("bahasa", Math.round(g("masyarakat"))); xp("budaya", Math.round(g("masyarakat"))); }
+  if (P.beliaPeg) { if (adaParti() && typeof ahliBaru === "function") ahliBaru(Math.round(3 * g("beliaPeg"))); xp("belia", Math.round(2 * g("beliaPeg"))); }
+  if (P.ekonomiPeg) xp("ekonomi", Math.round(2 * g("ekonomiPeg")));
   if (P.pa) {
     const tambah = Math.round(1200 * (0.1 + 0.035 * P.pa.kec)); S.wang += tambah;
     catatAkaun("masuk", tambah, `Perniagaan sampingan (diurus Pembantu Peribadi)`, "mingguan");
   }
   // Pegawai tidak cekap kadang-kadang buat silap
   Object.entries(P).forEach(([id, p]) => {
-    if (p.kec <= 2 && Math.random() < 0.02 * (3 - p.kec)) {
+    if (p.kec <= 2 && Math.random() < 0.02 * (3 - p.kec) * (unitAktif("utk") ? 0.5 : 1)) {
       S.viral = clamp(S.viral - 2, -50, 50); S.pengaruh = clamp(S.pengaruh - 0.5, 0, 100);
       log(`🤦 ${infoPeg(id).nama} anda, ${p.nama}, tersilap langkah dan memalukan pejabat anda (viral −2).`, "buruk");
     }

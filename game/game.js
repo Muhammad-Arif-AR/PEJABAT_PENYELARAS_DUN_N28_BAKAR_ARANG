@@ -1596,7 +1596,7 @@ function vKerajaan() {
     ["belanjawan", "📊 Belanjawan", () => kadBelanjawan() + kadBelanjawanNegeri()],
     ["dewan", "⚖️ Senator & Majlis", () => kadSenator() + kadMajlis()],
     ["glc", "🏢 GLC", kadGLC],
-    ["pegawai", `👔 Pegawai (${Object.keys(S.pegawai || {}).length})`, kadPegawai],
+    ["pegawai", `👔 Pegawai (${Object.keys(S.pegawai || {}).length + Object.values(S.unitPeg || {}).reduce((a, x) => a + x.length, 0)})`, () => kadPegawai() + kadUnitPeg()],
     ["elaun", "💵 Gaji & Elaun", jadualElaun],
     ["gelaran", "🎖️ Gelaran", vGelaran],
   ]);

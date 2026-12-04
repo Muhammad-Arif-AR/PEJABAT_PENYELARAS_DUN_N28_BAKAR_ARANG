@@ -18,6 +18,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `mesyuarat.js`: gabungan, Mesyuarat Agung (usul), mesyuarat bulanan parti, Ahli Majlis dan Senator
 - `gelaran.js`: darjah kebesaran & gelaran (Persekutuan, Wilayah, semua negeri): Dato'/Datuk hingga Dato' Seri, Tan Sri dan Tun
 - `dana.js`: aktiviti kumpul dana parti tambahan, pelaburan parti (pulangan mingguan) dan program anjuran parti
+- `gabdinamik.js`: keahlian gabungan dinamik (tendang/jemput/keluar) dan mesyuarat gabungan setiap 2 bulan
+- `peribadi.js`: kelebihan kemahiran, latihan & pengajian, perniagaan dan pelaburan peribadi
 - `menu.js`: menu ☰ (simpan, 3 slot simpanan, eksport/import fail, reset permainan, tetapan: auto-simpan, tema gelap, saiz teks, kelajuan pengiraan undi)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
 - `style.css`: gaya paparan (mesra telefon)

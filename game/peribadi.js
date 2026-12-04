@@ -119,7 +119,7 @@ function jualBisnes(id) {
 }
 function untungBisnes(id, anggar) {
   const P = PERNIAGAAN.find((x) => x.id === id), b = bisnesData()[id];
-  let u = (P.modal * P.kadar / 52) * NAIK_TARAF[b.tahap] * naik("perniagaan", 0.05) * gandaKelebihan("perniagaan", 1.15, 1.35);
+  let u = (P.modal * P.kadar / 52) * NAIK_TARAF[b.tahap] * naik("perniagaan", 0.05) * gandaKelebihan("perniagaan", 1.15, 1.35) * (1 + 0.1 * ganda("ekonomiPeg"));
   if (P.kontrak && (kerajaanNegeri() || kerajaanPusatKita())) u *= 1.6;
   if (!anggar) { u *= 1 + rnd(-P.risiko, P.risiko) * 1.4; if (b.urus === S.minggu - 1) u *= 1.25; }
   return u;
@@ -168,7 +168,7 @@ function jualLaburSaya(id, semua) {
   log(`${P.ikon} Menjual ${P.nama}: ${RM(amt)} masuk duit sendiri.`); simpan(); render();
 }
 function laburMingguan(bulanBaru) {
-  const L = laburData(), g = gandaKelebihan("ekonomi", 1.1, 1.25) * (lvl("antarabangsa") >= 10 ? 1.2 : 1);
+  const L = laburData(), g = gandaKelebihan("ekonomi", 1.1, 1.25) * (lvl("antarabangsa") >= 10 ? 1.2 : 1) * (1 + 0.1 * ganda("ekonomiPeg"));
   let sewa = 0;
   Object.entries(L).forEach(([id, x]) => {
     const P = PELABURAN.find((p) => p.id === id); if (!P) return;
