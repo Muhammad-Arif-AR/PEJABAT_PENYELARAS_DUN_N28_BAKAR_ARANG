@@ -244,9 +244,10 @@
 ## 6. Pemilihan Parti & Jawatan Dalam Parti
 
 ### 6.1 Kitaran Pemilihan
-- **Pemilihan parti diadakan setiap 2 tahun** di peringkat Kawasan dan Pusat.
+- **Pemilihan parti diadakan setiap 2 tahun** di peringkat Kawasan, Negeri (sayap sahaja) dan Pusat.
 - **Peringkat Pusat:** semua jawatan dari **Presiden ke bawah dipertandingkan**, termasuk Timbalan Presiden, Naib Presiden, AJK Pusat dan semua jawatan sayap Pusat (✅ disahkan).
-- **Peringkat Negeri tidak dipertandingkan** (✅ disahkan):
+- **Peringkat Negeri: sayap dipertandingkan, badan induk dilantik** (✅ disahkan):
+  - Ketua, Timbalan, Naib dan AJK setiap sayap Negeri (contohnya Dewan Pemuda Negeri) dipilih melalui pemilihan. Ketua sayap Negeri ialah ex-officio dalam Badan Perhubungan Negeri.
   - Presiden melantik Ketua Negeri (Pesuruhjaya bagi PAS, Pengerusi Perhubungan bagi UMNO, Pengerusi Majlis Pimpinan bagi PKR).
   - Ketua Negeri melantik Timbalan, Setiausaha, Bendahari, Pengarah Pilihan Raya dan lain-lain.
 - Perwakilan peringkat bawah mengundi untuk peringkat atas, contohnya perwakilan kawasan mengundi di muktamar.
@@ -258,7 +259,7 @@
 | Peringkat | Dipertandingkan | Dilantik |
 |---|---|---|
 | Pusat | Presiden, Timbalan Presiden, Naib Presiden, AJK Pusat; Ketua, Timbalan, Naib dan AJK setiap Dewan Pusat | Oleh Presiden: Setiausaha Agung, Bendahari Agung, Pengarah Pilihan Raya Pusat, Ketua Penerangan Pusat, AJK Lantikan Pusat |
-| Negeri | Tiada | Oleh Presiden: Pesuruhjaya PAS Negeri. Oleh Pesuruhjaya: Timbalan Pesuruhjaya, Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan, AJK Lantikan |
+| Negeri | Ketua, Timbalan, Naib dan AJK setiap Dewan Negeri (Pemuda, Muslimat, Ulama) | Badan induk sahaja. Oleh Presiden: Pesuruhjaya PAS Negeri. Oleh Pesuruhjaya: Timbalan Pesuruhjaya, Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan, AJK Lantikan |
 | Kawasan | Yang Dipertua, Timbalan, Naib, AJK; Ketua, Timbalan, Naib dan AJK setiap Dewan Kawasan | Oleh Yang Dipertua: Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan, AJK Lantikan |
 
 - Setiap jawatan lantikan ada nama jawatan sendiri. **Selepas jawatan bernama penuh, yang lain hanya AJK Lantikan** (✅ disahkan).
@@ -273,6 +274,7 @@
 - **Setiap jawatan ada elaun bulanan tambahan** ikut kedudukan, di atas gaji asas.
   - Elaun tambahan minimum **RM2,000**: Kawasan: AJK RM2,000, Naib RM2,200, Timbalan RM2,500, Ketua RM3,000 (badan induk ×1.3); AJK lantikan RM2,000.
   - Kawasan (lantikan): AJK Lantikan RM2,000, Ketua Penerangan RM2,200, Bendahari RM2,400, Pengarah Pilihan Raya RM2,400, Setiausaha RM2,600.
+  - Sayap Negeri (bertanding): AJK RM2,200, Naib RM2,500, Timbalan RM2,800, Ketua RM3,500.
   - Negeri (lantikan): AJK Lantikan RM2,500, Ketua Penerangan RM3,000, Bendahari RM3,500, Pengarah Pilihan Raya RM3,500, Setiausaha RM4,000, Timbalan Ketua Negeri RM4,500, **Ketua Negeri (Pesuruhjaya) RM7,000**.
   - Pusat (bertanding): AJK Pusat RM3,500, Naib Presiden RM6,000, **Timbalan Presiden RM10,000**, **Presiden RM20,000**. Sayap Pusat: AJK RM2,800, Naib RM3,200, Timbalan RM3,800, Ketua RM5,000.
   - Pusat (lantikan): AJK Lantikan RM3,000, Ketua Penerangan RM4,500, Bendahari Agung RM6,000, Pengarah Pilihan Raya RM6,000, Setiausaha Agung RM8,000.

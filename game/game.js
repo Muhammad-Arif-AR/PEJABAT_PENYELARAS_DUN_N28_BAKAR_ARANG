@@ -112,6 +112,13 @@ function namaJawatanPusat(pj) {
   const k = s.ketua.replace(templat().unit, "Pusat");
   return { ketua: k, timbalan: "Timbalan " + k, naib: "Naib " + k, ajk: "AJK " + namaSayapPusat(s) }[pj.jaw];
 }
+function namaSayapNegeri(s) { return s.nama.replace(templat().unit, "Negeri " + S.kerusi.nnama); }
+function namaJawatanNegeri(pj) {
+  if (!pj) return null;
+  const s = sayap(pj.sayap); if (!s) return null;
+  const k = s.ketua.replace(templat().unit, "Negeri " + S.kerusi.nnama);
+  return { ketua: k, timbalan: "Timbalan " + k, naib: "Naib " + k, ajk: "AJK " + namaSayapNegeri(s) }[pj.jaw];
+}
 function infoPusat(pj) { return pj.sayap === "induk" ? PUSAT_INDUK[pj.jaw] : PUSAT_SAYAP[pj.jaw]; }
 function isiNama(t) {
   const tp = templat();
@@ -125,27 +132,30 @@ function ketuaNegeri() { return S.lantik.negeri === "ketua"; }
 function senaraiJawatan() {
   const j = [];
   if (S.pjPusat) j.push(namaJawatanPusat(S.pjPusat));
+  if (S.pjNegeri) j.push(namaJawatanNegeri(S.pjNegeri));
   if (S.presiden && !S.pjPusat) j.push("Presiden");
   ["pusat", "negeri", "kawasan"].forEach((lv) => { if (S.lantik[lv]) j.push(namaLantik(lv, S.lantik[lv])); });
   if (S.pj) j.push(namaJawatan(S.pj));
   return j;
 }
-function isKetua() { return S.presiden || (S.pjPusat && S.pjPusat.jaw === "ketua") || ketuaNegeri() || (S.pj && S.pj.jaw === "ketua"); }
+function isKetua() { return S.presiden || (S.pjPusat && S.pjPusat.jaw === "ketua") || ketuaNegeri() || (S.pjNegeri && S.pjNegeri.jaw === "ketua") || (S.pj && S.pj.jaw === "ketua"); }
 function unitTabung() {
   if (S.presiden) return "pusat";
   if (S.pjPusat && S.pjPusat.jaw === "ketua") return "pusat_" + S.pjPusat.sayap;
   if (ketuaNegeri()) return "negeri";
+  if (S.pjNegeri && S.pjNegeri.jaw === "ketua") return "negeri_" + S.pjNegeri.sayap;
   return S.pj ? S.pj.sayap : "induk";
 }
 function namaUnit(u) {
   if (u === "pusat") return "Tabung Pusat " + parti().id;
   if (u === "negeri") return `${parti().id} Negeri ${S.kerusi.nnama}`;
+  if (u.startsWith("negeri_")) { const s = sayap(u.slice(7)); return s ? namaSayapNegeri(s) : u; }
   if (u.startsWith("pusat_")) { const s = sayap(u.slice(6)); return s ? namaSayapPusat(s) : u; }
   return sayap(u)?.nama || u;
 }
 function gugurJawatan() {
-  S.presiden = false; S.pj = null; S.pjPusat = null; S.lantik = { pusat: null, negeri: null, kawasan: null };
-  S.tawaran = []; S.barisan = {}; S.calonJawatan = undefined; S.calonPusat = null;
+  S.presiden = false; S.pj = null; S.pjPusat = null; S.pjNegeri = null; S.lantik = { pusat: null, negeri: null, kawasan: null };
+  S.tawaran = []; S.barisan = {}; S.calonJawatan = undefined; S.calonPusat = null; S.calonNegeri = null;
 }
 function kerajaanNegeri() { return gab() !== "BEBAS" && S.kerajaan.includes(gab()); }
 
@@ -265,7 +275,7 @@ async function gameBaru(f) {
     skill: Object.fromEntries(KEMAHIRAN.map((k) => [k.id, { lvl: 1, xp: 0 }])),
     bonus: DM.map(() => 0), cnt: {},
     aduan: [], isu: null, nextId: 1,
-    pj: null, pjPusat: null, lantik: { pusat: null, negeri: null, kawasan: null }, tawaran: [], barisan: {}, tabung: {}, kempenParti: 0, calonJawatan: undefined,
+    pj: null, pjPusat: null, pjNegeri: null, lantik: { pusat: null, negeri: null, kawasan: null }, tawaran: [], barisan: {}, tabung: {}, kempenParti: 0, calonJawatan: undefined,
     pemilihan: 26, jentera: 0,
     prn: 0, calon: false, calonBebas: false, manifesto: null,
     adun: false, exco: null, mb: false, peruntukan: 0, danaNegeri: 0,
@@ -502,11 +512,15 @@ function pilihCalonJawatan() {
   S.calonPusat = vp && vp.value !== "tiada" ? JSON.parse(vp.value) : null;
   log(S.calonJawatan ? `📝 Borang pencalonan dihantar: ${namaJawatan(S.calonJawatan)}.` : "Anda memilih untuk tidak bertanding di peringkat " + (templat()?.unit || "Kawasan") + ".");
   if (S.calonPusat) log(`📝 Borang pencalonan Pusat dihantar: ${namaJawatanPusat(S.calonPusat)}.`);
+  const vn = document.querySelector('input[name="jawn"]:checked');
+  S.calonNegeri = vn && vn.value !== "tiada" ? JSON.parse(vn.value) : null;
+  if (S.calonNegeri) log(`📝 Borang pencalonan Negeri dihantar: ${namaJawatanNegeri(S.calonNegeri)}.`);
   simpan(); render();
 }
 function jalankanPemilihanParti() {
   // Penyandang jawatan Pusat yang tidak menghantar borang dianggap mempertahankan jawatannya
   if (S.calonJawatan === undefined && S.pjPusat) S.calonPusat = S.pjPusat;
+  if (S.calonJawatan === undefined && S.pjNegeri) S.calonNegeri = S.pjNegeri;
   const lama = namaJawatan(S.pj);
   S.pj = null;
   // Semua jawatan lantikan tamat; pimpinan baru akan melantik semula
@@ -549,6 +563,25 @@ function jalankanPemilihanParti() {
     }
   }
   if (lamaP && !(S.pjPusat && S.pjPusat.sayap === lamaP.sayap && S.pjPusat.jaw === lamaP.jaw)) html += `<p>Jawatan Pusat lama anda (${esc(namaJawatanPusat(lamaP))}) tamat.</p>`;
+  // Sayap peringkat Negeri (dipertandingkan; badan induk Negeri dilantik)
+  const lamaN = S.pjNegeri; S.pjNegeri = null;
+  if (S.calonNegeri) {
+    const cn = S.calonNegeri, info = NEGERI_SAYAP[cn.jaw];
+    const penyandang = lamaN && lamaN.sayap === cn.sayap && lamaN.jaw === cn.jaw;
+    const peluang = clamp(28 + S.pengaruh * 0.55 + lvl("rangkaian") * 3 + S.kempenParti * 0.8 - info.susah + (penyandang ? 18 : 0), 4, 94);
+    if (Math.random() * 100 < peluang) {
+      S.pjNegeri = cn; S.pengaruh = clamp(S.pengaruh + 6, 0, 100);
+      if (cn.jaw === "ketua") S.tabung["negeri_" + cn.sayap] ??= 40000;
+      html += `<p>🏢 Anda <b>MENANG</b> jawatan <b>${esc(namaJawatanNegeri(cn))}</b>! (peluang ${Math.round(peluang)}%)</p>`;
+      log(`🏢 Menang pemilihan Negeri: ${namaJawatanNegeri(cn)}.`, "baik");
+    } else {
+      S.pengaruh = clamp(S.pengaruh - 3, 0, 100);
+      html += `<p>😞 Anda <b>kalah</b> dalam pertandingan ${esc(namaJawatanNegeri(cn))}. (peluang ${Math.round(peluang)}%)</p>`;
+      log(`Kalah pemilihan Negeri: ${namaJawatanNegeri(cn)}.`, "buruk");
+    }
+  }
+  if (lamaN && !(S.pjNegeri && S.pjNegeri.sayap === lamaN.sayap && S.pjNegeri.jaw === lamaN.jaw)) html += `<p>Jawatan Negeri lama anda (${esc(namaJawatanNegeri(lamaN))}) tamat.</p>`;
+  if (S.pjNegeri && S.pjNegeri.jaw === "ketua") html += `<p>ℹ️ Sebagai ${esc(namaJawatanNegeri(S.pjNegeri))}, anda <b>ahli ex-officio</b> Badan Perhubungan ${esc(parti().id)} Negeri ${esc(S.kerusi.nnama)}.</p>`;
   if (lamaLantik.length) html += `<p class="kecil">Jawatan lantikan lama (${esc(lamaLantik.join(", "))}) tamat bersama penggal.</p>`;
   if (lama && !S.pj) html += `<p>Jawatan lama anda (${esc(lama)}) tamat.</p>`;
   // Tawaran jawatan lantikan (dikecualikan daripada had satu jawatan bertanding)
@@ -556,7 +589,7 @@ function jalankanPemilihanParti() {
   if (S.tawaran.length) html += `<p>📩 Anda menerima <b>${S.tawaran.length} tawaran lantikan</b>: ${esc(S.tawaran.map((x) => namaLantik(x.lv, x.id)).join(", "))}. Lihat tab Parti.</p>`;
   if (S.presiden || ketuaNegeri() || (S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua")) html += `<p>🧑‍💼 Sebagai Ketua, anda perlu <b>melantik barisan pimpinan</b> anda dalam tab Parti.</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") html += `<p>ℹ️ Sebagai ${esc(namaJawatan(S.pj))}, anda <b>ahli ex-officio</b> mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
-  S.calonJawatan = undefined; S.calonPusat = null; S.kempenParti = 0; S.pemilihan += 104;
+  S.calonJawatan = undefined; S.calonPusat = null; S.calonNegeri = null; S.kempenParti = 0; S.pemilihan += 104;
   modal("🗳️ Keputusan Pemilihan Parti", html);
 }
 // Pimpinan (NPC) menawarkan jawatan lantikan. Jawatan bernama yang sudah penuh diganti dengan AJK Lantikan.
@@ -636,6 +669,7 @@ function elaunParti() {
   let e = 0;
   if (S.pj) e += JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? 1.3 : 1);
   if (S.pjPusat) e += infoPusat(S.pjPusat).elaun;
+  if (S.pjNegeri) e += NEGERI_SAYAP[S.pjNegeri.jaw].elaun;
   else if (S.presiden) e += PUSAT_INDUK.ketua.elaun;
   ["pusat", "negeri", "kawasan"].forEach((lv) => { if (S.lantik[lv]) e += slotLantik(lv, S.lantik[lv]).elaun; });
   return Math.round(e);
@@ -740,7 +774,7 @@ function pemilihanCalon() {
     let peluang = 15 + S.pengaruh * 0.6 + lvl("rangkaian") * 2;
     if (S.pj) peluang += S.pj.jaw === "ketua" ? (S.pj.sayap === "induk" ? 35 : 20) : 10;
     if (Object.values(S.lantik).some(Boolean)) peluang += 5;
-    if (ketuaNegeri()) peluang += 25; else if (S.pjPusat) peluang += 15;
+    if (ketuaNegeri()) peluang += 25; else if (S.pjPusat) peluang += 15; else if (S.pjNegeri) peluang += 8;
     let nota = "";
     const h = S.kerusi.hasil?.undi || {};
     if (h[gab()] == null && RAKAN[gab()] && h[RAKAN[gab()]] != null) { peluang -= 30; nota = `Rundingan kerusi: ${esc(kerusiLabel())} kali lepas diberi kepada rakan ${RAKAN[gab()]}.`; }
@@ -1133,12 +1167,13 @@ function vParti() {
     <details><summary>Peraturan had jawatan</summary><ol class="kecil">
       <li>Hanya <b>satu jawatan bertanding</b> bagi setiap peringkat, merangkumi semua sayap.</li>
       <li>Jawatan <b>lantikan</b> dikecualikan: Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan dan AJK Lantikan.</li>
-      <li>Peringkat <b>Negeri tidak dipertandingkan</b>: Presiden melantik ${esc(isiNama("{ketuaNegeri}"))}, dan beliau melantik Timbalan, Setiausaha dan lain-lain.</li>
+      <li><b>Sayap peringkat Negeri dipertandingkan</b>, tetapi <b>badan induk Negeri dilantik</b>: Presiden melantik ${esc(isiNama("{ketuaNegeri}"))}, dan beliau melantik Timbalan, Setiausaha dan lain-lain.</li>
       <li>Ketua sayap ialah <b>ex-officio</b> dalam mesyuarat harian badan induk.</li>
-      <li>Jawatan di peringkat berbeza boleh dipegang serentak: anda boleh bertanding satu jawatan ${t.unit} <b>dan</b> satu jawatan Pusat.</li></ol></details>
+      <li>Jawatan di peringkat berbeza boleh dipegang serentak: anda boleh bertanding satu jawatan ${t.unit}, satu jawatan sayap Negeri <b>dan</b> satu jawatan Pusat.</li></ol></details>
     <details><summary>Elaun jawatan (sebulan, di atas gaji asas ${RM(GAJI_ASAS)})</summary><div class="kecil">
       <b>Pusat (bertanding):</b> ${Object.values(PUSAT_INDUK).map((j) => `${j.nama} ${RM(j.elaun)}`).join(" · ")} · Ketua/Timbalan/Naib/AJK sayap Pusat ${Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
       <b>Pusat (lantikan):</b> ${LANTIKAN.pusat.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
+      <b>Sayap Negeri (bertanding):</b> Ketua/Timbalan/Naib/AJK ${Object.values(NEGERI_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
       <b>Negeri (lantikan):</b> ${LANTIKAN.negeri.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
       <b>${t.unit} (bertanding, badan induk ×1.3):</b> ${JAWATAN_SAYAP.map((j) => `${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} ${RM(j.elaun)}`).join(" · ")}<br>
       <b>${t.unit} (lantikan):</b> ${LANTIKAN.kawasan.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}</div></details>`;
@@ -1153,6 +1188,19 @@ function vParti() {
         h += `</div>`;
       });
       h += `<label><input type="radio" name="jaw" value="tiada"> Tidak bertanding</label></div>`;
+      h += `<p><b>Sayap peringkat Negeri ${esc(S.kerusi.nnama)}</b> (pilihan, boleh serentak). Badan induk Negeri dilantik; sayap Negeri dipertandingkan.</p><div class="pilih-jaw">`;
+      const kiniN = S.pjNegeri ? JSON.stringify(S.pjNegeri) : "";
+      t.sayap.filter((s) => s.id !== "induk").forEach((s) => {
+        const ok = layakSayap(s);
+        h += `<div class="sayap"><b>${esc(namaSayapNegeri(s))}</b>${ok ? "" : ` <span class="kecil merah">(tidak layak: ${sebabTakLayak(s)})</span>`}`;
+        JAWATAN_SAYAP.forEach((j) => {
+          const pj = { sayap: s.id, jaw: j.id }, info = NEGERI_SAYAP[j.id], v = JSON.stringify(pj);
+          const boleh = ok && S.pengaruh >= info.min;
+          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawn" ${boleh ? "" : "disabled"} ${v === kiniN && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanNegeri(pj))}${v === kiniN ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/bln${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
+        });
+        h += `</div>`;
+      });
+      h += `<label><input type="radio" name="jawn" value="tiada" ${kiniN ? "" : "checked"}> Tidak bertanding di Negeri</label></div>`;
       h += `<p><b>Peringkat Pusat</b> (pilihan, boleh serentak). Semua jawatan dari Presiden ke bawah dipertandingkan. <span class="kecil">Pengaruh anda ${Math.round(S.pengaruh)}</span></p><div class="pilih-jaw">`;
       const kiniP = S.pjPusat ? JSON.stringify(S.pjPusat) : "";
       t.sayap.forEach((s) => {
@@ -1166,8 +1214,8 @@ function vParti() {
         h += `</div>`;
       });
       h += `<label><input type="radio" name="jawp" value="tiada" ${kiniP ? "" : "checked"}> Tidak bertanding di Pusat</label></div><button onclick="pilihCalonJawatan()">Hantar borang pencalonan</button>`;
-    } else if (buka && (S.calonJawatan || S.calonPusat)) {
-      h += `<p>📝 Anda bertanding: <b>${esc([S.calonJawatan ? namaJawatan(S.calonJawatan) : null, S.calonPusat ? namaJawatanPusat(S.calonPusat) : null].filter(Boolean).join(" dan "))}</b>. Sistem menyekat pencalonan jawatan lain di peringkat ${t.unit}.</p><p class="kecil">Kekuatan kempen: ${Math.round(S.kempenParti)}</p><button onclick="kempenDalamParti()">🍛 Jamuan & lobi perwakilan (RM2,000)</button>`;
+    } else if (buka && (S.calonJawatan || S.calonPusat || S.calonNegeri)) {
+      h += `<p>📝 Anda bertanding: <b>${esc([S.calonJawatan ? namaJawatan(S.calonJawatan) : null, S.calonNegeri ? namaJawatanNegeri(S.calonNegeri) : null, S.calonPusat ? namaJawatanPusat(S.calonPusat) : null].filter(Boolean).join(" dan "))}</b>. Sistem menyekat pencalonan jawatan lain di peringkat yang sama.</p><p class="kecil">Kekuatan kempen: ${Math.round(S.kempenParti)}</p><button onclick="kempenDalamParti()">🍛 Jamuan & lobi perwakilan (RM2,000)</button>`;
     } else if (buka) h += `<p>Anda tidak bertanding kali ini.</p>`;
     h += `</section>`;
   }
@@ -1317,6 +1365,7 @@ function toast(msg) {
     S.tawaran ??= []; S.barisan ??= {};
     if (typeof S.pjPusat === "string") S.pjPusat = { sayap: "induk", jaw: { tpresiden: "timbalan", npresiden: "naib", ajkpusat: "ajk" }[S.pjPusat] };
     if (typeof S.calonPusat === "string") S.calonPusat = null;
+    S.pjNegeri ??= null; S.calonNegeri ??= null;
     if (S.presiden && !S.pjPusat) S.pjPusat = { sayap: "induk", jaw: "ketua" };
     try { await muatDM(S.kerusi.nid); binaDM(); } catch (e) { S = null; }
   } else S = null;

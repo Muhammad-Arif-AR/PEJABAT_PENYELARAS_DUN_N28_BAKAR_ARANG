@@ -107,8 +107,16 @@ const PUSAT_SAYAP = {
   ajk: { elaun: 2800, min: 25, susah: 15 },
 };
 
+// Peringkat Negeri: badan induk dilantik, tetapi SAYAP peringkat Negeri dipertandingkan.
+const NEGERI_SAYAP = {
+  ketua: { elaun: 3500, min: 35, susah: 28 },
+  timbalan: { elaun: 2800, min: 28, susah: 20 },
+  naib: { elaun: 2500, min: 22, susah: 15 },
+  ajk: { elaun: 2200, min: 15, susah: 8 },
+};
+
 // Jawatan LANTIKAN (tidak dipertandingkan, tidak dikira dalam had satu jawatan bertanding).
-// Peringkat Negeri dilantik sepenuhnya: Presiden lantik Ketua Negeri (Pesuruhjaya bagi PAS),
+// Badan induk peringkat Negeri dilantik: Presiden lantik Ketua Negeri (Pesuruhjaya bagi PAS),
 // Ketua Negeri lantik Timbalan, Setiausaha dan lain-lain. Jika jawatan bernama sudah penuh,
 // yang lain hanya AJK Lantikan.
 const LANTIKAN = {

@@ -28,7 +28,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Aduan rakyat (60+ jenis), dengan sistem tular jika diabaikan
 - Isu semasa rawak (25+), dengan pilihan respons
 - 8 kemahiran yang boleh dilatih melalui kursus atau XP
-- Pemilihan parti setiap 2 tahun: semua jawatan Kawasan dan Pusat (Presiden ke bawah) dipertandingkan; peringkat Negeri dilantik (Presiden lantik Pesuruhjaya, Pesuruhjaya lantik barisannya):
+- Pemilihan parti setiap 2 tahun: semua jawatan Kawasan dan Pusat (Presiden ke bawah) dipertandingkan; sayap peringkat Negeri dipertandingkan, badan induk Negeri dilantik (Presiden lantik Pesuruhjaya, Pesuruhjaya lantik barisannya):
   - Peraturan satu jawatan bertanding sahaja
   - Jawatan lantikan bernama (Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan); selepas penuh, hanya AJK Lantikan
   - Pemain yang menjadi Ketua melantik barisan pimpinannya sendiri
