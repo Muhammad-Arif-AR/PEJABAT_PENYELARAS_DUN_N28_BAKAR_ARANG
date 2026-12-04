@@ -56,6 +56,26 @@ const KELEBIHAN = {
   masa: { t5: "+5 XP seminggu kepada kemahiran paling lemah", t10: "+12 XP", f: (n) => { const k = [...KEMAHIRAN].sort((a, b) => lvl(a.id) - lvl(b.id))[0]; xp(k.id, n >= 10 ? 12 : 5); } },
   pelaburan: { t5: "Pulangan pelaburan peribadi +10%", t10: "+25%", f: () => {} },
 };
+// Kelebihan pasif bagi kemahiran tambahan A–K, ikut jenis
+const _dua = (n, a, b) => (n >= 10 ? b : a);
+const JENIS_KELEBIHAN = {
+  pengaruh: { t5: "Pengaruh +0.05 seminggu", t10: "+0.12", f: (n) => tambahPengaruh(_dua(n, 0.05, 0.12)) },
+  dm: { t5: "Sokongan semua DM +0.015 seminggu", t10: "+0.035", f: (n) => kesanSemua(_dua(n, 0.015, 0.035)) },
+  lemah: { t5: "DM paling lemah +0.06 seminggu", t10: "+0.15", f: (n) => { const i = DM.map((_, i) => i).sort((a, b) => sok(a) - sok(b))[0]; if (i != null) S.bonus[i] += _dua(n, 0.06, 0.15); } },
+  hub: { t5: "Hubungan gabungan +0.1 seminggu", t10: "+0.25", f: (n) => typeof ubahHub === "function" && ubahHub(_dua(n, 0.1, 0.25)) },
+  jentera: { t5: "Jentera bertambah sekali-sekala", t10: "Lebih kerap", f: (n) => { if (S.jentera < 10 && Math.random() < _dua(n, 0.02, 0.05)) S.jentera++; } },
+  xpLemah: { t5: "+3 XP seminggu kepada kemahiran paling lemah", t10: "+7 XP", f: (n) => { const k = KEMAHIRAN.reduce((a, b) => (lvl(b.id) < lvl(a.id) ? b : a)); xp(k.id, _dua(n, 3, 7)); } },
+  viral: { t5: "Tular +0.1 seminggu", t10: "+0.25", f: (n) => (S.viral = clamp(S.viral + _dua(n, 0.1, 0.25), -50, 50)) },
+  viralPulih: { t5: "Tular negatif dipulihkan +0.2 seminggu", t10: "+0.5", f: (n) => { if (S.viral < 0) S.viral = Math.min(0, S.viral + _dua(n, 0.2, 0.5)); } },
+  integ: { t5: "Integriti +0.03 seminggu", t10: "+0.08", f: (n) => (S.integ = clamp(S.integ + _dua(n, 0.03, 0.08), 0, 100)) },
+  sprm: { t5: "Risiko SPRM -0.08 seminggu", t10: "-0.2", f: (n) => (S.sprm = Math.max(0, S.sprm - _dua(n, 0.08, 0.2))) },
+  peruntukan: { t5: "Peruntukan wakil rakyat +RM500 seminggu", t10: "+RM1,500", f: (n) => { if (S.adun) S.peruntukan += _dua(n, 500, 1500); } },
+  ahli: { t5: "2 ahli baru seminggu", t10: "5 ahli baru", f: (n) => { if (adaParti() && typeof ahliBaru === "function") ahliBaru(_dua(n, 2, 5)); } },
+  wang: { t5: "RM500 seminggu ke duit sendiri", t10: "RM1,500", f: (n) => pendapatanPeribadi(_dua(n, 500, 1500), "Kelebihan kemahiran kewangan") },
+  dana: { t5: "Tabung parti +RM800 seminggu", t10: "+RM2,500", f: (n) => typeof masukDana === "function" && masukDana(_dua(n, 800, 2500), "kelebihan kertas kerja", true) },
+  bukanMelayu: { t5: "Sokongan Cina, India & lain-lain +0.015", t10: "+0.035", f: (n) => kesanKaum(null, { melayu: 0, cina: _dua(n, 0.015, 0.035), india: _dua(n, 0.015, 0.035), lain: _dua(n, 0.015, 0.035) }) },
+};
+KEMAHIRAN.forEach((k) => { if (!KELEBIHAN[k.id] && k.jenis) KELEBIHAN[k.id] = JENIS_KELEBIHAN[k.jenis]; });
 const gandaKelebihan = (id, a5, a10) => (lvl(id) >= 10 ? a10 : lvl(id) >= 5 ? a5 : 1);
 function pendapatanPeribadi(amt, ket) { amt = Math.round(amt); if (!amt) return; S.wang += amt; catatAkaun(amt > 0 ? "masuk" : "keluar", Math.abs(amt), ket, "mingguan"); }
 
@@ -93,6 +113,14 @@ const BIDANG_PENGAJIAN = [
   { id: "dakwah", nama: "Dakwah & Kepimpinan Islam", skill: ["dakwah", "agama", "pidato"] },
   { id: "kewanganAwam", nama: "Perakaunan & Kewangan Awam", skill: ["kewangan", "pelaburan", "integriti"] },
   { id: "pr", nama: "Perhubungan Awam & Pengiklanan", skill: ["pr", "penulisan", "visual"] },
+  { id: "sosiologi", nama: "Sosiologi & Antropologi", skill: ["sosiologi", "demografi", "kajianMasyarakat"] },
+  { id: "psikologi", nama: "Psikologi", skill: ["psikologi", "urusEmosi", "dengar"] },
+  { id: "statistik", nama: "Statistik & Kaedah Penyelidikan", skill: ["statistik", "penyelidikan", "kumpulData"] },
+  { id: "strategik", nama: "Pengajian Strategik & Keselamatan", skill: ["geopolitik", "pemikiranStrategik", "risiko"] },
+  { id: "projek", nama: "Pengurusan Projek & Acara", skill: ["projek", "acara", "logistik"] },
+  { id: "ai", nama: "Kecerdasan Buatan & Sains Komputer", skill: ["ai", "data", "teknologi"] },
+  { id: "dasarAwam", nama: "Dasar Awam & Tadbir Urus", skill: ["analisisDasar", "prestasi", "sistemMalaysia"] },
+  { id: "perlembagaan", nama: "Undang-undang Perlembagaan", skill: ["perlembagaan", "parlimen", "persekutuan"] },
 ];
 const TAHAP_PENGAJIAN = [
   { id: "diploma", nama: "Diploma", kos: 25000, mgg: 8, naik: 1, bil: 2, pengaruh: 1 },

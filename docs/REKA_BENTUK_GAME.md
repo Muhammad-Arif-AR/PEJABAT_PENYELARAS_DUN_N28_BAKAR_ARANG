@@ -803,3 +803,10 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Kos dan kesan ikut peringkat jawatan.
 - **Dewan Muslimat Muda (Ameerah) — PAS:** sayap baharu bagi ahli wanita berumur 35 tahun ke bawah. Ada jawatan khusus (Biro Kampus & Siswi, Biro Dakwah Remaja) dan aktiviti khusus (usrah remaja puteri, program siswi IPT, kem jati diri).
 - **Jawatankuasa gabungan:** setiap peringkat kini ada 4 kerusi Timbalan Pengerusi dan 5 kerusi Naib Pengerusi, diagih kepada parti komponen.
+- **Kemahiran disusun semula ikut senarai kemahiran politik A–K.** Tab Kemahiran kini ada 12 kategori:
+  - A Kepimpinan; B Komunikasi; C Ilmu Politik & Kenegaraan; D Pentadbiran & Dasar Awam; E Ekonomi & Kewangan; F Strategi Politik
+  - G Media & Teknologi; H Memahami Masyarakat; I Penyelidikan & Pemikiran; J Peribadi & Profesional; K Organisasi & Pengurusan Program
+  - L Bidang Khusus & Kemasyarakatan: agama, dakwah, bahasa, budaya, belia, wanita, luar bandar dll.
+- Semua 100 item senarai kini ada dalam game. Kemahiran sedia ada dipadankan (dan sesetengahnya dinamakan semula); 74 kemahiran baru ditambah. Jumlah: 119 kemahiran.
+- Setiap kemahiran baru ada kelebihan pasif tahap 5 & 10 ikut jenisnya. Jenis kelebihan: pengaruh, sokongan DM, DM paling lemah, hubungan gabungan, jentera, XP, tular, pemulihan tular, integriti, SPRM, peruntukan, ahli, pendapatan, tabung dan sokongan bukan Melayu.
+- Bidang pengajian kini 32 (128 program). Bidang baharu: Sosiologi, Psikologi, Statistik & Penyelidikan, Pengajian Strategik, Pengurusan Projek & Acara, AI & Sains Komputer, Dasar Awam dan Undang-undang Perlembagaan.
