@@ -710,7 +710,7 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 | 14 | Menteri Kewangan bentang Belanjawan Persekutuan dengan persetujuan PM (buat sendiri atau cadangan Menteri) | 8.2 |
 | 15 | Setiap PRU/PRN wajib ada manifesto parti (diputuskan parti) dan manifesto calon | 9 |
 | 16 | Permulaan game: Parlimen dan semua DUN dibubarkan serentak; selepas itu kerajaan (PM / MB) boleh bubar hanya selepas 3 tahun, bubar automatik selepas 5 tahun | 13 |
-| 17 | Pemain berjawatan Pusat boleh berkempen di mana-mana DM seluruh Malaysia; berjawatan Negeri di negeri sendiri; sokongan semua kawasan boleh dilihat | 13 |
+| 17 | Semua pemain boleh turun berkempen / menjalankan program di mana-mana DM seluruh Malaysia; jawatan Pusat / Negeri menarik lebih ramai orang (kesan +30% / +15%) | 13 |
 | 18 | Gabungan yang memenangi majoriti mudah kerusi mesti membentuk kerajaan | 13 |
 | 21 | Tiada majoriti: gabungan kerusi terbanyak diberi giliran pertama mengajak gabungan lain; jika gagal, giliran gabungan kedua terbesar (sehingga 3 giliran, kemudian kerajaan minoriti). PM / MB kemudian dipilih dengan sokongan majoriti dalam gabungan kerajaan | 13 |
 | 19 | Gaji pegawai peribadi RM1,000–RM2,000 sebulan (ikut jawatan & kecekapan) | 6.4 |
@@ -724,7 +724,7 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - **Selepas itu:** setiap Dewan ada penggal sendiri. PM (Parlimen) atau MB / Ketua Menteri (DUN negeri sendiri) boleh menasihatkan pembubaran hanya selepas 3 tahun (156 minggu). Penggal tamat automatik pada 5 tahun. Kerajaan NPC mungkin bubar awal selepas 3 tahun; DUN kadang-kadang ikut bubar bersama Parlimen.
 - **Simulasi kerusi:** semua 222 kerusi Parlimen dan 600 DUN diramal daripada keputusan lepas, ayunan nasional dan kempen pemain. Kerajaan dibentuk mengikut kerusi dimenangi (gabungan + rakan gabungan sehingga majoriti).
 - **Tab Kawasan:** sub-tab Kawasan Saya, Jelajah Malaysia (pilih Negeri → Parlimen → DUN → DM; lihat ramalan undi dan sokongan setiap DM) dan Peta Malaysia (kekuatan parti seluruh negara, petak setiap kerusi, unjuran Dewan Rakyat dan DUN, status penggal).
-- **Kempen luar kawasan:** jawatan peringkat Pusat (Presiden, pimpinan pusat, Menteri, Pengerusi gabungan pusat) boleh turun ke mana-mana DM; jawatan Negeri (Ketua Negeri, MB, Exco dan lain-lain) di negeri sendiri. Ceramah RM3,000 / ziarah RM1,200 (termasuk perjalanan); kesannya membantu parti di DUN dan Parlimen berkenaan.
+- **Kempen luar kawasan:** semua pemain boleh turun ke mana-mana DM seluruh Malaysia. Aktiviti: ceramah RM3,000, ziarah RM1,200, gotong-royong RM2,500, agih barangan dapur RM5,000, program belia & sukan RM3,500, iklan media sosial setempat RM2,000 (termasuk perjalanan). Jawatan Pusat (+30%) / Negeri (+15%) menarik lebih ramai orang. Kesannya membantu parti di DUN dan Parlimen berkenaan.
 - **Peta:** dua mod, "Kerusi semasa" (keputusan sebenar, asas kerajaan) dan "Ramalan hari ini". Negeri disusun ikut wilayah (Utara, Pantai Timur, Tengah, Selatan, Borneo) dalam kotak sama saiz.
 - **Semakan kerajaan:** setiap minggu, jika satu gabungan memegang majoriti mudah kerusi tetapi tidak memimpin kerajaan, kerajaan dibentuk semula.
 

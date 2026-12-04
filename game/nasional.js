@@ -5,7 +5,7 @@
 //   dengan syarat penggal sudah sekurang-kurangnya 3 tahun (bubar automatik apabila cukup 5 tahun).
 // - Keputusan setiap 222 kerusi Parlimen dan 600 kerusi DUN disimulasi ikut keputusan lepas,
 //   sentimen nasional dan kempen pemain; kerajaan dibentuk ikut bilangan kerusi.
-// - Pemain berjawatan tinggi boleh turun ke mana-mana DM (Pusat: seluruh Malaysia, Negeri: negeri sendiri).
+// - Semua pemain boleh turun ke mana-mana DM seluruh Malaysia; jawatan tinggi menarik lebih ramai orang.
 // ============================================================
 const GAB_UTAMA = ["PH", "BN", "PN", "GPS", "GRS", "WARISAN"];
 const WARNA_GAB = { PH: "#d7262e", BN: "#1b2f8f", PN: "#0b8a6f", GPS: "#f28c18", GRS: "#2e9bd6", WARISAN: "#7fd3f5", LAIN: "#9a9a9a", BEBAS: "#9a9a9a" };
@@ -13,7 +13,18 @@ const WARNA_GAB = { PH: "#d7262e", BN: "#1b2f8f", PN: "#0b8a6f", GPS: "#f28c18",
 const KAWAN_GAB = { PH: ["BN", "GPS", "GRS", "WARISAN"], BN: ["PH", "GPS", "GRS", "PN"], PN: ["GPS", "GRS", "BN", "WARISAN"], GPS: ["PN", "BN", "PH", "GRS"], GRS: ["PH", "BN", "PN", "GPS"], WARISAN: ["PH", "BN", "GRS"] };
 const PENGGAL_MIN = 156, PENGGAL_MAX = 260, TEMPOH_KEMPEN = 8;
 const NEGERI_TANPA_DUN = ["kuala-lumpur", "putrajaya", "labuan"];
-const KOS_LUAR = { ceramah: 3000, ziarah: 1200 };
+// Aktiviti di kawasan lain (kos termasuk perjalanan). Semua pemain boleh turun ke mana-mana DM di seluruh Malaysia.
+const AKSI_LUAR = [
+  { id: "ceramah", ikon: "🎤", nama: "Ceramah", kos: 3000, kuasa: 1.6, skill: "pidato", k: 0.12 },
+  { id: "ziarah", ikon: "🤝", nama: "Ziarah rumah ke rumah", kos: 1200, kuasa: 0.9, skill: "rangkaian", k: 0.06 },
+  { id: "gotong", ikon: "🧹", nama: "Gotong-royong", kos: 2500, kuasa: 1.2, skill: "kepimpinan", k: 0.06 },
+  { id: "bantuan", ikon: "🛒", nama: "Agih barangan dapur", kos: 5000, kuasa: 2.0, skill: "kebajikan", k: 0.08 },
+  { id: "belia", ikon: "⚽", nama: "Program belia & sukan", kos: 3500, kuasa: 1.4, skill: "belia", k: 0.08 },
+  { id: "media", ikon: "📱", nama: "Iklan media sosial setempat", kos: 2000, kuasa: 1.0, skill: "media", k: 0.08 },
+];
+const KOS_LUAR = Object.fromEntries(AKSI_LUAR.map((a) => [a.id, a.kos]));
+// Pemimpin berjawatan tinggi menarik lebih ramai orang (kesan lebih besar), tetapi semua boleh turun
+const tarikanJawatan = () => ({ nasional: 1.3, negeri: 1.15 })[skopKempen()] || 1;
 
 // ---------- Data kerusi ----------
 let _KERUSI = null;
@@ -366,12 +377,15 @@ function skopKempen() {
   if (ketuaNegeri() || S.pjNegeri || S.lantik?.negeri || S.mb || S.exco || S.gabKerusi?.negeri?.pemain) return "negeri";
   return "kawasan";
 }
-function bolehTurun(nid) { const s = skopKempen(); return s === "nasional" || (s === "negeri" && nid === S.kerusi.nid); }
+function bolehTurun() { return true; }
 
 // ---------- DM kerusi lain ----------
 function dmKerusi(k) {
-  const senarai = DM_DATA[k.nid]?.[k.pkod + "|" + (k.dkod || "-")];
-  if (!senarai) return null;
+  const data = DM_DATA[k.nid]; if (!data) return null;
+  let senarai = data[k.pkod + "|" + (k.dkod || "-")];
+  // Paparan Parlimen di negeri ber-DUN: gabung DM semua DUN dalam Parlimen itu
+  if (!senarai && !k.dkod) senarai = Object.keys(data).filter((x) => x.startsWith(k.pkod + "|")).flatMap((x) => data[x]);
+  if (!senarai?.length) return [];
   const w = senarai.map(([kod]) => 0.7 + hash(kod) * 0.6), tw = w.reduce((a, b) => a + b, 0) || 1;
   return senarai.map(([kod, nama, pusat], i) => {
     const v = {}; ["melayu", "cina", "india", "lain"].forEach((x) => (v[x] = k.kaum[x] * (0.55 + hash(kod + x) * 0.9)));
@@ -394,12 +408,12 @@ function kerusiJelajah() {
 function kempenLuar(jenis, i) {
   const k = kerusiJelajah(), dms = dmKerusi(k), d = dms?.[i];
   if (!d) return;
-  if (!bolehTurun(k.nid)) return toast("Jawatan anda belum cukup tinggi untuk berkempen di sini.");
   if (k.key === kunciKerusiSaya()) return toast("Ini kawasan anda sendiri: guna tab Kawasan Saya / DM.");
   const src = $("#src-luar").value;
   if (!bayar(KOS_LUAR[jenis], src)) return render();
-  const c = kali("luar" + kunciDM(k, d)) * (1 - 0.06 * (lvl("stamina") - 1));
-  const v = (jenis === "ceramah" ? 1.6 * naik("pidato", 0.12) : 0.9 * naik("rangkaian", 0.06) * naik("kebajikan", 0.06)) / (1 + c);
+  const c = kali("luar" + jenis + kunciDM(k, d)) * (1 - 0.06 * (lvl("stamina") - 1));
+  const A = AKSI_LUAR.find((x) => x.id === jenis);
+  const v = (A.kuasa * naik(A.skill, A.k) * naik("stamina", 0.03) * tarikanJawatan()) / (1 + c);
   const N = nasional(), kd = kunciDM(k, d);
   N.luar[kd] = clamp((N.luar[kd] || 0) + v, -30, 30);
   // Kesan kepada kerusi DUN dan Parlimen yang mengandungi DM ini
@@ -407,8 +421,8 @@ function kempenLuar(jenis, i) {
   N.luarK[k.key] = (N.luarK[k.key] || 0) + v * w;
   if (k.dkod) { const pk = `P|${k.nid}|${k.pkod}`, pp = semuaKerusi().byKey[pk]; N.luarK[pk] = (N.luarK[pk] || 0) + v * d.pemilih / (pp?.pemilih || k.pemilih * 4); }
   S.pengaruh = clamp(S.pengaruh + 0.25, 0, 100);
-  xp(jenis === "ceramah" ? "pidato" : "kebajikan", 8); xp("stamina", 4); xp("rangkaian", 4);
-  log(`${jenis === "ceramah" ? "🎤 Ceramah" : "🤝 Ziarah"} di ${d.nama}, ${k.label} (${k.nnama}) untuk membantu ${gab()} (+${v.toFixed(1)}%).`);
+  xp(A.skill, 8); xp("stamina", 4); xp("rangkaian", 3);
+  log(`${A.ikon} ${A.nama} di ${d.nama}, ${k.label} (${k.nnama}) untuk membantu ${gab()} (+${v.toFixed(1)}%).`);
   simpan(); render();
 }
 
@@ -431,9 +445,9 @@ function vJelajah() {
   const n = cariNegeri(j.nid), p = n.parlimen.find((x) => x.kod === j.pkod) || n.parlimen[0];
   if (p.kod !== j.pkod) { j.pkod = p.kod; j.dkod = p.dun[0]?.kod || null; }
   if (j.dkod && !p.dun.some((d) => d.kod === j.dkod)) j.dkod = p.dun[0]?.kod || null;
-  const k = kerusiJelajah(), skop = skopKempen(), boleh = bolehTurun(j.nid);
+  const k = kerusiJelajah(), skop = skopKempen();
   let h = `<section class="kad"><h3>🔎 Jelajah Kawasan Seluruh Malaysia</h3>
-    <p class="kecil">${skop === "nasional" ? "✅ Jawatan peringkat <b>Pusat</b>: anda boleh turun berkempen di <b>mana-mana DM di seluruh Malaysia</b>." : skop === "negeri" ? `✅ Jawatan peringkat <b>Negeri</b>: anda boleh turun berkempen di mana-mana DM dalam <b>${esc(S.kerusi.nnama)}</b>. Kawasan lain hanya boleh dilihat.` : "👀 Anda boleh melihat sokongan di mana-mana kawasan. Untuk turun berkempen di luar kawasan sendiri, perlukan jawatan peringkat Negeri (negeri sendiri) atau Pusat (seluruh Malaysia)."}</p>
+    <p class="kecil">✅ Anda boleh turun berkempen dan menjalankan program di <b>mana-mana DM di seluruh Malaysia</b>.${skop !== "kawasan" ? ` Sebagai pemimpin peringkat <b>${skop === "nasional" ? "Pusat" : "Negeri"}</b>, program anda menarik lebih ramai orang (kesan +${Math.round((tarikanJawatan() - 1) * 100)}%).` : " Jawatan parti / kerajaan yang lebih tinggi akan menarik lebih ramai orang."}</p>
     <label class="kecil">Negeri</label><select class="penuh" onchange="pilihNegeriJelajah(this.value)">${MALAYSIA.map((x) => `<option value="${x.id}" ${x.id === j.nid ? "selected" : ""}>${esc(x.nama)}</option>`).join("")}</select>
     <label class="kecil">Parlimen</label><select class="penuh" onchange="S.jelajah.pkod=this.value;S.jelajah.dkod=cariNegeri(S.jelajah.nid).parlimen.find(x=>x.kod===this.value).dun[0]?.kod||null;S.jelajah.dm=0;render()">${n.parlimen.map((x) => `<option value="${x.kod}" ${x.kod === p.kod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select>
     ${p.dun.length ? `<label class="kecil">DUN</label><select class="penuh" onchange="S.jelajah.dkod=this.value||null;S.jelajah.dm=0;render()"><option value="">— Paparan Parlimen ${esc(p.kod)} —</option>${p.dun.map((x) => `<option value="${x.kod}" ${x.kod === j.dkod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select>` : ""}
@@ -449,13 +463,16 @@ function vJelajah() {
   if (k.key === kunciKerusiSaya()) return h + `<section class="kad"><p>🏠 Ini kawasan anda sendiri. Guna sub-tab <b>Kawasan Saya</b> dan tab <b>DM</b>.</p></section>`;
   // DM
   const dms = dmKerusi(k);
+  if (dms && !dms.length) return h + `<section class="kad"><p class="kecil">Tiada data DM untuk kerusi ini.</p></section>`;
   if (!dms) { muatDM(j.nid).then(render).catch(() => toast("Data DM gagal dimuat.")); return h + `<section class="kad"><p class="kecil">⏳ Memuat data DM ${esc(n.nama)}…</p></section>`; }
   const u2 = ramalUndi(k, true), i = clamp(j.dm || 0, 0, dms.length - 1), d = dms[i], s = sokDMLuar(k, d, u2);
   h += `<section class="kad"><h3>Peta sokongan DM (${gab()})</h3><div class="chips">${dms.map((x, m) => { const v = sokDMLuar(k, x, u2); return `<button class="chip ${v >= 50 ? "c-hijau" : "c-merah"} ${m === i ? "pilih" : ""}" onclick="S.jelajah.dm=${m};render()">${esc(x.nama)} <b>${v.toFixed(0)}%</b></button>`; }).join("")}</div></section>
   <section class="kad"><h2>${esc(d.nama)} <span class="kecil">${esc(d.kod)}</span></h2>
     <div class="dm-b">${bar(s, s >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${s >= 50 ? "hijau" : "merah"}">${s.toFixed(1)}%</b></div>
     <p class="kecil">Pusat mengundi: ${esc(d.pusat || "-")} · ~${d.pemilih.toLocaleString()} pemilih* · Melayu ${d.kaum.melayu}% · Cina ${d.kaum.cina}% · India ${d.kaum.india}% · Lain ${d.kaum.lain}%*</p>
-    ${boleh ? `<div class="baris">Bayar guna: ${pilihSumber("src-luar")}</div><div class="baris"><button onclick="kempenLuar('ceramah',${i})">🎤 Ceramah ${RM(KOS_LUAR.ceramah)}</button><button onclick="kempenLuar('ziarah',${i})">🤝 Ziarah ${RM(KOS_LUAR.ziarah)}</button></div><p class="kecil">Kos termasuk perjalanan. Kempen di luar kawasan membantu ${gab()} menang kerusi DUN dan Parlimen di sini, dan menaikkan pengaruh anda dalam parti.</p>` : `<p class="kecil">🔒 Hanya boleh dilihat. Perlu jawatan ${j.nid === S.kerusi.nid ? "peringkat Negeri atau Pusat" : "peringkat Pusat"} untuk turun berkempen di sini.</p>`}
+    <div class="baris">Bayar guna: ${pilihSumber("src-luar")}</div>
+    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenLuar('${A.id}',${i})">${A.ikon} ${A.nama}<span>${RM(A.kos)}</span></button>`).join("")}</div>
+    <p class="kecil">Kos termasuk perjalanan. Aktiviti yang sama berulang di DM yang sama semakin kurang berkesan; cuba aktiviti lain. Kempen di luar kawasan membantu ${gab()} menang kerusi DUN dan Parlimen di sini, dan menaikkan pengaruh anda dalam parti.</p>
   </section>`;
   return h;
 }

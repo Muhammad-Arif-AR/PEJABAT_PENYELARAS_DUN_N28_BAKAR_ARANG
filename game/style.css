@@ -209,3 +209,6 @@ button.kedua.kecil, button.kedua { color: var(--utama); }
 body.gelap button.kedua, body.gelap button.kedua.kecil { color: var(--teks); }
 .menu-t { display: flex; width: 100%; }
 .menu-t button { flex: 1; padding: 8px 6px; }
+.aksi-luar { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+.aksi-luar button { margin: 0; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.aksi-luar button span { font-size: 12px; font-weight: 500; opacity: .85; }
