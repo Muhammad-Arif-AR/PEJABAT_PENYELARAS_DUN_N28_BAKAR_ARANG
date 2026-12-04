@@ -65,6 +65,17 @@ function ketuaPeringkat(lv) {
   if (lv === "negeri") return ketuaNegeri();
   return !!(S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua");
 }
+// Calon parti untuk jawatan Pengerusi gabungan tidak semestinya Ketua: ia dicalonkan oleh
+// pimpinan Negeri (untuk peringkat Kawasan) atau pimpinan Pusat (untuk Negeri dan Pusat).
+function pencalonGab(lv) { return lv === "kawasan" ? `pimpinan ${parti().id} Negeri ${S.kerusi.nnama}` : `pimpinan Pusat ${parti().id}`; }
+function peluangCalonGab(lv) {
+  const r = lvl("rangkaian") * 3, ada = (x) => (x ? 1 : 0);
+  let p;
+  if (lv === "kawasan") p = -15 + S.pengaruh * 0.6 + r + ada(ketuaPeringkat("kawasan")) * 45 + ada(S.pj || S.lantik.kawasan) * 10 + ada(S.pjNegeri || S.lantik.negeri) * 10 + ada(S.adun) * 10;
+  else if (lv === "negeri") p = -30 + S.pengaruh * 0.5 + r + ada(ketuaNegeri()) * 50 + ada(S.pjNegeri || S.lantik.negeri) * 12 + ada(S.pjPusat || S.lantik.pusat) * 10 + ada(S.adun) * 8;
+  else p = -45 + S.pengaruh * 0.45 + r + ada(S.presiden) * 70 + ada(S.pjPusat) * 15 + ada(S.lantik.pusat) * 8;
+  return clamp(p, 2, 95);
+}
 function namaGab(lv) {
   const g = gab();
   return lv === "pusat" ? `Pengerusi ${g}` : lv === "negeri" ? `Pengerusi ${g} Negeri ${S.kerusi.nnama}` : `Pengerusi ${g} Kawasan ${S.kerusi.pnama}`;
@@ -74,18 +85,40 @@ function semakGabungan() {
   S.gabKerusi ??= {};
   PERINGKAT_GAB.forEach((lv) => {
     const r = S.gabKerusi[lv], ketua = ketuaPeringkat(lv);
-    if (r && r.penggal === S.pemilihan && r.ketua === ketua && r.gab === gab()) return;
+    if (r && r.penggal === S.pemilihan && r.gab === gab() && (r.ketua === ketua || r.pemain || r.rundingan)) return;
     const k = kekuatanGab(lv), [a, b] = k;
     const rapat = b && a.pct - b.pct < 10;
-    const rec = { penggal: S.pemilihan, ketua, gab: gab(), kekuatan: k, parti: a.id, pemain: false, rundingan: false, lobi: 0 };
+    const pel = peluangCalonGab(lv), dicalon = Math.random() * 100 < pel;
+    const rec = { penggal: S.pemilihan, ketua, gab: gab(), kekuatan: k, parti: a.id, pemain: false, rundingan: false, lobi: 0, dicalon, cubaLobi: false };
     const kitaDuaTeratas = a.id === S.parti || (b && b.id === S.parti);
-    if (rapat && kitaDuaTeratas && ketua) { rec.rundingan = true; rec.parti = null; }
+    if (rapat && kitaDuaTeratas && dicalon) { rec.rundingan = true; rec.parti = null; }
     else if (rapat) rec.parti = Math.random() < 0.5 + (a.pct - b.pct) / 20 ? a.id : b.id;
-    if (rec.parti === S.parti && ketua) rec.pemain = true;
-    if (rec.pemain) log(`🤝 Anda menjadi ${namaGab(lv)} kerana ${parti().id} parti terkuat dalam ${gab()} di peringkat ini.`, "baik");
-    if (rec.rundingan) log(`⚖️ Kekuatan ${a.id} dan ${b.id} hampir sama: jawatan ${namaGab(lv)} akan diputuskan dalam mesyuarat gabungan.`, "penting");
+    if (rec.parti === S.parti && dicalon) rec.pemain = true;
+    if (rec.pemain) log(`🤝 ${pencalonGab(lv)} mencalonkan anda dan anda menjadi ${namaGab(lv)} (${parti().id} parti terkuat dalam ${gab()} di peringkat ini).`, "baik");
+    if (rec.rundingan) log(`⚖️ Anda calon ${parti().id} untuk ${namaGab(lv)}. Kekuatan ${a.id} dan ${b.id} hampir sama: diputuskan dalam mesyuarat gabungan.`, "penting");
     S.gabKerusi[lv] = rec;
   });
+}
+function lobiCalonGab(lv) {
+  const r = S.gabKerusi[lv]; if (!r || r.dicalon || r.cubaLobi) return;
+  if (!bayar(2000, "sendiri")) return render();
+  r.cubaLobi = true; xp("rangkaian", 8);
+  if (Math.random() * 100 < clamp(peluangCalonGab(lv) + 25, 5, 95)) {
+    r.dicalon = true;
+    if (r.parti === S.parti) {
+      r.pemain = true; S.pengaruh = clamp(S.pengaruh + 3, 0, 100);
+      log(`🤝 Hasil lobi, ${pencalonGab(lv)} menamakan anda sebagai ${namaGab(lv)}!`, "baik penting");
+      modal("🤝 Pencalonan Gabungan", `<p>${esc(pencalonGab(lv))} bersetuju menamakan <b>anda</b> sebagai <b>${esc(namaGab(lv))}</b>.</p><p>Elaun tambahan ${RM(ELAUN_GABUNGAN[lv])} sebulan.</p>`);
+    } else {
+      log(`Anda kini calon ${parti().id} untuk ${namaGab(lv)}, tetapi jawatan itu milik ${r.parti} bagi penggal ini.`);
+      toast(`Dicalonkan, tetapi jawatan sudah milik ${r.parti} penggal ini.`);
+    }
+  } else {
+    S.pengaruh = clamp(S.pengaruh - 1, 0, 100);
+    log(`❌ ${pencalonGab(lv)} memilih pemimpin lain sebagai calon ${namaGab(lv)}.`, "buruk");
+    toast("Lobi tidak berjaya. Cuba lagi penggal depan.");
+  }
+  simpan(); render();
 }
 function pengerusiGab() { return PERINGKAT_GAB.filter((lv) => S.gabKerusi?.[lv]?.pemain); }
 function elaunGabungan() { return pengerusiGab().reduce((a, lv) => a + ELAUN_GABUNGAN[lv], 0); }
@@ -124,7 +157,7 @@ function kadGabungan() {
   if (komponenGab().length < 2) return "";
   semakGabungan();
   const tajuk = { kawasan: `Kawasan ${S.kerusi.pnama}`, negeri: `Negeri ${S.kerusi.nnama}`, pusat: "Pusat" };
-  let h = `<section class="kad"><h3>🤝 Gabungan ${esc(gab())}</h3><p class="kecil">Pengerusi gabungan di setiap peringkat dipilih ikut <b>kekuatan parti komponen</b>. Jika kekuatan hampir sama (beza bawah 10%), ia diputuskan dalam mesyuarat gabungan dan boleh dilobi. Anda hanya layak jika anda Ketua parti di peringkat itu.</p>`;
+  let h = `<section class="kad"><h3>🤝 Gabungan ${esc(gab())}</h3><p class="kecil">Pengerusi gabungan di setiap peringkat dipilih ikut <b>kekuatan parti komponen</b>. Jika kekuatan hampir sama (beza bawah 10%), ia diputuskan dalam mesyuarat gabungan dan boleh dilobi. Calon setiap parti <b>tidak semestinya Ketua</b>: untuk Kawasan ia dicalonkan pimpinan Negeri, untuk Negeri dan Pusat oleh pimpinan Pusat. Ketua, pemegang jawatan dan pengaruh tinggi lebih berpeluang.</p>`;
   PERINGKAT_GAB.forEach((lv) => {
     const r = S.gabKerusi[lv];
     h += `<div class="info-kerusi"><b>${tajuk[lv]}</b>`;
@@ -135,7 +168,12 @@ function kadGabungan() {
       h += `<p class="kecil">⚖️ <b>Kekuatan hampir sama dengan ${esc(lawan.id)}.</b> Jawatan ${esc(namaGab(lv))} diputuskan dalam mesyuarat. Peluang anda sekarang ~${Math.round(pel)}% (lobi: ${r.lobi}).</p>
         <div class="baris"><button onclick="lobiGab('${lv}')">🍽️ Lobi pemimpin komponen (RM3,000)</button><button onclick="putusGab('${lv}')">🗳️ Bawa ke mesyuarat</button><button class="kedua" onclick="beriLaluanGab('${lv}')">Beri laluan</button></div>`;
     } else {
-      h += `<p class="kecil">Pengerusi: <b>${r.pemain ? "ANDA" : "wakil " + esc(r.parti)}</b>${r.pemain ? ` · elaun ${RM(ELAUN_GABUNGAN[lv])}/bln` : ""}${!r.ketua && r.parti === S.parti ? ` · (Ketua ${esc(parti().id)} di peringkat ini)` : ""}</p>`;
+      h += `<p class="kecil">Pengerusi: <b>${r.pemain ? "ANDA" : "wakil " + esc(r.parti)}</b>${r.pemain ? ` · elaun ${RM(ELAUN_GABUNGAN[lv])}/bln` : ""}</p>`;
+      if (!r.pemain) {
+        h += `<p class="kecil">Calon ${esc(parti().id)}: <b>${r.dicalon ? "anda" : "pemimpin lain"}</b> (dicalonkan ${esc(pencalonGab(lv))}).</p>`;
+        if (!r.dicalon && !r.cubaLobi) h += `<button onclick="lobiCalonGab('${lv}')">🙋 Lobi untuk dicalonkan (RM2,000) · peluang ~${Math.round(clamp(peluangCalonGab(lv) + 25, 5, 95))}%</button>`;
+        else if (r.cubaLobi && !r.dicalon) h += `<p class="kecil">Lobi penggal ini sudah dibuat. Cuba lagi penggal depan.</p>`;
+      }
     }
     h += `</div>`;
   });

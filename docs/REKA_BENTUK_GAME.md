@@ -350,7 +350,11 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Kekuatan ialah anggaran daripada kerusi Parlimen parti dan padanan kaum pengundi di kawasan atau negeri itu. Di kawasan sendiri, bilangan ahli parti pemain turut dikira.
 - Jika kekuatan parti terkuat **jauh di hadapan**, parti itu terus mendapat jawatan Pengerusi.
 - Jika **hampir sama** (beza bawah 10%), ia diputuskan dalam **mesyuarat gabungan**. Pemain boleh melobi pemimpin komponen (RM3,000), membawa ke mesyuarat, atau memberi laluan.
-- Pemain hanya layak jika menjadi Ketua parti di peringkat itu: Yang Dipertua Kawasan, Ketua Negeri (Pesuruhjaya) atau Presiden.
+- Calon setiap parti untuk jawatan Pengerusi gabungan **tidak semestinya Ketua** (✅ disahkan):
+  - Peringkat Kawasan: dicalonkan oleh pimpinan parti Negeri.
+  - Peringkat Negeri dan Pusat: dicalonkan oleh pimpinan Pusat.
+  - Peluang dicalonkan bergantung pada pengaruh, kemahiran Rangkaian, jawatan Ketua, jawatan lain di peringkat itu atau lebih tinggi, dan status wakil rakyat.
+  - Jika tidak dicalonkan, pemain boleh **melobi untuk dicalonkan** (RM2,000) sekali setiap penggal.
 - Elaun Pengerusi gabungan: Kawasan RM2,000, Negeri RM4,000, Pusat RM8,000. Pengerusi gabungan Kawasan juga lebih mudah dipilih sebagai calon.
 
 ### 6.5 Kesan Jawatan Parti

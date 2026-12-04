@@ -30,7 +30,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Rujuk aduan kepada agensi berkaitan, dengan maklum balas (selesai, sebahagian atau gagal), desak agensi dan rekod rujukan
 - Mesyuarat bulanan parti dengan agenda isu parti
 - Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan
-- Gabungan: Pengerusi Kawasan, Negeri dan Pusat ikut kekuatan parti komponen; jika hampir sama, lobi dalam mesyuarat gabungan
+- Gabungan: Pengerusi Kawasan, Negeri dan Pusat ikut kekuatan parti komponen; jika hampir sama, lobi dalam mesyuarat gabungan. Calon parti dicalonkan pimpinan Negeri atau Pusat dan tidak semestinya Ketua
 - Isu semasa rawak (25+), dengan pilihan respons
 - 8 kemahiran yang boleh dilatih melalui kursus atau XP
 - Pemilihan parti setiap 2 tahun: semua jawatan Kawasan dan Pusat (Presiden ke bawah) dipertandingkan; sayap peringkat Negeri dipertandingkan, badan induk Negeri dilantik (Presiden lantik Pesuruhjaya, Pesuruhjaya lantik barisannya):
