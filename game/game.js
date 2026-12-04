@@ -198,22 +198,23 @@ function sokPurata() {
   DM.forEach((d, i) => { t += d.pemilih * sok(i); p += d.pemilih; });
   return t / p;
 }
-function lvl(id) { return S.skill[id].lvl; }
+function lvl(id) { return (S.skill[id] ??= { lvl: 1, xp: 0 }).lvl; }
+const naik = (id, k) => 1 + k * (lvl(id) - 1); // pengganda kesan kemahiran
 function xp(id, n) {
-  const sk = S.skill[id]; if (sk.lvl >= 10) return;
+  const sk = (S.skill[id] ??= { lvl: 1, xp: 0 }); if (sk.lvl >= 10) return;
   sk.xp += n;
   while (sk.xp >= 100 && sk.lvl < 10) { sk.xp -= 100; sk.lvl++; log(`⭐ Kemahiran ${KEMAHIRAN.find((k) => k.id === id).nama} naik ke tahap ${sk.lvl}!`, "baik"); }
 }
 // Ubah sokongan ikut kaum. dm = indeks atau null (semua)
 function kesanKaum(dmIdx, k) {
-  const modM = 1 + 0.05 * (lvl("agama") - 1), modCI = 1 + 0.05 * (lvl("bahasa") - 1);
+  const modM = 1 + 0.05 * (lvl("agama") - 1), modCI = 1 + 0.05 * (lvl("bahasa") - 1), modL = 1 + 0.06 * (lvl("budaya") - 1);
   if (k.lain == null) k = { ...k, lain: ((k.melayu || 0) + (k.cina || 0) + (k.india || 0)) / 3 };
   const apply = (i) => {
     const d = DM[i];
     const v = (d.kaum.melayu * (k.melayu || 0) * (k.melayu > 0 ? modM : 1) +
       d.kaum.cina * (k.cina || 0) * (k.cina > 0 ? modCI : 1) +
       d.kaum.india * (k.india || 0) * (k.india > 0 ? modCI : 1) +
-      (d.kaum.lain || 0) * (k.lain || 0) * (k.lain > 0 ? modCI : 1)) / 100;
+      (d.kaum.lain || 0) * (k.lain || 0) * (k.lain > 0 ? modL : 1)) / 100;
     S.bonus[i] += v;
   };
   if (dmIdx == null) DM.forEach((_, i) => apply(i)); else apply(dmIdx);
@@ -363,7 +364,7 @@ function agensiAduan(a) { return AGENSI[a.k] || "Pejabat Daerah"; }
 function rujukAduan(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a || a.rujuk || a.separa || a.gagal) return;
   const pbt = ahliMajlis() && KATEGORI_PBT.includes(a.k);
-  a.agensi = agensiAduan(a); a.rujuk = pbt ? 1 : 2; a.pbt = pbt; xp("rangkaian", 5);
+  a.agensi = agensiAduan(a); a.rujuk = pbt ? 1 : 2; a.pbt = pbt; xp("rangkaian", 5); xp("pentadbiran", 3);
   log(`📨 Aduan "${a.t}" dirujuk kepada ${a.agensi}${pbt ? " (sebagai Ahli Majlis)" : ""}. Maklum balas dalam ${a.rujuk} minggu.`);
   simpan(); render();
 }
@@ -407,7 +408,8 @@ function jawabIsu(n) {
   const p = S.isu.p[n];
   if (p.rujuk) return rujukIsu(p);
   if (p.kos > 0) { const src = $("#src-isu").value; if (!bayar(p.kos, src)) return render(); }
-  kesanKaum(null, Object.fromEntries(Object.entries(p.kesan).map(([k, v]) => [k, v * 0.35 * (v < 0 ? redaIsuPeg() : 1)])));
+  kesanKaum(null, Object.fromEntries(Object.entries(p.kesan).map(([k, v]) => [k, v * 0.35 * (v < 0 ? redaIsuPeg() * (1 - 0.05 * (lvl("krisis") - 1)) : 1)])));
+  xp("krisis", 4);
   if (p.vir) { const v = p.vir > 0 ? p.vir : p.vir * (1 - 0.06 * (lvl("media") - 1)); S.viral = clamp(S.viral + v, -50, 50); kesanSemua(v * 0.05); }
   if (p.integ) S.integ = clamp(S.integ + p.integ, 0, 100);
   if (p.sprm) S.sprm += p.sprm;
@@ -422,10 +424,10 @@ function jawabIsu(n) {
 function ceramah(i) {
   const src = $("#src-akt").value;
   if (!bayar(1500, src)) return render();
-  const c = kali("ceramah" + i);
+  const c = kali("ceramah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
   let v = 1.6 * (1 + 0.12 * (lvl("pidato") - 1)) / (1 + c);
   if (S.calon && S.minggu >= S.prn - 8) v *= 1.5;
-  S.bonus[i] += v; xp("pidato", 12);
+  S.bonus[i] += v; xp("pidato", 12); xp("stamina", 4);
   if (S.kutipan && gab() !== "BEBAS" || S.kutipan && S.presiden) {
     const k = Math.round(rnd(150, 600) * (sok(i) / 50) * (1 + 0.08 * (lvl("pidato") - 1)) / (1 + c));
     masukDana(k, "kutipan derma ceramah");
@@ -436,9 +438,9 @@ function ceramah(i) {
 function ziarah(i) {
   const src = $("#src-akt").value;
   if (!bayar(600, src)) return render();
-  const c = kali("ziarah" + i);
-  const v = 0.9 * (1 + 0.06 * (lvl("rangkaian") - 1)) / (1 + c);
-  S.bonus[i] += v; xp("rangkaian", 6);
+  const c = kali("ziarah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
+  const v = 0.9 * (1 + 0.06 * (lvl("rangkaian") - 1)) * naik("kebajikan", 0.06) / (1 + c);
+  S.bonus[i] += v; xp("rangkaian", 6); xp("kebajikan", 6); xp("budaya", 3); xp("stamina", 3);
   log(`🤝 Ziarah rumah ke rumah di ${DM[i].nama} (+${v.toFixed(1)}%).`);
   simpan(); render();
 }
@@ -446,8 +448,8 @@ function mediaSosial() {
   const src = $("#src-akt").value;
   if (!bayar(2000, src)) return render();
   const c = kali("media");
-  const v = 0.5 * (1 + 0.12 * (lvl("media") - 1)) / (1 + c);
-  kesanSemua(v); S.viral = clamp(S.viral + 2, -50, 50); xp("media", 12);
+  const v = 0.5 * (1 + 0.12 * (lvl("media") - 1)) * naik("data", 0.04) / (1 + c);
+  kesanSemua(v); S.viral = clamp(S.viral + 2, -50, 50); xp("media", 12); xp("data", 5);
   if (Math.random() < 0.04 * lvl("media")) { kesanSemua(1.5); S.viral = clamp(S.viral + 8, -50, 50); log("🔥 Video anda tular secara positif!", "baik"); }
   log(`📱 Kempen media sosial (+${v.toFixed(1)}% semua DM).`);
   simpan(); render();
@@ -455,8 +457,8 @@ function mediaSosial() {
 function tambahJentera() {
   if (S.jentera >= 10) return toast("Jentera sudah maksimum.");
   const src = $("#src-akt").value;
-  if (!bayar(3000 + S.jentera * 1000, src)) return render();
-  S.jentera++; xp("strategi", 15);
+  if (!bayar(Math.round((3000 + S.jentera * 1000) * (1 - 0.04 * (lvl("belia") - 1))), src)) return render();
+  S.jentera++; xp("strategi", 15); xp("belia", 10); xp("data", 5);
   log(`🚩 Jentera diperkukuh (tahap ${S.jentera}/10): lebih ramai PACA & petugas.`);
   simpan(); render();
 }
@@ -486,8 +488,8 @@ function sebabTakLayak(s) {
 function programParti() {
   if (!bayar(500, "sendiri")) return render();
   const c = kali("program");
-  const v = 2 / (1 + c * 0.7);
-  S.pengaruh = clamp(S.pengaruh + v, 0, 100); xp("rangkaian", 6);
+  const v = 2 * naik("kepimpinan", 0.08) / (1 + c * 0.7);
+  S.pengaruh = clamp(S.pengaruh + v, 0, 100); xp("rangkaian", 6); xp("kepimpinan", 8);
   log(`🕌 Hadir program & mesyuarat parti (pengaruh +${v.toFixed(1)}).`);
   simpan(); render();
 }
@@ -507,8 +509,8 @@ function sejukLagi(id, mgg) {
 function kempenAhli() {
   if (!bayar(1000, "sendiri")) return render();
   const c = kali("ahli");
-  const baru = Math.round(rnd(15, 40) * (1 + 0.15 * (lvl("rangkaian") - 1)) * (sokPurata() / 45) / (1 + c));
-  S.ahli += baru; S.pengaruh = clamp(S.pengaruh + 0.8, 0, 100); xp("rangkaian", 8);
+  const baru = Math.round(rnd(15, 40) * (1 + 0.15 * (lvl("rangkaian") - 1)) * naik("kepimpinan", 0.05) * naik("belia", 0.06) * (sokPurata() / 45) / (1 + c));
+  S.ahli += baru; S.pengaruh = clamp(S.pengaruh + 0.8, 0, 100); xp("rangkaian", 8); xp("belia", 6); xp("kepimpinan", 4);
   log(`📝 Kempen ahli baru: ${baru} orang mendaftar (jumlah ahli ${S.ahli.toLocaleString()}).`, "baik");
   simpan(); render();
 }
@@ -516,9 +518,9 @@ function makanMalam() {
   if (sejukLagi("makan", 8)) return render();
   const src = $("#src-dana").value;
   if (!bayar(6000, src)) { S.cd.makan = -99; return render(); }
-  const hasil = Math.round(rnd(0.6, 1.4) * (5000 + S.pengaruh * 120 + lvl("rangkaian") * 1500 + sokPurata() * 120 + S.ahli * 2));
+  const hasil = Math.round(rnd(0.6, 1.4) * (5000 + S.pengaruh * 120 + lvl("rangkaian") * 1500 + sokPurata() * 120 + S.ahli * 2) * naik("dana", 0.07));
   masukDana(hasil, "majlis makan malam amal (kos RM6,000)");
-  S.pengaruh = clamp(S.pengaruh + 2, 0, 100); xp("rangkaian", 15);
+  S.pengaruh = clamp(S.pengaruh + 2, 0, 100); xp("rangkaian", 15); xp("dana", 12);
   modal("🍽️ Majlis Makan Malam Amal", `<p>${Math.max(5, Math.round(hasil / 1000))} meja (RM1,000 semeja) terjual dan derma dikutip.</p><p>Kutipan kasar: <b>${RM(hasil)}</b> · Kos: RM6,000 · Bersih: <b class="${hasil > 6000 ? "hijau" : "merah"}">${RM(hasil - 6000)}</b></p>`);
   simpan(); render();
 }
@@ -526,19 +528,19 @@ function jualBarangan() {
   if (sejukLagi("jual", 4)) return render();
   const src = $("#src-dana").value;
   if (!bayar(3000, src)) { S.cd.jual = -99; return render(); }
-  const hasil = Math.round(3000 * rnd(0.8, 1.2) * (1 + Math.min(1.2, S.ahli / 1500)));
+  const hasil = Math.round(3000 * rnd(0.8, 1.2) * (1 + Math.min(1.2, S.ahli / 1500)) * naik("dana", 0.05));
   masukDana(hasil, "jualan baju, bendera & barangan parti (modal RM3,000)");
-  xp("media", 6); simpan(); render();
+  xp("media", 6); xp("dana", 8); xp("perniagaan", 6); simpan(); render();
 }
 function lobiKorporat() {
   if (lvl("rangkaian") < 3) return toast("Perlu kemahiran Rangkaian tahap 3.");
   if (sejukLagi("korporat", 8)) return render();
   if (!bayar(2000, "sendiri")) { S.cd.korporat = -99; return render(); }
   if (Math.random() * 100 < 35 + lvl("rangkaian") * 5 + S.pengaruh * 0.2) {
-    const hasil = Math.round(rnd(8000, 30000) * (kerajaanNegeri() ? 1.5 : 1));
+    const hasil = Math.round(rnd(8000, 30000) * (kerajaanNegeri() ? 1.5 : 1) * naik("dana", 0.07));
     masukDana(hasil, "derma korporat sah, diisytihar kepada parti");
   } else { log("Penderma korporat menolak permintaan derma.", "buruk"); toast("Penderma menolak."); }
-  xp("rangkaian", 10); simpan(); render();
+  xp("rangkaian", 10); xp("dana", 10); xp("rundingan", 5); simpan(); render();
 }
 function dermaSendiri() {
   const amt = Math.round(+$("#derma-amt").value || 0);
@@ -570,8 +572,8 @@ function kadKumpulDana() {
 
 function kempenDalamParti() {
   if (!bayar(2000, "sendiri")) return render();
-  S.kempenParti += 4 / (1 + S.kempenParti * 0.08);
-  xp("rangkaian", 8);
+  S.kempenParti += 4 * naik("debat", 0.06) / (1 + S.kempenParti * 0.08);
+  xp("rangkaian", 8); xp("debat", 8);
   log("🍛 Jamuan & lobi perwakilan untuk pemilihan parti.");
   simpan(); render();
 }
@@ -816,17 +818,17 @@ function agihBantuan(id) {
       const perlu = d.pemilih * d.kaum[m.kaum] / 100 / 2.5;
       const cov = Math.min(1, perDM / perlu);
       const rentas = (BASE_SOKONGAN[gab()] || BASE_SOKONGAN.BEBAS)[m.kaum] < 40 ? 1.5 : 1;
-      S.bonus[i] += d.kaum[m.kaum] / 100 * 10 * cov * rentas / (1 + c);
+      S.bonus[i] += d.kaum[m.kaum] / 100 * 10 * cov * rentas * naik("kebajikan", 0.05) / (1 + c);
     } else {
       const cov = Math.min(1, perDM / (d.pemilih / 2.5));
-      S.bonus[i] += 6 * cov / (1 + c);
+      S.bonus[i] += 6 * cov * naik("kebajikan", 0.05) / (1 + c);
     }
   });
   if (((src === "adun" && kerajaanNegeri()) || src === "negeri") && Math.random() < 0.25) {
     S.integ = clamp(S.integ - 3, 0, 100); S.sprm += 3;
     log("⚠️ Pembangkang dakwa bantuan guna dana kerajaan dicop logo parti. Laporan Audit mungkin menegur.", "buruk");
   }
-  xp("rangkaian", 6);
+  xp("rangkaian", 6); xp("kebajikan", 10);
   log(`🎁 ${qty} unit ${m.barang} diagih (${dmv === "semua" ? "semua DM" : DM[+dmv].nama}) guna ${src === "sendiri" ? "duit sendiri" : src === "parti" ? "dana parti" : src === "adun" ? "peruntukan " + wakil() : "dana kerajaan negeri"}.`, "baik");
   simpan(); render();
 }
@@ -902,7 +904,7 @@ function hariMengundi() {
     let kita = 0;
     if (adaCalon) {
       let s = sok(i) + rnd(-4, 4) + S.jentera * 0.35 + S.viral * 0.05;
-      if (S.calon) s += lvl("strategi") * 0.2 - (S.integ < 35 ? 3 : 0);
+      if (S.calon) s += lvl("strategi") * 0.2 + lvl("data") * 0.12 - (S.integ < 35 ? 3 : 0);
       else s -= 2; // calon NPC kurang dikenali
       kita = Math.round(undi * clamp(s, 1, 97) / 100);
     }
@@ -1046,7 +1048,8 @@ function mingguSeterusnya() {
     peruntukanTahunan();
   }
   // Pendapatan mingguan
-  const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1));
+  const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
+  xp("perniagaan", 2);
   const derma = Math.max(0, (sokPurata() - 30) * 15);
   S.wang += bisnes + derma;
   catatAkaun("masuk", bisnes + derma, `Perniagaan sampingan ${RM(bisnes)}${derma >= 1 ? ` + derma penyokong ${RM(derma)}` : ""}`, "mingguan");
@@ -1100,7 +1103,7 @@ function mingguSeterusnya() {
   if (S.isuRujuk) S.isuRujuk = S.isuRujuk.filter((r) => r.w > S.minggu);
   if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">${r.dm != null ? `DM ${esc(DM[r.dm].nama)} · ` : ""}${esc(r.agensi)}: ${esc(r.nota)}.${r.dm == null ? "" : r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}${r.perluDana ? ` <b>Agensi perlukan dana tambahan ${RM(r.perluDana)}: anda boleh menyalurkannya di tab Aduan.</b>` : ""}</span></p>`).join(""));
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had).forEach((a) => {
-    a.tular = true; S.bonus[a.dm] -= 1.5; kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)));
+    a.tular = true; S.bonus[a.dm] -= 1.5 * (1 - 0.05 * (lvl("krisis") - 1)); kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)) * (1 - 0.04 * (lvl("krisis") - 1))); xp("krisis", 5);
     S.viral = clamp(S.viral - 3, -50, 50);
     log(`🔥 TULAR: Aduan "${a.t}" di ${DM[a.dm].nama} diabaikan dan tular di media sosial!`, "buruk");
   });
@@ -1111,13 +1114,14 @@ function mingguSeterusnya() {
   // Musim
   if (t.bulan !== t0.bulan) musimSemasa().forEach((m) => log(`🎊 Musim ${m.nama}: peluang agih ${m.barang} (tab Bantuan).`));
   // SPRM
-  if (S.sprm > 0 && Math.random() * 100 < S.sprm / 6) {
-    const denda = Math.round(S.wang * 0.4);
+  if (S.sprm > 0 && Math.random() * 100 < (S.sprm / 6) * (1 - 0.06 * (lvl("undang") - 1))) {
+    const denda = Math.round(S.wang * 0.4 * (1 - 0.04 * (lvl("undang") - 1)));
     S.wang -= denda; catatAkaun("keluar", denda, "Kos guaman & penalti siasatan SPRM", "sendiri"); kesanSemua(-6); S.pengaruh = clamp(S.pengaruh - 15, 0, 100); S.integ = clamp(S.integ - 10, 0, 100);
     const html = `<p>🚨 <b>SPRM membuka siasatan</b> terhadap anda atas penerimaan sumbangan meragukan.</p><p>Kos guaman & penalti: ${RM(denda)}. Sokongan jatuh di semua DM.</p>`;
     S.sprm = 0; log("🚨 Disiasat SPRM!", "buruk"); modal("SPRM", html);
   }
-  S.sprm = Math.max(0, S.sprm - 0.5);
+  S.sprm = Math.max(0, S.sprm - 0.5 - 0.08 * (lvl("integriti") - 1));
+  if (lvl("integriti") > 1 && S.integ < 50 + lvl("integriti") * 4) S.integ = clamp(S.integ + 0.03 * (lvl("integriti") - 1), 0, 100);
   // RoS
   if (S.partiBaru && !S.partiBaru.lulus && S.minggu >= S.partiBaru.siap) keputusanRoS();
   // Pemilihan parti
@@ -1403,14 +1407,20 @@ function vPartiTubuh() {
   return h;
 }
 
+function kadKemahiran(k) {
+  lvl(k.id); const s = S.skill[k.id];
+  return `<section class="kad skill"><div class="baris-s"><b>${esc(k.nama)}</b><span>Tahap ${s.lvl}/10</span></div>${bar(s.lvl * 10, "#3f6ad8")}
+    <div class="kecil">XP ${s.xp}/100 · ${esc(k.kesan)}</div>
+    ${s.lvl < 10 ? `<button onclick="latih('${k.id}')">${esc(k.kursus)} — ${RM(kosKursus(k.id))}</button>` : "<span class='hijau'>Maksimum</span>"}</section>`;
+}
 function vKemahiran() {
-  return `<section class="kad"><p class="kecil">Kemahiran naik melalui kursus berbayar atau XP daripada aktiviti harian (100 XP = 1 tahap). Tahap maksimum 10.</p></section>` +
-    KEMAHIRAN.map((k) => {
-      const s = S.skill[k.id];
-      return `<section class="kad skill"><div class="baris-s"><b>${esc(k.nama)}</b><span>Tahap ${s.lvl}/10</span></div>${bar(s.lvl * 10, "#3f6ad8")}
-      <div class="kecil">XP ${s.xp}/100</div>
-      ${s.lvl < 10 ? `<button onclick="latih('${k.id}')">${esc(k.kursus)} — ${RM(kosKursus(k.id))}</button>` : "<span class='hijau'>Maksimum</span>"}</section>`;
-    }).join("");
+  const purata = KEMAHIRAN.reduce((a, k) => a + lvl(k.id), 0) / KEMAHIRAN.length;
+  const ringkas = () => `<section class="kad"><h3>📊 Ringkasan Kemahiran</h3><p class="kecil">Kemahiran naik melalui kursus berbayar atau XP daripada aktiviti harian (100 XP = 1 tahap). Tahap maksimum 10. Purata tahap anda: <b>${purata.toFixed(1)}</b>.</p>
+    ${KATEGORI_KEMAHIRAN.map(([kat, nama]) => { const s = KEMAHIRAN.filter((k) => k.kat === kat); return `<h3>${nama}</h3>${s.map((k) => `<div class="baris-s"><span>${esc(k.nama)}</span><b>${lvl(k.id)}/10</b></div>${bar(lvl(k.id) * 10, "#3f6ad8")}`).join("")}`; }).join("")}</section>`;
+  return subTab("kemahiran", [
+    ["ringkasan", "📊 Ringkasan", ringkas],
+    ...KATEGORI_KEMAHIRAN.map(([kat, nama]) => [kat, `${nama} (${KEMAHIRAN.filter((k) => k.kat === kat).length})`, () => KEMAHIRAN.filter((k) => k.kat === kat).map(kadKemahiran).join("")]),
+  ]);
 }
 
 function vPRN() {

@@ -53,7 +53,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Ahli Majlis (PBT): dilantik kerajaan negeri setiap 2 tahun; elaun, rujukan aduan PBT lebih pantas dan Mesyuarat Penuh Majlis
 - Gabungan: Pengerusi Kawasan, Negeri dan Pusat asalnya milik parti terkuat, tetapi calon parti lain boleh merebutnya dengan sokongan majoriti parti komponen. Calon parti dicalonkan pimpinan Negeri atau Pusat dan tidak semestinya Ketua
 - Isu semasa rawak (25+), dengan pilihan respons
-- 8 kemahiran yang boleh dilatih melalui kursus atau XP
+- 22 kemahiran dalam 5 kategori (sub-tab dalam tab Kemahiran), boleh dilatih melalui kursus atau XP
 - Pemilihan parti setiap 2 tahun: semua jawatan Kawasan dan Pusat (Presiden ke bawah) dipertandingkan; sayap peringkat Negeri dipertandingkan, badan induk Negeri dilantik (Presiden lantik Pesuruhjaya, Pesuruhjaya lantik barisannya):
   - Peraturan satu jawatan bertanding sahaja
   - Jawatan lantikan bernama (Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan); selepas penuh, hanya AJK Lantikan

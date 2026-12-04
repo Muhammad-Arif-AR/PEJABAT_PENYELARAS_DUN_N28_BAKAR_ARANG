@@ -74,7 +74,7 @@ function ringkasAkaun(minggu) {
 function vKewangan() {
   const baris = (a, b, k = "") => `<div class="baris-s"><span>${a}</span><b class="${k}">${b}</b></div>`;
   const mingguan = pecahanPendapatanBulanan(), jumMgg = mingguan.reduce((a, b) => a + b[1], 0);
-  const bisnes = Math.round(1200 * (1 + 0.1 * (lvl("ekonomi") - 1))), derma = Math.round(Math.max(0, (sokPurata() - 30) * 15));
+  const bisnes = Math.round(1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12)), derma = Math.round(Math.max(0, (sokPurata() - 30) * 15));
   const pot = S.adun && S.potongan && adaTabungParti() ? Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100) : 0;
   const peg = typeof kosPegawaiBulanan === "function" ? kosPegawaiBulanan() : 0;
   let h = `<section class="kad"><h2>💵 Kewangan Peribadi</h2>${baris("Duit sendiri sekarang", RM(S.wang))}

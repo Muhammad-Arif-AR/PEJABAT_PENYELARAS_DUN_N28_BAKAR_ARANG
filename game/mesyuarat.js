@@ -410,8 +410,8 @@ function lobiSenator(l) {
 function bahasDewanNegara() {
   if (!senator()) return;
   if (sejukLagi("dewanNegara", 4)) return render();
-  const bagus = Math.random() * 100 < 45 + lvl("pidato") * 5 + lvl("ekonomi") * 2;
-  xp("pidato", 12); xp("ekonomi", 6);
+  const bagus = Math.random() * 100 < 45 + lvl("pidato") * 5 + lvl("ekonomi") * 2 + (lvl("debat") - 1) * 3;
+  xp("pidato", 12); xp("ekonomi", 6); xp("debat", 12);
   if (bagus) {
     S.pengaruh = clamp(S.pengaruh + 2, 0, 100); S.viral = clamp(S.viral + 5, -50, 50); kesanSemua(0.4);
     log("🎩 Ucapan anda di Dewan Negara mendapat liputan meluas.", "baik");

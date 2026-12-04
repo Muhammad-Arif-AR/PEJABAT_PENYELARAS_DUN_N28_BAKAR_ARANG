@@ -3,15 +3,39 @@
 // janji manifesto. Watak & nama orang dalam game ialah rekaan.
 // ============================================================
 
+// kat = kategori (sub-tab dalam tab Kemahiran), kesan = ringkasan kesan dalam game
+const KATEGORI_KEMAHIRAN = [
+  ["komunikasi", "🎤 Komunikasi"], ["politik", "🤝 Politik & Lobi"], ["dasar", "📑 Pentadbiran & Dasar"],
+  ["masyarakat", "🏘️ Kemasyarakatan"], ["peribadi", "💼 Peribadi & Kewangan"],
+];
 const KEMAHIRAN = [
-  { id: "pidato", nama: "Pidato / Ceramah", kursus: "Kelas pidato & pengucapan awam" },
-  { id: "rangkaian", nama: "Rangkaian / Lobi", kursus: "Program kepimpinan & jaringan" },
-  { id: "pentadbiran", nama: "Pentadbiran", kursus: "Kursus pengurusan awam" },
-  { id: "media", nama: "Media & Digital", kursus: "Kursus media sosial & video" },
-  { id: "agama", nama: "Agama / Kemasyarakatan", kursus: "Pengajian pondok / kuliah" },
-  { id: "ekonomi", nama: "Ekonomi / Dasar", kursus: "Kursus ekonomi & dasar awam" },
-  { id: "bahasa", nama: "Bahasa", kursus: "Kelas Mandarin / Tamil" },
-  { id: "strategi", nama: "Strategi Pilihan Raya", kursus: "Bengkel jentera pilihan raya" },
+  // Komunikasi
+  { id: "pidato", kat: "komunikasi", nama: "Pidato / Ceramah", kursus: "Kelas pidato & pengucapan awam", kesan: "Ceramah lebih berkesan, kutipan derma ceramah lebih besar, lobi majoriti parti sendiri" },
+  { id: "media", kat: "komunikasi", nama: "Media & Digital", kursus: "Kursus media sosial & video", kesan: "Kempen media sosial lebih berkesan, peluang tular positif, aduan tular kurang merosakkan" },
+  { id: "bahasa", kat: "komunikasi", nama: "Bahasa", kursus: "Kelas Mandarin / Tamil", kesan: "Kesan positif kepada pengundi Cina dan India lebih besar" },
+  { id: "debat", kat: "komunikasi", nama: "Debat & Perbahasan", kursus: "Bengkel debat & perbahasan Dewan", kesan: "Perbahasan Dewan Negara lebih berjaya, kempen pemilihan parti lebih kuat" },
+  { id: "krisis", kat: "komunikasi", nama: "Pengurusan Krisis", kursus: "Kursus komunikasi krisis", kesan: "Kesan buruk isu dan aduan tular dikurangkan" },
+  // Politik & Lobi
+  { id: "rangkaian", kat: "politik", nama: "Rangkaian / Lobi", kursus: "Program kepimpinan & jaringan", kesan: "Ziarah, rujukan agensi, kutipan dana, lobi jawatan dan GLC" },
+  { id: "rundingan", kat: "politik", nama: "Rundingan & Diplomasi", kursus: "Kursus rundingan strategik", kesan: "Peluang lobi sokongan majoriti dan jawatan GLC lebih tinggi" },
+  { id: "kepimpinan", kat: "politik", nama: "Kepimpinan Organisasi", kursus: "Program kepimpinan parti", kesan: "Pengaruh daripada program parti dan ahli baru daripada kempen ahli bertambah" },
+  { id: "strategi", kat: "politik", nama: "Strategi Pilihan Raya", kursus: "Bengkel jentera pilihan raya", kesan: "Undi tambahan semasa menjadi calon" },
+  { id: "data", kat: "politik", nama: "Analisis Data & Tinjauan", kursus: "Kursus analisis data pengundi", kesan: "Sasaran pengundi lebih tepat: undi tambahan semasa menjadi calon, kempen media lebih berkesan" },
+  // Pentadbiran & Dasar
+  { id: "pentadbiran", kat: "dasar", nama: "Pentadbiran", kursus: "Kursus pengurusan awam", kesan: "Kos aduan lebih rendah, pengurusan GLC" },
+  { id: "ekonomi", kat: "dasar", nama: "Ekonomi / Dasar", kursus: "Kursus ekonomi & dasar awam", kesan: "Pendapatan sampingan, cadangan belanjawan, pengurusan GLC" },
+  { id: "undang", kat: "dasar", nama: "Undang-undang & Perlembagaan", kursus: "Kursus undang-undang & perlembagaan", kesan: "Risiko disiasat SPRM dan kos guaman lebih rendah" },
+  { id: "integriti", kat: "dasar", nama: "Etika & Integriti", kursus: "Kursus tadbir urus & integriti", kesan: "Risiko SPRM susut lebih cepat setiap minggu, integriti naik perlahan" },
+  { id: "antarabangsa", kat: "dasar", nama: "Hubungan Antarabangsa", kursus: "Program diplomasi & pelaburan asing", kesan: "Keputusan GLC berisiko (eksport, usahasama, ambil alih) kurang gagal" },
+  // Kemasyarakatan
+  { id: "agama", kat: "masyarakat", nama: "Agama / Kemasyarakatan", kursus: "Pengajian pondok / kuliah", kesan: "Kesan positif kepada pengundi Melayu lebih besar" },
+  { id: "kebajikan", kat: "masyarakat", nama: "Khidmat & Kebajikan", kursus: "Kursus kerja sosial komuniti", kesan: "Ziarah dan bantuan musim lebih berkesan" },
+  { id: "belia", kat: "masyarakat", nama: "Mobilisasi Belia", kursus: "Program kepimpinan belia", kesan: "Kos memperkukuh jentera lebih murah, lebih ramai ahli baru" },
+  { id: "budaya", kat: "masyarakat", nama: "Budaya & Masyarakat Pribumi", kursus: "Kursus adat & budaya Orang Asal / Bumiputera Sabah Sarawak", kesan: "Kesan positif kepada pengundi kaum lain (Orang Asal, Bumiputera Sabah & Sarawak) lebih besar" },
+  // Peribadi & Kewangan
+  { id: "perniagaan", kat: "peribadi", nama: "Keusahawanan", kursus: "Kursus usahawan & pengurusan perniagaan", kesan: "Pendapatan perniagaan sampingan mingguan naik" },
+  { id: "dana", kat: "peribadi", nama: "Kutipan Dana", kursus: "Bengkel kutipan dana politik", kesan: "Hasil makan malam amal, jualan barangan dan derma korporat lebih besar" },
+  { id: "stamina", kat: "peribadi", nama: "Kecergasan & Stamina", kursus: "Program kecergasan & pengurusan masa", kesan: "Ceramah dan ziarah berulang di DM sama dalam seminggu kurang merosot kesannya" },
 ];
 
 // k = kategori, t = aduan, kos = [min,max] RM, kaum = kumpulan paling terkesan (opsyenal)

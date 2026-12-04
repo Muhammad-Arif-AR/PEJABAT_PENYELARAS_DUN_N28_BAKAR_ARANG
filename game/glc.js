@@ -72,8 +72,9 @@ function sebabTakLayakGLC(g, jaw) {
 function peluangGLC(g, jaw) {
   const ada = (x) => (x ? 1 : 0), r = lvl("rangkaian");
   const kanan = ada(S.presiden) * 15 + ada(S.pjPusat || S.lantik?.pusat) * 10 + ada(S.pjNegeri || S.lantik?.negeri || ketuaNegeri()) * 8 + ada(S.pj) * 5;
-  if (jaw === "alp") return clamp(20 + S.pengaruh * 0.4 + r * 4 + ada(S.adun) * 10 + kanan, 5, 92);
-  return clamp(-5 + S.pengaruh * 0.35 + r * 3 + lvl("ekonomi") * 4 + lvl("pentadbiran") * 2 + ada(S.adun) * 5 + kanan - (g.peringkat === "pusat" ? g.bhg * 0.3 : 0), 3, 80);
+  const rd = (lvl("rundingan") - 1) * 2;
+  if (jaw === "alp") return clamp(20 + S.pengaruh * 0.4 + r * 4 + rd + ada(S.adun) * 10 + kanan, 5, 92);
+  return clamp(-5 + S.pengaruh * 0.35 + r * 3 + rd + lvl("ekonomi") * 4 + lvl("pentadbiran") * 2 + ada(S.adun) * 5 + kanan - (g.peringkat === "pusat" ? g.bhg * 0.3 : 0), 3, 80);
 }
 // ---------- Lantikan ----------
 function lantikGLC(g, jaw, sebab) {
@@ -94,7 +95,7 @@ function lobiGLC(id) {
   if ((G.cuba[id] ?? -99) + 13 > S.minggu) return toast(`Boleh melobi GLC ini semula dalam ${G.cuba[id] + 13 - S.minggu} minggu.`);
   const kos = JAWATAN_GLC[jaw].atas ? 10000 : 3000;
   if (!bayar(kos, "sendiri")) return render();
-  G.cuba[id] = S.minggu; xp("rangkaian", 8);
+  G.cuba[id] = S.minggu; xp("rangkaian", 8); xp("rundingan", 6);
   const pel = peluangGLC(g, jaw);
   if (Math.random() * 100 < pel) lantikGLC(g, jaw, `${pelantik(g)} bersetuju`);
   else { S.pengaruh = clamp(S.pengaruh - 0.5, 0, 100); log(`❌ ${pelantik(g)} tidak melantik anda sebagai ${JAWATAN_GLC[jaw].nama} ${g.nama} (peluang ${Math.round(pel)}%).`, "buruk"); toast("Lobi tidak berjaya. Cuba lagi selepas 13 minggu."); }
@@ -167,8 +168,10 @@ function urusGLC(id, sid) {
   G.cd[id] = S.minggu;
   const mahir = 1 + (lvl("ekonomi") - 1) * 0.06 + (lvl("pentadbiran") - 1) * 0.03;
   if (s.bidang) xp(s.bidang, 5);
+  if (s.integ > 0) xp("integriti", 8);
   let ubah = s.prestasi > 0 ? s.prestasi * mahir * (0.6 + Math.random() * 0.8) : s.prestasi, gagal = false;
-  if (s.risiko && Math.random() < s.risiko * (1 - (lvl("ekonomi") - 1) * 0.05)) { ubah = -Math.abs(s.prestasi) * 0.6; gagal = true; }
+  if (s.risiko) xp("antarabangsa", 8);
+  if (s.risiko && Math.random() < s.risiko * (1 - (lvl("ekonomi") - 1) * 0.05) * (1 - (lvl("antarabangsa") - 1) * 0.05)) { ubah = -Math.abs(s.prestasi) * 0.6; gagal = true; }
   if (s.lambat) g.rnd = (g.rnd || 0) + s.lambat * mahir;
   if (s.dana) { S.glc.dana += s.dana; catatAkaun?.("masuk", s.dana, `Jualan aset ${g.nama}`, "glc"); }
   if (s.kawasan) S.bonus = S.bonus.map((b) => clamp(b + s.kawasan * (0.6 + Math.random() * 0.8), -35, 35));

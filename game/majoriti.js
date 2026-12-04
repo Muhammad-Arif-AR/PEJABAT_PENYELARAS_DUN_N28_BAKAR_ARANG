@@ -83,11 +83,11 @@ function peluangBlok(jaw, b) {
   if (blokSendiri(jaw, b)) {
     if (jaw.startsWith("gab_")) return 100; // pencalonan = sokongan parti sendiri
     const kanan = jaw === "mb" ? ada(ketuaNegeri()) * 35 + ada(S.lantik?.negeri) * 10 : ada(S.pjPusat || S.lantik?.pusat) * 15;
-    return clamp(30 + S.pengaruh * 0.45 + lvl("rangkaian") * 3 + lvl("pidato") * 2 + ada(S.presiden) * 40 + kanan, 5, 95);
+    return clamp(30 + S.pengaruh * 0.45 + lvl("rangkaian") * 3 + lvl("pidato") * 2 + (lvl("rundingan") - 1) * 2 + ada(S.presiden) * 40 + kanan, 5, 95);
   }
   const jum = blokMajoriti(jaw).jumlah || 1, bahagian = (b.kerusi / jum) * 100;
   const sokongPct = (jumlahSokong(jaw) / jum) * 100; // kesan "bandwagon"
-  return clamp(20 + lvl("rangkaian") * 4 + S.pengaruh * 0.35 + (b.gab === gab() ? 12 : -15) - bahagian * 0.3 + Math.min(15, sokongPct * 0.3) + (S.integ - 50) * 0.1 - (m.cuba[b.id] || 0) * 5, 5, 90);
+  return clamp(20 + lvl("rangkaian") * 4 + S.pengaruh * 0.35 + (b.gab === gab() ? 12 : -15) - bahagian * 0.3 + Math.min(15, sokongPct * 0.3) + (S.integ - 50) * 0.1 + (lvl("rundingan") - 1) * 2.5 - (m.cuba[b.id] || 0) * 5, 5, 90);
 }
 function jumlahSokong(jaw) {
   const m = S.majoriti?.[jaw]; if (!m) return 0;
@@ -100,7 +100,7 @@ function lobiBlok(jaw, id) {
   const kos = KOS_LOBI_MAJORITI[jaw.startsWith("gab_") ? "gab" : jaw];
   if (!bayar(kos, "sendiri")) return render();
   const pel = peluangBlok(jaw, b);
-  m.cuba[id] = (m.cuba[id] || 0) + 1; xp("rangkaian", 10);
+  m.cuba[id] = (m.cuba[id] || 0) + 1; xp("rangkaian", 10); xp("rundingan", 10);
   if (Math.random() * 100 < pel) {
     m.sokong[id] = true; S.pengaruh = clamp(S.pengaruh + 1, 0, 100);
     log(`✍️ ${b.nama} (${b.kerusi}${blokMajoriti(jaw).unit}) menyatakan sokongan kepada anda sebagai ${namaJawMajoriti(jaw)}.`, "baik");

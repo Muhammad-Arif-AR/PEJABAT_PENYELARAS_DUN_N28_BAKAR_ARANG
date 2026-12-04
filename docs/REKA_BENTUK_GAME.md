@@ -106,6 +106,33 @@
 | Bahasa | Sokongan kumpulan kaum lain (BM, Inggeris, Mandarin, Tamil, loghat utara) |
 | Strategi Pilihan Raya | Kecekapan jentera dan ramalan undi |
 
+**✅ Disahkan: 22 kemahiran dalam 5 kategori.** Setiap kategori ialah sub-tab di bawah tab Kemahiran, ditambah sub-tab Ringkasan:
+
+| Kategori | Kemahiran | Kesan dalam game |
+|---|---|---|
+| 🎤 Komunikasi | Pidato / Ceramah | Ceramah, kutipan derma ceramah, lobi majoriti parti sendiri |
+| | Media & Digital | Kempen media sosial, peluang tular positif |
+| | Bahasa | Kesan positif kepada pengundi Cina dan India |
+| | **Debat & Perbahasan** (baru) | Perbahasan Dewan Negara, kempen pemilihan parti |
+| | **Pengurusan Krisis** (baru) | Kurangkan kesan buruk isu dan aduan tular |
+| 🤝 Politik & Lobi | Rangkaian / Lobi | Ziarah, rujukan agensi, kutipan dana, lobi |
+| | **Rundingan & Diplomasi** (baru) | Peluang lobi sokongan majoriti dan jawatan GLC |
+| | **Kepimpinan Organisasi** (baru) | Pengaruh daripada program parti, ahli baru |
+| | Strategi Pilihan Raya | Undi tambahan semasa menjadi calon |
+| | **Analisis Data & Tinjauan** (baru) | Undi tambahan sebagai calon, kempen media lebih berkesan |
+| 📑 Pentadbiran & Dasar | Pentadbiran | Kos aduan, pengurusan GLC |
+| | Ekonomi / Dasar | Pendapatan sampingan, belanjawan, GLC |
+| | **Undang-undang & Perlembagaan** (baru) | Risiko siasatan SPRM dan kos guaman lebih rendah |
+| | **Etika & Integriti** (baru) | Risiko SPRM susut lebih cepat, integriti naik perlahan |
+| | **Hubungan Antarabangsa** (baru) | Keputusan GLC berisiko kurang gagal |
+| 🏘️ Kemasyarakatan | Agama / Kemasyarakatan | Kesan positif kepada pengundi Melayu |
+| | **Khidmat & Kebajikan** (baru) | Ziarah dan bantuan musim lebih berkesan |
+| | **Mobilisasi Belia** (baru) | Jentera lebih murah, lebih ramai ahli baru |
+| | **Budaya & Masyarakat Pribumi** (baru) | Kesan positif kepada Orang Asal dan Bumiputera Sabah & Sarawak |
+| 💼 Peribadi & Kewangan | **Keusahawanan** (baru) | Pendapatan perniagaan sampingan mingguan |
+| | **Kutipan Dana** (baru) | Hasil makan malam amal, jualan barangan, derma korporat |
+| | **Kecergasan & Stamina** (baru) | Ceramah / ziarah berulang di DM sama kurang merosot |
+
 **Cara melatih:**
 - **Bayar kursus**: kelas pidato, kursus media, program kepimpinan, pengajian pondok/kuliah, kelas bahasa.
 - **Latihan melalui amalan**: setiap ceramah, debat atau aduan yang selesai memberi XP kepada kemahiran berkaitan.
