@@ -400,6 +400,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
   - 11 kategori pilihan (50%–160% daripada asas): Pendidikan 70, Kesihatan 42, Keselamatan 25, Infrastruktur 30, Subsidi 25, Bantuan tunai 15, Luar bandar 8, Pelaburan/PKS 8, Perumahan 3, Belia 2, Alam sekitar 3 (RM bilion).
   - Cukai (slider, ✅ disahkan): SST 1–15% (asal 8%), cukai syarikat 1–35% (asal 24%), cukai individu tertinggi 1–40% (asal 30%). Hasil asas ~17% KDNK. Kenaikan melebihi kadar asal semakin kurang menambah hasil (pengelakan cukai); penurunan cukai menggembirakan rakyat tetapi menambah defisit.
   - Paparan langsung: jumlah belanjawan, hasil, defisit (% KDNK), jangkaan pertumbuhan dan inflasi, reaksi rakyat dan kesan ikut kaum.
+- **Dividen GLC Persekutuan** (✅ disahkan): GLC wajib membayar **30% hingga 70%** daripada keuntungan (asal 40%). Keuntungan GLC ~4% KDNK (~RM80b), naik turun ikut pertumbuhan. Dividen tinggi menambah hasil tetapi GLC kurang melabur semula, jadi pertumbuhan ekonomi perlahan.
 - Diundi di Dewan Rakyat: belanjawan yang tidak popular atau defisit melebihi 6% boleh **ditolak** oleh penyokong kerajaan sendiri; Menteri perlu meminda dan membentang semula.
 - Kesan selepas lulus: KDNK, pertumbuhan, inflasi, hutang dan **penarafan kredit** (turun jika defisit > 6% atau hutang > 70% KDNK). Sokongan berubah ikut kaum, pengaruh naik.
 - Jika Menteri Kewangan tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan Menteri Kewangan, Menteri Kewangan NPC membentang pada November.
@@ -412,6 +413,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Hasil: cukai tanah & premium (slider 50–200%), eksploitasi sumber asli seperti balak, pasir dan lombong (slider 0–200%), geran Persekutuan, dan pelaburan negeri.
   - Geran Persekutuan dikurangkan 30% jika kerajaan negeri bukan sekutu Kerajaan Persekutuan.
   - Eksploitasi sumber asli melebihi 130% menambah hasil tetapi rakyat marah (banjir, pencemaran), integriti jatuh dan risiko SPRM naik.
+- **Dividen GLC negeri** (✅ disahkan): GLC negeri wajib membayar **30% hingga 70%** daripada keuntungan (asal 40%). Keuntungan GLC negeri ~15% daripada saiz belanjawan. Dividen tinggi menambah hasil tetapi memperlahankan pertumbuhan negeri.
 - Defisit diambil daripada **rizab negeri** (permulaan 50% daripada saiz belanjawan); rizab negatif bermakna negeri berhutang dan rakyat tidak puas hati.
 - Peruntukan "ADUN & dana Exco" menentukan **peruntukan ADUN kerajaan dan dana Exco/MB tahun berikutnya** (×0.5 hingga ×1.6).
 - Kesan: sokongan ikut kaum, pengaruh, pertumbuhan dan kepuasan rakyat negeri. Belanjawan tidak popular boleh ditolak DUN; jika MB tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan MB, MB NPC membentang pada November.
