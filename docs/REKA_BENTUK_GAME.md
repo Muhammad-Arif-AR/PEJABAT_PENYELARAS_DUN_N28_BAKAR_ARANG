@@ -1,0 +1,280 @@
+# Reka Bentuk Game Politik Malaysia (Versi 2)
+
+> Dokumen ini ialah senarai features yang dipersetujui. Ia dikemas kini mengikut maklum balas pemilik projek.
+
+---
+
+## 1. Data Sebenar: DM, DUN, Parlimen, Negeri & Parti
+
+**Peraturan:** nama Daerah Mengundi (DM), DUN, Parlimen, Negeri dan Parti **mesti sama dengan yang sebenar**.
+
+- **Hierarki geografi:** Negeri → Parlimen → DUN → DM. Contoh: Kedah → P.015 Sungai Petani → N.28 Bakar Arang → DM-DM di bawahnya.
+- **Sumber data:** ikut warta persempadanan SPR yang terkini, termasuk kod (P.xxx / N.xx / DM xxx/xx/xx) dan nama rasmi.
+  - Senarai penuh DM untuk setiap DUN perlu diambil daripada sumber rasmi SPR sebelum dimasukkan. Jangan teka nama DM.
+- **Data setiap DM:** bilangan pemilih, peratus kaum, kategori umur, bandar/separa bandar/luar bandar, sektor pekerjaan utama dan keputusan PRU/PRN lepas (jika ada) sebagai sokongan asas.
+- **Fail data berasingan** (contoh `data/kedah.json`) supaya negeri lain mudah ditambah kemudian.
+- **Parti sebenar** guna nama dan struktur jawatan parti masing-masing, contohnya:
+  - PAS: Cawangan → Kawasan → Negeri → Pusat, dengan sayap Pemuda, Muslimat, Ulama dan lain-lain.
+  - UMNO: Cawangan → Bahagian → Negeri → Pusat, dengan Pemuda, Wanita dan Puteri.
+  - PKR: Ranting → Cabang → Negeri → Pusat, dengan AMK dan Wanita.
+  - DAP, Bersatu, Amanah, MCA, MIC, Gerakan dan lain-lain ikut struktur masing-masing.
+- **Watak ahli politik (NPC)** ialah watak rekaan. Nama tokoh sebenar tidak digunakan.
+
+### 1.1 Tubuh Parti Baru
+- Pemain boleh **menubuhkan parti baru** dengan syarat:
+  - Yuran pendaftaran dan kos permohonan kepada **Pendaftar Pertubuhan (RoS)**.
+  - Bilangan minimum ahli pengasas. Permohonan mengambil masa beberapa minggu dan boleh **diluluskan atau ditolak**.
+- Pemain menetapkan **nama, singkatan, logo, warna, ideologi** (contoh Islamik, nasionalis Melayu, multikaum, reformis, sosialis, tempatan/negeri) dan **nama jawatan**. Pemain boleh guna templat struktur PAS, UMNO atau PKR, atau buat struktur sendiri.
+- Parti baru bermula dengan ahli dan jentera yang sedikit, jadi pemain kena buka cawangan satu demi satu.
+- Pemain boleh **memohon masuk gabungan** (PN, PH, BN, GPS, GRS) atau menubuhkan **gabungan baru**.
+- Ahli parti lain boleh dipujuk melompat ke parti pemain. Undang-undang **anti-lompat parti** dilaksanakan: wakil rakyat yang keluar parti akan kehilangan kerusi dan pilihan raya kecil (PRK) diadakan.
+
+---
+
+## 2. Masa & Wang
+
+**Peraturan:** tiada had masa atau tenaga. **Selagi ada duit, pemain boleh buat apa sahaja.**
+
+- Tiada mata aksi (AP) dan tiada had jam sehari.
+- **Duit** menjadi satu-satunya kekangan. Setiap aktiviti ada kos (ceramah, program, bantuan, iklan, latihan dan lain-lain).
+- Kalendar bergerak apabila pemain tekan **"Minggu Seterusnya"**. Ia mencetuskan isu rawak, aduan baru, gaji/elaun dan tarikh pilihan raya.
+- **Sumber pendapatan:**
+  - Gaji dan elaun ADUN, Ahli Parlimen, Exco, MB atau Menteri.
+  - Elaun jawatan parti (lihat Bahagian 6).
+  - Derma penyokong, kutipan majlis makan malam dan kutipan ceramah.
+  - Peruntukan kawasan. Wang ini hanya boleh digunakan untuk projek rakyat, bukan untuk poket sendiri.
+  - Bisnes atau pekerjaan sampingan.
+  - Sumbangan "tauke" yang berisiko dan boleh disiasat SPRM.
+- **Muflis:** jika duit habis, pemain tidak boleh buat aktiviti berbayar. Pemain yang diisytiharkan bankrap **hilang kelayakan bertanding**.
+
+---
+
+## 3. Kerjaya & Jawatan Kerajaan
+
+| Jawatan | Boleh dipegang serentak dengan |
+|---|---|
+| ADUN | Ahli Parlimen, Exco **atau** MB (negeri), jawatan parti |
+| Ahli Parlimen | ADUN, Menteri/Timbalan Menteri **atau** jawatan negeri |
+| Exco Negeri | ADUN, Ahli Parlimen. **Tidak boleh** Menteri/Timbalan Menteri |
+| Menteri Besar | ADUN, Ahli Parlimen. **Tidak boleh** Menteri/Timbalan Menteri |
+| Menteri / Timbalan Menteri | Ahli Parlimen, ADUN. **Tidak boleh** Exco/MB |
+
+**Peraturan utama:**
+1. **ADUN dan Ahli Parlimen boleh dipegang serentak**, jadi pemain boleh bertanding dua kerusi.
+2. **Jawatan negeri (Exco/MB) tidak boleh digabung dengan jawatan persekutuan (Menteri/Timbalan Menteri).** Pemain kena **pilih sama ada jaga negeri atau persekutuan**.
+   - Jika ditawarkan jawatan Menteri semasa menjadi Exco atau MB, pemain kena **letak jawatan negeri dahulu**, atau tolak tawaran itu.
+3. **Laluan kerjaya:** Ahli biasa → Penyelaras DUN → Calon → ADUN/Ahli Parlimen → Exco/Timbalan Menteri → MB/Menteri → (Timbalan) Perdana Menteri.
+4. **Pelantikan** MB, Exco dan Menteri bergantung pada kemenangan gabungan, kedudukan dalam parti, kemahiran dan hubungan dengan pemimpin.
+
+---
+
+## 4. Kemahiran (Boleh Dilatih)
+
+| Kemahiran | Kesan |
+|---|---|
+| Pidato / Ceramah | Kesan ceramah dan debat |
+| Rangkaian / Lobi | Peluang dilantik, rundingan kerusi, sokongan perwakilan parti |
+| Pentadbiran | Kelajuan dan kos selesai aduan, prestasi jabatan semasa memegang jawatan |
+| Media & Digital | Kesan posting, peluang viral positif, kawalan krisis |
+| Agama / Kemasyarakatan | Sokongan surau, masjid, NGO dan komuniti |
+| Ekonomi / Dasar | Kualiti dasar, keupayaan menangani isu ekonomi |
+| Bahasa | Sokongan kumpulan kaum lain (BM, Inggeris, Mandarin, Tamil, loghat utara) |
+| Strategi Pilihan Raya | Kecekapan jentera dan ramalan undi |
+
+**Cara melatih:**
+- **Bayar kursus**: kelas pidato, kursus media, program kepimpinan, pengajian pondok/kuliah, kelas bahasa.
+- **Latihan melalui amalan**: setiap ceramah, debat atau aduan yang selesai memberi XP kepada kemahiran berkaitan.
+- **Mentor**: berguru dengan pemimpin veteran. Ini berkesan, tetapi pemain berhutang budi kepada mentor itu.
+- **Pengajian lanjut** (contohnya Sarjana atau PhD) mahal tetapi memberi bonus kekal.
+- Setiap kemahiran ada tahap 1 hingga 10, dan tahap yang lebih tinggi memerlukan latihan yang lebih mahal.
+
+---
+
+## 5. Aduan Rakyat & Isu Semasa Rawak
+
+### 5.1 Jenis Aduan Rakyat
+**Infrastruktur**
+- Jalan berlubang, jalan kampung tidak bertar, jambatan usang
+- Lampu jalan rosak, papan tanda hilang
+- Longkang tersumbat, parit tidak diselenggara, banjir kilat
+- Bekalan air terputus atau air keruh, tekanan air rendah
+- Gangguan bekalan elektrik
+- Liputan internet atau telefon lemah
+- Hentian bas usang, tiada pengangkutan awam
+
+**Kebajikan**
+- Bantuan JKM (warga emas, OKU, ibu tunggal)
+- Bantuan bencana selepas banjir atau ribut
+- Rumah usang atau rumah roboh, permohonan rumah mampu milik/PPR
+- Bantuan persekolahan, yuran asrama, baju sekolah
+- Bantuan bil hospital, dialisis, ubat
+- Pesakit terlantar yang memerlukan kerusi roda atau katil hospital
+- Bantuan zakat yang lambat diproses
+- Bantuan pengebumian atau khairat kematian
+
+**Ekonomi & Pekerjaan**
+- Anak muda menganggur, graduan tiada kerja
+- Peniaga kecil perlukan lesen, tapak berniaga atau modal
+- Penjaja dihalau PBT
+- Pesawah: harga padi rendah, baja/subsidi lambat, tali air rosak
+- Penoreh getah: harga getah jatuh
+- Nelayan: harga minyak, kawasan tangkapan
+- Penternak: penyakit ternakan, padang ragut
+
+**Tanah & Perumahan**
+- Geran tanah tidak siap, tanah pusaka bertindih
+- Pertikaian sempadan tanah
+- Projek perumahan terbengkalai
+- Pengusiran setinggan
+
+**Sosial & Keselamatan**
+- Lumba haram dan mat rempit
+- Dadah di kawasan kampung
+- Kecurian, pecah rumah, rompakan
+- Anjing liar atau monyet mengganggu
+- Pembakaran terbuka, jerebu
+- Bunyi bising dari kilang atau hiburan
+- Masalah pendatang asing tanpa izin
+
+**Pendidikan & Agama**
+- Sekolah sesak, kekurangan guru
+- Tadika atau KAFA kekurangan peruntukan
+- Surau atau masjid perlukan baik pulih
+- Tanah perkuburan penuh
+
+**Kesihatan & Alam Sekitar**
+- Klinik kesihatan sesak, tiada doktor
+- Wabak denggi, kawasan pembiakan aedes
+- Sampah tidak dikutip, tapak pelupusan haram
+- Pencemaran sungai, bau kilang
+- Hakisan tebing sungai
+
+**Pentadbiran**
+- Permohonan IC atau sijil lahir tersangkut
+- Kad OKU tidak diproses
+- Saman PBT yang dirasakan tidak adil
+- Cukai pintu atau cukai tanah naik
+
+> Setiap aduan ada **tahap keutamaan**, **kos**, **tempoh selesai**, **DM terlibat** dan **risiko tular** jika diabaikan.
+
+### 5.2 Isu Semasa Rawak
+
+**Ekonomi**
+- Harga barang naik (ayam, telur, minyak masak, beras)
+- Subsidi bersasar: minyak RON95 atau diesel
+- Kenaikan SST atau cukai baru
+- Ringgit jatuh, kadar OPR naik
+- Kilang besar tutup, pekerja diberhentikan
+- Pelabur asing masuk dan membuka peluang kerja
+- Harga padi, getah atau sawit naik/turun
+- Kekurangan beras tempatan
+
+**Bencana**
+- Banjir monsun (sangat kerap di Kedah)
+- Kemarau, empangan surut, catuan air
+- Ribut, pokok tumbang, tanah runtuh
+- Jerebu rentas sempadan
+- Wabak penyakit (denggi, HFMD, wabak baru)
+
+**Politik**
+- Pembubaran Parlimen atau DUN mengejut
+- Usul undi tidak percaya
+- Wakil rakyat lompat parti, lalu PRK
+- Pakatan pecah atau gabungan baru terbentuk
+- Pemimpin besar meninggal dunia atau bersara
+- Krisis dalaman parti: tuntutan letak jawatan, puak berbalah
+- Isu hubungan Persekutuan–Negeri: peruntukan, royalti dan hak negeri
+- Isu air antara Kedah dan negeri jiran
+
+**Skandal & Undang-undang**
+- Pemimpin lawan disiasat SPRM
+- Pemimpin parti sendiri tersangkut kes, dan pemain kena pilih untuk pertahan atau jauhkan diri
+- Audio atau video bocor tular
+- Laporan Ketua Audit Negara mendedahkan ketirisan
+
+**Sosial & Agama**
+- Isu kaum atau agama tular di media sosial
+- Isu pendidikan: PPSMI, sekolah vernakular, UPU
+- Isu Sukan SEA atau bola sepak negeri (Kedah FC)
+- Isu artis atau influencer kontroversi
+- Isu kewarganegaraan atau pendatang
+
+**Pembangunan**
+- Projek mega diumumkan, contohnya lapangan terbang atau lebuh raya
+- Projek tergendala, kontraktor lari
+- Pembinaan rumah mampu milik
+- Projek perindustrian (contohnya Kulim Hi-Tech) membawa pekerjaan
+
+**Musim & Kalendar**
+- Ramadan & Aidilfitri, Aidiladha (korban), Tahun Baru Cina, Deepavali, Thaipusam, Krismas
+- Maulidur Rasul, Hari Kebangsaan, Hari Malaysia
+- Musim cuti sekolah, SPM dan UPU
+- Belanjawan Negara dan Belanjawan Negeri dibentangkan
+- Musim menanam dan menuai padi
+
+> Setiap isu memberi **pilihan respons** (contohnya kenyataan media, turun padang, salurkan bantuan, diam, atau salahkan pihak lawan). Setiap pilihan ada kesan berbeza ikut kumpulan pengundi.
+
+---
+
+## 6. Pemilihan Parti & Jawatan Dalam Parti
+
+### 6.1 Kitaran Pemilihan
+- **Pemilihan parti diadakan setiap 2 tahun** di semua peringkat: Cawangan → Kawasan → Negeri → Pusat.
+- Perwakilan peringkat bawah mengundi untuk peringkat atas, contohnya perwakilan kawasan mengundi di muktamar.
+- Kempen dalam parti: lobi perwakilan, jamuan, sokongan puak, dan sokongan ulama atau pemimpin veteran.
+- Calon boleh menang tanpa bertanding jika tiada lawan.
+
+### 6.2 Struktur Jawatan (Contoh: PAS)
+| Peringkat | Badan Induk | Dewan Pemuda | Dewan Muslimat |
+|---|---|---|---|
+| Kawasan | Yang Dipertua Kawasan, Timbalan YDP, Naib YDP, Setiausaha, Bendahari, AJK | Ketua Pemuda Kawasan, Timbalan, Naib, Setiausaha, AJK | Ketua Muslimat Kawasan, Timbalan, Naib, AJK |
+| Negeri | Pesuruhjaya / YDP Negeri, Timbalan, Naib, AJK | Ketua Pemuda Negeri, ... | Ketua Muslimat Negeri, ... |
+| Pusat | Presiden, Timbalan Presiden, Naib Presiden, AJK Kerja | Ketua Pemuda Pusat, ... | Ketua Muslimat Pusat, ... |
+
+> Parti lain guna nama jawatan masing-masing, contohnya UMNO "Ketua Bahagian" dan PKR "Ketua Cabang". Parti yang ditubuhkan pemain guna templat yang dipilih.
+
+### 6.3 Gaji / Elaun Jawatan Parti
+- **Setiap jawatan ada elaun bulanan** ikut kedudukan. Jawatan yang lebih tinggi menerima elaun yang lebih besar.
+  - Contoh: AJK Kawasan < Naib < Timbalan < Ketua/YDP Kawasan < jawatan peringkat Negeri < jawatan peringkat Pusat.
+- Jika pemain memegang jawatan di beberapa peringkat, contohnya Kawasan dan Negeri, **elaun setiap jawatan diterima**.
+- Elaun dibayar daripada tabung parti. Jika tabung parti kosong, elaun boleh lewat atau dipotong.
+
+### 6.4 Peraturan Had Jawatan (PENTING)
+1. **Satu jawatan bertanding sahaja bagi setiap peringkat.** Ini termasuk semua sayap (Induk, Pemuda, Muslimat dan lain-lain) pada peringkat yang sama.
+   - Contoh: jika bertanding **Ketua Pemuda Kawasan**, pemain **tidak boleh** bertanding AJK, Naib atau Timbalan Ketua Pemuda Kawasan.
+   - Contoh: jika memegang **Timbalan Ketua Pemuda Kawasan**, pemain **tidak boleh bertanding Yang Dipertua Kawasan** atau mana-mana jawatan bertanding lain di peringkat Kawasan.
+2. **Jawatan lantikan dikecualikan.** Pemain yang memegang jawatan bertanding masih **boleh dilantik AJK Kawasan** di peringkat yang sama.
+   - Contoh: Timbalan Ketua Pemuda Kawasan boleh dilantik sebagai AJK PAS Kawasan.
+3. **Ahli ex-officio:** Ketua sayap (Ketua Pemuda dan Ketua Muslimat) **secara automatik menganggotai mesyuarat harian/AJK badan induk** di peringkat yang sama. Mereka tidak perlu dilantik sebagai AJK.
+4. **Peringkat berbeza dibenarkan.** Pemain boleh memegang satu jawatan di Kawasan, satu di Negeri dan satu di Pusat serentak, contohnya Ketua Pemuda Kawasan + AJK Pemuda Negeri.
+5. Sistem akan **menyekat borang pencalonan** yang melanggar peraturan ini dan memaparkan sebabnya.
+
+### 6.5 Kesan Jawatan Parti
+- Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
+- Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.
+- Pemain yang kalah dalam pemilihan parti boleh **kehilangan pencalonan** pada pilihan raya akan datang.
+- Puak dalam parti boleh **mensabotaj** pemain, contohnya jentera tidak bergerak semasa PRN.
+
+---
+
+## 7. Features Teras Lain (dikekalkan dari versi 1)
+- **Peta kawasan** ikut DM, dengan meter sokongan bagi setiap DM.
+- **Tinjauan pendapat** dengan margin ralat.
+- **Malam pilihan raya**: keputusan keluar satu DM demi satu.
+- **Media sosial**: TikTok, Facebook dan grup WhatsApp, dengan viral meter.
+- **Jentera parti**: PACA, petugas dan ketua cawangan.
+- **Pesaing AI** dengan personaliti berbeza.
+- **Etika & SPRM**: integrity score tersembunyi.
+- **Pengakhiran berbeza:** negarawan, kalah, ditangkap, bankrap, atau "katak".
+
+---
+
+## 8. Keutamaan Pembinaan (Cadangan)
+1. Data geografi sebenar untuk Kedah (Negeri → Parlimen → DUN → DM)
+2. Sistem duit tanpa had masa + kalendar mingguan
+3. Aduan rakyat + isu semasa rawak
+4. Sistem kemahiran boleh dilatih
+5. Struktur parti + pemilihan 2 tahun + peraturan had jawatan + elaun
+6. Jawatan kerajaan + peraturan negeri vs persekutuan
+7. Tubuh parti baru + gabungan
+8. PRU/PRN + malam pengiraan undi
