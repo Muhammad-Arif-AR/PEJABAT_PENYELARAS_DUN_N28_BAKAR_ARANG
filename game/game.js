@@ -327,8 +327,9 @@ function selesaiAduan(id) {
 function agensiAduan(a) { return AGENSI[a.k] || "Pejabat Daerah"; }
 function rujukAduan(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a || a.rujuk || a.separa || a.gagal) return;
-  a.agensi = agensiAduan(a); a.rujuk = 2; xp("rangkaian", 5);
-  log(`📨 Aduan "${a.t}" dirujuk kepada ${a.agensi}. Maklum balas dalam 2 minggu.`);
+  const pbt = ahliMajlis() && KATEGORI_PBT.includes(a.k);
+  a.agensi = agensiAduan(a); a.rujuk = pbt ? 1 : 2; a.pbt = pbt; xp("rangkaian", 5);
+  log(`📨 Aduan "${a.t}" dirujuk kepada ${a.agensi}${pbt ? " (sebagai Ahli Majlis)" : ""}. Maklum balas dalam ${a.rujuk} minggu.`);
   simpan(); render();
 }
 function desakAgensi(id) {
@@ -959,6 +960,7 @@ function mingguSeterusnya() {
     let gaji = GAJI_ASAS;
     if (S.adun) gaji += 9000;
     if (S.exco) gaji += S.mb ? 12000 : 6000;
+    if (ahliMajlis()) gaji += ELAUN_MAJLIS;
     const el = elaunParti(); gaji += el;
     S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}).`);
     if (S.adun && S.potongan && adaTabungParti()) {
@@ -995,7 +997,7 @@ function mingguSeterusnya() {
       a.rujuk--;
       if (a.rujuk === 0) {
         a.agensi ??= agensiAduan(a);
-        const p = 35 + lvl("rangkaian") * 5 + (S.adun && kerajaanNegeri() ? 20 : 0) + (a.desak ? 15 : 0), r = Math.random() * 100;
+        const p = 35 + lvl("rangkaian") * 5 + (S.adun && kerajaanNegeri() ? 20 : 0) + (a.desak ? 15 : 0) + (a.pbt ? 25 : 0), r = Math.random() * 100;
         let hasil;
         if (r < p * 0.7) { hasil = "selesai"; a.nota = pick(NOTA_SELESAI); a.selesai = true; S.bonus[a.dm] += 1.2; }
         else if (r < p) { hasil = "separa"; a.nota = pick(NOTA_SEPARA); a.separa = true; a.kos = Math.max(500, Math.round(a.kos * 0.5 / 100) * 100); a.had += 2; S.bonus[a.dm] += 0.4; }
@@ -1051,6 +1053,7 @@ function render() {
   const jaw = [];
   if (S.mb) jaw.push(gelaranKetua()); else if (S.exco) jaw.push("Exco");
   if (S.adun) jaw.push(`${wakil()} ${S.kerusi.dkod || S.kerusi.pkod}`);
+  if (ahliMajlis()) jaw.push("Ahli Majlis");
   jaw.push(...senaraiJawatan());
   if (!jaw.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
   $("#app").innerHTML = `
@@ -1146,7 +1149,7 @@ function kadAduan(a) {
       ${a.rujuk ? `<div class="kecil">📨 Dirujuk ke <b>${esc(a.agensi)}</b> · maklum balas dalam ${a.rujuk} minggu</div>` : ""}
       ${a.separa ? `<div class="kecil">🟡 <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. Baki kos dikurangkan.</div>` : ""}
       ${a.gagal ? `<div class="kecil merah">❌ <b>${esc(a.agensi)}:</b> ${esc(a.nota)}. ${a.desak ? "Perlu selesaikan sendiri." : "Selesaikan sendiri atau desak agensi."}</div>` : ""}
-      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">Selesaikan ${RM(kosAduan(a))}</button>${!a.rujuk && !a.separa && !a.gagal ? `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk ${esc(agensiAduan(a))}</button>` : ""}${a.gagal && !a.desak ? `<button class="kedua" onclick="desakAgensi(${a.id})">📞 Desak agensi (RM500)</button>` : ""}</div>
+      <div class="baris">${pilihSumber("src-a" + a.id)}<button onclick="selesaiAduan(${a.id})">Selesaikan ${RM(kosAduan(a))}</button>${!a.rujuk && !a.separa && !a.gagal ? `<button class="kedua" onclick="rujukAduan(${a.id})">Rujuk ${esc(agensiAduan(a))}</button>` : ""}${a.gagal && !a.desak ? `<button class="kedua" onclick="desakAgensi(${a.id})">📞 Desak agensi (RM500)</button>` : ""}${ahliMajlis() && KATEGORI_PBT.includes(a.k) && !a.rujuk ? `<button class="kedua" onclick="bawaMesyuaratMajlis(${a.id})">🏛️ Bawa ke Mesyuarat Majlis</button>` : ""}</div>
     </div>`;
 }
 
@@ -1323,6 +1326,7 @@ function vKerajaan() {
   <p class="kecil">Kerajaan ${jenisKerusi() === "dun" ? "Negeri " + esc(S.kerusi.nnama) : "Persekutuan"}: ${S.kerajaan.join(" + ")}</p>`;
   if (S.adun && kerajaanNegeri()) h += `<p>Peruntukan ${wakil()} berbaki: <b>${RM(S.peruntukan)}</b></p>`;
   h += `</section>`;
+  h += kadMajlis();
   if (S.exco) {
     h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana portfolio: <b>${RM(S.danaNegeri)}</b></p></section>`;
     const t = tarikh();

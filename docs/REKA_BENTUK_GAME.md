@@ -357,6 +357,17 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
   - Jika tidak dicalonkan, pemain boleh **melobi untuk dicalonkan** (RM2,000) sekali setiap penggal.
 - Elaun Pengerusi gabungan: Kawasan RM2,000, Negeri RM4,000, Pusat RM8,000. Pengerusi gabungan Kawasan juga lebih mudah dipilih sebagai calon.
 
+### 6.4.4 Ahli Majlis (Pihak Berkuasa Tempatan)
+- Ahli Majlis Daerah / Perbandaran dilantik oleh Kerajaan Negeri **setiap 2 tahun** daripada calon parti kerajaan. Bagi Wilayah Persekutuan, oleh Kerajaan Persekutuan.
+- Syarat: parti pemain dalam kerajaan negeri, dan pemain bukan ADUN, Ahli Parlimen atau Exco.
+- Peluang dilantik bergantung pada pengaruh, jawatan parti, kemahiran Rangkaian dan jentera. Penyandang lebih berpeluang dilantik semula.
+- Jika tidak dilantik, pemain boleh melobi untuk mengisi kekosongan (RM1,500) sekali setiap penggal.
+- Faedah:
+  - Elaun RM2,000 sebulan.
+  - Aduan berkaitan PBT (Infrastruktur, Alam Sekitar, Pembangunan, Pentadbiran) yang dirujuk mendapat maklum balas dalam 1 minggu dengan peluang berjaya lebih tinggi.
+  - Boleh membawa satu aduan PBT ke **Mesyuarat Penuh Majlis** setiap bulan untuk diselesaikan tanpa kos.
+- Lantikan tamat jika parti pemain hilang kuasa kerajaan negeri atau pemain menjadi wakil rakyat.
+
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
 - Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.

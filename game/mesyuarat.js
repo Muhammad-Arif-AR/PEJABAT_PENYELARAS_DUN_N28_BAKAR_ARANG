@@ -296,4 +296,80 @@ function mingguanParti(bulanBaru) {
     if (S.minggu >= S.agm) jalankanAGM();
   } else if (S.minggu >= S.agm) S.agm += 52;
   semakGabungan();
+  semakMajlis();
+}
+
+// ============================================================
+// AHLI MAJLIS (Pihak Berkuasa Tempatan)
+// Dilantik oleh Kerajaan Negeri (Wilayah: Kerajaan Persekutuan) setiap 2 tahun,
+// daripada calon parti-parti kerajaan. Wakil rakyat tidak dilantik sebagai Ahli Majlis.
+// ============================================================
+const ELAUN_MAJLIS = 2000;
+const KATEGORI_PBT = ["Infrastruktur", "Alam Sekitar", "Pembangunan", "Pentadbiran"];
+function namaMajlis() { return S.kerusi.nid.startsWith("kuala-lumpur") || S.kerusi.nid === "putrajaya" || S.kerusi.nid === "labuan" ? `Majlis / Dewan Bandaraya (${S.kerusi.pnama})` : `Majlis Daerah / Perbandaran ${S.kerusi.pnama}`; }
+function ahliMajlis() { return !!S.majlis?.ahli; }
+function layakMajlis() { return adaParti() && kerajaanNegeri() && !S.adun && !S.exco; }
+function peluangMajlis() {
+  const ada = (x) => (x ? 1 : 0);
+  return clamp(-10 + S.pengaruh * 0.6 + lvl("rangkaian") * 3 + ada(S.pj) * 12 + ada(ketuaPeringkat("kawasan")) * 15 + ada(S.lantik?.kawasan) * 10 + ada(S.pjNegeri || S.lantik?.negeri) * 8 + S.jentera, 3, 90);
+}
+function lantikanMajlis() {
+  const m = S.majlis, lama = m.ahli;
+  m.ahli = false; m.cuba = false; m.penggal = S.minggu + 104;
+  if (!layakMajlis()) { if (lama) log(`🏛️ Penggal anda sebagai Ahli ${namaMajlis()} tamat.`); return; }
+  if (Math.random() * 100 < peluangMajlis() + (lama ? 15 : 0)) {
+    m.ahli = true;
+    log(`🏛️ Anda dilantik sebagai Ahli ${namaMajlis()} untuk penggal 2 tahun (elaun ${RM(ELAUN_MAJLIS)}/bln).`, "baik penting");
+    modal("🏛️ Lantikan Ahli Majlis", `<p>Kerajaan ${esc(kerajaanNegeri() ? S.kerajaan.join(" + ") : "")} melantik anda sebagai <b>Ahli ${esc(namaMajlis())}</b> (2 tahun).</p>
+      <ul class="kecil"><li>Elaun ${RM(ELAUN_MAJLIS)} sebulan</li><li>Aduan berkaitan PBT (${KATEGORI_PBT.join(", ")}) lebih cepat dan mudah diselesaikan apabila dirujuk</li><li>Boleh membawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan</li></ul>`);
+  } else if (lama) log(`🏛️ Penggal anda sebagai Ahli Majlis tamat dan anda tidak dilantik semula.`, "buruk");
+  else log(`🏛️ Senarai Ahli ${namaMajlis()} penggal baharu diumumkan. Anda tidak tersenarai.`);
+}
+function lobiMajlis() {
+  const m = S.majlis; if (m.ahli || m.cuba || !layakMajlis()) return;
+  if (!bayar(1500, "sendiri")) return render();
+  m.cuba = true; xp("rangkaian", 8);
+  if (Math.random() * 100 < clamp(peluangMajlis() + 25, 5, 95)) {
+    m.ahli = true;
+    log(`🏛️ Hasil lobi, anda dilantik mengisi kekosongan Ahli ${namaMajlis()}.`, "baik penting");
+    modal("🏛️ Lantikan Ahli Majlis", `<p>Anda dilantik mengisi kekosongan <b>Ahli ${esc(namaMajlis())}</b> sehingga ${tarikh(m.penggal).teks}.</p>`);
+  } else { log("❌ Lobi untuk dilantik Ahli Majlis tidak berjaya.", "buruk"); toast("Lobi tidak berjaya. Cuba lagi penggal depan."); }
+  simpan(); render();
+}
+function bawaMesyuaratMajlis(id) {
+  const a = S.aduan.find((x) => x.id === id); if (!a || !ahliMajlis()) return;
+  if (sejukLagi("majlis", 4)) return render();
+  xp("pentadbiran", 8);
+  if (Math.random() * 100 < 55 + lvl("pentadbiran") * 4 + lvl("pidato") * 2) {
+    a.selesai = true; S.aduan = S.aduan.filter((x) => x.id !== id);
+    kesanKaum(a.dm, { melayu: 2, cina: 2, india: 2 }); S.pengaruh = clamp(S.pengaruh + 1, 0, 100);
+    S.rujukan.unshift({ w: S.minggu, t: a.t, dm: a.dm, agensi: "Mesyuarat Penuh Majlis", hasil: "selesai", nota: "diluluskan dalam Mesyuarat Penuh Majlis atas usul anda" });
+    log(`🏛️ Mesyuarat Penuh Majlis meluluskan tindakan untuk aduan "${a.t}" (${DM[a.dm].nama}).`, "baik");
+    modal("🏛️ Mesyuarat Penuh Majlis", `<p>✅ Isu <b>"${esc(a.t)}"</b> yang anda bangkitkan <b>diluluskan</b> untuk tindakan Majlis tanpa kos kepada anda.</p>`);
+  } else {
+    a.had += 1;
+    log(`🏛️ Isu "${a.t}" dibangkitkan dalam Mesyuarat Penuh Majlis tetapi ditangguhkan (tempoh tular dilanjutkan 1 minggu).`);
+    modal("🏛️ Mesyuarat Penuh Majlis", `<p>🟡 Isu <b>"${esc(a.t)}"</b> dibincangkan tetapi <b>ditangguhkan</b> ke mesyuarat akan datang. Tempoh sebelum tular dilanjutkan 1 minggu.</p>`);
+  }
+  simpan(); render();
+}
+function semakMajlis() {
+  S.majlis ??= { ahli: false, cuba: false, penggal: S.minggu + 1 };
+  if (ahliMajlis() && !layakMajlis()) {
+    S.majlis.ahli = false;
+    log(S.adun ? "🏛️ Anda meletak jawatan Ahli Majlis kerana kini wakil rakyat." : "🏛️ Lantikan Ahli Majlis anda ditamatkan (parti anda tidak lagi dalam kerajaan).", "buruk");
+  }
+  if (S.minggu >= S.majlis.penggal) lantikanMajlis();
+}
+function kadMajlis() {
+  S.majlis ??= { ahli: false, cuba: false, penggal: S.minggu + 1 };
+  const m = S.majlis;
+  let h = `<section class="kad"><h3>🏛️ Ahli Majlis (PBT)</h3><p class="kecil">Ahli ${esc(namaMajlis())} dilantik Kerajaan Negeri setiap 2 tahun daripada calon parti kerajaan. Wakil rakyat tidak dilantik. Penggal seterusnya: ${tarikh(m.penggal).teks}.</p>`;
+  if (m.ahli) h += `<p>✅ Anda <b>Ahli ${esc(namaMajlis())}</b> · elaun ${RM(ELAUN_MAJLIS)}/bln</p><ul class="kecil"><li>Rujukan aduan ${KATEGORI_PBT.join(", ")} lebih cepat (1 minggu) dan lebih berjaya</li><li>Bawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan (butang pada kad aduan)</li></ul>`;
+  else if (!layakMajlis()) h += `<p class="kecil">Anda tidak layak buat masa ini: ${!adaParti() ? "tiada parti" : !kerajaanNegeri() ? "parti anda bukan kerajaan negeri" : "anda wakil rakyat / Exco"}.</p>`;
+  else {
+    h += `<p class="kecil">Peluang dilantik pada penggal depan: ~${Math.round(peluangMajlis())}% (naik dengan pengaruh, jawatan parti, Rangkaian dan jentera).</p>`;
+    h += m.cuba ? `<p class="kecil">Lobi penggal ini sudah dibuat.</p>` : `<button onclick="lobiMajlis()">🙋 Lobi untuk dilantik sekarang (RM1,500) · ~${Math.round(clamp(peluangMajlis() + 25, 5, 95))}%</button>`;
+  }
+  return h + `</section>`;
 }
