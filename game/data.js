@@ -86,10 +86,10 @@ const TEMPLAT = {
 
 // Jawatan dalam setiap sayap (elaun bulanan RM).
 const JAWATAN_SAYAP = [
-  { id: "ketua", nama: (s) => s.ketua, elaun: 1500 },
-  { id: "timbalan", nama: (s) => "Timbalan " + s.ketua, elaun: 900 },
-  { id: "naib", nama: (s) => "Naib " + s.ketua, elaun: 600 },
-  { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 300 },
+  { id: "ketua", nama: (s) => s.ketua, elaun: 4000 },
+  { id: "timbalan", nama: (s) => "Timbalan " + s.ketua, elaun: 3000 },
+  { id: "naib", nama: (s) => "Naib " + s.ketua, elaun: 2500 },
+  { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 2000 },
 ];
 
 const PARTI = [
