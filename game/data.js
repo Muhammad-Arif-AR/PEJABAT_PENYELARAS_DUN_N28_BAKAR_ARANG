@@ -92,6 +92,15 @@ const JAWATAN_SAYAP = [
   { id: "ajk", nama: (s) => "AJK " + s.nama, elaun: 2000 },
 ];
 
+// Jawatan peringkat Pusat yang boleh ditandingi (Presiden hanya melalui tubuh parti baru).
+// min = pengaruh minimum untuk layak; susah = kesukaran menang.
+const ELAUN_PRESIDEN = 20000;
+const JAWATAN_PUSAT = [
+  { id: "tpresiden", nama: "Timbalan Presiden", elaun: 10000, min: 60, susah: 45 },
+  { id: "npresiden", nama: "Naib Presiden", elaun: 6000, min: 45, susah: 35 },
+  { id: "ajkpusat", nama: "AJK Pusat", elaun: 3500, min: 30, susah: 20 },
+];
+
 const PARTI = [
   { id: "PAS", nama: "Parti Islam Se-Malaysia", gab: "PN", warna: "#0b7a3b", templat: "PAS" },
   { id: "BERSATU", nama: "Parti Pribumi Bersatu Malaysia", gab: "PN", warna: "#c8102e", templat: "UMUM" },

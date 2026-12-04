@@ -457,7 +457,10 @@ function pilihCalonJawatan() {
   const v = document.querySelector('input[name="jaw"]:checked');
   if (!v) return toast("Pilih satu jawatan atau 'Tidak bertanding'.");
   S.calonJawatan = v.value === "tiada" ? null : JSON.parse(v.value);
-  log(S.calonJawatan ? `📝 Borang pencalonan dihantar: ${namaJawatan(S.calonJawatan)}.` : "Anda memilih untuk tidak bertanding dalam pemilihan parti.");
+  const vp = document.querySelector('input[name="jawp"]:checked');
+  S.calonPusat = vp && vp.value !== "tiada" ? vp.value : null;
+  log(S.calonJawatan ? `📝 Borang pencalonan dihantar: ${namaJawatan(S.calonJawatan)}.` : "Anda memilih untuk tidak bertanding di peringkat " + (templat()?.unit || "Kawasan") + ".");
+  if (S.calonPusat) log(`📝 Borang pencalonan Pusat dihantar: ${jawPusat(S.calonPusat).nama}.`);
   simpan(); render();
 }
 function jalankanPemilihanParti() {
@@ -479,7 +482,23 @@ function jalankanPemilihanParti() {
       S.pengaruh = clamp(S.pengaruh - 5, 0, 100);
       log(`Kalah pemilihan parti: ${namaJawatan(pilih)}.`, "buruk");
     }
-  } else html += "<p>Anda tidak bertanding pada pemilihan kali ini.</p>";
+  } else html += "<p>Anda tidak bertanding di peringkat " + esc(templat()?.unit || "Kawasan") + " kali ini.</p>";
+  // Peringkat Pusat (peringkat berbeza, boleh serentak)
+  const lamaP = S.pjPusat; S.pjPusat = null;
+  if (S.calonPusat) {
+    const jp = jawPusat(S.calonPusat);
+    const peluang = clamp(25 + S.pengaruh * 0.6 + lvl("rangkaian") * 3 + S.kempenParti * 0.7 - jp.susah, 3, 90);
+    if (Math.random() * 100 < peluang) {
+      S.pjPusat = jp.id; S.pengaruh = clamp(S.pengaruh + 10, 0, 100);
+      html += `<p>🏛️ Anda <b>MENANG</b> jawatan <b>${esc(jp.nama)}</b> ${esc(parti().id)} di Muktamar/Perhimpunan Agung! (peluang ${Math.round(peluang)}%)</p>`;
+      log(`🏛️ Menang pemilihan Pusat: ${jp.nama}.`, "baik penting");
+    } else {
+      S.pengaruh = clamp(S.pengaruh - 4, 0, 100);
+      html += `<p>😞 Anda <b>kalah</b> dalam pertandingan ${esc(jp.nama)}. (peluang ${Math.round(peluang)}%)</p>`;
+      log(`Kalah pemilihan Pusat: ${jp.nama}.`, "buruk");
+    }
+  }
+  if (lamaP && !S.pjPusat) html += `<p>Jawatan Pusat lama anda (${esc(jawPusat(lamaP).nama)}) tamat.</p>`;
   if (lama && !S.pj) html += `<p>Jawatan lama anda (${esc(lama)}) tamat.</p>`;
   // Tawaran lantikan AJK badan induk (jawatan lantikan dikecualikan daripada had)
   const bolehLantik = !(S.pj && S.pj.sayap === "induk");
@@ -488,16 +507,18 @@ function jalankanPemilihanParti() {
     html += `<p>📩 Ketua ${esc(sayap("induk").nama)} menawarkan anda jawatan <b>AJK Lantikan</b>. (Jawatan lantikan tidak dikira dalam had satu jawatan bertanding.)</p>`;
   }
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") html += `<p>ℹ️ Sebagai ${esc(namaJawatan(S.pj))}, anda <b>ahli ex-officio</b> mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
-  S.calonJawatan = undefined; S.kempenParti = 0; S.pemilihan += 104;
+  S.calonJawatan = undefined; S.calonPusat = null; S.kempenParti = 0; S.pemilihan += 104;
   const btn = S._tawaranLantikan ? [["Terima lantikan AJK", () => { S.lantikan = true; S._tawaranLantikan = false; log("Dilantik AJK Lantikan " + sayap("induk").nama + "."); simpan(); render(); }], ["Tolak", () => { S._tawaranLantikan = false; simpan(); }]] : [["OK", null]];
   modal("🗳️ Keputusan Pemilihan Parti", html, btn);
 }
+function jawPusat(id) { return JAWATAN_PUSAT.find((j) => j.id === id); }
 const GAJI_ASAS = 2500; // gaji minimum bulanan walaupun tiada jawatan
 function elaunParti() {
   let e = 0;
   if (S.pj) e += JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? 1.3 : 1);
   if (S.lantikan) e += 2000;
-  if (S.presiden) e += 20000;
+  if (S.pjPusat) e += jawPusat(S.pjPusat).elaun;
+  if (S.presiden) e += ELAUN_PRESIDEN;
   return Math.round(e);
 }
 function tubuhParti() {
@@ -513,7 +534,7 @@ function keputusanRoS() {
   const pb = S.partiBaru;
   if (Math.random() < 0.75) {
     const lamaAdun = S.adun;
-    pb.lulus = true; S.presiden = true; S.pj = null; S.lantikan = false; S.parti = pb.id; S.ahli = 30;
+    pb.lulus = true; S.presiden = true; S.pj = null; S.pjPusat = null; S.lantikan = false; S.parti = pb.id; S.ahli = 30;
     S.tabung = { pusat: 5000 }; isiTabung(); S.tabung.pusat = 5000;
     S.pengaruh = 60; S.calon = false;
     let html = `<p>✅ RoS meluluskan pendaftaran <b>${esc(pb.nama)} (${esc(pb.id)})</b>. Anda Presiden pengasas.</p><p>Parti baru bermula kecil: sokongan asas sangat rendah sehingga anda membina jentera atau menyertai gabungan.</p>`;
@@ -544,7 +565,7 @@ function mohonGabungan(g) {
 function lompatParti(id) {
   const html = S.adun ? "<p>⚠️ Anda " + wakil() + ". Di bawah undang-undang anti-lompat parti, kerusi anda akan dikosongkan dan PRK diadakan.</p>" : "";
   modal("Lompat parti?", html + `<p>Sertai <b>${esc(id)}</b>? Semua jawatan parti anda akan gugur.</p>`, [["Ya, sertai", () => {
-    S.parti = id; S.partiBaru = null; S.presiden = false; S.pj = null; S.lantikan = false; S.calon = false; S.calonJawatan = undefined;
+    S.parti = id; S.partiBaru = null; S.presiden = false; S.pj = null; S.pjPusat = null; S.lantikan = false; S.calon = false; S.calonJawatan = undefined;
     isiTabung(); S.pengaruh = 10; kesanSemua(-2); S.ahli = Math.round((S.kerusi.pemilih || 40000) * sokKerusi(gab()) / 100 * 0.04);
     if (S.adun) { S.adun = false; S.exco = null; S.mb = false; S.prn = S.minggu + 9; log("⚠️ Kerusi dikosongkan, PRK diadakan.", "buruk"); }
     log(`🐸 Anda menyertai ${id}. Lawan memanggil anda "katak".`, "buruk");
@@ -977,7 +998,7 @@ function vBantuan() {
 function vParti() {
   const p = parti(), t = templat();
   let h = `<section class="kad"><h2>${esc(p.nama)} (${esc(p.id)})</h2><p class="kecil">Gabungan: ${esc(gab())}${p.ideologi ? " · Ideologi: " + esc(p.ideologi) : ""}</p>`;
-  h += `<p>Jawatan: <b>${esc([S.presiden ? "Presiden" : null, namaJawatan(S.pj), S.lantikan ? "AJK Lantikan " + sayap("induk").nama : null].filter(Boolean).join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> sebulan</p>`;
+  h += `<p>Jawatan: <b>${esc([S.presiden ? "Presiden" : null, S.pjPusat ? jawPusat(S.pjPusat).nama : null, namaJawatan(S.pj), S.lantikan ? "AJK Lantikan " + sayap("induk").nama : null].filter(Boolean).join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> sebulan</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") h += `<p class="kecil">ℹ️ Ahli ex-officio mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   h += `<div class="baris"><button onclick="programParti()">🕌 Hadir program parti (RM500)</button></div></section>`;
   // Tabung
@@ -994,7 +1015,8 @@ function vParti() {
       <li>Hanya <b>satu jawatan bertanding</b> bagi setiap peringkat, merangkumi semua sayap.</li>
       <li>Jawatan <b>lantikan</b> (AJK Lantikan) dikecualikan.</li>
       <li>Ketua sayap ialah <b>ex-officio</b> dalam mesyuarat harian badan induk.</li>
-      <li>Jawatan di peringkat berbeza boleh dipegang serentak (peringkat Negeri & Pusat belum dibina dalam prototaip).</li></ol></details>`;
+      <li>Jawatan di peringkat berbeza boleh dipegang serentak: anda boleh bertanding satu jawatan ${t.unit} <b>dan</b> satu jawatan Pusat.</li></ol></details>
+    <details><summary>Elaun jawatan (sebulan, di atas gaji asas ${RM(GAJI_ASAS)})</summary><div class="kecil">Presiden ${RM(ELAUN_PRESIDEN)} · ${JAWATAN_PUSAT.map((j) => `${j.nama} ${RM(j.elaun)}`).join(" · ")}<br>${t.unit} (badan induk ×1.3): ${JAWATAN_SAYAP.map((j) => `${j.id === "ketua" ? "Ketua" : j.id === "ajk" ? "AJK" : j.nama({ ketua: "" }).trim()} ${RM(j.elaun)}`).join(" · ")} · AJK Lantikan ${RM(2000)}</div></details>`;
     if (buka && S.calonJawatan === undefined) {
       h += `<p><b>Pencalonan dibuka!</b> Pilih SATU jawatan di peringkat ${t.unit}:</p><div class="pilih-jaw">`;
       t.sayap.forEach((s) => {
@@ -1005,9 +1027,15 @@ function vParti() {
         });
         h += `</div>`;
       });
-      h += `<label><input type="radio" name="jaw" value="tiada"> Tidak bertanding</label></div><button onclick="pilihCalonJawatan()">Hantar borang pencalonan</button>`;
-    } else if (buka && S.calonJawatan) {
-      h += `<p>📝 Anda bertanding: <b>${esc(namaJawatan(S.calonJawatan))}</b>. Sistem menyekat pencalonan jawatan lain di peringkat ${t.unit}.</p><p class="kecil">Kekuatan kempen: ${Math.round(S.kempenParti)}</p><button onclick="kempenDalamParti()">🍛 Jamuan & lobi perwakilan (RM2,000)</button>`;
+      h += `<label><input type="radio" name="jaw" value="tiada"> Tidak bertanding</label></div>`;
+      h += `<p><b>Peringkat Pusat</b> (pilihan, boleh serentak): <span class="kecil">pengaruh anda ${Math.round(S.pengaruh)}</span></p><div class="pilih-jaw"><div class="sayap">`;
+      JAWATAN_PUSAT.forEach((j) => {
+        const ok = S.pengaruh >= j.min;
+        h += `<label class="${ok ? "" : "mati"}"><input type="radio" name="jawp" ${ok ? "" : "disabled"} value="${j.id}"> ${esc(j.nama)} <span class="kecil">(${RM(j.elaun)}/bln${ok ? "" : ` · perlu pengaruh ${j.min}`})</span></label>`;
+      });
+      h += `<label><input type="radio" name="jawp" value="tiada" checked> Tidak bertanding di Pusat</label></div></div><button onclick="pilihCalonJawatan()">Hantar borang pencalonan</button>`;
+    } else if (buka && (S.calonJawatan || S.calonPusat)) {
+      h += `<p>📝 Anda bertanding: <b>${esc([S.calonJawatan ? namaJawatan(S.calonJawatan) : null, S.calonPusat ? jawPusat(S.calonPusat).nama : null].filter(Boolean).join(" dan "))}</b>. Sistem menyekat pencalonan jawatan lain di peringkat ${t.unit}.</p><p class="kecil">Kekuatan kempen: ${Math.round(S.kempenParti)}</p><button onclick="kempenDalamParti()">🍛 Jamuan & lobi perwakilan (RM2,000)</button>`;
     } else if (buka) h += `<p>Anda tidak bertanding kali ini.</p>`;
     h += `</section>`;
   }

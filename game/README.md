@@ -28,7 +28,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Aduan rakyat (60+ jenis), dengan sistem tular jika diabaikan
 - Isu semasa rawak (25+), dengan pilihan respons
 - 8 kemahiran yang boleh dilatih melalui kursus atau XP
-- Pemilihan parti setiap 2 tahun di peringkat Kawasan/Bahagian/Cabang:
+- Pemilihan parti setiap 2 tahun di peringkat Kawasan/Bahagian/Cabang, serta Pusat (AJK Pusat, Naib Presiden, Timbalan Presiden):
   - Peraturan satu jawatan bertanding sahaja
   - AJK lantikan
   - Ketua sayap ex-officio dalam badan induk
@@ -50,4 +50,4 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Bertanding DUN dan Parlimen serentak, serta simulasi penuh 222 kerusi PRU
 - Pembentukan kabinet oleh PM
 - Belanjawan penuh MB dan Menteri Kewangan
-- Pemilihan parti peringkat Negeri dan Pusat
+- Pemilihan parti peringkat Negeri, dan pertandingan jawatan Presiden
