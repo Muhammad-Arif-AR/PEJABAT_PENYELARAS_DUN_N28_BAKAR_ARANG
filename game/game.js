@@ -1088,6 +1088,7 @@ function render() {
   if (ahliMajlis()) jaw.push("Ahli Majlis");
   jaw.push(...senaraiJawatan());
   if (!jaw.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
+  const navLama = document.querySelector("#app nav"), navX = navLama ? navLama.scrollLeft : 0; // kekalkan kedudukan skrol tab
   $("#app").innerHTML = `
   <header>
     <div class="top">
@@ -1107,6 +1108,13 @@ function render() {
   </header>
   <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, log: vLog })[TAB]()}</main>
   <footer><button class="besar" onclick="mingguSeterusnya()">Minggu Seterusnya ▶</button></footer>`;
+  const nav = document.querySelector("#app nav");
+  if (nav) {
+    nav.scrollLeft = navX;
+    // Pastikan tab aktif kelihatan, tanpa menggerakkan skrol halaman
+    const b = nav.querySelector("button.aktif");
+    if (b) { const kiri = b.offsetLeft - nav.offsetLeft, kanan = kiri + b.offsetWidth; if (kiri < nav.scrollLeft) nav.scrollLeft = kiri - 8; else if (kanan > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = kanan - nav.clientWidth + 8; }
+  }
 }
 
 function bar(v, warna) { return `<div class="bar"><div style="width:${clamp(v, 0, 100)}%;background:${warna}"></div></div>`; }
