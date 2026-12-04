@@ -226,3 +226,5 @@ footer button.sekat { background: #c0392b; color: #fff; }
 .carta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;width:100%}
 .carta-kotak{border:1px solid #8884;border-radius:8px;padding:6px;text-align:center;background:#8881}
 .carta-kotak.saya{border-color:var(--utama,#0b7a3b);background:#0b7a3b22;box-shadow:0 0 0 2px #0b7a3b55}
+.bar-q { display: inline-block; width: 80px; height: 8px; background: rgba(127,127,127,.25); border-radius: 4px; vertical-align: middle; overflow: hidden; }
+.bar-q > span { display: block; height: 100%; background: var(--hijau); }

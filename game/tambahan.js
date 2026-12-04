@@ -173,7 +173,7 @@ const NAMA_DEPAN = {
 function namaWatak(seed, pp) {
   if (!pp && adaPAS()) pp = "L"; // jawatan induk & Ulama PAS: lelaki
   const r = rawakB(benih(seed));
-  const kaumP = KEKUATAN_PARTI[parti().id]?.kaum || "campur";
+  const kaumP = typeof kaumParti === "function" ? kaumParti() : KEKUATAN_PARTI[parti().id]?.kaum || "campur";
   const kaum = kaumP === "campur" ? pilihR(r, ["melayu", "melayu", "cina", "india", "lain"]) : kaumP;
   const L = r() < (pp === "P" ? 1 : pp === "L" ? 0 : 0.22) ? "P" : "L", N = NAMA_DEPAN[kaum] || NAMA_DEPAN.melayu;
   let nama = pilihR(r, N[L]);
@@ -195,7 +195,9 @@ function cartaOrganisasi() {
   // Pusat
   const pusat = [];
   if (adaPAS()) pusat.push(["Mursyidul Am", orangJawatan("mursyid", S.jl?.syura?.jaw === "mursyid")]);
-  pusat.push([nP("ketua"), orangJawatan("presiden", S.presiden || (S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === "ketua"))]);
+  const pres = orangJawatan("presiden", S.presiden || (S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === "ketua"));
+  if (!pres.saya && p.id === "PAS") pres.nama = "Tuan Guru Dr. " + pres.nama.replace(/^(Ustaz|Dr\.|Tuan Guru|Haji) /, "") + " (PhD Pengajian Islam & Dakwah)";
+  pusat.push([nP("ketua"), pres]);
   pusat.push([nP("timbalan"), orangJawatan("tpresiden", S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === "timbalan")]);
   for (let i = 0; i < 3; i++) pusat.push([`${nP("naib")} ${i + 1}`, orangJawatan("naib" + i, i === 0 && S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === "naib")]);
   LANTIKAN.pusat.filter((x) => x.id !== "ajk").forEach((x) => pusat.push([isiNama(x.nama), orangJawatan("lp_" + x.id, S.lantik.pusat === x.id, S.barisan?.pusat?.[x.id])]));
@@ -282,5 +284,5 @@ function kadAktivitiMajlis() {
 if (typeof kadMajlis === "function") { const _km = kadMajlis; kadMajlis = function () { return _km() + kadAktivitiMajlis(); }; }
 
 // ---------- Cangkuk mingguan & render ----------
-function tambahanMingguan() { partiNPCMingguan(); }
+function tambahanMingguan() { partiNPCMingguan(); if (typeof lantikanMingguan === "function") lantikanMingguan(); }
 if (typeof render === "function") { const _r = render; render = function () { if (S) daftarPartiNPC(); return _r.apply(this, arguments); }; }

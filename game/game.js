@@ -722,6 +722,11 @@ function jalankanPemilihanParti() {
   } else html += "<p>Anda tidak bertanding di peringkat " + esc(templat()?.unit || "Kawasan") + " kali ini.</p>";
   // Peringkat Pusat (peringkat berbeza, boleh serentak). Semua jawatan dari Presiden ke bawah dipertandingkan.
   const lamaP = S.pjPusat, lamaPres = S.presiden; S.pjPusat = null; S.presiden = false;
+  if (S.calonPusat && jawPresiden(S.calonPusat) && sebabTakLayakPresiden()) {
+    html += `<p>🚫 Pencalonan anda sebagai <b>${esc(namaJawatanPusat(S.calonPusat))}</b> <b>ditolak</b>: ${esc(sebabTakLayakPresiden())}.</p>`;
+    log(`🚫 Pencalonan ${namaJawatanPusat(S.calonPusat)} ditolak: ${sebabTakLayakPresiden()}.`, "buruk");
+    S.calonPusat = null;
+  }
   if (S.calonPusat) {
     const cp = S.calonPusat, info = infoPusat(cp);
     const penyandang = lamaP && lamaP.sayap === cp.sayap && lamaP.jaw === cp.jaw;
@@ -809,6 +814,8 @@ function peringkatPimpin() {
 }
 function lantikNPC(lv, id, nama) {
   S.barisan[lv] ??= {};
+  const lain = typeof pegangJawatan === "function" && nama ? pegangJawatan(nama, lv, id) : "";
+  if (lain) { toast(`${nama} sudah memegang jawatan ${lain}.`); return render(); }
   const baru = !S.barisan[lv][id];
   S.barisan[lv][id] = nama;
   if (baru) S.pengaruh = clamp(S.pengaruh + 0.5, 0, 100);
@@ -828,13 +835,11 @@ function kadLantikan() {
   }
   const pimpin = peringkatPimpin();
   if (pimpin.length) {
-    h += `<section class="kad"><h3>🧑‍💼 Lantik Barisan Pimpinan</h3><p class="kecil">Sebagai Ketua, anda melantik jawatan di bawah. Selepas jawatan bernama penuh, yang lain hanya AJK Lantikan.</p>`;
+    h += `<section class="kad"><h3>🧑‍💼 Lantik Barisan Pimpinan</h3><p class="kecil">Sebagai Ketua, anda melantik jawatan di bawah. Selepas jawatan bernama penuh, yang lain hanya AJK Lantikan. Pilih calon mengikut <b>kualiti</b> yang sesuai dengan jawatan; seorang hanya boleh memegang <b>satu jawatan utama</b>.</p>`;
     pimpin.forEach((p) => {
       h += `<p><b>${esc(p.tajuk)}</b></p>`;
       p.slot.forEach((sl) => {
-        const kini = S.barisan[p.lv]?.[sl.id] || "";
-        const pilihan = [...new Set([kini, ...NAMA_NPC.slice((sl.id.length * 3 + p.lv.length) % 10, ((sl.id.length * 3 + p.lv.length) % 10) + 5)].filter(Boolean))];
-        h += `<div class="baris-s"><span class="kecil">${esc(namaLantik(p.lv, sl.id))}</span><select onchange="lantikNPC('${p.lv}','${sl.id}',this.value)"><option value="">— pilih —</option>${pilihan.map((n) => `<option ${n === kini ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`;
+        h += barisLantikNPC(p.lv, sl);
       });
     });
     h += `</section>`;
@@ -1514,8 +1519,9 @@ function vPartiPemilihan() {
         h += `<div class="sayap"><b>${esc(s.id === "induk" ? parti().id + " Pusat" : namaSayapPusat(s))}</b>${ok ? "" : ` <span class="kecil merah">(tidak layak: ${sebabTakLayak(s)})</span>`}`;
         JAWATAN_SAYAP.forEach((j) => {
           const pj = { sayap: s.id, jaw: j.id }, info = infoPusat(pj), v = JSON.stringify(pj);
-          const boleh = ok && S.pengaruh >= info.min;
-          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawp" ${boleh ? "" : "disabled"} ${v === kiniP && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanPusat(pj))}${v === kiniP ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/mgg${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
+          const sbP = jawPresiden(pj) ? sebabTakLayakPresiden() : "";
+          const boleh = ok && S.pengaruh >= info.min && !sbP;
+          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawp" ${boleh ? "" : "disabled"} ${v === kiniP && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanPusat(pj))}${v === kiniP ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/mgg${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span>${ok && sbP ? `<br><span class="kecil merah">🕌 ${esc(sbP)}</span>` : ""}</label>`;
         });
         h += `</div>`;
       });

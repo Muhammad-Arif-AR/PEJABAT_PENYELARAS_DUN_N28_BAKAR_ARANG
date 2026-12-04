@@ -840,3 +840,11 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Nama watak rekaan dijana semula setiap penggal. Jawatan pemain diserlahkan; nama yang pemain lantik sendiri turut dipaparkan.
   - Selepas pemilihan parti, butang "Lihat carta organisasi baharu" muncul dalam keputusan pemilihan.
 - **Aktiviti masyarakat Ahli Majlis:** 14 aktiviti. Contohnya: Hari Komuniti, majlis sambutan perayaan, gotong-royong perdana PBT, kempen cegah denggi, dialog Jawatankuasa Penduduk, karnival penjaja, perasmian padang, bandar bersih, Anugerah Taman Terbaik, larian komuniti, baik pulih rumah warga emas, bazar Ramadan, Rukun Tetangga, kenduri rakyat. Pemain memilih DM sasaran; kos dibayar daripada Peruntukan Ahli Majlis.
+- **Ahli PAS Melayu Islam:** semua watak ahli PAS (calon lantikan, carta organisasi) bernama Melayu sahaja.
+- **Lantikan berasaskan kualiti calon:**
+  - Setiap penggal ada 16 calon. Setiap calon ada 5 kualiti (Pentadbiran, Kewangan, Strategi & Pilihan Raya, Komunikasi & Media, Kepimpinan), dinilai 1–10.
+  - Setiap jawatan memerlukan satu kualiti: Setiausaha → Pentadbiran, Bendahari → Kewangan, Pengarah PR → Strategi, Penerangan → Komunikasi, Ketua/Timbalan Negeri → Kepimpinan. AJK menggunakan purata.
+  - Sebelum melantik, pemain melihat pratonton: kualiti calon, markah kesesuaian, amaran jika calon lebih sesuai untuk jawatan lain, dan jangkaan kesan mingguan.
+  - Kesan mingguan bergantung kepada kesesuaian. Calon sesuai memberi kesan positif (pengaruh, XP, tabung, sokongan). Calon tidak sesuai memberi kesan negatif (contohnya ketirisan wang atau urusan lambat).
+  - Seorang hanya boleh memegang satu jawatan utama. Calon yang sudah dilantik tidak boleh dipilih untuk jawatan lain.
+- **Syarat Presiden PAS:** wajib ulama dengan PhD dalam kedua-dua bidang agama (Pengajian Islam dan Dakwah & Kepimpinan Islam) serta kemahiran Agama tahap 9. Jika tidak layak, pilihan dalam borang dimatikan dan pencalonan (termasuk penyandang) ditolak. Presiden NPC PAS dalam carta bergelar "Tuan Guru Dr.".
