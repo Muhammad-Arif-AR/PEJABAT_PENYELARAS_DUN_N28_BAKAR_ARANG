@@ -810,3 +810,17 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - Semua 100 item senarai kini ada dalam game. Kemahiran sedia ada dipadankan (dan sesetengahnya dinamakan semula); 74 kemahiran baru ditambah. Jumlah: 119 kemahiran.
 - Setiap kemahiran baru ada kelebihan pasif tahap 5 & 10 ikut jenisnya. Jenis kelebihan: pengaruh, sokongan DM, DM paling lemah, hubungan gabungan, jentera, XP, tular, pemulihan tular, integriti, SPRM, peruntukan, ahli, pendapatan, tabung dan sokongan bukan Melayu.
 - Bidang pengajian kini 32 (128 program). Bidang baharu: Sosiologi, Psikologi, Statistik & Penyelidikan, Pengajian Strategik, Pengurusan Projek & Acara, AI & Sains Komputer, Dasar Awam dan Undang-undang Perlembagaan.
+- **Elaun berperingkat (minimum RM5,000 + tambahan ikut jawatan).** Hanya jawatan paling rendah dibayar RM5,000; jawatan lebih kanan dibayar lebih. Badan induk ×1.5. Semua angka ialah elaun seminggu.
+  - **Sayap Kawasan:** Ketua 7,000, Timbalan 6,200, Naib 5,600, AJK 5,000. Badan induk: YDP/Ketua Bahagian 10,500 hingga AJK 7,500.
+  - **Sayap Negeri:** 9,000 / 7,800 / 7,000 / 6,000.
+  - **Sayap Pusat:** 12,000 / 10,000 / 8,500 / 7,000.
+  - **Pusat induk:** Presiden 25,000, Timbalan 18,000, Naib 13,000, AJK 9,000.
+  - **Lantikan Pusat:** SU Agung 16,000 hingga AJK 8,000.
+  - **Lantikan Negeri:** Pesuruhjaya/Pengerusi 14,000 hingga AJK 6,500.
+  - **Lantikan Kawasan:** SU 7,500 hingga AJK 5,500.
+  - **Pengerusi gabungan:** Kawasan 8,000, Negeri 12,000, Pusat 20,000. Jawatankuasa gabungan = 5,000 + tambahan ikut jawatan dan peringkat.
+  - **Lajnah:** 5,000 + tambahan peringkat (0 / 1,500 / 3,500) + hingga 4,000 ikut jawatan (Pengerusi tertinggi).
+  - **Dewan:** 5,000 + tambahan peringkat (0 / 1,000 / 2,500) + hingga 3,000 ikut jawatan.
+  - **Cawangan:** Ketua 6,500 hingga AJK 5,000.
+  - **Majlis Syura:** Mursyidul Am 18,000, Timbalan 13,000, Setiausaha 10,000, Ahli 7,500.
+  - **Jawatan khas:** Ketua Pengarah PR 12,000 hingga Ketua Urusan Ulamak 5,800.
