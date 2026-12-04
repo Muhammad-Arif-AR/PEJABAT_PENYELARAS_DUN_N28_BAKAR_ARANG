@@ -458,6 +458,24 @@ Jawatan **Pengerusi gabungan, Perdana Menteri dan Menteri Besar** tidak semestin
 - Apabila majoriti dicapai, pemain menghadap Agong / Ketua Negeri (atau membawa ke mesyuarat gabungan) dan terus dilantik. Kerajaan baharu dibentuk oleh gabungan para penyokong.
 - PM tidak lagi ditawarkan secara rawak dalam pembentukan kabinet. **TPM tidak perlu sokongan majoriti**: ia dilantik oleh PM (lihat 6.4.6). MB tidak lagi dilantik secara automatik selepas PRN.
 
+### 6.4.10 Tab Kewangan (✅ disahkan)
+- Pecahan pendapatan: gaji asas, gaji setiap jawatan kerajaan, elaun setiap jawatan parti dan gabungan, potongan ke tabung parti, serta pendapatan mingguan (perniagaan sampingan dan derma penyokong).
+- Ringkasan duit masuk dan keluar bagi 4 dan 52 minggu, ikut sumber; baki semua dana lain (tabung parti, peruntukan, dana portfolio, kementerian).
+- Rekod transaksi: setiap duit masuk dan keluar dicatat bersama keterangan.
+- Belanja untuk menambah pengaruh (duit sendiri, ada tempoh menunggu):
+
+| Belanja | Kos | Kesan | Setiap |
+|---|---|---|---|
+| Kunjungan hormat pimpinan | RM2,000 | Pengaruh +1.5 | 2 mgg |
+| Taja program sayap / belia | RM3,000 | Pengaruh +2, jentera +3 | 4 mgg |
+| Kempen media sosial berbayar | RM4,000 | Pengaruh +1, viral +6, sokongan +0.5 | 3 mgg |
+| Jamuan makan malam pemimpin parti | RM5,000 | Pengaruh +3 | 4 mgg |
+| Perunding strategi & imej | RM8,000 | Pengaruh +2, integriti +3 | 8 mgg |
+| Rumah terbuka / kenduri rakyat | RM15,000 | Pengaruh +3, sokongan +1.5 | 12 mgg |
+| Sumbangan besar kepada tabung parti | RM20,000 | Pengaruh +5, wang masuk tabung | 12 mgg |
+
+- Kesan pengaruh semakin kecil apabila pengaruh sudah tinggi (×1.0 pada pengaruh 20 ke bawah, hingga ×0.3).
+
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
 - Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.

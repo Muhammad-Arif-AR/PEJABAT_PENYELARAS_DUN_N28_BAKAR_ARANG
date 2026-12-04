@@ -84,6 +84,13 @@ function tarikh(w = S.minggu) {
 
 function log(t, jenis = "") {
   S.log.unshift({ w: S.minggu, t, jenis });
+  // Perbelanjaan yang baru dibuat mengambil keterangan daripada log yang menyusul
+  // (log sampingan seperti "RM… masuk tabung" hanya digunakan jika tiada log utama)
+  const a = S.akaun?.[0];
+  if (a && a.w === S.minggu && (a.ket === null || a.lemah)) {
+    const teks = String(t).replace(/<[^>]+>/g, "").slice(0, 120), sampingan = /^💰 RM[\d,]+ masuk/.test(teks);
+    if (a.ket === null || !sampingan) { a.ket = teks; a.lemah = sampingan; }
+  }
   S.log = S.log.slice(0, 120);
 }
 
@@ -235,7 +242,7 @@ function bayar(amt, src) {
   amt = Math.round(amt);
   if (src === "sendiri") {
     if (S.wang < amt) return gagal(`Duit tak cukup. Perlu ${RM(amt)}.`);
-    S.wang -= amt; return true;
+    S.wang -= amt; catatAkaun("keluar", amt, null, src); return true;
   }
   if (src === "parti") {
     const u = unitTabung();
@@ -374,7 +381,7 @@ function jawabIsu(n) {
   if (p.vir) { const v = p.vir > 0 ? p.vir : p.vir * (1 - 0.06 * (lvl("media") - 1)); S.viral = clamp(S.viral + v, -50, 50); kesanSemua(v * 0.05); }
   if (p.integ) S.integ = clamp(S.integ + p.integ, 0, 100);
   if (p.sprm) S.sprm += p.sprm;
-  if (p.wang) S.wang += p.wang;
+  if (p.wang) { S.wang += p.wang; if (p.wang > 0) catatAkaun("masuk", p.wang, "Respons isu: " + S.isu.t, "lain"); }
   if (p.pengaruh) S.pengaruh = clamp(S.pengaruh + p.pengaruh, 0, 100);
   if (p.xp) xp(p.xp, 15);
   log(`📰 ${S.isu.t} → ${p.t}`);
@@ -699,16 +706,18 @@ function kadLantikan() {
   return h;
 }
 const GAJI_ASAS = 2500; // gaji minimum bulanan walaupun tiada jawatan
-function elaunParti() {
-  let e = 0;
-  if (S.pj) e += JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? GANDA_INDUK : 1);
-  if (S.pjPusat) e += infoPusat(S.pjPusat).elaun;
-  if (S.pjNegeri) e += NEGERI_SAYAP[S.pjNegeri.jaw].elaun;
-  else if (S.presiden) e += PUSAT_INDUK.ketua.elaun;
-  ["pusat", "negeri", "kawasan"].forEach((lv) => { if (S.lantik[lv]) e += slotLantik(lv, S.lantik[lv]).elaun; });
-  e += elaunGabungan();
-  return Math.round(e);
+// Pecahan elaun parti satu demi satu (untuk tab Kewangan)
+function elaunPartiPecahan() {
+  const e = [];
+  if (S.pj) e.push([namaJawatan(S.pj), JAWATAN_SAYAP.find((j) => j.id === S.pj.jaw).elaun * (S.pj.sayap === "induk" ? GANDA_INDUK : 1)]);
+  if (S.pjPusat) e.push([namaJawatanPusat(S.pjPusat), infoPusat(S.pjPusat).elaun]);
+  if (S.pjNegeri) e.push([namaJawatanNegeri(S.pjNegeri), NEGERI_SAYAP[S.pjNegeri.jaw].elaun]);
+  else if (S.presiden) e.push(["Presiden", PUSAT_INDUK.ketua.elaun]);
+  ["pusat", "negeri", "kawasan"].forEach((lv) => { if (S.lantik[lv]) e.push([namaLantik(lv, S.lantik[lv]), slotLantik(lv, S.lantik[lv]).elaun]); });
+  pengerusiGab().forEach((lv) => e.push([namaGab(lv), ELAUN_GABUNGAN[lv]]));
+  return e.map(([n, v]) => [n, Math.round(v)]);
 }
+function elaunParti() { return elaunPartiPecahan().reduce((a, b) => a + b[1], 0); }
 function tubuhParti() {
   const nama = $("#pb-nama").value.trim(), sing = $("#pb-sing").value.trim().toUpperCase();
   if (!nama || !sing) return toast("Isi nama dan singkatan parti.");
@@ -993,10 +1002,10 @@ function mingguSeterusnya() {
   if (t.bulan !== t0.bulan) {
     let gaji = GAJI_ASAS + gajiKerajaan();
     const el = elaunParti(); gaji += el;
-    S.wang += gaji; log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}).`);
+    S.wang += gaji; catatAkaun("masuk", gaji, "Gaji asas, gaji kerajaan & elaun parti", "gaji"); log(`💵 Gaji & elaun bulanan diterima: ${RM(gaji)} (gaji asas ${RM(GAJI_ASAS)}${el ? `, elaun parti ${RM(el)}` : ""}).`);
     if (S.adun && S.potongan && adaTabungParti()) {
       const pot = Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100);
-      S.wang -= pot; masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
+      S.wang -= pot; catatAkaun("keluar", pot, `Potongan ${S.potongan}% elaun ${wakil()} ke tabung parti`, "sendiri"); masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
       S.pengaruh = clamp(S.pengaruh + S.potongan * 0.08, 0, 100);
     }
   }
@@ -1007,6 +1016,7 @@ function mingguSeterusnya() {
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1));
   const derma = Math.max(0, (sokPurata() - 30) * 15);
   S.wang += bisnes + derma;
+  catatAkaun("masuk", bisnes + derma, `Perniagaan sampingan ${RM(bisnes)}${derma >= 1 ? ` + derma penyokong ${RM(derma)}` : ""}`, "mingguan");
   // Yuran ahli: 60% ke badan induk / pusat, selebihnya dibahagi kepada sayap
   if (adaTabungParti()) {
     const yuran = S.ahli * 0.25; // ~RM1 seorang sebulan
@@ -1054,7 +1064,7 @@ function mingguSeterusnya() {
   // SPRM
   if (S.sprm > 0 && Math.random() * 100 < S.sprm / 6) {
     const denda = Math.round(S.wang * 0.4);
-    S.wang -= denda; kesanSemua(-6); S.pengaruh = clamp(S.pengaruh - 15, 0, 100); S.integ = clamp(S.integ - 10, 0, 100);
+    S.wang -= denda; catatAkaun("keluar", denda, "Kos guaman & penalti siasatan SPRM", "sendiri"); kesanSemua(-6); S.pengaruh = clamp(S.pengaruh - 15, 0, 100); S.integ = clamp(S.integ - 10, 0, 100);
     const html = `<p>🚨 <b>SPRM membuka siasatan</b> terhadap anda atas penerimaan sumbangan meragukan.</p><p>Kos guaman & penalti: ${RM(denda)}. Sokongan jatuh di semua DM.</p>`;
     S.sprm = 0; log("🚨 Disiasat SPRM!", "buruk"); modal("SPRM", html);
   }
@@ -1103,10 +1113,10 @@ function render() {
       <span>Jentera <b>${S.jentera}/10</b></span>
       <span>PRN <b>${S.minggu < S.prn ? (S.prn - S.minggu) + " mgg" : "-"}</b></span>
     </div>
-    <nav>${[["kawasan", "🗺️ Kawasan"], ["dm", "📍 DM"], ["aduan", `📢 Aduan (${S.aduan.length})`], ["isu", `📰 Isu${S.isu ? " ●" : ""}`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", "🏢 Kerajaan"], ["log", "📜 Log"]]
+    <nav>${[["kawasan", "🗺️ Kawasan"], ["dm", "📍 DM"], ["aduan", `📢 Aduan (${S.aduan.length})`], ["isu", `📰 Isu${S.isu ? " ●" : ""}`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", "🏢 Kerajaan"], ["kewangan", "💵 Kewangan"], ["log", "📜 Log"]]
       .map(([id, n]) => `<button class="${TAB === id ? "aktif" : ""}" onclick="TAB='${id}';render()">${n}</button>`).join("")}</nav>
   </header>
-  <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, log: vLog })[TAB]()}</main>
+  <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, kewangan: vKewangan, log: vLog })[TAB]()}</main>
   <footer><button class="besar" onclick="mingguSeterusnya()">Minggu Seterusnya ▶</button></footer>`;
   const nav = document.querySelector("#app nav");
   if (nav) {
