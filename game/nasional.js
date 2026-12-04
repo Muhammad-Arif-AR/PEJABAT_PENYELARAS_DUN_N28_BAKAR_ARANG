@@ -403,20 +403,95 @@ function sokDMLuar(k, d, u) {
 function kerusiJelajah() {
   const N = nasional(), j = (S.jelajah ??= { nid: S.kerusi.nid, pkod: S.kerusi.pkod, dkod: S.kerusi.dkod, dm: 0 });
   const K = semuaKerusi();
-  return K.byKey[j.dkod ? `D|${j.nid}|${j.pkod}|${j.dkod}` : `P|${j.nid}|${j.pkod}`];
+  const dk = j.skop === "parlimen" ? null : j.dkod;
+  return K.byKey[dk ? `D|${j.nid}|${j.pkod}|${dk}` : `P|${j.nid}|${j.pkod}`];
 }
-// Semua DM dalam kerusi yang dijelajah, serentak (satu bayaran berdiskaun)
-function kempenLuarSemua(jenis) {
-  const k = kerusiJelajah(), dms = dmKerusi(k);
-  if (!dms?.length) return;
-  if (k.key === kunciKerusiSaya()) return toast("Ini kawasan anda sendiri: guna tab Kawasan Saya.");
-  const A = AKSI_LUAR.find((x) => x.id === jenis), kos = kosSerentak(A.kos, dms.length);
-  if (!bayar(kos, $("#src-luar").value)) return render();
-  const u = ramalUndi(k)[pengundiBlok(ramalUndi(k), gab())] || 0;
-  dms.forEach((_, i) => kempenLuar(jenis, i, true));
-  const u2 = ramalUndi(k)[pengundiBlok(ramalUndi(k), gab())] || 0;
-  log(`${A.ikon} ${A.nama} serentak di ${dms.length} DM ${k.label} (${k.nnama}) untuk ${gab()} (${RM(kos)}): ramalan undi ${u.toFixed(1)}% → ${u2.toFixed(1)}%.`, "baik");
+// ---------- Skop jelajah: seluruh Malaysia / negeri / Parlimen / DUN ----------
+const SKOP_JELAJAH = [["negara", "🇲🇾 Seluruh Malaysia"], ["negeri", "🏛️ Negeri"], ["parlimen", "Parlimen"], ["dun", "DUN"]];
+function tukarSkop(id) {
+  const j = S.jelajah, p = cariNegeri(j.nid).parlimen.find((x) => x.kod === j.pkod);
+  if (id === "dun" && !p?.dun.length) return toast("Kawasan ini tiada DUN (Wilayah Persekutuan). Pilih Parlimen.");
+  if (id === "dun" && !j.dkod) j.dkod = p.dun[0].kod;
+  j.skop = id; j.dm = 0; render();
+}
+// Unit kerusi bagi skop luas: DUN (atau Parlimen bagi Wilayah tanpa DUN)
+function negeriSkop(j) { return j.skop === "negara" ? MALAYSIA.map((n) => n.id) : [j.nid]; }
+function unitSkop(j) {
+  const K = semuaKerusi(), nids = negeriSkop(j);
+  return nids.flatMap((nid) => (NEGERI_TANPA_DUN.includes(nid) ? K.P : K.D).filter((k) => k.nid === nid));
+}
+// Semua DM dalam skop (kawasan sendiri dikecualikan). null jika data DM belum dimuat.
+function dmSkop(j) {
+  const saya = kunciKerusiSaya(), out = [];
+  for (const k of unitSkop(j)) {
+    if (k.key === saya) continue;
+    const d = dmKerusi(k); if (!d) return null;
+    d.forEach((x) => out.push({ k, d: x }));
+  }
+  return out;
+}
+const kerusiMilikGab = (senarai) => senarai.filter((k) => { const u = ramalUndi(k); return pemenangKerusi(u) === pengundiBlok(u, gab()); }).length;
+// Kesan satu aktiviti pada satu DM luar (dan kerusi DUN / Parlimen yang mengandunginya)
+function terapLuar(k, d, v) {
+  const N = nasional(), kd = kunciDM(k, d);
+  N.luar[kd] = clamp((N.luar[kd] || 0) + v, -30, 30);
+  N.luarK[k.key] = (N.luarK[k.key] || 0) + v * (d.pemilih / (k.pemilih || 1));
+  if (k.dkod) { const pk = `P|${k.nid}|${k.pkod}`, pp = semuaKerusi().byKey[pk]; N.luarK[pk] = (N.luarK[pk] || 0) + v * d.pemilih / (pp?.pemilih || k.pemilih * 4); }
+}
+// Program serentak bagi skop semasa (seluruh Malaysia / negeri / Parlimen / DUN)
+function kempenSkop(jenis) {
+  const j = S.jelajah, A = AKSI_LUAR.find((x) => x.id === jenis), src = $("#src-luar").value;
+  let senarai, label, kunci, ukur;
+  if (j.skop === "negara" || j.skop === "negeri") {
+    senarai = dmSkop(j); kunci = j.skop === "negara" ? "negara" : "n|" + j.nid;
+    label = j.skop === "negara" ? "seluruh Malaysia" : "Negeri " + cariNegeri(j.nid).nama;
+    const K = semuaKerusi(), nids = negeriSkop(j), P = K.P.filter((k) => nids.includes(k.nid)), D = K.D.filter((k) => nids.includes(k.nid));
+    ukur = () => `Parlimen ${kerusiMilikGab(P)}/${P.length}${D.length ? `, DUN ${kerusiMilikGab(D)}/${D.length}` : ""}`;
+  } else {
+    const k = kerusiJelajah();
+    if (k.key === kunciKerusiSaya()) return toast("Ini kawasan anda sendiri: guna tab Kawasan Saya.");
+    senarai = (dmKerusi(k) || []).map((d) => ({ k, d })); kunci = k.key; label = `${k.label} (${k.nnama})`;
+    ukur = () => `${(ramalUndi(k)[pengundiBlok(ramalUndi(k), gab())] || 0).toFixed(1)}%`;
+  }
+  if (!senarai?.length) return toast("Data DM belum dimuat.");
+  const kos = kosSerentak(A.kos, senarai.length);
+  if (!bayar(kos, src)) return render();
+  const c = kali("luarS" + jenis + kunci) * (1 - 0.06 * (lvl("stamina") - 1));
+  const v = (A.kuasa * naik(A.skill, A.k) * naik("stamina", 0.03) * tarikanJawatan()) / (1 + c);
+  const sebelum = ukur();
+  senarai.forEach(({ k, d }) => terapLuar(k, d, v));
+  S.pengaruh = clamp(S.pengaruh + Math.min(6, 0.08 * senarai.length), 0, 100);
+  xp(A.skill, Math.min(40, 4 + senarai.length * 0.05)); xp("stamina", 3); xp("rangkaian", 3);
+  log(`${A.ikon} ${A.nama} serentak di ${senarai.length.toLocaleString()} DM ${label} untuk ${gab()} (${RM(kos)}): ramalan ${sebelum} → ${ukur()}.`, "baik");
   simpan(); render();
+}
+function vJelajahLuas(j) {
+  const nids = negeriSkop(j);
+  const belum = nids.filter((nid) => !DM_DATA[nid]);
+  if (belum.length) {
+    Promise.all(belum.map((nid) => muatDM(nid).catch(() => null))).then(render);
+    return `<section class="kad"><p class="kecil">⏳ Memuat data DM ${belum.length} negeri…</p></section>`;
+  }
+  const K = semuaKerusi(), P = K.P.filter((k) => nids.includes(k.nid)), D = K.D.filter((k) => nids.includes(k.nid));
+  const rp = ramalKerusi(P), rd = D.length ? ramalKerusi(D) : null, g = gab();
+  const tajuk = j.skop === "negara" ? "🇲🇾 Seluruh Malaysia" : `🏛️ Negeri ${esc(cariNegeri(j.nid).nama)}`;
+  let h = `<section class="kad"><h2>${tajuk}</h2>
+    <h3>Ramalan Parlimen · ${P.length} kerusi</h3>${ringkasKiraan(rp.kiraan, rp.jumlah)}
+    ${rd ? `<h3>Ramalan DUN · ${D.length} kerusi</h3>${ringkasKiraan(rd.kiraan, rd.jumlah)}` : ""}
+    <p class="kecil">${j.skop === "negara" ? `Kerajaan Persekutuan: <b>${kerajaanPusat().join(" + ")}</b>` : NEGERI_TANPA_DUN.includes(j.nid) ? "Wilayah Persekutuan" : `Kerajaan Negeri: <b>${juris(j.nid).kerajaan.join(" + ")}</b>`} · ${g} dijangka menang <b>${kerusiMilikGab(P)}</b> kerusi Parlimen${rd ? ` dan <b>${kerusiMilikGab(D)}</b> DUN` : ""}.</p></section>`;
+  // Kerusi paling sengit untuk gabungan pemain
+  const unit = unitSkop(j).map((k) => { const u = ramalUndi(k), b = pengundiBlok(u, g), saya = u[b] || 0, lawan = Math.max(0, ...Object.entries(u).filter(([x]) => x !== b).map(([, v]) => v)); return { k, saya, lawan, beza: saya - lawan }; });
+  const sengit = unit.filter((x) => x.k.key !== kunciKerusiSaya()).sort((a, b) => Math.abs(a.beza) - Math.abs(b.beza)).slice(0, 10);
+  h += `<section class="kad"><h3>🎯 Kerusi paling sengit untuk ${g}</h3><p class="kecil">Tekan untuk jelajah kerusi itu.</p>${sengit.map((x) => `<div class="baris-s" style="cursor:pointer" onclick="S.jelajah={nid:'${x.k.nid}',pkod:'${x.k.pkod}',dkod:${x.k.dkod ? `'${x.k.dkod}'` : "null"},dm:0,skop:'${x.k.dkod ? "dun" : "parlimen"}'};render()"><span>${esc(x.k.label)} <span class="kecil">${esc(x.k.nnama)}</span></span><b class="${x.beza >= 0 ? "hijau" : "merah"}">${x.beza >= 0 ? "+" : ""}${x.beza.toFixed(1)}%</b></div>`).join("")}</section>`;
+  // Program serentak
+  const dms = dmSkop(j) || [], tot = dms.reduce((a, x) => a + x.d.pemilih, 0) || 1;
+  const cacheU = new Map(), purata = dms.reduce((a, { k, d }) => { if (!cacheU.has(k.key)) cacheU.set(k.key, ramalUndi(k, true)); return a + sokDMLuar(k, d, cacheU.get(k.key)) * d.pemilih; }, 0) / tot;
+  h += `<section class="kad"><h3>🌐 Program serentak · ${dms.length.toLocaleString()} DM</h3>
+    <div class="dm-b">${bar(purata, purata >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${purata >= 50 ? "hijau" : "merah"}">${purata.toFixed(1)}%</b></div>
+    <p class="kecil">Jalankan aktiviti di semua DM ${j.skop === "negara" ? "seluruh Malaysia" : "dalam negeri ini"} sekali gus (~${tot.toLocaleString()} pemilih), satu bayaran dengan diskaun ${Math.round((1 - DISKAUN_SERENTAK) * 100)}%. Kawasan anda sendiri dikecualikan (guna Kawasan Saya).</p>
+    <div class="baris">Bayar guna: ${pilihSumber("src-luar")}</div>
+    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenSkop('${A.id}')">${A.ikon} ${A.nama}<span>${RM(kosSerentak(A.kos, dms.length))} <s>${RM(A.kos * dms.length)}</s></span></button>`).join("")}</div></section>`;
+  return h;
 }
 function kempenLuar(jenis, i, serentak) {
   const k = kerusiJelajah(), dms = dmKerusi(k), d = dms?.[i];
@@ -426,12 +501,7 @@ function kempenLuar(jenis, i, serentak) {
   const c = kali("luar" + jenis + kunciDM(k, d)) * (1 - 0.06 * (lvl("stamina") - 1));
   const A = AKSI_LUAR.find((x) => x.id === jenis);
   const v = (A.kuasa * naik(A.skill, A.k) * naik("stamina", 0.03) * tarikanJawatan()) / (1 + c);
-  const N = nasional(), kd = kunciDM(k, d);
-  N.luar[kd] = clamp((N.luar[kd] || 0) + v, -30, 30);
-  // Kesan kepada kerusi DUN dan Parlimen yang mengandungi DM ini
-  const w = d.pemilih / (k.pemilih || 1);
-  N.luarK[k.key] = (N.luarK[k.key] || 0) + v * w;
-  if (k.dkod) { const pk = `P|${k.nid}|${k.pkod}`, pp = semuaKerusi().byKey[pk]; N.luarK[pk] = (N.luarK[pk] || 0) + v * d.pemilih / (pp?.pemilih || k.pemilih * 4); }
+  terapLuar(k, d, v);
   S.pengaruh = clamp(S.pengaruh + (serentak ? 0.08 : 0.25), 0, 100);
   xp(A.skill, serentak ? 3 : 8); xp("stamina", serentak ? 1 : 4); xp("rangkaian", serentak ? 1 : 3);
   if (serentak) return;
@@ -452,19 +522,23 @@ function ringkasKiraan(kiraan, jumlah) {
 }
 
 // ---------- Paparan: Jelajah ----------
-function pilihNegeriJelajah(nid) { const p = cariNegeri(nid).parlimen[0]; S.jelajah = { nid, pkod: p.kod, dkod: p.dun[0]?.kod || null, dm: 0 }; render(); }
+function pilihNegeriJelajah(nid) { const p = cariNegeri(nid).parlimen[0], sk = S.jelajah?.skop; S.jelajah = { nid, pkod: p.kod, dkod: p.dun[0]?.kod || null, dm: 0, skop: sk === "dun" && !p.dun.length ? "parlimen" : sk }; render(); }
 function vJelajah() {
   const j = (S.jelajah ??= { nid: S.kerusi.nid, pkod: S.kerusi.pkod, dkod: S.kerusi.dkod, dm: 0 });
+  j.skop ??= j.dkod ? "dun" : "parlimen";
   const n = cariNegeri(j.nid), p = n.parlimen.find((x) => x.kod === j.pkod) || n.parlimen[0];
   if (p.kod !== j.pkod) { j.pkod = p.kod; j.dkod = p.dun[0]?.kod || null; }
   if (j.dkod && !p.dun.some((d) => d.kod === j.dkod)) j.dkod = p.dun[0]?.kod || null;
+  if (j.skop === "dun" && !j.dkod) j.skop = "parlimen";
   const k = kerusiJelajah(), skop = skopKempen();
   let h = `<section class="kad"><h3>🔎 Jelajah Kawasan Seluruh Malaysia</h3>
     <p class="kecil">✅ Anda boleh turun berkempen dan menjalankan program di <b>mana-mana DM di seluruh Malaysia</b>.${skop !== "kawasan" ? ` Sebagai pemimpin peringkat <b>${skop === "nasional" ? "Pusat" : "Negeri"}</b>, program anda menarik lebih ramai orang (kesan +${Math.round((tarikanJawatan() - 1) * 100)}%).` : " Jawatan parti / kerajaan yang lebih tinggi akan menarik lebih ramai orang."}</p>
-    <label class="kecil">Negeri</label><select class="penuh" onchange="pilihNegeriJelajah(this.value)">${MALAYSIA.map((x) => `<option value="${x.id}" ${x.id === j.nid ? "selected" : ""}>${esc(x.nama)}</option>`).join("")}</select>
-    <label class="kecil">Parlimen</label><select class="penuh" onchange="S.jelajah.pkod=this.value;S.jelajah.dkod=cariNegeri(S.jelajah.nid).parlimen.find(x=>x.kod===this.value).dun[0]?.kod||null;S.jelajah.dm=0;render()">${n.parlimen.map((x) => `<option value="${x.kod}" ${x.kod === p.kod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select>
-    ${p.dun.length ? `<label class="kecil">DUN</label><select class="penuh" onchange="S.jelajah.dkod=this.value||null;S.jelajah.dm=0;render()"><option value="">— Paparan Parlimen ${esc(p.kod)} —</option>${p.dun.map((x) => `<option value="${x.kod}" ${x.kod === j.dkod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select>` : ""}
+    <div class="togol skop">${SKOP_JELAJAH.map(([id, nm]) => `<button class="${j.skop === id ? "aktif" : ""}" onclick="tukarSkop('${id}')">${nm}</button>`).join("")}</div>
+    ${j.skop === "negara" ? "" : `<label class="kecil">Negeri</label><select class="penuh" onchange="pilihNegeriJelajah(this.value)">${MALAYSIA.map((x) => `<option value="${x.id}" ${x.id === j.nid ? "selected" : ""}>${esc(x.nama)}</option>`).join("")}</select>
+    `}${j.skop === "parlimen" || j.skop === "dun" ? `<label class="kecil">Parlimen</label><select class="penuh" onchange="S.jelajah.pkod=this.value;S.jelajah.dkod=cariNegeri(S.jelajah.nid).parlimen.find(x=>x.kod===this.value).dun[0]?.kod||null;S.jelajah.dm=0;render()">${n.parlimen.map((x) => `<option value="${x.kod}" ${x.kod === p.kod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select>
+    ` : ""}${j.skop === "dun" && p.dun.length ? `<label class="kecil">DUN</label><select class="penuh" onchange="S.jelajah.dkod=this.value;S.jelajah.dm=0;render()">${p.dun.map((x) => `<option value="${x.kod}" ${x.kod === j.dkod ? "selected" : ""}>${esc(x.kod)} ${esc(x.nama)}</option>`).join("")}</select>` : ""}
   </section>`;
+  if (j.skop === "negara" || j.skop === "negeri") return h + vJelajahLuas(j);
   // Kerusi
   const u = ramalUndi(k), menang = pemenangKerusi(u), pk = semuaKerusi().byKey[`P|${j.nid}|${p.kod}`];
   const lepas = nasional().hasil[k.key] ? "keputusan terkini dalam permainan" : k.undi ? `keputusan ${(k.jenis === "dun" ? p.dun.find((d) => d.kod === k.dkod)?.prn : p.pru)?.tahun || "lepas"}` : "tiada data";
@@ -485,7 +559,7 @@ function vJelajah() {
     <div class="dm-b">${bar(purata, purata >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${purata >= 50 ? "hijau" : "merah"}">${purata.toFixed(1)}%</b></div>
     <p class="kecil">Program serentak di kesemua DM sekali gus, satu bayaran dengan diskaun ${Math.round((1 - DISKAUN_SERENTAK) * 100)}% (kos termasuk perjalanan). ~${dms.reduce((a, x) => a + x.pemilih, 0).toLocaleString()} pemilih.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-luar")}</div>
-    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenLuarSemua('${A.id}')">${A.ikon} ${A.nama}<span>${RM(kosSerentak(A.kos, dms.length))} <s>${RM(A.kos * dms.length)}</s></span></button>`).join("")}</div>
+    <div class="aksi-luar">${AKSI_LUAR.map((A) => `<button onclick="kempenSkop('${A.id}')">${A.ikon} ${A.nama}<span>${RM(kosSerentak(A.kos, dms.length))} <s>${RM(A.kos * dms.length)}</s></span></button>`).join("")}</div>
   </section>` : `<section class="kad"><h2>${esc(d.nama)} <span class="kecil">${esc(d.kod)}</span></h2>
     <div class="dm-b">${bar(s, s >= 50 ? "#1a9c5b" : "#d9534f")}<b class="${s >= 50 ? "hijau" : "merah"}">${s.toFixed(1)}%</b></div>
     <p class="kecil">Pusat mengundi: ${esc(d.pusat || "-")} · ~${d.pemilih.toLocaleString()} pemilih* · Melayu ${d.kaum.melayu}% · Cina ${d.kaum.cina}% · India ${d.kaum.india}% · Lain ${d.kaum.lain}%*</p>
