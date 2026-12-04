@@ -260,6 +260,7 @@ function mingguanParti(bulanBaru) {
   semakSenator();
   semakKabinet();
   semakBelanjawan();
+  semakBelanjawanNegeri();
 }
 
 // ============================================================

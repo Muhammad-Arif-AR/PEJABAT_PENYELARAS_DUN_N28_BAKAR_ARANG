@@ -1379,20 +1379,21 @@ function vKerajaan() {
   h += kadMajoriti();
   h += kadKabinet();
   h += kadBelanjawan();
+  h += kadBelanjawanNegeri();
   h += kadSenator();
   h += kadMajlis();
   h += jadualElaun();
   if (S.exco) {
     h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana ${S.mb ? gelaranKetua() : "Exco"}: <b>${RM(S.danaNegeri)}</b></p></section>`;
     const t = tarikh();
-    if (S.mb) h += `<section class="kad"><p>👑 Sebagai MB anda wajib membentang Belanjawan Negeri setiap tahun. Penyusunan penuh belanjawan & agihan portfolio Exco akan dibina dalam fasa seterusnya.</p></section>`;
+    if (S.mb) {}
     else if (t.bulan === 10 && S.cadanganTahun !== t.tahun) {
       h += `<section class="kad"><h3>📊 Cadangan Belanjawan Negeri ${t.tahun + 1}</h3><p class="kecil">MB menyediakan belanjawan berdasarkan cadangan Exco. Hantar cadangan untuk setiap portfolio:</p>
       ${S.exco.map((p, n) => `<div class="baris-s"><span>${esc(p)}</span><select id="cb-${n}"><option value="0">Rendah RM50k</option><option value="1" selected>Sederhana RM100k</option><option value="2">Tinggi RM200k</option></select></div>`).join("")}
       <button onclick="hantarCadangan()">Hantar kepada MB</button></section>`;
     } else h += `<section class="kad"><p class="kecil">Cadangan belanjawan negeri boleh dihantar setiap bulan Oktober.</p></section>`;
   }
-  h += `<section class="kad"><h3>🚧 Belum dibina (fasa seterusnya)</h3><ul class="kecil"><li>PRU penuh (222 kerusi) & pelantikan Menteri</li><li>Pembentukan kabinet oleh PM (pecah/gabung kementerian)</li><li>MB menyusun Exco & belanjawan negeri penuh</li><li>Pertandingan pemain lain (NPC) yang lebih terperinci dalam pemilihan parti</li><li>Bertanding DUN & Parlimen serentak</li></ul></section>`;
+  h += `<section class="kad"><h3>🚧 Belum dibina (fasa seterusnya)</h3><ul class="kecil"><li>PRU penuh (222 kerusi) & pelantikan Menteri</li><li>Pembentukan kabinet oleh PM (pecah/gabung kementerian)</li><li>MB menyusun barisan Exco sendiri</li><li>Pertandingan pemain lain (NPC) yang lebih terperinci dalam pemilihan parti</li><li>Bertanding DUN & Parlimen serentak</li></ul></section>`;
   return h;
 }
 

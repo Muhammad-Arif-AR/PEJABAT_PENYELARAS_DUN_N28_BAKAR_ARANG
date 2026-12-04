@@ -18,9 +18,9 @@ function pembangkang() { return !!S.adun && !kerajaanNegeri(); }
 function peruntukanWakil() {
   if (!S.adun) return 0;
   const asas = kerajaanNegeri() ? (mp() ? PERUNTUKAN.mp : PERUNTUKAN.adun) : (mp() ? PERUNTUKAN.mpPembangkang : PERUNTUKAN.adunPembangkang);
-  return Math.round(asas * gandaPeruntukan());
+  return Math.round(asas * gandaPeruntukan() * (!mp() && kerajaanNegeri() ? gandaAdunNegeri() : 1)); // Belanjawan Negeri menentukan peruntukan ADUN kerajaan
 }
-function danaPortfolio() { return S.exco ? Math.round((S.mb ? PERUNTUKAN.mb : PERUNTUKAN.exco) * gandaPeruntukan()) : 0; }
+function danaPortfolio() { return S.exco ? Math.round((S.mb ? PERUNTUKAN.mb : PERUNTUKAN.exco) * gandaPeruntukan() * gandaAdunNegeri()) : 0; }
 function danaKhas() { const j = S.kabinet?.jaw; return j === "pm" || j === "tpm" ? Math.round(PERUNTUKAN[j] * gandaPeruntukan()) : 0; }
 // Peruntukan tahunan: baki dibawa ke hadapan
 function peruntukanTahunan() {

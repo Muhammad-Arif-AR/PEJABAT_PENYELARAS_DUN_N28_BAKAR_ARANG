@@ -405,6 +405,18 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Jika Menteri Kewangan tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan Menteri Kewangan, Menteri Kewangan NPC membentang pada November.
 - Senarai 32 kementerian ikut struktur kabinet terkini, termasuk Kewangan II, Peralihan Tenaga dan Transformasi Air, dan Menteri di JPM (Undang-Undang dan Reformasi Institusi; Hal Ehwal Agama; Wilayah Persekutuan; Sabah, Sarawak dan Tugas-tugas Khas).
 
+### 6.4.6.2 Belanjawan Negeri oleh MB (✅ disahkan)
+- MB / Ketua Menteri / Premier menyediakan dan membentang Belanjawan Negeri pada **September–Oktober** setiap tahun; diundi di DUN.
+- Saiz belanjawan anggaran (RM juta): Perlis 400, Melaka 800, N. Sembilan 900, P. Pinang 1,000, Kelantan 1,300, Kedah 1,400, Perak 1,400, Pahang 1,500, Terengganu 1,800, Johor 1,900, Selangor 2,500, Sabah 6,000, Sarawak 12,000. Belanjawan berkembang ikut pertumbuhan ekonomi negeri.
+- Perbelanjaan tetap: emolumen & pentadbiran 40%. Pilihan (50%–160% daripada asas): infrastruktur 14%, kebajikan 8%, pendidikan & agama 9%, perumahan 5%, pertanian & luar bandar 6%, pelancongan 3%, usahawan & belia 4%, air & alam sekitar 6%, **peruntukan ADUN & dana Exco 5%**.
+- Hasil: cukai tanah & premium (slider 50–200%), eksploitasi sumber asli seperti balak, pasir dan lombong (slider 0–200%), geran Persekutuan, dan pelaburan negeri.
+  - Geran Persekutuan dikurangkan 30% jika kerajaan negeri bukan sekutu Kerajaan Persekutuan.
+  - Eksploitasi sumber asli melebihi 130% menambah hasil tetapi rakyat marah (banjir, pencemaran), integriti jatuh dan risiko SPRM naik.
+- Defisit diambil daripada **rizab negeri** (permulaan 50% daripada saiz belanjawan); rizab negatif bermakna negeri berhutang dan rakyat tidak puas hati.
+- Peruntukan "ADUN & dana Exco" menentukan **peruntukan ADUN kerajaan dan dana Exco/MB tahun berikutnya** (×0.5 hingga ×1.6).
+- Kesan: sokongan ikut kaum, pengaruh, pertumbuhan dan kepuasan rakyat negeri. Belanjawan tidak popular boleh ditolak DUN; jika MB tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan MB, MB NPC membentang pada November.
+- Exco masih boleh menghantar cadangan portfolio pada Oktober.
+
 ### 6.4.7 Jadual Gaji dan Elaun (anggaran game, sebulan)
 | Jawatan | Elaun |
 |---|---|

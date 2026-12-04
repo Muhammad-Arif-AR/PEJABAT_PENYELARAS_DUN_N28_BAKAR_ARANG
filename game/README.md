@@ -9,6 +9,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `content.js`: aduan rakyat, isu semasa, bantuan musim, kemahiran dan janji manifesto
 - `game.js`: logik dan paparan game
 - `kabinet.js`: Menteri, Timbalan Menteri dan jadual gaji & elaun
+- `bajetnegeri.js`: Belanjawan Negeri penuh oleh MB / Ketua Menteri / Premier
 - `akaun.js`: tab Kewangan (pendapatan, rekod transaksi, belanja untuk pengaruh)
 - `belanjawan.js`: Menteri Kewangan, Belanjawan Persekutuan penuh dan ekonomi negara
 - `majoriti.js`: sokongan majoriti untuk Pengerusi gabungan, PM dan MB
@@ -39,6 +40,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Menteri Kewangan dengan Belanjawan Persekutuan penuh: agih 11 kategori perbelanjaan, tetapkan cukai dari 1% hingga maksimum (SST 15%, syarikat 35%, individu 40%), bentang dan undi di Dewan Rakyat; kesan kepada KDNK, pertumbuhan, inflasi, hutang, penarafan kredit dan sokongan ikut kaum. PM boleh memegang sendiri portfolio Kewangan; Menteri Kewangan II / Timbalan boleh mencadangkan keutamaan
 - 32 kementerian ikut struktur kabinet terkini (termasuk Kewangan II, Peralihan Tenaga dan Transformasi Air, dan Menteri di JPM)
 - Perdana Menteri (sokongan majoriti) dan Timbalan Perdana Menteri (dilantik PM), dengan peruntukan khas
+- Belanjawan Negeri penuh oleh MB: agih 9 kategori, cukai tanah & premium, eksploitasi sumber asli, rizab negeri; diundi di DUN; menentukan peruntukan ADUN dan dana Exco tahun depan
 - Tab Kewangan: pecahan pendapatan bulanan (gaji asas, gaji kerajaan, setiap elaun parti dan gabungan), pendapatan mingguan, ringkasan 4 dan 52 minggu, baki dana lain, rekod transaksi, dan 7 jenis belanja untuk menambah pengaruh (kesan makin kecil apabila pengaruh sudah tinggi)
 - Peruntukan khas pembangkang: Ahli Parlimen RM300k, ADUN RM100k setahun, hangus jika tidak habis
 - Malam pengiraan undi dengan butang Percepat; Teruskan hanya aktif selepas semua DM dikira
@@ -71,4 +73,3 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 ## Belum dibina
 - Bertanding DUN dan Parlimen serentak, serta simulasi penuh 222 kerusi PRU
 - Pembentukan kabinet penuh oleh PM (pemain sebagai PM)
-- Belanjawan negeri penuh oleh MB
