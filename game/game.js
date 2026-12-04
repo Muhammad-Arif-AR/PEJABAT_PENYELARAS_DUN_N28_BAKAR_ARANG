@@ -222,6 +222,7 @@ function sumberDana() {
     src.push({ id: "parti", nama: `${namaUnit(u)} (${RM(S.tabung[u] || 0)})${isKetua() ? "" : " — perlu mohon"}` });
   }
   if (S.adun && kerajaanNegeri()) src.push({ id: "adun", nama: `Peruntukan ${wakil()} kerajaan (${RM(S.peruntukan)})` });
+  if (S.majlis?.ahli) src.push({ id: "majlis", nama: `Peruntukan Ahli Majlis (${RM(S.majlis.dana || 0)})` });
   if (S.kabinet?.khas) src.push({ id: "khas", nama: `Peruntukan khas ${S.kabinet.jaw === "pm" ? "PM" : "TPM"} (${RM(S.kabinet.khas)})` });
   if (S.exco) src.push({ id: "negeri", nama: `Dana Kerajaan Negeri — portfolio (${RM(S.danaNegeri)})` });
   if (typeof kabinet === "function" && kabinet()) src.push({ id: "kementerian", nama: `Dana Kementerian (${RM(S.kabinet.dana)})` });
@@ -256,6 +257,10 @@ function bayar(amt, src) {
   if (src === "negeri") {
     if (S.danaNegeri < amt) return gagal("Dana portfolio tak cukup.");
     S.danaNegeri -= amt; return true;
+  }
+  if (src === "majlis") {
+    if ((S.majlis?.dana || 0) < amt) return gagal("Peruntukan Ahli Majlis tak cukup.");
+    S.majlis.dana -= amt; return true;
   }
   if (src === "khas") {
     if ((S.kabinet.khas || 0) < amt) return gagal("Peruntukan khas tak cukup.");
@@ -914,10 +919,8 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
     S.pengaruh = clamp(S.pengaruh + 15, 0, 100);
     if (kerajaanNegeri() && jenisKerusi() === "dun") {
       const ketuaInduk = S.presiden || ketuaNegeri() || (S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua");
-      if (ketuaInduk && S.pengaruh >= 80 && lvl("rangkaian") >= 6 && Math.random() < 0.3) {
-        S.mb = true; S.exco = ["Kewangan", "Tanah", "Pelaburan"];
-        html += `<p>👑 Anda dilantik <b>${gelaranKetua().toUpperCase()} ${esc(S.kerusi.nnama.toUpperCase())}</b>! Portfolio anda: ${S.exco.join(", ")}.</p><p>Nota: anda kini memegang jawatan negeri, jadi <b>tidak boleh</b> memegang jawatan Menteri Persekutuan.</p>`;
-      } else {
+      html += `<p class="kecil">👑 Jawatan ${gelaranKetua()} milik ADUN yang mendapat <b>sokongan majoriti</b> DUN, tidak semestinya Ketua parti. Kumpul sokongan dalam tab Kerajaan.</p>`;
+      {
         const peluang = clamp(20 + S.pengaruh * 0.4 + lvl("rangkaian") * 3 + (ketuaInduk ? 15 : 0), 5, 90);
         if (Math.random() * 100 < peluang) {
           const pool = PORTFOLIO_NEGERI.filter((p) => !["Kewangan", "Tanah", "Pelaburan"].includes(p));
@@ -927,7 +930,7 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
       }
       if (S.exco) S.danaNegeri = danaPortfolio();
     } else if (kerajaanNegeri()) {
-      html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. Perdana Menteri sedang membentuk kabinet...</p>`;
+      html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. Perdana Menteri sedang membentuk kabinet...</p><p class="kecil">Perdana Menteri dan TPM tidak semestinya Presiden parti: sesiapa yang mendapat sokongan majoriti boleh dilantik (tab Kerajaan).</p>`;
       setTimeout(() => { if (!tawaranKabinet("Pembentukan kabinet baharu")) { log("🏛️ Kabinet baharu diumumkan. Anda tidak tersenarai, tetapi boleh melobi PM (tab Kerajaan)."); render(); } }, 1200);
     }
     else html += `<p>Anda ${wakil()} pembangkang: tiada peruntukan kerajaan.</p>`;
@@ -1338,6 +1341,7 @@ function vKerajaan() {
   <p class="kecil">Kerajaan ${jenisKerusi() === "dun" ? "Negeri " + esc(S.kerusi.nnama) : "Persekutuan"}: ${S.kerajaan.join(" + ")}</p>`;
   h += `</section>`;
   h += kadPeruntukan();
+  h += kadMajoriti();
   h += kadKabinet();
   h += kadSenator();
   h += kadMajlis();

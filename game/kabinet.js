@@ -22,6 +22,7 @@ function peruntukanTahunan() {
   const w = peruntukanWakil(); if (w) { S.peruntukan += w; b.push(`${wakil()} ${RM(w)}`); }
   const d = danaPortfolio(); if (d) { S.danaNegeri += d + (S.tambahanDana || 0); b.push(`portfolio ${RM(d + (S.tambahanDana || 0))}`); }
   S.tambahanDana = 0;
+  if (ahliMajlis()) { const m = Math.round(PERUNTUKAN.majlis * gandaPeruntukan()); S.majlis.dana = (S.majlis.dana || 0) + m; b.push(`Ahli Majlis ${RM(m)}`); }
   if (kabinet()) {
     const k = danaKabinet(), kh = danaKhas();
     S.kabinet.dana += k; if (k) b.push(`kementerian ${RM(k)}`);
@@ -42,18 +43,7 @@ function danaKabinet() {
   const asas = k.jaw === "tmenteri" ? PERUNTUKAN.tmenteri : k.kem.length ? PERUNTUKAN.menteri : 0;
   return Math.round(asas * gandaPeruntukan());
 }
-// PM: Presiden parti terkuat dalam Kerajaan Persekutuan (atau Pengerusi gabungan Pusat), dan Ahli Parlimen
-function peluangPM() {
-  if (!mp() || !kerajaanPusatKita()) return 0;
-  const teratas = komponenGab().length > 1 ? kekuatanGab("pusat")[0].id === S.parti : true;
-  if (!(S.presiden && teratas) && !S.gabKerusi?.pusat?.pemain) return 0;
-  return clamp(55 + S.pengaruh * 0.3 + lvl("rangkaian") * 2, 5, 92);
-}
-function peluangTPM() {
-  if (!mp() || !kerajaanPusatKita()) return 0;
-  const kanan = S.presiden || (S.pjPusat && S.pjPusat.sayap === "induk" && ["ketua", "timbalan"].includes(S.pjPusat.jaw)) || S.gabKerusi?.pusat?.pemain;
-  return kanan ? clamp(25 + S.pengaruh * 0.3 + lvl("rangkaian") * 2, 5, 70) : 0;
-}
+// PM dan TPM tidak lagi ditawarkan secara rawak: kedua-duanya perlu sokongan majoriti (majoriti.js)
 function pilihKementerian(n) {
   const kem = []; while (kem.length < n) { const x = pick(KEMENTERIAN); if (!kem.includes(x)) kem.push(x); }
   return kem;
@@ -61,10 +51,9 @@ function pilihKementerian(n) {
 // PM (NPC) membuat tawaran. sebab: "Pembentukan kabinet" / "Rombakan kabinet" dsb.
 function tawaranKabinet(sebab) {
   if (!layakKabinet()) return false;
+  if (kabinet() === "pm" || kabinet() === "tpm") return false;
   let jaw = null;
-  if (sebab === "Pembentukan kabinet baharu" && Math.random() * 100 < peluangPM()) jaw = "pm";
-  else if (Math.random() * 100 < peluangTPM()) jaw = "tpm";
-  else if (Math.random() * 100 < peluangKabinet("menteri")) jaw = "menteri";
+  if (Math.random() * 100 < peluangKabinet("menteri")) jaw = "menteri";
   else if (Math.random() * 100 < peluangKabinet("tmenteri")) jaw = "tmenteri";
   if (!jaw) return false;
   // PM boleh menggabungkan kementerian: Menteri kadang-kadang memegang 2 kementerian
@@ -98,10 +87,6 @@ function semakKabinet() {
       else if (S.integ < 40 || S.sprm > 5) {
         log(`🏛️ Rombakan kabinet: anda digugurkan sebagai ${gelaranKabinet()} (isu integriti).`, "buruk");
         k.jaw = null; k.kem = []; k.dana = 0;
-      } else if (k.jaw === "menteri" && Math.random() * 100 < peluangTPM() * 0.5) {
-        k.jaw = "tpm"; k.dana = danaKabinet(); k.khas = danaKhas(); S.pengaruh = clamp(S.pengaruh + 8, 0, 100);
-        log(`🏛️ Rombakan kabinet: anda dilantik ${gelaranKabinet()}!`, "baik penting");
-        modal("🏛️ Rombakan Kabinet", `<p>Anda dilantik <b>${esc(gelaranKabinet())}</b>, dengan peruntukan khas ${RM(PERUNTUKAN.tpm)} setahun.</p>`);
       } else if (k.jaw === "tmenteri" && Math.random() * 100 < peluangKabinet("menteri") * 0.7) {
         k.jaw = "menteri"; k.kem = pilihKementerian(1); k.dana = danaKabinet(); S.pengaruh = clamp(S.pengaruh + 6, 0, 100);
         log(`🏛️ Rombakan kabinet: anda dinaikkan sebagai ${gelaranKabinet()}!`, "baik penting");
@@ -133,14 +118,14 @@ function programKementerian() {
 function kadKabinet() {
   S.kabinet ??= { jaw: null, kem: [], dana: 0, semak: S.minggu + 52, cuba: false };
   const k = S.kabinet;
-  let h = `<section class="kad"><h3>🏛️ Kabinet: PM, TPM, Menteri & Timbalan Menteri</h3><p class="kecil">Perdana Menteri ialah Ahli Parlimen yang mendapat sokongan majoriti (biasanya Presiden parti terkuat dalam gabungan kerajaan). Menteri dan Timbalan Menteri dilantik Perdana Menteri daripada Ahli Parlimen atau Senator parti Kerajaan Persekutuan. PM menentukan bilangan kementerian dan boleh menggabungkannya. Exco/MB tidak boleh menjadi Menteri. Rombakan kabinet setiap tahun (seterusnya ${tarikh(k.semak).teks}).</p>`;
+  let h = `<section class="kad"><h3>🏛️ Kabinet: PM, TPM, Menteri & Timbalan Menteri</h3><p class="kecil">Perdana Menteri dan TPM ialah Ahli Parlimen yang mendapat <b>sokongan majoriti</b> (tidak semestinya Presiden parti terkuat; lihat kad Sokongan Majoriti). Menteri dan Timbalan Menteri dilantik Perdana Menteri daripada Ahli Parlimen atau Senator parti Kerajaan Persekutuan. PM menentukan bilangan kementerian dan boleh menggabungkannya. Exco/MB tidak boleh menjadi Menteri. Rombakan kabinet setiap tahun (seterusnya ${tarikh(k.semak).teks}).</p>`;
   if (k.jaw) {
     h += `<p>✅ <b>${esc(gelaranKabinet())}</b> · elaun tambahan ${RM(GAJI_KERAJAAN[k.jaw])}/bln</p><p>Dana kementerian: <b>${RM(k.dana)}</b>${k.khas ? ` · Peruntukan khas: <b>${RM(k.khas)}</b>` : ""}</p><p class="kecil">Boleh digunakan untuk semua perbelanjaan (pilih dalam senarai sumber dana). Baki dibawa ke tahun depan, hangus semasa PRU.</p>
       ${k.dana >= (k.jaw === "tmenteri" ? 50000 : 100000) ? `<button onclick="programKementerian()">🚗 Lawatan kerja & umum projek (${RM(k.jaw === "tmenteri" ? 50000 : 100000)} dana)</button> <span class="kecil">(sebulan sekali)</span>` : ""}`;
   } else if (!layakKabinet()) {
     h += `<p class="kecil">Tidak layak: ${!kerajaanPusatKita() ? "parti anda bukan Kerajaan Persekutuan" : "anda perlu menjadi Ahli Parlimen atau Senator"}.</p>`;
   } else {
-    h += `<p class="kecil">Peluang: ${peluangPM() ? `Perdana Menteri ~${Math.round(peluangPM())}% (selepas PRU) · ` : ""}${peluangTPM() ? `TPM ~${Math.round(peluangTPM())}% · ` : ""}Menteri ~${Math.round(peluangKabinet("menteri"))}% · Timbalan Menteri ~${Math.round(peluangKabinet("tmenteri"))}%</p>`;
+    h += `<p class="kecil">Peluang tawaran: Menteri ~${Math.round(peluangKabinet("menteri"))}% · Timbalan Menteri ~${Math.round(peluangKabinet("tmenteri"))}%</p>`;
     h += k.cuba ? `<p class="kecil">Lobi sudah dibuat sebelum rombakan ini.</p>` : `<button onclick="lobiKabinet()">🙋 Lobi Perdana Menteri (RM8,000)</button>`;
   }
   return h + `</section>`;
@@ -163,7 +148,7 @@ function jadualElaun() {
     ${baris("Peruntukan ADUN kerajaan", RM(PERUNTUKAN.adun))}${baris("Peruntukan Ahli Parlimen kerajaan", RM(PERUNTUKAN.mp))}
     ${baris("Dana Exco", RM(PERUNTUKAN.exco))}${baris("Dana " + gelaranKetua(), RM(PERUNTUKAN.mb))}
     ${baris("Dana kementerian: Timbalan Menteri", RM(PERUNTUKAN.tmenteri))}${baris("Dana kementerian: Menteri (setiap kementerian)", RM(PERUNTUKAN.menteri))}
-    ${baris("Peruntukan khas TPM", RM(PERUNTUKAN.tpm))}${baris("Peruntukan khas PM", RM(PERUNTUKAN.pm))}
+    ${baris("Peruntukan Ahli Majlis", RM(PERUNTUKAN.majlis))}${baris("Peruntukan khas TPM", RM(PERUNTUKAN.tpm))}${baris("Peruntukan khas PM", RM(PERUNTUKAN.pm))}
     <h3>Parti: Pusat</h3>${Object.values(PUSAT_INDUK).map((j) => baris(j.nama, RM(j.elaun))).join("")}
     ${baris("Ketua / Timbalan / Naib / AJK sayap Pusat", Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join(" / "))}
     ${LANTIKAN.pusat.map((j) => baris(esc(isiNama(j.nama)) + " (lantikan)", RM(j.elaun))).join("")}
@@ -208,10 +193,11 @@ function bahasBelanjawan() {
   simpan(); render();
 }
 function kadPeruntukan() {
-  const ada = S.peruntukan || S.danaNegeri || S.kabinet?.dana || S.kabinet?.khas;
+  const ada = S.peruntukan || S.danaNegeri || S.kabinet?.dana || S.kabinet?.khas || ahliMajlis();
   let h = `<section class="kad"><h3>💰 Peruntukan & Dana</h3>`;
   if (S.adun && kerajaanNegeri()) h += `<div class="baris-s"><span>Peruntukan ${wakil()}</span><b>${RM(S.peruntukan)}</b></div>`;
   if (S.exco) h += `<div class="baris-s"><span>Dana ${S.mb ? gelaranKetua() : "Exco"}</span><b>${RM(S.danaNegeri)}</b></div>`;
+  if (ahliMajlis()) h += `<div class="baris-s"><span>Peruntukan Ahli Majlis</span><b>${RM(S.majlis.dana || 0)}</b></div>`;
   if (kabinet()) h += `<div class="baris-s"><span>Dana kementerian</span><b>${RM(S.kabinet.dana)}</b></div>` + (S.kabinet.khas ? `<div class="baris-s"><span>Peruntukan khas ${kabinet() === "pm" ? "PM" : "TPM"}</span><b>${RM(S.kabinet.khas)}</b></div>` : "");
   if (!ada && !(S.adun && kerajaanNegeri())) h += `<p class="kecil">Tiada peruntukan kerajaan. Pembangkang guna duit sendiri atau dana parti.</p>`;
   h += `<p class="kecil">Semua boleh digunakan untuk apa-apa perbelanjaan (pilih dalam senarai sumber dana). Baki dibawa ke tahun depan, tetapi <b>hangus</b> semasa pilihan raya. Tambahan hasil perbahasan belanjawan: <b>+${Math.round((S.tambahPeruntukan || 0) * 100)}%</b>.</p>`;

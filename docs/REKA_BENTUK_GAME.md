@@ -346,10 +346,9 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Usul yang ditolak mengurangkan pengaruh.
 
 ### 6.4.3 Gabungan Parti
-- Pengerusi gabungan di peringkat **Kawasan, Negeri dan Pusat** dipilih berdasarkan **kekuatan parti komponen** (✅ disahkan).
+- Pengerusi gabungan di peringkat **Kawasan, Negeri dan Pusat**: secara asal jatuh kepada calon **parti terkuat** (✅ disahkan).
 - Kekuatan ialah anggaran daripada kerusi Parlimen parti dan padanan kaum pengundi di kawasan atau negeri itu. Di kawasan sendiri, bilangan ahli parti pemain turut dikira.
-- Jika kekuatan parti terkuat **jauh di hadapan**, parti itu terus mendapat jawatan Pengerusi.
-- Jika **hampir sama** (beza bawah 10%), ia diputuskan dalam **mesyuarat gabungan**. Pemain boleh melobi pemimpin komponen (RM3,000), membawa ke mesyuarat, atau memberi laluan.
+- Pengerusi **tidak semestinya** dari parti terkuat (✅ disahkan): calon parti biasa boleh menjadi Pengerusi dengan syarat mendapat **sokongan majoriti** (lebih 50% kekuatan) parti komponen. Lihat 6.4.9.
 - Calon setiap parti untuk jawatan Pengerusi gabungan **tidak semestinya Ketua** (✅ disahkan):
   - Peringkat Kawasan: dicalonkan oleh pimpinan parti Negeri.
   - Peringkat Negeri dan Pusat: dicalonkan oleh pimpinan Pusat.
@@ -366,6 +365,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
   - Elaun RM2,000 sebulan.
   - Aduan berkaitan PBT (Infrastruktur, Alam Sekitar, Pembangunan, Pentadbiran) yang dirujuk mendapat maklum balas dalam 1 minggu dengan peluang berjaya lebih tinggi.
   - Boleh membawa satu aduan PBT ke **Mesyuarat Penuh Majlis** setiap bulan untuk diselesaikan tanpa kos.
+  - **Peruntukan Ahli Majlis RM50,000 setahun** (✅ disahkan), boleh digunakan untuk semua perbelanjaan. Baki dibawa ke tahun depan, hangus apabila penggal tamat.
 - Lantikan tamat jika parti pemain hilang kuasa kerajaan negeri atau pemain menjadi wakil rakyat.
 
 ### 6.4.5 Senator (Dewan Negara)
@@ -388,8 +388,8 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
   - Lobi PM (RM8,000) sekali sebelum setiap rombakan.
 - PM menentukan kementerian dan boleh menggabungkan dua kementerian di bawah seorang Menteri.
 - Faedah: elaun tambahan, dana kementerian tahunan (Menteri RM1 juta setiap kementerian, Timbalan Menteri RM600,000) yang boleh digunakan untuk semua perbelanjaan, dan lawatan kerja serta pengumuman projek sebulan sekali.
-- **Perdana Menteri:** Ahli Parlimen yang menjadi Presiden parti terkuat dalam gabungan kerajaan, atau Pengerusi gabungan Pusat. Dilantik semasa pembentukan kabinet selepas PRU. Peruntukan khas RM5 juta setahun.
-- **Timbalan Perdana Menteri:** Ahli Parlimen kanan (Presiden, Timbalan Presiden atau Pengerusi gabungan Pusat). Boleh dilantik semasa pembentukan kabinet atau rombakan. Peruntukan khas RM2 juta setahun.
+- **Perdana Menteri:** mana-mana Ahli Parlimen yang mendapat **sokongan majoriti Dewan Rakyat** (112/222), tidak semestinya Presiden parti (contohnya parti mengangkat teknokrat). Peruntukan khas RM5 juta setahun. Lihat 6.4.9.
+- **Timbalan Perdana Menteri:** Ahli Parlimen kerajaan yang mendapat sokongan majoriti Ahli Parlimen **kerajaan**. Peruntukan khas RM2 juta setahun.
 - Jawatan tamat jika parti hilang Kerajaan Persekutuan, atau pemain bukan lagi Ahli Parlimen atau Senator.
 
 ### 6.4.7 Jadual Gaji dan Elaun (anggaran game, sebulan)
@@ -421,10 +421,27 @@ Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam t
 | Menteri (setiap kementerian) | RM1,000,000 |
 | Timbalan Perdana Menteri (peruntukan khas) | RM2,000,000 |
 | Perdana Menteri (peruntukan khas) | RM5,000,000 |
+| Ahli Majlis | RM50,000 |
 
 - Semua dana boleh digunakan untuk apa-apa perbelanjaan.
 - Baki yang tidak habis **dibawa ke tahun depan**, tetapi **hangus semasa pilihan raya** (PRU untuk Parlimen dan kabinet, PRN untuk DUN dan Exco). Selepas pilihan raya, peruntukan baru diberi.
 - Peruntukan boleh ditambah melalui **perbahasan belanjawan** (Oktober–November setiap tahun): +10% setiap kali berjaya, maksimum +50%, set semula selepas pilihan raya. MB dan PM yang menyediakan belanjawan sendiri pasti berjaya.
+
+### 6.4.9 Sokongan Majoriti (✅ disahkan)
+Jawatan **Pengerusi gabungan, Perdana Menteri, Timbalan Perdana Menteri dan Menteri Besar** tidak semestinya milik Presiden/Ketua atau parti terkuat. Sesiapa yang layak boleh memegangnya dengan syarat mendapat sokongan majoriti.
+
+| Jawatan | Siapa layak | Pengundi | Syarat | Kos lobi |
+|---|---|---|---|---|
+| Pengerusi gabungan | Calon parti (dicalonkan pimpinan) | Parti komponen ikut kekuatan | Lebih 50% | RM3,000 |
+| Perdana Menteri | Mana-mana Ahli Parlimen | Semua parti dalam Dewan Rakyat | 112 daripada 222 | RM10,000 |
+| Timbalan Perdana Menteri | Ahli Parlimen kerajaan | Parti kerajaan sahaja | Separuh + 1 kerusi kerajaan | RM6,000 |
+| Menteri Besar / Ketua Menteri / Premier | Mana-mana ADUN | Semua parti dalam DUN | Separuh + 1 | RM5,000 |
+
+- Kerusi setiap parti dianggar daripada keputusan pilihan raya terkini setiap kerusi, diagih kepada parti komponen ikut kekuatan dan kaum.
+- Pemain melobi setiap parti (blok). Parti sendiri lebih mudah jika pemain berpengaruh atau memegang jawatan kanan; parti segabungan lebih mudah daripada parti luar; parti besar lebih sukar. Semakin banyak sokongan dikumpul, semakin mudah parti lain menyertai.
+- Setiap blok boleh dilobi 2 kali sepenggal. Sokongan set semula selepas pilihan raya (atau pemilihan parti, bagi gabungan).
+- Apabila majoriti dicapai, pemain menghadap Agong / Ketua Negeri (atau membawa ke mesyuarat gabungan) dan terus dilantik. Kerajaan baharu dibentuk oleh gabungan para penyokong.
+- PM dan TPM tidak lagi ditawarkan secara rawak dalam pembentukan atau rombakan kabinet. MB tidak lagi dilantik secara automatik selepas PRN.
 
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.

@@ -9,6 +9,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `content.js`: aduan rakyat, isu semasa, bantuan musim, kemahiran dan janji manifesto
 - `game.js`: logik dan paparan game
 - `kabinet.js`: Menteri, Timbalan Menteri dan jadual gaji & elaun
+- `majoriti.js`: sokongan majoriti untuk Pengerusi gabungan, PM, TPM dan MB
 - `mesyuarat.js`: gabungan, Mesyuarat Agung (usul), mesyuarat bulanan parti, Ahli Majlis dan Senator
 - `style.css`: gaya paparan (mesra telefon)
 
@@ -32,12 +33,13 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Mesyuarat bulanan parti dengan agenda isu parti
 - Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan
 - Menteri dan Timbalan Menteri: dilantik PM daripada Ahli Parlimen/Senator kerajaan; dana kementerian, rombakan kabinet tahunan
+- Sokongan majoriti: PM, TPM, MB dan Pengerusi gabungan tidak semestinya Presiden atau parti terkuat. Lobi setiap parti sehingga majoriti, kemudian menghadap Agong / Ketua Negeri
 - Perdana Menteri dan Timbalan Perdana Menteri, dengan peruntukan khas
-- Peruntukan tahunan (ADUN, Ahli Parlimen, Exco, MB, Menteri, TM, TPM, PM): baki dibawa ke hadapan, hangus semasa pilihan raya, boleh ditambah melalui perbahasan belanjawan
+- Peruntukan tahunan (Ahli Majlis RM50k, ADUN, Ahli Parlimen, Exco, MB, Menteri, TM, TPM, PM): baki dibawa ke hadapan, hangus semasa pilihan raya, boleh ditambah melalui perbahasan belanjawan
 - Jadual gaji dan elaun semua jawatan dalam tab Kerajaan
 - Senator: dipilih DUN atau dilantik atas nasihat PM; penggal 3 tahun (maksimum 2), elaun dan bahas Dewan Negara
 - Ahli Majlis (PBT): dilantik kerajaan negeri setiap 2 tahun; elaun, rujukan aduan PBT lebih pantas dan Mesyuarat Penuh Majlis
-- Gabungan: Pengerusi Kawasan, Negeri dan Pusat ikut kekuatan parti komponen; jika hampir sama, lobi dalam mesyuarat gabungan. Calon parti dicalonkan pimpinan Negeri atau Pusat dan tidak semestinya Ketua
+- Gabungan: Pengerusi Kawasan, Negeri dan Pusat asalnya milik parti terkuat, tetapi calon parti lain boleh merebutnya dengan sokongan majoriti parti komponen. Calon parti dicalonkan pimpinan Negeri atau Pusat dan tidak semestinya Ketua
 - Isu semasa rawak (25+), dengan pilihan respons
 - 8 kemahiran yang boleh dilatih melalui kursus atau XP
 - Pemilihan parti setiap 2 tahun: semua jawatan Kawasan dan Pusat (Presiden ke bawah) dipertandingkan; sayap peringkat Negeri dipertandingkan, badan induk Negeri dilantik (Presiden lantik Pesuruhjaya, Pesuruhjaya lantik barisannya):
