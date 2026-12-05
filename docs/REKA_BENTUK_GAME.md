@@ -667,6 +667,33 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 
 ---
 
+### 6.4.10.10 Fasa 7: Projek Pembangunan (✅ disahkan, Dis 2026)
+
+Fail `projek.js`, subtab baharu **Kawasan → 🏗️ Projek** (Projek Saya / Mula Projek).
+
+| Jawatan | Jenis | Kos | Sumber dana |
+|---|---|---|---|
+| Ahli Majlis | 50 | RM10k–100k | dana majlis |
+| ADUN (DUN sendiri, ikut DM) | 100 | RM50k–500k | peruntukan |
+| Ahli Parlimen | 90 | RM200k–RM3j | peruntukan |
+| Exco (ikut portfolio) | 90 | RM1j–20j | dana portfolio negeri |
+| Menteri Besar | 80 | RM20j–500j | rizab Kerajaan Negeri |
+| Projek mega (MB/Menteri/TM) | 100 | RM100j–5b | kerajaan negeri / kementerian |
+| Mega nasional (PM/TPM) | 60 | RM1b–50b | peruntukan khas |
+
+Jumlah 570 jenis.
+
+- **Mohon dana:** Mohon Kerajaan Negeri atau Pusat; keputusan dalam 2–8 minggu (lulus penuh / sebahagian / tolak). Peluang dipengaruhi rangkaian, rundingan, pengaruh, sama ada kerajaan kita, dan indeks ekonomi.
+- **PDT (pembangkang):** Permohonan ke Pejabat Daerah & Tanah untuk projek kecil. Jika ditolak, boleh dijadikan isu "Kerajaan anaktirikan kawasan pembangkang" (sokongan naik, berita). Projek siap boleh "direbut kredit" oleh kerajaan.
+- **Projek mega berperingkat:** kajian kemungkinan (boleh didapati tidak berdaya maju) → EIA (bantahan) → reka bentuk & tanah (pertikaian pampasan) → tender (terbuka / rundingan terus, risiko SPRM) → bina. Dana dibayar ikut tahun; jika tidak cukup, projek tergendala dan boleh dibayar manual.
+- **Risiko:** kerja terhenti, kos bahan naik, siasatan SPRM, kontraktor lari (terbengkalai → aduan & berita).
+- **Susun semula:** percepat, perlahan, kurang skop, tambah skop, runding semula, tangguh/sambung (kos +8%), batal (pampasan 10%).
+- **Kerajaan bertukar:** projek Exco/MB/mega disemak semula (pemain berkuasa: notis penting; jika tidak, AI batal / kurang skop / teruskan).
+- **Indeks ekonomi:** Terlalu banyak projek besar menjejaskan indeks.
+- **Siap:** perasmian, sokongan DM/negeri/seluruh, pengaruh, berita. Panel DM menunjukkan projek di DM itu.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

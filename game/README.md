@@ -53,6 +53,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `harta2.js`: naik taraf, urus & pengurus harta (sewa/hasil), Harta Saya ikut cip kategori, Tanah & Kebun 115 jenis dengan musim & risiko
 - `kemahiran2.js`: tab Kemahiran 4 subtab (Ringkasan, Kemahiran dengan cip/carian/penapis/susun, Pengajian, Latihan & Kelebihan)
 - `sistem.js`: misi, sasaran kerjaya & pencapaian, tutorial, langkau 4 minggu + auto-urus, perbelanjaan wajib, tahap kesukaran, graf sejarah
+- `projek.js`: 570 jenis projek pembangunan ikut jawatan, mohon dana Negeri/Pusat/PDT, projek mega berperingkat, risiko, susun semula, semakan bila kerajaan bertukar, indeks ekonomi
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia

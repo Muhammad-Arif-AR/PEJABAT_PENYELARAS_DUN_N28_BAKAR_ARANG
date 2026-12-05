@@ -70,6 +70,8 @@ function padanPortfolio(J) {
 const berperingkat = (tp) => tp === "mega" || tp === "nasional" || tp === "mb";
 function ekonomi() { return (S.ekonomi ??= { indeks: 60, hutang: 0 }); }
 const projek = () => (S.projek ??= []);
+function sumberProjek(tp) { if (tp === "mega") return S.mb ? "kerajaanNegeri" : ["pm", "tpm"].includes(kabinet?.()) ? "khas" : "kementerian"; return TAHAP_PROJEK[tp].src; }
+const srcBayar = (p) => (["negeri", "pusat", "pdt", "geran"].includes(p.dana) ? "sendiri" : p.dana);
 const projekAktif = () => projek().filter((p) => ["jalan", "gendala", "tangguh"].includes(p.st));
 
 // ---------- Mula projek ----------
@@ -80,11 +82,11 @@ function mulaProjek(id, dana) {
   const dm = ["majlis", "adun", "mp"].includes(J.tp) ? +($("#pj-dm")?.value ?? S.dmPilih ?? 0) : null;
   const ber = berperingkat(J.tp) && J.kos >= 100e6, tahun = Math.max(1, Math.ceil(J.mgg / 52));
   const bayarAwal = dana ? 0 : ber ? Math.round(J.kos / tahun) : J.kos;
-  if (!dana && !bayar(bayarAwal, TAHAP_PROJEK[J.tp].src)) return render();
+  if (!dana && !bayar(bayarAwal, sumberProjek(J.tp))) return render();
   if (!dana && ber && ekonomi().indeks < 35 && Math.random() < 0.5) log(`📉 Ekonomi lemah: pengkritik mempersoal projek ${J.nama}.`, "buruk");
   const tender = $("#pj-tender")?.value || "terbuka";
   const p = { uid: (S.projekUid = (S.projekUid || 0) + 1), id, nama: J.nama, tp: J.tp, dm, kos: J.kos, dibayar: bayarAwal + (dana || 0), kemajuan: 0, st: "jalan",
-    mula: S.minggu, binaMgg: J.mgg * (tender === "terus" ? 0.9 : 1), ker: (S.kerajaan || []).join(), manfaat: 1, tender, dana: dana ? "geran" : TAHAP_PROJEK[J.tp].src,
+    mula: S.minggu, binaMgg: J.mgg * (tender === "terus" ? 0.9 : 1), ker: (S.kerajaan || []).join(), manfaat: 1, tender, dana: dana ? "geran" : sumberProjek(J.tp),
     peringkat: ber ? 0 : 4, bakiPer: ber ? rint(PERINGKAT_MEGA[0][2], PERINGKAT_MEGA[0][3]) : 0, tahunBayar: tarikh().tahun };
   projek().push(p);
   if (ber) { ekonomi().hutang += J.kos / 1e9 * 0.2; }
@@ -155,7 +157,7 @@ function projekMingguan(tahunBaru) {
     // Bayaran tahunan projek berperingkat
     if (tahunBaru && p.st !== "tangguh" && p.dibayar < p.kos && p.tahunBayar !== tarikh().tahun) {
       const syer = Math.min(p.kos - p.dibayar, Math.round(p.kos / Math.max(1, Math.ceil(p.binaMgg / 52))));
-      if (bayar(syer, p.dana === "geran" ? "sendiri" : p.dana)) { p.dibayar += syer; p.tahunBayar = tarikh().tahun; if (p.st === "gendala") p.st = "jalan"; log(`📊 Peruntukan tahunan ${RM(syer)} untuk ${p.nama} dimasukkan dalam belanjawan.`); }
+      if (bayar(syer, srcBayar(p))) { p.dibayar += syer; p.tahunBayar = tarikh().tahun; if (p.st === "gendala") p.st = "jalan"; log(`📊 Peruntukan tahunan ${RM(syer)} untuk ${p.nama} dimasukkan dalam belanjawan.`); }
       else { p.st = "gendala"; log(`⏸️ Peruntukan tahunan ${p.nama} tidak mencukupi. Projek tergendala.`, "buruk"); }
       document.querySelectorAll(".toast").forEach((t) => t.remove());
     }
@@ -183,7 +185,7 @@ function projekMingguan(tahunBaru) {
       p.st = "bengkalai"; _vir(-2); kesanSemua(-0.15);
       log(`🏚️ Kontraktor ${p.nama} lari! Projek terbengkalai.`, "buruk penting");
       if (typeof beritaBaru === "function") beritaBaru({ sek: "kawasan", jenis: "kritik", pemain: true, tajuk: `Projek ${p.nama} terbengkalai, penduduk marah` });
-      if (p.dm != null && DM[p.dm]) S.aduan.push({ id: S.nextId++, k: "Pembangunan", t: `Projek ${p.nama} terbengkalai`, dm: p.dm, kos: Math.round(Math.min(p.kos * 0.2, 200000) / 100) * 100, had: 6, umur: 0, rujuk: 0, nama: typeof namaRawak === "function" ? namaRawak() : "Penduduk" });
+      if (p.dm != null && DM[p.dm]) S.aduan.push({ id: S.nextId++, k: "Pembangunan", t: `Projek ${p.nama} terbengkalai`, dm: p.dm, kos: Math.round(Math.min(p.kos * 0.2, 200000) / 100) * 100, had: 6, umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
       return;
     }
     p.kemajuan = Math.min(100, p.kemajuan + laju);
@@ -219,11 +221,11 @@ function ubahProjek(uid, cara) {
   if (cara === "perlahan") p.binaMgg *= 1.3;
   if (cara === "kurang") { p.kos = Math.round(p.dibayar + baki * 0.6); p.binaMgg *= 0.7; p.manfaat *= 0.5; kesanSemua(-0.1); if (typeof beritaBaru === "function") beritaBaru({ sek: "politik", jenis: "kritik", pemain: true, tajuk: `Skop ${p.nama} dikurangkan; penduduk kawasan terjejas kecewa` }); }
   if (cara === "tambah") { p.kos = Math.round(p.kos * 1.3); p.binaMgg *= 1.2; p.manfaat *= 1.4; }
-  if (cara === "runding") { if (Math.random() * 100 < 40 + lvl("rundingan") * 5) { p.kos = Math.round(p.dibayar + baki * 0.9); toast("Rundingan berjaya: kos turun 10%."); } else { const pm = Math.round(baki * 0.03); if (!bayar(pm, p.dana === "geran" ? "sendiri" : p.dana)) bayar(pm, "sendiri"); toast("Rundingan gagal: kontraktor menuntut pampasan."); } }
+  if (cara === "runding") { if (Math.random() * 100 < 40 + lvl("rundingan") * 5) { p.kos = Math.round(p.dibayar + baki * 0.9); toast("Rundingan berjaya: kos turun 10%."); } else { const pm = Math.round(baki * 0.03); if (!bayar(pm, srcBayar(p))) bayar(pm, "sendiri"); toast("Rundingan gagal: kontraktor menuntut pampasan."); } }
   if (cara === "tangguh") p.st = "tangguh";
   if (cara === "sambung") { if (p.st === "tangguh") p.kos = Math.round(p.kos * 1.08); p.st = "jalan"; }
   if (cara === "batal") {
-    const pm = Math.round(baki * 0.1); if (pm && !bayar(pm, p.dana === "geran" ? "sendiri" : p.dana)) return render();
+    const pm = Math.round(baki * 0.1); if (pm && !bayar(pm, srcBayar(p))) return render();
     p.st = "batal"; _vir(-1);
     if (typeof beritaBaru === "function") beritaBaru({ sek: "politik", jenis: "kritik", pemain: true, tajuk: `${namaPenuh()} batal ${p.nama}; pampasan ${RM(pm)} kepada kontraktor` });
   }
@@ -251,7 +253,7 @@ function kadProjekSaya(p) {
 function bayarTahunProjek(uid) {
   const p = projek().find((x) => x.uid === uid); if (!p) return;
   const syer = Math.min(p.kos - p.dibayar, Math.round(p.kos / Math.max(1, Math.ceil(p.binaMgg / 52))));
-  if (!bayar(syer, $("#src-projek")?.value || p.dana)) return render();
+  if (!bayar(syer, srcBayar(p))) return render();
   p.dibayar += syer; p.tahunBayar = tarikh().tahun; p.st = "jalan"; log(`💰 Peruntukan ${RM(syer)} dibayar; ${p.nama} disambung.`, "baik"); simpan(); render();
 }
 function vProjek() {
