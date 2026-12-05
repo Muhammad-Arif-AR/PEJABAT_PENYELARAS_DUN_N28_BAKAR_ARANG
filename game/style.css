@@ -236,3 +236,8 @@ body.gelap .dana-grid button.lagi-grid { color: var(--teks); }
 /* Papan jawatan: jawatan dipilih ditonjolkan; panel aktiviti di bawah */
 .dana-grid.papan button.aktif-papan { outline: 3px solid var(--aksen); outline-offset: 1px; filter: brightness(1.15); }
 .panel-papan { border-top: 1px solid var(--garis); margin-top: 8px; padding-top: 6px; }
+/* Pengawal permulaan */
+.boot-muat { padding: 40px 16px; text-align: center; font-size: 1.1em; opacity: .8; }
+.boot-pulih { max-width: 560px; margin: 30px auto; padding: 16px; background: #fff; color: #1b2a41; border-radius: 12px; }
+.boot-pulih button { display: block; width: 100%; margin: 8px 0; padding: 12px; border-radius: 10px; border: 0; background: #1e3a64; color: #fff; font-size: 1em; }
+.boot-pulih pre { white-space: pre-wrap; font-size: .8em; max-height: 160px; overflow: auto; }

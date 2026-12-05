@@ -33,6 +33,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `susunan.js`: senarai jawatan pemain disusun ikut kekananan (pengepala ringkas + senarai penuh)
 - `glc2.js`: jawatan GLC tambahan (Timbalan Pengerusi, CFO, COO, Pengerusi Audit, Pengarah Bebas, Setiausaha Syarikat, Penasihat) dan lebih banyak program GLC/Yayasan
 - `papan.js`: papan jawatan berpetak (Lajnah/Jabatan/Cawangan/Dewan/Khas, Gabungan, GLC); tekan jawatan untuk membuka aktivitinya
+- `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
+- `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
 - `style.css`: gaya paparan (mesra telefon)
 

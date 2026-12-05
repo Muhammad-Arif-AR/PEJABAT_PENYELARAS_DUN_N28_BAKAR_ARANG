@@ -913,3 +913,8 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Jawatan Lajnah/Jabatan/Cawangan/Dewan/Khas (Parti → Jawatan), jawatan gabungan (Parti → Gabungan) dan entiti GLC/Yayasan (Kerajaan → Negeri/Persekutuan) dipaparkan berpetak seperti senarai dana.
   - Tekan satu jawatan untuk membuka kotak aktivitinya; tekan sekali lagi untuk menutup.
 - **Pembetulan:** kad aktiviti GLC dan keputusan lembaga kini mengikut subtab Negeri/Persekutuan; sebelum ini pembalut lama mengabaikan penapis peringkat.
+- **Permulaan lebih selamat & pantas:**
+  - Skrin "⏳ Memuatkan game…" dipaparkan serta-merta.
+  - Jika simpanan tidak serasi dan paparan gagal, pemain melihat skrin pemulihan: Muat semula, Salin simpanan, atau Mula baru. Simpanan lama disandarkan dalam `gpm_malaysia_v2_sandaran_*`, bukan dipadam.
+  - Jika game masih belum dibuka selepas 20 saat, skrin yang sama dipaparkan bersama sebabnya.
+  - Versi artifak dibina dengan `bina-artifak.sh`: ~30 fail skrip digabung menjadi satu.

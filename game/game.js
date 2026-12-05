@@ -1739,6 +1739,13 @@ async function pasangSimpanan(data) {
 (async () => {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(SIMPAN)); } catch (e) { d = null; }
-  await pasangSimpanan(d);
-  render();
+  try {
+    await pasangSimpanan(d);
+    try { render(); } catch (e) { console.error(e); TAB = "kawasan"; render(); } // cuba sekali lagi di tab utama
+    window.__BOOT_OK = true;
+  } catch (e) {
+    console.error(e);
+    (window.__BOOT_RALAT ||= []).push(String(e && (e.stack || e.message) || e).slice(0, 400));
+    if (typeof bootPulih === "function") bootPulih("⚠️ Simpanan tidak dapat dibuka", "Simpanan permainan anda menghadapi ralat dengan versi game terkini. Cuba muat semula, atau mula baru (simpanan lama disandarkan, bukan dipadam).");
+  }
 })();
