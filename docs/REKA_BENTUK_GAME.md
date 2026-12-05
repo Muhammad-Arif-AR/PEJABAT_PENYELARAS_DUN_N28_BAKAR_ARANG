@@ -990,3 +990,11 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
     - Ahli Majlis Tertinggi / AJK daripada setiap parti.
     - Jawatan gabungan pemain (S.jwtGab, S.gabKerusi) ditanda.
     - Butang pautan disediakan dari tab Gabungan.
+- **Lobi calon Parlimen (`calonparlimen.js`):**
+  - Pemain di kerusi DUN boleh melobi pimpinan parti (RM5,000, setiap 6 minggu, maksimum 3 kali) untuk dicalonkan di kerusi Parlimen yang menaungi DUNnya. Lobi dibuat di tab Pilihan Raya.
+  - Peluang lobi bergantung pada pengaruh, jawatan (Ketua Bahagian/Kawasan paling besar), kemahiran Jaringan & Rundingan, status ADUN, sokongan kawasan, dan siapa pemegang kerusi itu kali lepas (lebih sukar jika rakan gabungan).
+  - Jika direstui, pemain boleh **pindah gelanggang**:
+    - Kawasan permainan menjadi semua DM dalam Parlimen itu, dan sokongan DM sedia ada dibawa.
+    - Pilihan raya pemain menjadi PRU.
+    - ADUN yang berpindah melepaskan kerusi DUN, serta jawatan Exco/MB jika ada.
+    - Ketika Parlimen dibubarkan, restu parti menambah +45 peluang dipilih sebagai calon.
