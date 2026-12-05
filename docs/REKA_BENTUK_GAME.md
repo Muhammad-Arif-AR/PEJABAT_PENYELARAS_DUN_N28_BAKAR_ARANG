@@ -883,3 +883,17 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - **Pembangkang:** boleh mendedahkan kesilapan kerajaan untuk melemahkannya; desakan bubar hanya selepas penggal mencapai 3 tahun.
 - **Pembentukan kerajaan negeri:** negeri mencadangkan rakan gabungan, tetapi keputusan akhir di tangan pusat; pemain dimaklumkan sebab pilihan dibuat.
 - **Mesyuarat bulanan semua peringkat:** setiap peringkat jawatan pemain (sayap/dewan, induk kawasan, lajnah, negeri, pusat, gabungan kawasan hingga pusat) ada mesyuarat bulanan sendiri.
+- **Jawatan & aktiviti gabungan tambahan:**
+  - Jawatan baharu: Penolong Setiausaha, Pengarah Strategi, Pengarah Komunikasi, Ketua Sayap Pemuda, Ketua Sayap Wanita, Ketua Biro Ekonomi / Undang-undang / Perpaduan / Kebajikan, dan 3 Penyelaras Kerusi.
+  - 24 aktiviti gabungan, sebahagiannya khusus mengikut jawatan; kos dan kesan meningkat di peringkat negeri dan pusat.
+- **Agenda mesyuarat:** 27 agenda parti dan 18 agenda gabungan.
+- **Muktamar / Perhimpunan Agung peringkat Pusat** (setiap tahun, kira-kira 8 minggu selepas Mesyuarat Agung kawasan):
+  - Presiden memilih tema ucapan dasar.
+  - Perwakilan (pemegang jawatan kawasan/negeri/pusat atau wakil rakyat) boleh berbahas, mengkritik pimpinan, melobi perwakilan, membuka gerai, dan membawa usul serta melobi sokongan untuknya.
+  - Bukan perwakilan hadir sebagai pemerhati.
+- **Harta & aset peribadi** (tab Kewangan → Harta & Aset):
+  - Aset: motosikal, kereta (kompak hingga mewah), MPV, pikap, van kempen, lori pentas, bot, rumah (kampung, teres, kondo, banglo, rumah sewa, rumah kedai), tanah (lot, getah, sawit, sawah, komersial) dan lain-lain.
+  - Beli tunai atau pinjaman (deposit 10%, faedah 4% setahun). Tunggakan 4 minggu menyebabkan aset ditarik bank.
+  - Kos selenggara, cukai dan insurans dikenakan; kenderaan susut nilai, manakala rumah dan tanah naik nilai. Rumah sewa, rumah kedai dan kebun memberi hasil.
+  - Setiap aset membuka aktiviti untuk menambah pengaruh, contohnya ronda kampung, rumah terbuka, bantuan banjir, kempen bergerak, atau wakaf tanah.
+  - Aset mewah menaikkan pengaruh tetapi menjejaskan imej. Harta boleh diisytiharkan setahun sekali untuk menaikkan integriti.

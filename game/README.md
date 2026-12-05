@@ -28,6 +28,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `isuaduan.js`: tab Isu & Aduan digabung, lebih banyak isu/aduan, 2 isu serentak, notis tinggal 1 minggu; DM dalam tab Kawasan
 - `majlis.js`: mesyuarat bulanan setiap peringkat jawatan (parti, dewan, gabungan), pembangkang tekan/desak bubar, pembentukan kerajaan negeri diputuskan pusat
 - `rundingankerusi.js`: Majlis Rundingan Kerusi gabungan (negeri → pusat → calon parti)
+- `gabkembang.js`: jawatan & aktiviti gabungan tambahan, lebih banyak agenda mesyuarat, Muktamar / Perhimpunan Agung peringkat Pusat
+- `harta.js`: harta & aset peribadi (motosikal, kereta, rumah, tanah, dll.), pinjaman bank, selenggara, sewa/hasil dan aktiviti aset
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
 - `style.css`: gaya paparan (mesra telefon)
 
