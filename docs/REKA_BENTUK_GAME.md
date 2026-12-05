@@ -945,3 +945,13 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - **Parlimen:** kertas Kabinet (PM / Menteri), sidang Dewan Rakyat, dan suapan Kabinet, Dewan Rakyat & Dewan Negara. Tapisan: Semua / Kabinet / Dewan / Saya.
   - **DUN:** pilih mana-mana negeri. Negeri sendiri dapat sidang penuh dan kertas MMKN (MB / Exco). Negeri lain dapat komposisi kerusi, keputusan MMKN dan enakmen yang diluluskan atau gagal (dengan kiraan undi, kira-kira 30% minggu). Tapisan: Semua / MMKN / DUN / Saya.
   - Kandungan bertambah: 82 dasar Kabinet, 60 dasar MMKN, 50 RUU dan 32 enakmen.
+- **Ahli Parlimen: isu & aktiviti tambahan**
+  - **19 isu khas Parlimen**, contohnya jalan persekutuan, projek sekolah tergendala, tuduhan jarang hadir Dewan, penjelasan undi RUU, doktor pakar, hutang peneroka, pekerja gig, pampasan tanah lebuh raya, penipuan dalam talian, persempadanan semula, dan peruntukan pembangkang dipotong.
+    - Isu ini muncul pada kira-kira 30% minggu.
+    - Ahli Parlimen boleh ada satu isu tambahan melebihi had biasa.
+    - Pilihan jawapan ikut kedudukan dalam Kerajaan Persekutuan (kerajaan atau pembangkang).
+  - **25 aktiviti Ahli Parlimen** (Kerajaan → 🏛️ Parlimen), dalam empat kategori:
+    - **Khidmat kawasan:** Pusat Khidmat, klinik guaman, jelajah DUN, townhall, rumah terbuka dan lain-lain.
+    - **Kerja Dewan:** usul tergempar 18(1), RUU Ahli Persendirian, sidang media di lobi (tiga ini hanya ketika Dewan bersidang), JPK, PAC, kaukus dan delegasi antarabangsa.
+    - **Penyokong kerajaan:** mohon projek Persekutuan, bawa Menteri melawat kawasan, jelajah penerangan dasar.
+    - **Pembangkang:** tuntut peruntukan sama rata, memorandum, kenyataan Menteri bayangan.
