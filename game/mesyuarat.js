@@ -292,7 +292,7 @@ function lantikanMajlis() {
     m.ahli = true; m.dana = Math.round(PERUNTUKAN.majlis * gandaPeruntukan());
     log(`🏛️ Anda dilantik sebagai Ahli ${namaMajlis()} untuk penggal 2 tahun (elaun ${RM(ELAUN_MAJLIS)}/mgg).`, "baik penting");
     modal("🏛️ Lantikan Ahli Majlis", `<p>Kerajaan ${esc(kerajaanNegeri() ? S.kerajaan.join(" + ") : "")} melantik anda sebagai <b>Ahli ${esc(namaMajlis())}</b> (2 tahun).</p>
-      <ul class="kecil"><li>Elaun ${RM(ELAUN_MAJLIS)} seminggu</li><li>Peruntukan Ahli Majlis ${RM(PERUNTUKAN.majlis)} setahun (baki dibawa ke hadapan, hangus apabila penggal tamat)</li><li>Aduan berkaitan PBT (${KATEGORI_PBT.join(", ")}) lebih cepat dan mudah diselesaikan apabila dirujuk</li><li>Boleh membawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan</li></ul>`);
+      <ul class="kecil"><li>Elaun ${RM(ELAUN_MAJLIS)} seminggu</li><li>Peruntukan Ahli Majlis ${RM(PERUNTUKAN.majlis)} setahun (baki dibawa ke hadapan, hangus apabila penggal tamat)</li><li>Aduan berkaitan PBT (${KATEGORI_PBT.join(", ")}) lebih cepat dan mudah diselesaikan apabila dirujuk</li><li>Boleh membawa aduan PBT ke Mesyuarat Penuh Majlis tanpa had setiap minggu</li></ul>`);
   } else if (lama) log(`🏛️ Penggal anda sebagai Ahli Majlis tamat dan anda tidak dilantik semula.`, "buruk");
   else log(`🏛️ Senarai Ahli ${namaMajlis()} penggal baharu diumumkan. Anda tidak tersenarai.`);
 }
@@ -309,7 +309,8 @@ function lobiMajlis() {
 }
 function bawaMesyuaratMajlis(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a || !ahliMajlis()) return;
-  if (sejukLagi("majlis", 4)) return render();
+  if (a.majlisW === S.minggu) { toast("Aduan ini sudah dibangkitkan dalam mesyuarat minggu ini. Bawa semula minggu depan."); return render(); }
+  a.majlisW = S.minggu;
   xp("pentadbiran", 8);
   if (Math.random() * 100 < 55 + lvl("pentadbiran") * 4 + lvl("pidato") * 2) {
     a.selesai = true; S.aduan = S.aduan.filter((x) => x.id !== id);
@@ -336,7 +337,7 @@ function kadMajlis() {
   S.majlis ??= { ahli: false, cuba: false, penggal: S.minggu + 1 };
   const m = S.majlis;
   let h = `<section class="kad"><h3>🏛️ Ahli Majlis (PBT)</h3><p class="kecil">Ahli ${esc(namaMajlis())} dilantik Kerajaan Negeri setiap 2 tahun daripada calon parti kerajaan. Wakil rakyat tidak dilantik. Penggal seterusnya: ${tarikh(m.penggal).teks}.</p>`;
-  if (m.ahli) h += `<p>✅ Anda <b>Ahli ${esc(namaMajlis())}</b> · elaun ${RM(ELAUN_MAJLIS)}/mgg</p><p>Peruntukan Ahli Majlis: <b>${RM(m.dana || 0)}</b> <span class="kecil">(${RM(PERUNTUKAN.majlis)} setahun; boleh guna untuk semua perbelanjaan)</span></p><ul class="kecil"><li>Rujukan aduan ${KATEGORI_PBT.join(", ")} lebih cepat (1 minggu) dan lebih berjaya</li><li>Bawa satu aduan PBT ke Mesyuarat Penuh Majlis setiap bulan (butang pada kad aduan)</li></ul>`;
+  if (m.ahli) h += `<p>✅ Anda <b>Ahli ${esc(namaMajlis())}</b> · elaun ${RM(ELAUN_MAJLIS)}/mgg</p><p>Peruntukan Ahli Majlis: <b>${RM(m.dana || 0)}</b> <span class="kecil">(${RM(PERUNTUKAN.majlis)} setahun; boleh guna untuk semua perbelanjaan)</span></p><ul class="kecil"><li>Rujukan aduan ${KATEGORI_PBT.join(", ")} lebih cepat (1 minggu) dan lebih berjaya</li><li>Bawa aduan PBT ke Mesyuarat Penuh Majlis tanpa had setiap minggu (butang pada kad aduan; aduan yang ditangguhkan boleh dibawa semula minggu depan)</li></ul>`;
   else if (!layakMajlis()) h += `<p class="kecil">Anda tidak layak buat masa ini: ${!adaParti() ? "tiada parti" : !kerajaanNegeri() ? "parti anda bukan kerajaan negeri" : "anda wakil rakyat / Exco"}.</p>`;
   else {
     h += `<p class="kecil">Peluang dilantik pada penggal depan: ~${Math.round(peluangMajlis())}% (naik dengan pengaruh, jawatan parti, Rangkaian dan jentera).</p>`;

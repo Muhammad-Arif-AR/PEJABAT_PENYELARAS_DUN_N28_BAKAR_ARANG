@@ -395,7 +395,7 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Faedah:
   - Elaun RM2,000 seminggu.
   - Aduan berkaitan PBT (Infrastruktur, Alam Sekitar, Pembangunan, Pentadbiran) yang dirujuk mendapat maklum balas dalam 1 minggu dengan peluang berjaya lebih tinggi.
-  - Boleh membawa satu aduan PBT ke **Mesyuarat Penuh Majlis** setiap bulan untuk diselesaikan tanpa kos.
+  - Boleh membawa aduan PBT ke **Mesyuarat Penuh Majlis** tanpa had setiap minggu untuk diselesaikan tanpa kos (aduan yang ditangguhkan boleh dibawa semula minggu berikutnya).
   - **Peruntukan Ahli Majlis RM50,000 setahun** (✅ disahkan), boleh digunakan untuk semua perbelanjaan. Baki dibawa ke tahun depan, hangus apabila penggal tamat.
 - Lantikan tamat jika parti pemain hilang kuasa kerajaan negeri atau pemain menjadi wakil rakyat.
 
