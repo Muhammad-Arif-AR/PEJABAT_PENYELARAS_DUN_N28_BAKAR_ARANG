@@ -100,8 +100,10 @@ const hutangHarta = () => harta().reduce((a, h) => a + (h.pinjam?.baki || 0), 0)
 const mewahSaya = () => harta().filter((h) => infoHarta(h.id).mewah).length;
 const TEMPOH_PINJAM = { kenderaan: 260, rumah: 520, tanah: 520, lain: 104 };
 const KADAR_PINJAM = 0.04;
+const milikHarta = (id) => harta().some((h) => h.id === id);
 function beliHarta(id, cara) {
   const H = infoHarta(id); if (!H) return;
+  if (milikHarta(id)) return toast(`Anda sudah memiliki ${H.nama}. Jual dahulu jika mahu membeli semula.`);
   let pinjam = null;
   if (cara === "pinjam") {
     if (H.harga < 20000) return toast("Pinjaman hanya untuk aset RM20,000 ke atas.");
@@ -174,33 +176,46 @@ function hartaMingguan() {
     else tambahPengaruh(0.01);
     if (h.pinjam) {
       if (S.wang >= h.pinjam.ans) { S.wang -= h.pinjam.ans; catatAkaun("keluar", h.pinjam.ans, `Ansuran pinjaman ${H.nama}`, "sendiri"); h.pinjam.baki -= h.pinjam.ans; h.tunggak = 0; if (h.pinjam.baki <= 0) { h.pinjam = null; log(`🏦 Pinjaman ${H.nama} selesai dibayar. Aset kini milik penuh anda.`, "baik"); } }
-      else {
-        // Harta TIDAK ditarik: ansuran yang tidak dibayar ditambah ke baki pinjaman dengan caj lewat 5%
-        h.tunggak++; const caj = Math.round(h.pinjam.ans * 0.05); h.pinjam.baki += caj;
-        if (h.tunggak % 4 === 0) { tambahPengaruh(-1); _int(-1); log(`🚨 Ansuran ${H.nama} tertunggak ${h.tunggak} minggu. Bank mengenakan caj lewat dan nama anda mula disebut-sebut. Aset kekal milik anda; bayar atau jelaskan pinjaman.`, "buruk penting"); }
-        else log(`⚠️ Ansuran ${H.nama} tertunggak (${h.tunggak} minggu): caj lewat ${RM(caj)} ditambah ke baki pinjaman.`, "buruk");
-      }
+      else if (++h.tunggak >= 4) {
+        harta().splice(harta().indexOf(h), 1); tambahPengaruh(-3); _int(-2); _vir(-2);
+        log(`🚨 ${H.nama} ditarik balik oleh bank kerana tunggakan ansuran 4 minggu! Berita tersebar.`, "buruk penting");
+      } else log(`⚠️ Ansuran ${H.nama} tertunggak (${h.tunggak}/4 minggu). Aset akan ditarik jika tidak dibayar.`, "buruk");
     }
   });
   if (sel) pendapatanPeribadi(-sel, "Selenggara, cukai & insurans harta");
   if (hasil) pendapatanPeribadi(hasil, "Sewa & hasil harta");
 }
 // ---------- Paparan ----------
-function vHarta() {
+function ringkasanHarta() {
   const L = harta(), anggarSel = L.reduce((a, h) => a + Math.round(infoHarta(h.id).harga * infoHarta(h.id).sel / 100), 0), anggarHasil = L.reduce((a, h) => a + Math.round(infoHarta(h.id).harga * (infoHarta(h.id).hasil || 0) / 100), 0);
-  let s = `<section class="kad"><h2>🏠 Harta & Aset Peribadi</h2><p class="kecil">Seperti dunia nyata: beli tunai atau pinjaman bank (deposit 10%, faedah ${KADAR_PINJAM * 100}% setahun; kenderaan 5 tahun, rumah/tanah 10 tahun). Ada kos selenggara, cukai & insurans. Kenderaan susut nilai, rumah & tanah naik nilai. Sesetengah aset menjana sewa/hasil dan setiap aset membuka aktiviti untuk menambah pengaruh. Aset <b>mewah</b> menaikkan pengaruh dalam kalangan elit tetapi boleh menjejaskan sokongan rakyat. <b>Harta kekal milik anda sehingga anda sendiri menjualnya</b> (atau memilih untuk mewakaf/melelongnya); ansuran tertunggak hanya dikenakan caj lewat, aset tidak ditarik.</p>
-    <div class="baris-s"><span>Nilai semua harta</span><b>${RM(nilaiHarta())}</b></div><div class="baris-s"><span>Baki pinjaman</span><b class="merah">${RM(hutangHarta())}</b></div>
-    <div class="baris-s"><span>Selenggara seminggu (anggaran)</span><b class="merah">−${RM(anggarSel)}</b></div><div class="baris-s"><span>Sewa & hasil seminggu (anggaran)</span><b class="hijau">${RM(anggarHasil)}</b></div>
-    <button class="kedua" onclick="isytiharHarta()">📄 Isytihar harta secara terbuka${S.isytihar != null && S.minggu - S.isytihar < 52 ? ` (lagi ${52 - (S.minggu - S.isytihar)} mgg)` : ""}</button></section>`;
-  if (L.length) s += `<section class="kad"><h3>📦 Harta Anda (${L.length})</h3>` + L.map((h) => {
+  return `<section class="kad"><div class="harta-ring"><div><span class="kecil">Nilai harta</span><b>${RM(nilaiHarta())}</b></div><div><span class="kecil">Baki pinjaman</span><b class="merah">${RM(hutangHarta())}</b></div><div><span class="kecil">Selenggara/mgg</span><b class="merah">−${RM(anggarSel)}</b></div><div><span class="kecil">Sewa & hasil/mgg</span><b class="hijau">${RM(anggarHasil)}</b></div></div>
+    <button class="kedua kecil" onclick="isytiharHarta()">📄 Isytihar harta secara terbuka${S.isytihar != null && S.minggu - S.isytihar < 52 ? ` (lagi ${52 - (S.minggu - S.isytihar)} mgg)` : ""}</button></section>`;
+}
+function vHartaSaya() {
+  const L = harta();
+  if (!L.length) return ringkasanHarta() + `<section class="kad"><p class="kecil">Anda belum memiliki sebarang harta. Pergi ke <b>🛒 Beli Harta</b> untuk membeli.</p><button onclick="SUBTAB.harta='beli';render()">🛒 Beli Harta</button></section>`;
+  const kumpul = Object.entries(KAT_HARTA).map(([kat, nama]) => [nama, L.filter((h) => infoHarta(h.id).kat === kat)]).filter(([, x]) => x.length);
+  return ringkasanHarta() + kumpul.map(([nama, xs]) => `<section class="kad"><h3>${nama} (${xs.length})</h3>${xs.map((h) => {
     const H = infoHarta(h.id);
-    return `<div class="info-kerusi"><b>${H.ikon} ${esc(H.nama)}</b>${H.mewah ? ` <span class="lencana">mewah</span>` : ""}<div class="kecil">Nilai semasa ${RM(h.nilai)} (beli ${RM(H.harga)}) · dimiliki sejak ${tarikh(h.w).teks}${h.pinjam ? ` · pinjaman baki ${RM(h.pinjam.baki)}, ansuran ${RM(h.pinjam.ans)}/mgg${h.tunggak ? ` <b class="merah">tertunggak ${h.tunggak}</b>` : ""}` : ""}${H.hasil ? ` · hasil ~${RM(H.harga * H.hasil / 100)}/mgg` : ""}</div>
-      <div class="baris">${H.akt.map((a) => { const A = AKT_HARTA[a]; return `<button class="kecil" onclick="aktHarta(${h.uid},'${a}')">${A.ikon} ${esc(A.nama)}${A.cd ? labelCd(`ah_${h.uid}_${a}`, A.cd) : ""} · ${A.kos ? RM(A.kos) : "percuma"}<br><span class="kecil">${esc(A.teks)}</span></button>`; }).join("")}
-      ${h.pinjam ? `<button class="kecil kedua" onclick="jelasPinjam(${h.uid})">🏦 Jelaskan pinjaman (${RM(h.pinjam.baki * 0.9)})</button>` : ""}<button class="kecil kedua" onclick="jualHarta(${h.uid})">💰 Jual (${RM(h.nilai * 0.95)})</button></div></div>`;
-  }).join("") + `</section>`;
-  s += Object.entries(KAT_HARTA).map(([kat, nama]) => `<section class="kad"><h3>${nama}</h3>${HARTA.filter((H) => H.kat === kat).map((H) => `<div class="info-kerusi"><b>${H.ikon} ${esc(H.nama)}</b> · <b>${RM(H.harga)}</b>${H.mewah ? ` <span class="lencana">mewah</span>` : ""}<div class="kecil">${esc(H.teks)} · selenggara ~${RM(H.harga * H.sel / 100)}/mgg${H.hasil ? ` · hasil ~${RM(H.harga * H.hasil / 100)}/mgg` : ""} · nilai ${H.ubah >= 0 ? "naik" : "susut"} · aktiviti: ${H.akt.map((a) => AKT_HARTA[a].nama).join(", ") || "—"}</div>
-    <div class="baris"><button class="kecil" onclick="beliHarta('${H.id}','tunai')">Beli tunai</button>${H.harga >= 20000 ? `<button class="kecil kedua" onclick="beliHarta('${H.id}','pinjam')">Pinjaman (deposit ${RM(H.harga * 0.1)})</button>` : ""}</div></div>`).join("")}</section>`).join("");
-  return s;
+    return `<details class="harta-i"><summary><span>${H.ikon} <b>${esc(H.nama)}</b>${H.mewah ? ` <span class="lencana">mewah</span>` : ""}${h.tunggak ? ` <b class="merah">⚠️ tertunggak ${h.tunggak}</b>` : ""}</span><span class="kecil">${RM(h.nilai)} ▾</span></summary>
+      <div class="kecil">Beli ${RM(H.harga)} · sejak ${tarikh(h.w).teks}${h.pinjam ? ` · pinjaman baki ${RM(h.pinjam.baki)}, ansuran ${RM(h.pinjam.ans)}/mgg` : " · milik penuh"}${H.hasil ? ` · hasil ~${RM(H.harga * H.hasil / 100)}/mgg` : ""}</div>
+      <div class="baris">${H.akt.map((a) => { const A = AKT_HARTA[a]; return `<button class="kecil" onclick="aktHarta(${h.uid},'${a}')">${A.ikon} ${esc(A.nama)}${A.cd ? labelCd(`ah_${h.uid}_${a}`, A.cd) : ""} · ${A.kos ? RM(A.kos) : "percuma"}<br><span class="kecil">${esc(A.teks)}</span></button>`; }).join("")}</div>
+      <div class="baris">${h.pinjam ? `<button class="kecil kedua" onclick="jelasPinjam(${h.uid})">🏦 Jelaskan pinjaman (${RM(h.pinjam.baki * 0.9)})</button>` : ""}<button class="kecil kedua" onclick="jualHarta(${h.uid})">💰 Jual (${RM(h.nilai * 0.95)})</button></div></details>`;
+  }).join("")}</section>`).join("");
+}
+function vHartaBeli() {
+  const kats = Object.keys(KAT_HARTA);
+  if (!kats.includes(SUBTAB._hk)) SUBTAB._hk = kats[0];
+  const senarai = HARTA.filter((H) => H.kat === SUBTAB._hk && !milikHarta(H.id)), dimiliki = HARTA.filter((H) => H.kat === SUBTAB._hk && milikHarta(H.id)).length;
+  return `<section class="kad"><p class="kecil">Beli tunai atau pinjaman bank (deposit 10%, faedah ${KADAR_PINJAM * 100}% setahun; kenderaan 5 tahun, rumah/tanah 10 tahun). Kenderaan susut nilai; rumah & tanah naik nilai. Setiap jenis harta hanya boleh dimiliki <b>satu</b>; ia muncul semula di sini selepas dijual. Aset <b>mewah</b> menaikkan pengaruh elit tetapi rakyat mungkin mempersoal.</p>
+    <div class="baris">${kats.map((k) => `<button class="chip ${k === SUBTAB._hk ? "aktif" : ""}" onclick="SUBTAB._hk='${k}';render()">${KAT_HARTA[k]}</button>`).join("")}</div></section>
+    <section class="kad">${senarai.length ? senarai.map((H) => `<details class="harta-i"><summary><span>${H.ikon} <b>${esc(H.nama)}</b>${H.mewah ? ` <span class="lencana">mewah</span>` : ""}</span><span class="kecil"><b>${RM(H.harga)}</b> ▾</span></summary>
+      <div class="kecil">${esc(H.teks)} · selenggara ~${RM(H.harga * H.sel / 100)}/mgg${H.hasil ? ` · hasil ~${RM(H.harga * H.hasil / 100)}/mgg` : ""} · nilai ${H.ubah >= 0 ? "naik" : "susut"} · aktiviti: ${H.akt.map((a) => AKT_HARTA[a].nama).join(", ") || "—"}</div>
+      <div class="baris"><button class="kecil" onclick="beliHarta('${H.id}','tunai')">Beli tunai</button>${H.harga >= 20000 ? `<button class="kecil kedua" onclick="beliHarta('${H.id}','pinjam')">Pinjaman (deposit ${RM(H.harga * 0.1)})</button>` : ""}</div></details>`).join("") : `<p class="kecil">Semua harta dalam kategori ini sudah anda miliki.</p>`}
+    ${dimiliki ? `<p class="kecil">✅ ${dimiliki} harta dalam kategori ini sudah dimiliki: lihat <a href="#" onclick="SUBTAB.harta='saya';render();return false">📦 Harta Saya</a>.</p>` : ""}</section>`;
+}
+function vHarta() {
+  return subTab("harta", [["saya", `📦 Harta Saya (${harta().length})`, vHartaSaya], ["beli", "🛒 Beli Harta", vHartaBeli]]);
 }
 // ---------- Cangkuk ----------
 {

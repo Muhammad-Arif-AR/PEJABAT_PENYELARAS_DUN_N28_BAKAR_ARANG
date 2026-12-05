@@ -893,7 +893,7 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Bukan perwakilan hadir sebagai pemerhati.
 - **Harta & aset peribadi** (tab Kewangan → Harta & Aset):
   - Aset: motosikal, kereta (kompak hingga mewah), MPV, pikap, van kempen, lori pentas, bot, rumah (kampung, teres, kondo, banglo, rumah sewa, rumah kedai), tanah (lot, getah, sawit, sawah, komersial) dan lain-lain.
-  - Beli tunai atau pinjaman (deposit 10%, faedah 4% setahun). Harta kekal milik pemain sehingga dijual sendiri (atau diwakaf/dilelong dengan pengesahan). Ansuran tertunggak hanya dikenakan caj lewat 5% ke baki pinjaman (setiap 4 minggu tertunggak: pengaruh/integriti turun sedikit); aset tidak ditarik bank.
+  - Beli tunai atau pinjaman (deposit 10%, faedah 4% setahun). Tunggakan 4 minggu menyebabkan aset ditarik bank. Setiap jenis harta hanya boleh dimiliki satu; ia hilang daripada senarai beli sehingga dijual. Paparan dibahagi kepada subtab 📦 Harta Saya (dikumpul ikut kategori, setiap item boleh dilipat) dan 🛒 Beli Harta (cip kategori, item boleh dilipat). Wakaf/lelong perlu pengesahan.
   - Kos selenggara, cukai dan insurans dikenakan; kenderaan susut nilai, manakala rumah dan tanah naik nilai. Rumah sewa, rumah kedai dan kebun memberi hasil.
   - Setiap aset membuka aktiviti untuk menambah pengaruh, contohnya ronda kampung, rumah terbuka, bantuan banjir, kempen bergerak, atau wakaf tanah.
   - Aset mewah menaikkan pengaruh tetapi menjejaskan imej. Harta boleh diisytiharkan setahun sekali untuk menaikkan integriti.

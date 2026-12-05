@@ -287,3 +287,12 @@ html, body { overflow-x: clip; }
   nav.subnav { flex-wrap: wrap; overflow-x: visible; -webkit-mask-image: none; mask-image: none; padding-right: 4px; }
   nav.subnav button { padding: 6px 10px; font-size: 12.5px; flex: 1 1 auto; text-align: center; }
 }
+/* Harta: ringkasan & senarai boleh lipat */
+.harta-ring { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.harta-ring > div { background: #f6f8fb; border: 1px solid var(--garis); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; }
+details.harta-i { border: 1px solid var(--garis); border-radius: 10px; padding: 0 10px; margin: 6px 0; background: #f9fafc; }
+details.harta-i > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; }
+details.harta-i > summary::-webkit-details-marker { display: none; }
+details.harta-i[open] { padding-bottom: 8px; background: var(--kad); }
+.chip.aktif { background: var(--utama); color: #fff; border-color: transparent; }
+body.gelap .harta-ring > div, body.gelap details.harta-i { background: #1e2939; }
