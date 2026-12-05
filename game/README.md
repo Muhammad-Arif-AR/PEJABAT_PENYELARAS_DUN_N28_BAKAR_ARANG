@@ -37,6 +37,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `dewan.js`: sidang Dewan Rakyat & DUN (RUU/enakmen, bahas, soalan lisan, undi ikut/langgar whip), keputusan Kabinet & MMKN (Persekutuan, negeri sendiri, negeri lain), kertas PM/MB & Menteri/Exco; subtab Kerajaan → 🏛️ Parlimen dan 📜 DUN
 - `dasar2.js`: tambahan dasar Kabinet (82 semuanya), MMKN (60), RUU Persekutuan (50) dan enakmen negeri (32); ditambah di hujung senarai supaya indeks simpanan lama kekal
 - `ahliparlimen.js`: 19 isu khas Ahli Parlimen (muncul tambahan, pilihan ikut kerajaan/pembangkang Persekutuan) dan 25 aktiviti Ahli Parlimen (khidmat kawasan, kerja Dewan, penyokong kerajaan, pembangkang) di Kerajaan → 🏛️ Parlimen
+- `wakilrakyat.js`: tambahan isu & aktiviti Ahli Parlimen (kini 32 isu, 39 aktiviti) dan isu & aktiviti ADUN (22 isu negeri, 25 aktiviti di Kerajaan → 📜 DUN); isu laut tidak muncul di KL & Putrajaya
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia

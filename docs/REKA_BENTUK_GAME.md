@@ -955,3 +955,17 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
     - **Kerja Dewan:** usul tergempar 18(1), RUU Ahli Persendirian, sidang media di lobi (tiga ini hanya ketika Dewan bersidang), JPK, PAC, kaukus dan delegasi antarabangsa.
     - **Penyokong kerajaan:** mohon projek Persekutuan, bawa Menteri melawat kawasan, jelajah penerangan dasar.
     - **Pembangkang:** tuntut peruntukan sama rata, memorandum, kenyataan Menteri bayangan.
+- **Wakil rakyat: lebih banyak isu & aktiviti**
+  - **Ahli Parlimen:** kini 32 isu khas dan 39 aktiviti.
+    - Isu baharu: bau kilang, air terputus, pemberhentian pekerja, buli, harga rumah, tebatan banjir, kewarganegaraan, pusat data, tuduhan "ambil kredit", judi dalam talian, jambatan retak, kedai runcit, pukat tunda.
+    - Aktiviti baharu: saringan mata murid, karnival kerjaya, tabung pendidikan, doa selamat, perayaan pelbagai kaum, van persatuan, soalan bertulis, bahas titah diraja, jawatankuasa belanjawan, lawatan JPK, agih bantuan agensi, rasmikan projek, himpunan aman, belanjawan alternatif.
+  - **ADUN:** 22 isu negeri yang muncul pada kira-kira 30% minggu (pilihan jawapan ikut Kerajaan Negeri):
+    - geran tanah kampung, pembalakan, cukai pintu, sampah, tanah runtuh, perumahan terbengkalai;
+    - surau, kuil, penjaja, air bersih, banjir kilat, pasar, taman rekreasi, lembu liar;
+    - Tanah Rizab Melayu, tumpahan minyak, tuduhan tidak turun padang, pemberian tanah, setinggan, homestay, lampu jalan, sekolah agama rakyat.
+  - **25 aktiviti ADUN** di Kerajaan → 📜 DUN (negeri sendiri):
+    - **Khidmat kawasan:** 12 aktiviti.
+    - **Kerja DUN:** usul tergempar dan sidang media di lobi (hanya ketika DUN bersidang), soalan bertulis kepada Exco, PAC Negeri, JPK DUN.
+    - **Penyokong kerajaan negeri:** mohon projek, bawa Exco/MB turun padang, serah geran tanah, peruntukan rumah ibadat.
+    - **Pembangkang:** tuntut peruntukan, bantah projek, laporan SPRM, kenyataan Exco bayangan.
+  - Isu bertanda laut (bot asing, pukat tunda, tumpahan minyak) tidak muncul di KL & Putrajaya.
