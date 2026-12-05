@@ -64,7 +64,11 @@ function peluangTanding(k, jenis) {
   if (S.adun) v += 8;
   if (kabinet()) v += 15;
   v += { rumah: 0, negeri: -8, luar: -18 }[jarakKerusi(k)];
-  if (jenis === "kedua") v -= 6;
+  // Kerusi kedua yang bertindih (DUN dalam Parlimen sendiri / Parlimen yang menaungi DUN sendiri) lazim diberi kepada calon tempatan
+  if (jenis === "kedua") v += jarakKerusi(k) === "rumah" ? 25 : -4;
+  if (S.calon) v += 8;
+  // Kegigihan: setiap lobi yang gagal untuk kerusi ini menambah peluang
+  v += 10 * (S.tanding?.cuba?.[jenis + "|" + k.key] || 0);
   // kerusi milik rakan gabungan kali lepas
   const h = k.undi || {};
   if (h[gab()] == null && RAKAN[gab()] && h[RAKAN[gab()]] != null) v -= 25;
@@ -72,8 +76,9 @@ function peluangTanding(k, jenis) {
   // kerusi yang kalah teruk kali lepas lebih mudah diberi (tiada orang mahu)
   const u = ramalUndi(k), b = pengundiBlok(u, gab()), lawan = Math.max(0, ...Object.entries(u).filter(([g]) => g !== b).map(([, x]) => x));
   if ((u[b] || 0) - lawan < -15) v += 10;
-  return clamp(v, 3, 95);
+  return clamp(v, jenis === "kedua" && jarakKerusi(k) === "rumah" ? 45 : 3, 97);
 }
+const MAKS_CUBA_TDG = 5, CD_TDG = { utama: 4, kedua: 2 };
 // Masa: kerusi utama hanya boleh ditukar sebelum calon ditetapkan (8 minggu sebelum mengundi)
 function bolehTukarUtama() { return typeof fasaPRN !== "function" || fasaPRN() === "awal"; }
 function bolehKedua(k) { return k && k.jenis !== jenisKerusi() && S.minggu < tarikhJuris(jurisKerusi(k)) - 1; }
@@ -87,13 +92,13 @@ function mohonTanding(jenis) {
   if (jenis === "utama" && !bolehTukarUtama()) return toast("Calon sudah ditetapkan: kerusi utama tidak boleh ditukar lagi.");
   if (jenis === "kedua" && !bolehKedua(k)) return toast(k.jenis === jenisKerusi() ? "Kerusi kedua mesti jenis berbeza (DUN + Parlimen)." : "Terlalu hampir hari mengundi.");
   const ck = jenis + "|" + k.key;
-  if ((T.cuba[ck] || 0) >= 3 && !S.presiden) return toast("Lobi maksimum (3 kali) untuk kerusi ini.");
-  if (!S.presiden && sejukLagi("tdg_" + jenis, 4)) return render();
+  if ((T.cuba[ck] || 0) >= MAKS_CUBA_TDG && !S.presiden) return toast(`Lobi maksimum (${MAKS_CUBA_TDG} kali) untuk kerusi ini.`);
+  if (!S.presiden && sejukLagi("tdg_" + jenis, CD_TDG[jenis])) return render();
   const kos = kosTanding(k);
   if (kos && !bayar(kos, $("#tdg-src")?.value || "sendiri")) { delete S.cd["tdg_" + jenis]; return render(); }
+  const pel = peluangTanding(k, jenis), lulus = Math.random() * 100 < pel;
   T.cuba[ck] = (T.cuba[ck] || 0) + 1; xp("rangkaian", 6); xp("rundingan", 5);
-  const pel = peluangTanding(k, jenis);
-  if (Math.random() * 100 < pel) {
+  if (lulus) {
     tambahPengaruh(0.5);
     if (jenis === "utama") {
       T.lulus = { key: k.key, w: S.minggu, parti: S.parti };
@@ -106,7 +111,7 @@ function mohonTanding(jenis) {
   } else {
     S.pengaruh = clamp(S.pengaruh - 0.5, 0, 100);
     log(`❌ Permohonan bertanding di ${labelPenuh(k)} belum direstui pimpinan (peluang ${Math.round(pel)}%).`, "buruk");
-    toast("Pimpinan belum bersetuju.");
+    toast(`Pimpinan belum bersetuju. Cuba lagi: peluang naik kepada ~${Math.round(peluangTanding(k, jenis))}%.`);
   }
   simpan(); render();
 }
@@ -288,8 +293,8 @@ function kadTanding() {
     h += `<p class="kecil">${esc(labelPenuh(k))} · penyandang <b>${esc(sy)}</b> · ramalan ${esc(gab())} ${(u[b] || 0).toFixed(1)}% · ${{ rumah: "bertindih dengan kawasan anda", negeri: "dalam negeri yang sama", luar: "luar negeri (payung terjun)" }[jarakKerusi(k)]}</p>
       <div class="baris">Bayar guna: ${pilihSumber("tdg-src")}</div><div class="baris">`;
     const cu = T.cuba["utama|" + k.key] || 0, cd2 = T.cuba["kedua|" + k.key] || 0;
-    h += bolehTukarUtama() ? `<button onclick="mohonTanding('utama')" ${cu >= 3 && !S.presiden ? "disabled" : ""}>🔁 Pindah kerusi utama ke sini · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "utama"))}% · ${cu}/3`}${S.presiden ? "" : labelCd("tdg_utama", 4)}</button>` : `<span class="kecil">Calon sudah ditetapkan: kerusi utama tidak boleh ditukar.</span>`;
-    if (!K2 && bolehKedua(k)) h += `<button onclick="mohonTanding('kedua')" ${cd2 >= 3 && !S.presiden ? "disabled" : ""}>➕ Jadikan kerusi kedua · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "kedua"))}% · ${cd2}/3`}${S.presiden ? "" : labelCd("tdg_kedua", 4)}</button>`;
+    h += bolehTukarUtama() ? `<button onclick="mohonTanding('utama')" ${cu >= MAKS_CUBA_TDG && !S.presiden ? "disabled" : ""}>🔁 Pindah kerusi utama ke sini · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "utama"))}% · ${cu}/${MAKS_CUBA_TDG}`}${S.presiden ? "" : labelCd("tdg_utama", CD_TDG.utama)}</button>` : `<span class="kecil">Calon sudah ditetapkan: kerusi utama tidak boleh ditukar.</span>`;
+    if (!K2 && bolehKedua(k)) h += `<button onclick="mohonTanding('kedua')" ${cd2 >= MAKS_CUBA_TDG && !S.presiden ? "disabled" : ""}>➕ Jadikan kerusi kedua · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "kedua"))}% · ${cd2}/${MAKS_CUBA_TDG}`}${S.presiden ? "" : labelCd("tdg_kedua", CD_TDG.kedua)}</button>`;
     else if (!K2 && k.jenis === jenisKerusi()) h += `<span class="kecil">Kerusi kedua mesti ${jenisKerusi() === "dun" ? "kerusi Parlimen" : "kerusi DUN"}.</span>`;
     h += `</div>`;
   }

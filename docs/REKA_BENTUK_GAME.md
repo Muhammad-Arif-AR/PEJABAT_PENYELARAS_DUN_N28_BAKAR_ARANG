@@ -993,13 +993,13 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - **Bertanding di mana-mana kerusi (`calonkerusi.js`, menggantikan lobi calon Parlimen):**
   - Kad "🎯 Kerusi Pertandingan" di tab Pilihan Raya, dengan pilihan negeri dan kerusi (Parlimen/DUN) di seluruh Malaysia. Butang "Mohon bertanding di sini" juga ada dalam Jelajah.
   - **Pindah kerusi utama:**
-    - Lobi pimpinan: RM5k untuk kerusi bertindih, RM8k dalam negeri, RM12k luar negeri; setiap 4 minggu, maksimum 3 kali bagi setiap kerusi.
+    - Lobi pimpinan: RM5k untuk kerusi bertindih, RM8k dalam negeri, RM12k luar negeri; setiap 4 minggu (kerusi kedua: 2 minggu), maksimum 5 kali bagi setiap kerusi. Setiap lobi gagal menambah +10 peluang.
     - Peluang ikut pengaruh, jawatan dan kemahiran. Kerusi lebih jauh lebih sukar; kerusi rakan gabungan -25; kerusi yang kalah teruk lebih mudah diberi.
     - Jika direstui, pemain "pindah gelanggang": DM bertukar ke kerusi baharu, dengan sokongan awal -1 (dalam negeri) atau -2.5 (payung terjun luar negeri). ADUN/Exco/MB kerusi lama dilepaskan.
     - Restu memberi +45 peluang dipilih sebagai calon.
     - Hanya boleh sebelum calon ditetapkan (8 minggu sebelum mengundi).
   - **Kerusi kedua:**
-    - Bertanding serentak satu DUN + satu Parlimen, di mana-mana.
+    - Bertanding serentak satu DUN + satu Parlimen, di mana-mana. Kerusi bertindih (Parlimen yang menaungi DUN sendiri, atau sebaliknya) mendapat +25 peluang (minimum 45%), dan calon kerusi utama +8.
     - Keputusannya disimulasi semasa pilihan raya peringkat itu, dengan bonus profil calon dan kempen Jelajah di sana.
     - Jika menang, pemain menjadi ADUN/Ahli Parlimen kedua: elaun kedua-dua kerusi, dan mp() aktif bagi Parlimen.
     - Penggal tamat pada pilihan raya berikutnya jika tidak dipertahankan.
