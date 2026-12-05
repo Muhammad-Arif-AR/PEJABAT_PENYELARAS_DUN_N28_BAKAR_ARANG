@@ -96,24 +96,90 @@ function mohonTanding(jenis) {
   if (!S.presiden && sejukLagi("tdg_" + jenis, CD_TDG[jenis])) return render();
   const kos = kosTanding(k);
   if (kos && !bayar(kos, $("#tdg-src")?.value || "sendiri")) { delete S.cd["tdg_" + jenis]; return render(); }
-  const pel = peluangTanding(k, jenis), lulus = Math.random() * 100 < pel;
   T.cuba[ck] = (T.cuba[ck] || 0) + 1; xp("rangkaian", 6); xp("rundingan", 5);
-  if (lulus) {
-    tambahPengaruh(0.5);
-    if (jenis === "utama") {
-      T.lulus = { key: k.key, w: S.minggu, parti: S.parti };
-      log(`🎯 ${S.presiden ? "Sebagai Presiden, anda menetapkan" : `Pimpinan ${parti().id} merestui`} anda bertanding di ${labelPenuh(k)}.`, "baik penting");
-      sahkanPindah(k.key, true);
-    } else {
-      setKedua(k, "permohonan");
-      modal("➕ Kerusi Kedua", `<p>${S.presiden ? "Anda menamakan diri anda" : `Pimpinan ${esc(parti().id)} bersetuju menamakan anda`} sebagai calon <b>${esc(labelPenuh(k))}</b>, selain ${esc(kerusiLabel())}.</p><p class="kecil">Keputusan ditentukan pada pilihan raya ${k.jenis === "dun" ? "DUN " + esc(k.nnama) : "Parlimen (PRU)"}. Turun berkempen di sana melalui <b>Kawasan → Jelajah</b> untuk naikkan peluang.</p>`);
-    }
+  if (S.presiden) { luluskanTanding(k, jenis, "Presiden"); return simpan(), render(); }
+  // Permohonan diproses berperingkat: Kawasan → Negeri (→ Pusat bagi Parlimen)
+  const tahap = k.jenis === "dun" ? ["kawasan", "negeri"] : ["kawasan", "negeri", "pusat"];
+  T.mohon ??= {};
+  T.mohon[jenis] = { key: k.key, jenis, tahap, i: 0, w: S.minggu, lobi: {}, pengarah: {}, sejarah: [], pel0: peluangTanding(k, jenis) };
+  log(`📝 Permohonan bertanding di ${labelPenuh(k)}${jenis === "kedua" ? " (kerusi kedua)" : ""} dihantar kepada ${namaPemutus("kawasan", k)}. Proses: ${tahap.map(namaTahap).join(" → ")}.`, "penting");
+  simpan(); render();
+}
+const namaTahap = (lv) => ({ kawasan: `🏢 ${templat()?.unit || "Bahagian"}`, negeri: "🏛️ Negeri", pusat: "🇲🇾 Pusat" })[lv];
+// Siapa membuat keputusan pada setiap peringkat
+function namaPemutus(lv, k) {
+  const p = parti().id, unit = templat()?.unit || "Bahagian";
+  if (lv === "kawasan") return `Ketua ${p} ${unit} ${k.pnama}`;
+  if (lv === "negeri") return `${isiNama(LANTIKAN.negeri.find((x) => x.id === "ketua").nama).replace(S.kerusi.nnama, k.nnama)}`;
+  return `Presiden ${p}`;
+}
+// Pemain sendiri ialah pemutus di peringkat itu?
+function sayaPemutus(lv, k) {
+  if (lv === "kawasan") return k.nid === S.kerusi.nid && k.pkod === S.kerusi.pkod && ketuaPeringkat("kawasan");
+  if (lv === "negeri") return k.nid === S.kerusi.nid && ketuaNegeri();
+  return !!S.presiden;
+}
+// Pengarah Pilihan Raya (parti atau gabungan) di peringkat itu
+function sayaPengarah(lv) { return S.lantik?.[lv] === "pengarah" || S.jwtGab?.[lv]?.jaw === "pengarahPR"; }
+const KOS_LOBI_TAHAP = { kawasan: 2000, negeri: 5000, pusat: 10000 }, KOS_PENGARAH = { kawasan: 1500, negeri: 3000, pusat: 6000 };
+function peluangTahap(M) {
+  const lv = M.tahap[M.i], k = semuaKerusi().byKey[M.key];
+  if (sayaPemutus(lv, k)) return 100;
+  const asas = 100 * Math.pow(clamp(M.pel0, 3, 97) / 100, 1 / M.tahap.length);
+  return clamp(asas + 12 * (M.lobi[lv] || 0) + (M.pengarah[lv] ? 10 : 0) + (sayaPengarah(lv) ? 25 : 0), 5, 98);
+}
+function lobiTahap(jenis, siapa) {
+  const M = tanding().mohon?.[jenis]; if (!M) return;
+  const lv = M.tahap[M.i], k = semuaKerusi().byKey[M.key];
+  if (siapa === "ketua") {
+    if ((M.lobi[lv] || 0) >= 2) return toast("Sudah 2 kali melobi di peringkat ini.");
+    if (!bayar(KOS_LOBI_TAHAP[lv], $("#tdg-src")?.value || "sendiri")) return render();
+    M.lobi[lv] = (M.lobi[lv] || 0) + 1; xp("rundingan", 5); xp("rangkaian", 4);
+    log(`🤝 Anda melobi ${namaPemutus(lv, k)} untuk menyokong permohonan anda di ${k.label}.`);
   } else {
-    S.pengaruh = clamp(S.pengaruh - 0.5, 0, 100);
-    log(`❌ Permohonan bertanding di ${labelPenuh(k)} belum direstui pimpinan (peluang ${Math.round(pel)}%).`, "buruk");
-    toast(`Pimpinan belum bersetuju. Cuba lagi: peluang naik kepada ~${Math.round(peluangTanding(k, jenis))}%.`);
+    if (M.pengarah[lv]) return toast("Sudah berunding dengan Pengarah Pilihan Raya peringkat ini.");
+    if (!bayar(KOS_PENGARAH[lv], $("#tdg-src")?.value || "sendiri")) return render();
+    M.pengarah[lv] = true; xp("strategi", 5);
+    log(`🧭 Anda membentangkan data & strategi kemenangan ${k.label} kepada Pengarah Pilihan Raya ${namaTahap(lv).slice(3)}.`);
   }
   simpan(); render();
+}
+function batalMohon(jenis) { const T = tanding(); if (T.mohon) delete T.mohon[jenis]; log("Permohonan bertanding ditarik balik."); simpan(); render(); }
+// Proses mingguan: satu peringkat setiap minggu (dipercepat jika pilihan raya hampir)
+function prosesMohon() {
+  const T = tanding(); if (!T.mohon) return;
+  for (const jenis of Object.keys(T.mohon)) {
+    const M = T.mohon[jenis], k = semuaKerusi().byKey[M.key];
+    if (!k || (jenis === "utama" && !bolehTukarUtama()) || (jenis === "kedua" && !bolehKedua(k))) { delete T.mohon[jenis]; log(`⌛ Permohonan bertanding di ${k?.label || "kerusi"} luput (calon sudah ditetapkan).`); continue; }
+    const segera = S.prn - S.minggu <= 10 || (jenis === "kedua" && tarikhJuris(jurisKerusi(k)) - S.minggu <= 10);
+    let langkah = segera ? M.tahap.length : 1;
+    while (langkah-- > 0 && M.i < M.tahap.length && S.minggu > M.w) {
+      const lv = M.tahap[M.i], pemutus = namaPemutus(lv, k), sendiri = sayaPemutus(lv, k), pel = peluangTahap(M);
+      if (sendiri || Math.random() * 100 < pel) {
+        M.sejarah.push({ lv, hasil: "lulus", pemutus: sendiri ? "Anda sendiri" : pemutus });
+        log(`✅ ${sendiri ? `Anda sendiri (pemutus peringkat ${namaTahap(lv).slice(3)}) meluluskan` : `${pemutus} menyokong`} permohonan anda di ${k.label}${!sendiri && sayaPengarah(lv) ? " (atas syor anda sebagai Pengarah Pilihan Raya)" : ""}.`, "baik");
+        M.i++;
+      } else {
+        M.sejarah.push({ lv, hasil: "tolak", pemutus });
+        log(`❌ ${pemutus} menolak permohonan anda bertanding di ${labelPenuh(k)} (peringkat ${namaTahap(lv).slice(3)}).`, "buruk");
+        S.pengaruh = clamp(S.pengaruh - 0.5, 0, 100);
+        modal("❌ Permohonan Ditolak", `<p><b>${esc(pemutus)}</b> tidak menyokong permohonan anda bertanding di <b>${esc(labelPenuh(k))}</b>.</p><p class="kecil">Cuba lagi: setiap permohonan yang gagal menaikkan peluang seterusnya. Lobi ketua dan berunding dengan Pengarah Pilihan Raya di setiap peringkat membantu.</p>`);
+        delete T.mohon[jenis]; break;
+      }
+    }
+    if (T.mohon[jenis] && M.i >= M.tahap.length) { delete T.mohon[jenis]; luluskanTanding(k, jenis, M.sejarah.map((x) => x.pemutus).join(", ")); }
+  }
+}
+function luluskanTanding(k, jenis, oleh) {
+  const T = tanding(); tambahPengaruh(0.5);
+  if (jenis === "utama") {
+    T.lulus = { key: k.key, w: S.minggu, parti: S.parti };
+    log(`🎯 ${S.presiden ? "Sebagai Presiden, anda menetapkan" : `Permohonan diluluskan (${oleh}):`} anda bertanding di ${labelPenuh(k)}.`, "baik penting");
+    sahkanPindah(k.key, true);
+  } else {
+    setKedua(k, "permohonan");
+    modal("➕ Kerusi Kedua Diluluskan", `<p>${S.presiden ? "Anda menamakan diri anda" : `Permohonan anda diluluskan oleh <b>${esc(oleh)}</b>. Anda dinamakan`} sebagai calon <b>${esc(labelPenuh(k))}</b>, selain ${esc(kerusiLabel())}.</p><p class="kecil">Anda kini bertanding <b>dua kerusi serentak</b>. Keputusan ditentukan pada pilihan raya ${k.jenis === "dun" ? "DUN " + esc(k.nnama) : "Parlimen (PRU)"}. Turun berkempen di sana melalui <b>Kawasan → Jelajah</b>.</p>`);
+  }
 }
 function setKedua(k, sebab) {
   const T = tanding();
@@ -256,6 +322,7 @@ function arahanPimpinan() {
     const r = _tm.apply(this, arguments);
     try {
       const T = tanding(), lagi = S.prn - S.minggu;
+      prosesMohon();
       if (adaParti() && !S.presiden && gab() !== "BEBAS" && T.arahan !== S.prn && lagi <= 22 && lagi > 9 && S.pengaruh >= 25 && Math.random() < 0.07 + S.pengaruh * 0.0008) arahanPimpinan();
     } catch (e) { console.error(e); }
     return r;
@@ -280,8 +347,16 @@ function kadTanding() {
     const kl = K.byKey[T.lulus.key];
     h += `<p>✅ Pimpinan merestui anda bertanding di <b>${esc(labelPenuh(kl))}</b>.</p><div class="baris"><button onclick="sahkanPindah('${kl.key}')">🔁 Pindah gelanggang ke ${esc(kl.label)}</button><button class="kedua" onclick="S.tanding.lulus=null;simpan();render()">Batal</button></div>`;
   }
+  for (const [jenis, M] of Object.entries(T.mohon || {})) {
+    const km = K.byKey[M.key], lv = M.tahap[M.i];
+    h += `<div class="mohon-trek"><b>📝 Permohonan ${jenis === "kedua" ? "kerusi kedua" : "pindah kerusi"}: ${esc(labelPenuh(km))}</b>
+      <div class="trek">${M.tahap.map((x, i) => `<span class="${i < M.i ? "siap" : i === M.i ? "kini" : ""}">${i < M.i ? "✅" : i === M.i ? "⏳" : "○"} ${namaTahap(x)}</span>`).join("<i>→</i>")}</div>
+      <p class="kecil">Kini di meja <b>${esc(namaPemutus(lv, km))}</b>${sayaPemutus(lv, km) ? " (anda sendiri: lulus automatik)" : ""} · peluang lulus peringkat ini ~<b>${Math.round(peluangTahap(M))}%</b>${sayaPengarah(lv) ? " · ⭐ anda Pengarah Pilihan Raya peringkat ini (+25)" : ""}. Keputusan minggu depan.</p>
+      ${sayaPemutus(lv, km) ? "" : `<div class="baris"><button class="kedua" onclick="lobiTahap('${jenis}','ketua')" ${(M.lobi[lv] || 0) >= 2 ? "disabled" : ""}>🤝 Lobi ${esc(namaPemutus(lv, km))} (${RM(KOS_LOBI_TAHAP[lv])}) · ${M.lobi[lv] || 0}/2</button><button class="kedua" onclick="lobiTahap('${jenis}','pengarah')" ${M.pengarah[lv] ? "disabled" : ""}>🧭 Runding Pengarah PR ${namaTahap(lv).slice(3)} (${RM(KOS_PENGARAH[lv])})</button></div>`}
+      <div class="baris"><button class="kedua" onclick="batalMohon('${jenis}')">Tarik balik</button></div></div>`;
+  }
   h += `<h4>Mohon bertanding di kerusi lain</h4>
-    <p class="kecil">Pilih mana-mana kerusi DUN atau Parlimen di seluruh Malaysia. <b>Pindah kerusi utama</b>: anda bertanding di sana dan bukan lagi di kerusi sekarang. <b>Kerusi kedua</b>: bertanding dua kerusi serentak (satu DUN + satu Parlimen).${S.presiden ? " Sebagai Presiden, anda tentukan sendiri (tanpa lobi)." : ""}</p>
+    <p class="kecil">Pilih mana-mana kerusi DUN atau Parlimen di seluruh Malaysia. <b>Pindah kerusi utama</b>: anda bertanding di sana dan bukan lagi di kerusi sekarang. <b>Kerusi kedua</b>: bertanding dua kerusi serentak (satu DUN + satu Parlimen). Permohonan diputuskan berperingkat oleh <b>Ketua ${esc(templat()?.unit || "Bahagian")} → Ketua Negeri</b> (DUN) dan seterusnya <b>Presiden</b> (Parlimen), atas syor Pengarah Pilihan Raya setiap peringkat.${S.presiden ? " Sebagai Presiden, anda tentukan sendiri." : ""}</p>
     <label class="kecil">Negeri</label><select class="penuh" onchange="S._tdgN=this.value;S._tdgK=null;render()">${MALAYSIA.map((x) => `<option value="${x.id}" ${x.id === n.id ? "selected" : ""}>${esc(x.nama)}</option>`).join("")}</select>
     <label class="kecil">Kerusi</label><select class="penuh" onchange="S._tdgK=this.value;render()">
       <optgroup label="Parlimen">${K.P.filter((x) => x.nid === n.id).map((x) => `<option value="${x.key}" ${x.key === k.key ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</optgroup>
@@ -293,8 +368,10 @@ function kadTanding() {
     h += `<p class="kecil">${esc(labelPenuh(k))} · penyandang <b>${esc(sy)}</b> · ramalan ${esc(gab())} ${(u[b] || 0).toFixed(1)}% · ${{ rumah: "bertindih dengan kawasan anda", negeri: "dalam negeri yang sama", luar: "luar negeri (payung terjun)" }[jarakKerusi(k)]}</p>
       <div class="baris">Bayar guna: ${pilihSumber("tdg-src")}</div><div class="baris">`;
     const cu = T.cuba["utama|" + k.key] || 0, cd2 = T.cuba["kedua|" + k.key] || 0;
-    h += bolehTukarUtama() ? `<button onclick="mohonTanding('utama')" ${cu >= MAKS_CUBA_TDG && !S.presiden ? "disabled" : ""}>🔁 Pindah kerusi utama ke sini · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "utama"))}% · ${cu}/${MAKS_CUBA_TDG}`}${S.presiden ? "" : labelCd("tdg_utama", CD_TDG.utama)}</button>` : `<span class="kecil">Calon sudah ditetapkan: kerusi utama tidak boleh ditukar.</span>`;
-    if (!K2 && bolehKedua(k)) h += `<button onclick="mohonTanding('kedua')" ${cd2 >= MAKS_CUBA_TDG && !S.presiden ? "disabled" : ""}>➕ Jadikan kerusi kedua · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "kedua"))}% · ${cd2}/${MAKS_CUBA_TDG}`}${S.presiden ? "" : labelCd("tdg_kedua", CD_TDG.kedua)}</button>`;
+    const adaM = (j) => !!T.mohon?.[j];
+    h += adaM("utama") ? `<span class="kecil">Permohonan pindah kerusi sedang diproses.</span>` : bolehTukarUtama() ? `<button onclick="mohonTanding('utama')" ${cu >= MAKS_CUBA_TDG && !S.presiden ? "disabled" : ""}>🔁 Pindah kerusi utama ke sini · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "utama"))}% · ${cu}/${MAKS_CUBA_TDG}`}${S.presiden ? "" : labelCd("tdg_utama", CD_TDG.utama)}</button>` : `<span class="kecil">Calon sudah ditetapkan: kerusi utama tidak boleh ditukar.</span>`;
+    if (!K2 && adaM("kedua")) h += `<span class="kecil">Permohonan kerusi kedua sedang diproses.</span>`;
+    else if (!K2 && bolehKedua(k)) h += `<button onclick="mohonTanding('kedua')" ${cd2 >= MAKS_CUBA_TDG && !S.presiden ? "disabled" : ""}>➕ Jadikan kerusi kedua · ${S.presiden ? "tentukan sendiri" : `${RM(kosTanding(k))} · ~${Math.round(peluangTanding(k, "kedua"))}% · ${cd2}/${MAKS_CUBA_TDG}`}${S.presiden ? "" : labelCd("tdg_kedua", CD_TDG.kedua)}</button>`;
     else if (!K2 && k.jenis === jenisKerusi()) h += `<span class="kecil">Kerusi kedua mesti ${jenisKerusi() === "dun" ? "kerusi Parlimen" : "kerusi DUN"}.</span>`;
     h += `</div>`;
   }

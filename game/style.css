@@ -268,3 +268,9 @@ body.gelap .dana-grid button.lagi-grid { color: var(--teks); }
 .ck-ajk .ck-n{font-size:.74em}
 .ck.saya{border-color:#e0a800;border-left-color:#e0a800;box-shadow:0 0 0 2px #e0a80066}
 .ck.saya .ck-av{background:#e0a800}
+.mohon-trek{border:1px dashed #8886;border-radius:10px;padding:8px;margin:8px 0;background:#8881}
+.trek{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}
+.trek span{font-size:.8em;padding:2px 8px;border-radius:12px;border:1px solid #8885}
+.trek span.siap{background:#1a9c5b22;border-color:#1a9c5b}
+.trek span.kini{background:#e0a80033;border-color:#e0a800;font-weight:700}
+.trek i{opacity:.5;font-style:normal}

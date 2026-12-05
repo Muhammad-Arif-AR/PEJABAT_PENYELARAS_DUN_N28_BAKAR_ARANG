@@ -1007,3 +1007,14 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
     - 9 hingga 22 minggu sebelum mengundi, pimpinan mungkin meminta pemain bertanding di kerusi panas (60% dalam negeri), sama ada sebagai pengganti atau kerusi kedua.
     - Terima: pengaruh +2. Tolak: pengaruh -3.
   - Presiden parti menentukan kerusinya sendiri tanpa lobi.
+  - **Permohonan berperingkat (pindah kerusi atau kerusi kedua):**
+    - DUN: Ketua Kawasan/Bahagian → Ketua Negeri. Parlimen: Ketua Kawasan → Ketua Negeri → Presiden (Pusat).
+    - Satu peringkat diputuskan setiap minggu (semua sekaligus jika pilihan raya ≤ 10 minggu lagi). Ditolak di mana-mana peringkat = permohonan gugur.
+    - Di setiap peringkat pemain boleh melobi ketua (maks 2 kali, +12% setiap satu) dan berunding dengan Pengarah Pilihan Raya peringkat itu (+10%).
+    - Jika pemain sendiri ketua peringkat itu, peringkat itu lulus automatik. Jika pemain Pengarah PR peringkat itu, +25%.
+    - Boleh bertanding DUN dan Parlimen serentak (kerusi utama + kerusi kedua) melalui rantaian yang sama.
+- **Pengarah Pilihan Raya (`pengarahpr.js`):**
+  - Pengarah PR (lantikan parti atau jawatankuasa gabungan) atau ketua peringkat membuka **Bilik Gerakan** dalam tab PRN.
+  - Strategi kempen (pertahan kubu, serang kerusi panas, menyeluruh, siber, bandar, desa): kesan mingguan terkumpul kepada undi gabungan di kerusi sasaran dalam skop peringkat. Tukar strategi setiap 6 minggu.
+  - Agih jentera ke kerusi (3/6/10 pasukan bagi kawasan/negeri/pusat); jentera dan kesan ditetapkan semula selepas pilihan raya.
+  - Syor calon: Pengarah PR mendapat bonus peluang pencalonan (+15/12/8) dan peluang permohonan kerusi.
