@@ -858,3 +858,15 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - 8 jawatan biro, contohnya hubungan masyarakat Cina, India, Orang Asli & Bumiputera, dialog antara agama, peniaga, pekerja estet, sekolah vernakular dan media bahasa Cina & Tamil.
   - 12 aktiviti, contohnya rumah terbuka Tahun Baru Cina, Deepavali dan Gawai/Kaamatan, forum antara agama, sembang kopitiam, tuisyen dan kempen ahli bersekutu.
   - Pemimpin DHPP dalam carta organisasi bernama bukan Melayu, tanpa gelaran agama.
+- **Realiti politik semasa (Disember 2026):**
+  - BERSATU tidak lagi dalam PN. PAS memutuskan kerjasama pada Jun 2026, dan keahlian BERSATU terlucut pada Ogos 2026.
+  - Dalam game, BERSATU bergerak solo dan undi penyokongnya dipindahkan daripada blok PN. Simpanan lama turut dikemas kini secara automatik.
+- **Parti Sarawak di luar GPS:** PSB, PBK dan PBDS ditambah ke senarai parti. Ketiga-tiganya bertanding solo di kerusi Sarawak.
+- **Gabungan baharu:**
+  - Parti solo (NPC) boleh membentuk atau menyertai gabungan baharu secara rawak. Nama gabungan ialah rekaan. BERSATU lebih cenderung membentuk gabungan baharu, seperti yang dirancang di dunia sebenar.
+  - Presiden parti solo boleh membentuk gabungan baharu dengan mengajak parti solo lain (RM20,000). Setiap parti memutuskan sendiri.
+  - Undi komponen dijumlahkan dalam blok baharu. Gabungan yang tinggal kurang daripada dua parti dibubarkan.
+- **Parti baharu rawak:** lebih kerap, purata satu setiap ~6 bulan dan lebih kerap menjelang pilihan raya, hingga 15 parti.
+- **PRU16 dan PRN serentak ikut jadual dunia sebenar:**
+  - Parlimen dan semua DUN dibubarkan serentak pada 4 Okt 2027. Hari mengundi 29 Nov 2027, sebelum tarikh bubar automatik Parlimen ke-15 (19 Dis 2027).
+  - Tiada pembubaran awal secara rawak sebelum itu.

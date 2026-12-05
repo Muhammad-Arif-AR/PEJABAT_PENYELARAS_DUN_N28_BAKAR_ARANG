@@ -336,7 +336,7 @@ async function gameBaru(f) {
     ahli: 0, kutipan: true, potongan: 0, cd: {},
     agm: 26, usul: [], usulLulus: [], mesyuarat: null, gabKerusi: {}, rujukan: [],
   };
-  S.prn = TEMPOH_KEMPEN; // awal permainan: Parlimen & semua DUN dibubarkan serentak
+  S.prn = MINGGU_PRU16; // PRU16 & semua PRN serentak ikut jadual dunia sebenar (2027)
   nasional(); segerakPRN();
   try { await muatDM(n.id); } catch (e) { S = null; return toast("Data DM gagal dimuat. Cuba lagi."); }
   binaDM();
@@ -344,9 +344,8 @@ async function gameBaru(f) {
   S.ahli = gab() === "BEBAS" ? 0 : Math.round((S.kerusi.pemilih || 40000) * sokKerusi(gab()) / 100 * 0.04);
   S.ahliAwal = S.ahli;
   for (let i = 0; i < 3; i++) aduanBaru();
-  log(`Selamat datang ${S.nama}! Anda ahli ${parti().id} di ${kerusiLabel()}, ${S.kerusi.nnama}. Parlimen dan semua DUN dibubarkan serentak: hari mengundi ${tarikh(S.prn).teks}.`, "penting");
+  log(`Selamat datang ${S.nama}! Anda ahli ${parti().id} di ${kerusiLabel()}, ${S.kerusi.nnama}. PRU16 dan PRN semua negeri akan diadakan serentak: Parlimen dan semua DUN bubar ${tarikh(MINGGU_BUBAR_PRU16).teks}, hari mengundi ${tarikh(S.prn).teks}.`, "penting");
   TAB = "kawasan"; simpan(); render();
-  pemilihanCalon(); simpan(); render();
 }
 function isiTabung() {
   S.tabung = { pusat: S.presiden ? S.tabung.pusat || 5000 : 0 };
@@ -1451,7 +1450,7 @@ function vParti() {
   return subTab("parti", [
     ["info", "ℹ️ Info & Tabung", vPartiInfo],
     ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + kadAGM()],
-    ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + kadGabungan() + kadJawatanGab() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
+    ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + (typeof kadGabBaru === "function" ? kadGabBaru() : "") + kadGabungan() + kadJawatanGab() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
     ["dana", "💰 Kumpul Dana", () => kadKumpulDana() + kadDanaTambahan()],
     ["program", "🎪 Program Parti", kadProgramParti],
     ["lantikan", "📋 Lantikan", kadLantikan],

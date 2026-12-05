@@ -1,6 +1,6 @@
 // ============================================================
 // PILIHAN RAYA SELURUH MALAYSIA
-// - Awal permainan: Parlimen dan SEMUA DUN dibubarkan serentak (PRU + PRN serentak).
+// - PRU16: Parlimen dan SEMUA DUN dibubarkan serentak pada Okt 2027 (PRU + PRN serentak, ikut jadual dunia sebenar).
 // - Selepas itu setiap kerajaan (Persekutuan / negeri) memutuskan sendiri bila mahu bubar,
 //   dengan syarat penggal sudah sekurang-kurangnya 3 tahun (bubar automatik apabila cukup 5 tahun).
 // - Keputusan setiap 222 kerusi Parlimen dan 600 kerusi DUN disimulasi ikut keputusan lepas,
@@ -12,6 +12,9 @@ const WARNA_GAB = { PH: "#d7262e", BN: "#1b2f8f", PN: "#0b8a6f", GPS: "#f28c18",
 // Rakan pilihan untuk membentuk kerajaan, ikut keutamaan
 const KAWAN_GAB = { PH: ["BN", "GPS", "GRS", "WARISAN"], BN: ["PH", "GPS", "GRS", "PN"], PN: ["GPS", "GRS", "BN", "WARISAN"], GPS: ["PN", "BN", "PH", "GRS"], GRS: ["PH", "BN", "PN", "GPS"], WARISAN: ["PH", "BN", "GRS"] };
 const PENGGAL_MIN = 156, PENGGAL_MAX = 260, TEMPOH_KEMPEN = 8;
+// PRU16 + semua PRN serentak (2027): Parlimen dan semua DUN bubar 4 Okt 2027 (minggu 39), mengundi 29 Nov 2027 (minggu 47),
+// sebelum tarikh bubar automatik Parlimen ke-15 (19 Dis 2027).
+const MINGGU_BUBAR_PRU16 = 39, MINGGU_PRU16 = MINGGU_BUBAR_PRU16 + TEMPOH_KEMPEN;
 const NEGERI_TANPA_DUN = ["kuala-lumpur", "putrajaya", "labuan"];
 // Aktiviti di kawasan lain (kos termasuk perjalanan). Semua pemain boleh turun ke mana-mana DM di seluruh Malaysia.
 const AKSI_LUAR = [
@@ -46,8 +49,8 @@ const kunciParlimenSaya = () => `P|${S.kerusi.nid}|${S.kerusi.pkod}`;
 function nasional() {
   if (S.nas) return S.nas;
   const t = S.prn > S.minggu ? S.prn : S.minggu + 30;
-  const J = (kerajaan) => ({ kerajaan: [...kerajaan], mula: t - PENGGAL_MAX, tarikh: t });
-  S.nas = { pusat: J(KERAJAAN_PUSAT), negeri: {}, swing: {}, luar: {}, luarK: {}, kerusi: {}, hasil: {}, versi: 0, rekod: [] };
+  const J = (kerajaan) => ({ kerajaan: [...kerajaan], mula: t - PENGGAL_MAX, tarikh: S.minggu >= t - TEMPOH_KEMPEN ? t : null });
+  S.nas = { mulaAwal: t - PENGGAL_MAX, pusat: J(KERAJAAN_PUSAT), negeri: {}, swing: {}, luar: {}, luarK: {}, kerusi: {}, hasil: {}, versi: 0, rekod: [] };
   MALAYSIA.forEach((n) => { if (!NEGERI_TANPA_DUN.includes(n.id)) S.nas.negeri[n.id] = J(NEGERI_INFO[n.id].kerajaan); });
   if (jenisKerusi() === "dun") S.nas.negeri[S.kerusi.nid].kerajaan = [...S.kerajaan]; else S.nas.pusat.kerajaan = [...S.kerajaan];
   return S.nas;
@@ -345,6 +348,7 @@ function semakPembubaran() {
     const umur = umurPenggal(id);
     if (umur >= PENGGAL_MAX - TEMPOH_KEMPEN) { bubar(id, "kerana penggal tamat (5 tahun)"); if (id === "pusat") pusatBubar = true; return; }
     if (umur < PENGGAL_MIN || dikawalPemain(id)) return;
+    if (N.mulaAwal != null && J.mula === N.mulaAwal) return; // penggal pertama: semua bubar serentak (PRU16 + PRN)
     const p = 0.008 + (umur - PENGGAL_MIN) * 0.0006;
     if (Math.random() < p) { bubar(id, "atas nasihat " + (id === "pusat" ? "Perdana Menteri" : "Menteri Besar / Ketua Menteri")); if (id === "pusat") pusatBubar = true; }
   });

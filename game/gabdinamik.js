@@ -20,7 +20,7 @@ function ahliBlokPada(g, key) {
   (S.pindahGab || []).forEach((m) => { if (m.dari === g && hm < m.minggu && !ids.includes(m.p)) ids.push(m.p); });
   return ids;
 }
-const namaBlok = (g) => (BASE_SOKONGAN[g] || g === "LAIN" || g === "BEBAS" ? g : `${g} (solo)`);
+const namaBlok = (g) => (BASE_SOKONGAN[g] || g === "LAIN" || g === "BEBAS" || S?.gabBaru?.some((x) => x.id === g) ? g : `${g} (solo)`);
 function warnaBlok(g) { if (!WARNA_GAB[g]) WARNA_GAB[g] = PARTI.find((p) => p.id === g)?.warna || "#777"; return WARNA_GAB[g]; }
 
 // Pindah undi parti yang bertukar blok (dipanggil oleh ramalUndi & sokKerusiAsas)

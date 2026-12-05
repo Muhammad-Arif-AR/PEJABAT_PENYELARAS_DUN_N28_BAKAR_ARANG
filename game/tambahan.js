@@ -97,7 +97,7 @@ function daftarPartiNPC() {
 }
 function lahirPartiNPC(paksa) {
   daftarPartiNPC();
-  if (S.partiNPC.length >= 10) return null;
+  if (S.partiNPC.length >= 15) return null;
   const r = rawakB(benih(S.minggu + "|" + S.partiNPC.length + "|" + (S.nama || "")));
   let nama, id, cuba = 0;
   do {
@@ -116,9 +116,9 @@ function lahirPartiNPC(paksa) {
 }
 function partiNPCMingguan() {
   daftarPartiNPC();
-  // Purata satu parti baharu setiap ~9 bulan; lebih kerap menjelang pilihan raya
+  // Purata satu parti baharu setiap ~6 bulan; lebih kerap menjelang pilihan raya
   const hampirPRU = typeof S.prn === "number" && S.prn - S.minggu < 26;
-  if (Math.random() < (hampirPRU ? 0.05 : 0.025)) lahirPartiNPC();
+  if (Math.random() < (hampirPRU ? 0.08 : 0.04)) lahirPartiNPC();
   S.partiNPC.forEach((p) => {
     p.kuat = clamp(p.kuat + (Math.random() - 0.45) * 0.15, 0.2, 12);
     KEKUATAN_PARTI[p.id] = { kerusi: Math.round(p.kuat), kaum: p.kaum };
@@ -131,14 +131,16 @@ function partiNPCMingguan() {
 }
 // Undi: parti baharu solo bertanding di sebahagian kerusi (negeri pangkalan atau seluruh negara)
 function undiPartiNPC(u, k) {
-  (S.partiNPC || []).forEach((p) => {
-    if (gabParti(p.id) !== p.id) return; // sudah dalam gabungan: undi ikut blok
+  [...(S.partiNPC || []), ...(typeof PARTI_TEMPATAN !== "undefined" ? PARTI_TEMPATAN : [])].forEach((p) => {
+    const g = gabParti(p.id);
+    if (g !== p.id && BASE_SOKONGAN[g]) return; // dalam gabungan besar: undi ikut blok
     if (p.negeri && k.nid !== p.negeri) return;
     if (!p.negeri && benih(p.id + k.key) % 3) return; // parti nasional bertanding ~1/3 kerusi
     const kk = typeof k.kaum === "object" ? k.kaum : { [k.kaum]: 100 };
     const padan = p.kaum === "campur" ? 1 : 0.4 + ((kk[p.kaum] || 0) / 100) * 1.6;
     const v = (1 + p.kuat * 2.5) * padan * (p.negeri ? 1.5 : 1);
-    u[p.id] = Math.max(u[p.id] || 0, v);
+    if (g === p.id) u[g] = Math.max(u[g] || 0, v);
+    else u[g] = (u[g] || 0) + v; // gabungan baharu: undi komponen dijumlahkan
   });
   return u;
 }
@@ -146,7 +148,6 @@ if (typeof ramalUndi === "function") {
   const _ru = ramalUndi;
   ramalUndi = function (k, tanpaLuar) {
     const u = _ru(k, tanpaLuar);
-    if (!S.partiNPC?.length) return u;
     const kongsi = {}; Object.entries(u).forEach(([g, v]) => (kongsi[g] = v));
     undiPartiNPC(kongsi, k);
     const tot = Object.values(kongsi).reduce((a, b) => a + b, 0) || 1;
