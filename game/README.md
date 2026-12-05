@@ -34,6 +34,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `glc2.js`: jawatan GLC tambahan (Timbalan Pengerusi, CFO, COO, Pengerusi Audit, Pengarah Bebas, Setiausaha Syarikat, Penasihat) dan lebih banyak program GLC/Yayasan
 - `papan.js`: papan jawatan berpetak (Lajnah/Jabatan/Cawangan/Dewan/Khas, Gabungan, GLC); tekan jawatan untuk membuka aktivitinya
 - `pakatan.js`: pakatan antara gabungan (tidak bertindih kerusi, persefahaman kerajaan, MoU), ajakan gabungan lain dan permohonan parti menyertai gabungan; semuanya dibawa ke Mesyuarat Majlis Presiden untuk diundi
+- `dewan.js`: sidang Dewan Rakyat & DUN (RUU/enakmen, bahas, soalan lisan, undi ikut/langgar whip), keputusan Kabinet & MMKN (Persekutuan, negeri sendiri, negeri lain), kertas PM/MB & Menteri/Exco; suapan Kerajaan → Parlimen & Keputusan
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia

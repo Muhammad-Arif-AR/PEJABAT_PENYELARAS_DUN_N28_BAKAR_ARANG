@@ -928,3 +928,16 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Hubungan pakatan (0–100) turun naik setiap bulan dan boleh dieratkan melalui jawatankuasa bersama (RM10,000, sekali setiap 4 minggu). Di bawah 20, rakan mungkin menarik diri. Pakatan juga boleh ditamatkan melalui usul.
 - **Permohonan parti menyertai gabungan:** parti di luar gabungan boleh bertemu parti pemain untuk memohon masuk. Presiden memilih sama ada membawa permohonan itu ke mesyuarat (dengan sokongan atau berkecuali) atau menolaknya. Mesyuarat kemudian mengundi.
 - Usul gabungan kini boleh diperluas melalui `USUL_LAIN` dalam gabdinamik.js.
+- **Parlimen & Keputusan Kerajaan** (Kerajaan → 📰 Parlimen & Keputusan):
+  - Dewan Rakyat bersidang pada Mac, Julai dan Oktober; DUN negeri pemain pada April, Ogos dan November.
+  - Setiap persidangan ada 3 RUU / enakmen: bacaan pertama → bacaan kedua (bahas & undi) → keputusan. Untuk RUU Persekutuan, Dewan Negara meluluskannya 2 minggu kemudian.
+  - Undian ikut kerusi semasa. Setiap blok ada pendirian (whip), dengan sedikit undi lari bagi RUU kontroversi. Pindaan perlembagaan perlu 2/3.
+  - Ahli Parlimen / ADUN pemain boleh:
+    - mengundi Setuju / Menentang / Berkecuali / Ikut whip;
+    - berbahas (mutu ikut Pidato & Debat);
+    - bertanya soalan lisan.
+  - Melanggar whip: pengaruh −2 dan hubungan gabungan −3, tetapi tular naik.
+  - Keputusan Kabinet & MMKN dibuat setiap minggu (Persekutuan, negeri pemain dan satu negeri lain). Dasar dipilih mengikut kecenderungan gabungan kerajaan dan memberi kesan swing / sokongan. Ada unsur keletihan pentadbiran (−0.35), jadi kerajaan tidak bertambah popular secara automatik.
+  - PM / MB pemain meluluskan atau menolak kertas sendiri; kertas yang tidak diputuskan dalam 2 minggu diluluskan secara automatik.
+  - Menteri / Exco boleh membawa kertas (RM5,000, sekali setiap 6 minggu).
+  - Ringkasan keputusan terkini juga dipaparkan di subtab Negeri dan Persekutuan.

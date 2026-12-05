@@ -1603,6 +1603,7 @@ function vKerajaan() {
   return kadRunding() + subTab("kerajaan", [
     ["negeri", `🏛️ Negeri ${esc(S.kerusi.nnama)}`, () => vKerajaanNegeri(adaDun)],
     ["negara", "🇲🇾 Persekutuan", vKerajaanNegara],
+    ["parlimen", `📰 Parlimen & Keputusan${typeof dewan === "function" && dewan().tunggu.length ? ` (${dewan().tunggu.length})` : ""}`, () => (typeof vDewan === "function" ? vDewan() : "")],
     ["peruntukan", "💰 Peruntukan & Gaji", () => kadPeruntukan() + jadualElaun()],
     ["pegawai", `👔 Pegawai (${nPeg})`, () => kadPegawai() + kadUnitPeg()],
     ["gelaran", "🎖️ Gelaran", vGelaran],
