@@ -1,5 +1,5 @@
 // ============================================================
-// GAME POLITIK MALAYSIA — PROTOTAIP
+// KERUSI: JALAN KE PUTRAJAYA — game simulasi politik Malaysia
 // Pemain boleh mula di mana-mana kerusi DUN/Parlimen di Malaysia.
 // ============================================================
 
@@ -1285,8 +1285,8 @@ function render() {
   $("#app").innerHTML = `
   <header>
     <div class="top">
-      <div><div class="nama">${esc(namaPenuh())} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
-      <div class="sub" onclick="lihatJawatan()" style="cursor:pointer" title="Lihat semua jawatan">${esc(jaw.join(" · "))}</div></div>
+      <div class="top-kiri">${logo(30)}<div><div class="nama">${esc(namaPenuh())} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
+      <div class="sub" onclick="lihatJawatan()" style="cursor:pointer" title="Lihat semua jawatan">${esc(jaw.join(" · "))}</div></div></div>
       <div class="kanan"><button class="btn-menu" onclick="bukaMenu()" title="Menu" aria-label="Menu">☰</button><div class="wang">${RM(S.wang)}</div><div class="sub">Minggu ${S.minggu + 1} · ${t.teks}</div></div>
     </div>
     <div class="stats">
@@ -1689,7 +1689,7 @@ function renderMula() {
   const info = d || p, hasil = d ? d.prn : p.pru, k = kaumNorm(info.kaum);
   const kini = NEGERI_INFO[n.id].kerajaan;
   $("#app").innerHTML = `<div class="mula">
-    <h1>🇲🇾 Politik Malaysia</h1><p class="sub">Prototaip · pilih kawasan anda di seluruh Malaysia</p><div class="baris" style="justify-content:center"><button class="kedua" onclick="bukaMenu()">☰ Menu: muat simpanan · import · tetapan</button></div>
+    ${logoPenuh()}<p class="sub">Simulasi politik Malaysia · pilih kawasan anda di seluruh Malaysia</p><div class="baris" style="justify-content:center"><button class="kedua" onclick="bukaMenu()">☰ Menu: muat simpanan · import · tetapan</button></div>
     <section class="kad borang">
       <h3>1. Pilih kawasan</h3>
       <label>Negeri <select onchange="MULA_PILIH={nid:this.value};renderMula()">${MALAYSIA.map((x) => `<option value="${x.id}" ${x.id === n.id ? "selected" : ""}>${esc(x.nama)}</option>`).join("")}</select></label>

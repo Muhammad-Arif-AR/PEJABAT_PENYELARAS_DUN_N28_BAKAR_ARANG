@@ -57,7 +57,7 @@ function menuTetapan() {
     <div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL};simpanTetapan();terapTetapan();bukaMenu('tetapan');toast('Tetapan asal dipulihkan.')">↺ Pulihkan tetapan asal</button></div></section>`;
 }
 function menuInfo() {
-  return `<section class="kad"><h3>🇲🇾 Politik Malaysia · Prototaip</h3><p class="kecil">Simulasi politik: bermula sebagai ahli parti biasa, bina sokongan di DM, bertanding PRU / PRN dan naik ke jawatan kerajaan.</p>
+  return `<section class="kad">${logoPenuh()}<p class="kecil">Simulasi politik: bermula sebagai ahli parti biasa, bina sokongan di DM, bertanding PRU / PRN dan naik ke jawatan kerajaan.</p>
     <ul class="kecil"><li>Tekan <b>Minggu Seterusnya</b> untuk memajukan masa.</li><li>Simpanan disimpan dalam pelayar ini. Gunakan <b>Eksport</b> untuk menyimpan ke fail atau memindahkan ke peranti lain.</li><li>Watak NPC dan tokoh dalam permainan adalah rekaan.</li></ul></section>`;
 }
 function ubahTetapan(k, v) { TETAPAN[k] = v; simpanTetapan(); terapTetapan(); if (k === "autosimpan" && v && S) simpan(); bukaMenu("tetapan"); if (S) render(); }

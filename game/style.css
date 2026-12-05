@@ -296,3 +296,15 @@ details.harta-i > summary::-webkit-details-marker { display: none; }
 details.harta-i[open] { padding-bottom: 8px; background: var(--kad); }
 .chip.aktif { background: var(--utama); color: #fff; border-color: transparent; }
 body.gelap .harta-ring > div, body.gelap details.harta-i { background: #1e2939; }
+/* Logo "Kerusi: Jalan ke Putrajaya" */
+.top-kiri { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.top-kiri svg.logo { flex: none; border-radius: 7px; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+.logo-penuh { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 8px; }
+.logo-penuh svg.logo { flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+.logo-penuh > div { text-align: left; }
+.logo-tajuk { font-size: 34px; font-weight: 900; letter-spacing: 4px; color: var(--utama); line-height: 1; }
+.logo-slogan { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #b8860b; margin-top: 5px; }
+.logo-penuh.gelap { background: var(--utama); border-radius: 14px; padding: 12px 16px; }
+.logo-penuh.gelap .logo-tajuk { color: #fff; } .logo-penuh.gelap .logo-slogan { color: var(--aksen); }
+.kad .logo-penuh { justify-content: flex-start; }
+body.gelap .logo-tajuk { color: #fff; } body.gelap .logo-slogan { color: var(--aksen); }

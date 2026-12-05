@@ -1,4 +1,4 @@
-# Reka Bentuk Game Politik Malaysia (Versi 5)
+# Reka Bentuk Game "Kerusi: Jalan ke Putrajaya" (Versi 5)
 
 > Dokumen ini ialah senarai features yang dipersetujui. Ia dikemas kini mengikut maklum balas pemilik projek.
 > Ringkasan semua peraturan yang telah disahkan ada di **Bahagian 12**.
