@@ -41,7 +41,7 @@ function rekrutUnit(id) {
   const U = UNIT_PEG.find((x) => x.id === id), a = (unitData()[id] ??= []);
   if (a.length >= U.max) return toast(`Unit ini maksimum ${U.max} orang.`);
   const kec = clamp(rint(1, 3) + (Math.random() < 0.1 + lvl("rangkaian") * 0.04 ? 2 : Math.random() < 0.4 ? 1 : 0), 1, 5);
-  const c = { nama: `${pick(NAMA_DEPAN_PEG)} ${pick(NAMA_BLKG_PEG)}`, kec, gaji: gajiAhliUnit(kec), mula: S.minggu };
+  const c = { nama: namaRawak(), kec, gaji: gajiAhliUnit(kec), mula: S.minggu };
   a.push(c); xp("rangkaian", 2);
   log(`${U.ikon} ${c.nama} menyertai ${U.nama} (kecekapan ${kec}/5, ${RM(c.gaji)}/bln). Ahli unit: ${a.length}/${U.max}${a.length < U.min ? ` — perlu ${U.min} orang untuk berfungsi` : ""}.`, "baik");
   simpan(); render();
@@ -97,7 +97,7 @@ function cariCalonPeg(id) {
   const lv = lvl("rangkaian");
   S.calonPeg[id] = [0, 1, 2].map(() => {
     const kec = clamp(rint(1, 3) + (Math.random() < 0.1 + lv * 0.04 ? 2 : Math.random() < 0.4 ? 1 : 0), 1, 5);
-    return { nama: `${pick(NAMA_DEPAN_PEG)} ${pick(NAMA_BLKG_PEG)}`, kec, gaji: gajiPeg(id, kec) };
+    return { nama: namaRawak(), kec, gaji: gajiPeg(id, kec) };
   });
   render();
 }

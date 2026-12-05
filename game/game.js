@@ -833,6 +833,28 @@ function lantikNPC(lv, id, nama) {
   log(`🧑‍💼 ${nama} dilantik sebagai ${namaLantik(lv, id)}.`);
   simpan(); render();
 }
+// Sahkan barisan: kad hilang sehingga penggal baharu atau ada jawatan kosong (dipecat / letak jawatan)
+function sahkanBarisan(pi) {
+  const p = peringkatPimpin()[pi]; if (!p) return;
+  if (p.slot.some((sl) => !S.barisan?.[p.lv]?.[sl.id])) return toast("Isi semua jawatan dahulu.");
+  (S.barisanSah ??= {})[p.lv + "|" + pi] = S.pemilihan; if (S._ubahBarisan) delete S._ubahBarisan[pi];
+  tambahPengaruh(0.5); log(`✅ Barisan ${p.tajuk} disahkan dan diserahkan kepada pimpinan.`, "baik"); simpan(); render();
+}
+function agihAutoBarisan(pi) {
+  const p = peringkatPimpin()[pi]; if (!p) return;
+  S.barisan[p.lv] ??= {}; let n = 0;
+  p.slot.forEach((sl) => {
+    if (S.barisan[p.lv][sl.id]) return;
+    const c = calonLantik().filter((c) => !pegangJawatan(c.nama)).sort((a, b) => kesesuaian(b.nama, sl.id) - kesesuaian(a.nama, sl.id))[0];
+    if (c) { S.barisan[p.lv][sl.id] = c.nama; n++; }
+  });
+  if (n) { tambahPengaruh(0.3); log(`⚡ ${n} jawatan ${p.tajuk} diisi secara automatik mengikut kesesuaian.`); } else toast("Tiada jawatan kosong.");
+  simpan(); render();
+}
+function kosongkanBarisan(pi) {
+  const p = peringkatPimpin()[pi]; if (!p) return;
+  sahkan("Kosongkan barisan?", `Semua ${p.slot.length} jawatan ${esc(p.tajuk)} akan dikosongkan.`, () => { p.slot.forEach((sl) => { if (S.barisan?.[p.lv]) delete S.barisan[p.lv][sl.id]; }); if (S.barisanSah) delete S.barisanSah[p.lv + "|" + pi]; log(`🔄 Barisan ${p.tajuk} dikosongkan.`); simpan(); render(); }, "Ya, kosongkan");
+}
 function kadLantikan() {
   let h = "";
   if (S.tawaran.length) {
@@ -847,11 +869,14 @@ function kadLantikan() {
   const pimpin = peringkatPimpin();
   if (pimpin.length) {
     h += `<section class="kad"><h3>🧑‍💼 Lantik Barisan Pimpinan</h3><p class="kecil">Sebagai Ketua, anda melantik jawatan di bawah. Selepas jawatan bernama penuh, yang lain hanya AJK Lantikan. Pilih calon mengikut <b>kualiti</b> yang sesuai dengan jawatan; seorang hanya boleh memegang <b>satu jawatan utama</b>.</p>`;
-    pimpin.forEach((p) => {
-      h += `<p><b>${esc(p.tajuk)}</b></p>`;
-      p.slot.forEach((sl) => {
-        h += barisLantikNPC(p.lv, sl);
-      });
+    pimpin.forEach((p, pi) => {
+      const kosong = p.slot.filter((sl) => !S.barisan?.[p.lv]?.[sl.id]), sah = S.barisanSah?.[p.lv + "|" + pi] === S.pemilihan;
+      if (sah && !kosong.length && !S._ubahBarisan?.[pi]) { h += `<p class="hijau">✅ <b>${esc(p.tajuk)}</b>: barisan disahkan & diserahkan (${p.slot.length} jawatan). <button class="kecil kedua" onclick="(S._ubahBarisan??={})[${pi}]=1;render()">✏️ Ubah</button></p>`; return; }
+      h += `<p><b>${esc(p.tajuk)}</b>${sah && kosong.length ? ` <span class="lencana">${kosong.length} jawatan kosong</span>` : ""}</p>
+        <div class="baris"><button class="kecil" onclick="agihAutoBarisan(${pi})">⚡ Agih auto (isi yang kosong)</button><button class="kecil kedua" onclick="kosongkanBarisan(${pi})">🔄 Kosongkan</button></div>
+        <p class="kecil">✋ Pilih satu persatu di bawah, atau ⚡ agih auto (hanya mengisi jawatan kosong, tidak mengubah pilihan anda).</p>`;
+      (sah && kosong.length && !S._ubahBarisan?.[pi] ? kosong : p.slot).forEach((sl) => { h += barisLantikNPC(p.lv, sl); });
+      h += `<div class="baris"><button ${kosong.length ? "disabled" : ""} onclick="sahkanBarisan(${pi})">✅ Sahkan & serah${kosong.length ? ` (${kosong.length} kosong)` : ""}</button></div>`;
     });
     h += `</section>`;
   }

@@ -20,13 +20,14 @@
   const pp = (sid) => (/(muslimat|wanita|puteri|ameerah)/.test(sid) ? "P" : null);
   const lainSayap = () => (templat()?.sayap || []).filter((s) => s.id !== "induk");
   // jawatan lajnah / jabatan pemain di peringkat lv (jika ada)
-  const lajnahSaya = (lv) => (typeof jl === "function" ? jl().lajnah?.[lv] : null);
+  const lajnahSaya = (lv) => (typeof jl === "function" ? Object.values(jl().lajnah || {}).filter((x) => x.lv === lv) : []);
   const barisLajnah = (lv, n) => {
     if (typeof LAJNAH === "undefined") return [];
-    const r = lajnahSaya(lv), pilih = LAJNAH.slice(0, n);
-    if (r && !pilih.some((L) => L.id === r.l)) pilih.push(infoL(r.l));
+    const RS = lajnahSaya(lv), pilih = LAJNAH.slice(0, n);
+    RS.forEach((r) => { if (!pilih.some((L) => L.id === r.l)) pilih.push(infoL(r.l)); });
     const B = [];
     pilih.forEach((L) => {
+      const r = RS.find((x) => x.l === L.id);
       const kepala = L.jabatan ? "Pengarah" : "Pengerusi";
       const sayaKetua = r && r.l === L.id && r.jaw === "pengerusi";
       B.push([`${kepala} ${namaLajnah(L)}`, o(`lj_${lv}_${L.id}`, sayaKetua)]);
@@ -54,7 +55,7 @@
       t.push({ jenis: "urus", tajuk: "Pentadbiran Pusat", j: LANTIKAN.pusat.filter((x) => x.id !== "ajk").map((x) => [isiNama(x.nama), o("lp_" + x.id, S.lantik.pusat === x.id, S.barisan?.pusat?.[x.id])]) });
       if (lainSayap().length) t.push({ jenis: "sayap", tajuk: "Ketua Sayap / Dewan", j: lainSayap().map((s) => [`Ketua ${asasDewan(s)} Pusat`, o("sp_" + s.id, S.pjPusat?.sayap === s.id && S.pjPusat.jaw === "ketua", null, pp(s.id))]) });
       t.push({ jenis: "lajnah", tajuk: `${kataLajnah()} & Jabatan Pusat`, j: barisLajnah("pusat", 6) });
-      t.push({ jenis: "ajk", tajuk: adaPAS() ? "Ahli Jawatankuasa Kerja PAS Pusat" : "Ahli Majlis Tertinggi / AJK Pusat", j: ajk(nP("ajk"), 8, "pusat", pI("ajk") || S.lantik.pusat === "ajk") });
+      t.push({ jenis: "ajk", tajuk: adaPAS() ? "Ahli Jawatankuasa Kerja PAS Pusat" : "Ahli Majlis Tertinggi / AJK Pusat", j: ajk(nP("ajk"), 12, "pusat", pI("ajk") || S.lantik.pusat === "ajk") });
       L.push({ id: "pusat", ikon: "🇲🇾", nama: "Pusat", tajuk: `${p.nama} (${p.id}) · Pusat`, t });
     }
     // NEGERI
@@ -65,7 +66,7 @@
       t.push({ jenis: "urus", tajuk: "Pentadbiran Negeri", j: LANTIKAN.negeri.filter((x) => !["ketua", "timbalan", "ajk"].includes(x.id)).map((x) => [isiNama(x.nama), o("ln_" + x.id, S.lantik.negeri === x.id, S.barisan?.negeri?.[x.id])]) });
       if (lainSayap().length) t.push({ jenis: "sayap", tajuk: "Ketua Sayap / Dewan Negeri", j: lainSayap().map((s) => [`Ketua ${asasDewan(s)} Negeri`, o("sn_" + s.id, S.pjNegeri?.sayap === s.id && S.pjNegeri.jaw === "ketua", null, pp(s.id))]) });
       t.push({ jenis: "lajnah", tajuk: `${kataLajnah()} & Jabatan Negeri`, j: barisLajnah("negeri", 5) });
-      t.push({ jenis: "ajk", tajuk: "AJK Lantikan Negeri", j: ajk("AJK Negeri", 6, "negeri", S.lantik.negeri === "ajk") });
+      t.push({ jenis: "ajk", tajuk: "AJK Lantikan Negeri", j: ajk("AJK Negeri", 12, "negeri", S.lantik.negeri === "ajk") });
       L.push({ id: "negeri", ikon: "🏛️", nama: "Negeri", tajuk: `${p.id} Negeri ${S.kerusi.nnama}`, t });
     }
     // BAHAGIAN / KAWASAN
@@ -78,7 +79,7 @@
       if (adaPAS()) sy.push([`Ketua Urusan Ulamak ${unit}`, o("kuu", S.jl?.khas?.jaw === "kuUlamak")]);
       if (sy.length) t.push({ jenis: "sayap", tajuk: "Ketua Sayap / Dewan", j: sy });
       t.push({ jenis: "lajnah", tajuk: `${kataLajnah()} ${unit}`, j: barisLajnah("kawasan", 4) });
-      t.push({ jenis: "ajk", tajuk: `AJK ${unit}`, j: ajk(`AJK ${unit}`, 6, "kawasan", pk("ajk") || S.lantik.kawasan === "ajk") });
+      t.push({ jenis: "ajk", tajuk: `AJK ${unit}`, j: ajk(`AJK ${unit}`, 12, "kawasan", pk("ajk") || S.lantik.kawasan === "ajk") });
       L.push({ id: "kawasan", ikon: "🏢", nama: unit, tajuk: `${p.id} ${unit} ${S.kerusi.pnama}`, t });
     }
     // CAWANGAN (penuh)
@@ -123,14 +124,16 @@
       t.push({ jenis: "puncak", j: [[`Pengerusi ${g}${tempat}`, rec?.pemain ? orang("pengerusi", kp, true) : (ketuaKp && !ketuaKp.saya ? { ...ketuaKp, parti: kp } : orang("pengerusi", kp, false))]] });
       // Timbalan & Naib: diagih bergilir antara parti komponen (selain parti Pengerusi dahulu)
       const giliran = [...k.filter((x) => x.id !== kp), ...k.filter((x) => x.id === kp)].map((x) => x.id);
-      const nT = Math.min(lv === "pusat" ? 4 : 2, giliran.length), nN = Math.min(lv === "pusat" ? 5 : 3, Math.max(2, giliran.length));
-      t.push({ jenis: "kanan", tajuk: "Timbalan Pengerusi", j: Array.from({ length: nT }, (_, i) => { const pid = giliran[i % giliran.length]; return ["Timbalan Pengerusi", orang("tp" + i, pid, i === 0 && sayaJ("timbalan"))]; }) });
-      t.push({ jenis: "kanan", tajuk: "Naib Pengerusi", j: Array.from({ length: nN }, (_, i) => { const pid = giliran[(i + 1) % giliran.length]; return ["Naib Pengerusi", orang("np" + i, pid, i === 0 && sayaJ("naib"))]; }) });
+      // Timbalan 5, Naib 5 (semua peringkat); agihan ikut keputusan Pengerusi jika ada (S.agihGab)
+      const AG = S.agihGab?.[lv] || {}, nT = 5, nN = 5;
+      t.push({ jenis: "kanan", tajuk: "Timbalan Pengerusi", j: Array.from({ length: nT }, (_, i) => { const pid = AG["tp" + i] || giliran[i % giliran.length]; return ["Timbalan Pengerusi", orang("tp" + i, pid, i === 0 && sayaJ("timbalan"))]; }) });
+      t.push({ jenis: "kanan", tajuk: "Naib Pengerusi", j: Array.from({ length: nN }, (_, i) => { const pid = AG["np" + i] || giliran[(i + 1) % giliran.length]; return ["Naib Pengerusi", orang("np" + i, pid, i === 0 && sayaJ("naib"))]; }) });
       const urus = ["su", "bendahari", "penerangan", "pengarahPR"].map((id) => { const J = infoJG(id); return [lv === "pusat" ? J.namaPusat || J.nama : J.nama, orang(id, pmg(id), sayaJ(id))]; });
       t.push({ jenis: "urus", tajuk: "Sekretariat", j: urus });
       t.push({ jenis: "sayap", tajuk: lv === "pusat" ? "Majlis Presiden (ketua parti komponen)" : `Ketua parti komponen${tempat}`, j: kep });
-      const nA = lv === "pusat" ? 2 : 1;
-      t.push({ jenis: "ajk", tajuk: lv === "pusat" ? "Ahli Majlis Tertinggi" : "AJK Gabungan", j: k.flatMap((x, a) => Array.from({ length: nA }, (_, i) => [lv === "pusat" ? "Ahli Majlis Tertinggi" : "AJK", orang(`ajk${a}_${i}`, x.id, i === 0 && sayaJ("ajk") && x.id === S.parti)])) });
+      // AJK 12 orang, diagih bergilir ikut parti komponen
+      let sayaAjk = sayaJ("ajk");
+      t.push({ jenis: "ajk", tajuk: lv === "pusat" ? "Ahli Majlis Tertinggi" : "AJK Gabungan", j: Array.from({ length: 12 }, (_, i) => { const x = k[i % k.length], saya = sayaAjk && x.id === S.parti; if (saya) sayaAjk = false; return [lv === "pusat" ? "Ahli Majlis Tertinggi" : "AJK", orang(`ajk${i % k.length}_${Math.floor(i / k.length)}`, x.id, saya)]; }) });
       L.push({ id: lv, ikon: lv === "pusat" ? "🇲🇾" : lv === "negeri" ? "🏛️" : "🏢", nama: lv === "pusat" ? "Pusat" : lv === "negeri" ? "Negeri" : "Kawasan", tajuk: `${g}${tempat || " · Pusat"} · ${kom.length} parti komponen`, t });
     }
     return L;

@@ -22,10 +22,10 @@ const gridAkt = (L, fn) => `<div class="dana-grid">${L.map(fn).join("")}</div>`;
 function itemJawatanParti() {
   if (!adaParti()) return [];
   const J = jl(), L = [];
-  PERINGKAT_J.forEach((lv) => {
-    const r = J.lajnah[lv]; if (!r) return;
+  Object.entries(J.lajnah).forEach(([kunci, r]) => {
+    const lv = r.lv, kk = idKunci(kunci);
     const Lj = infoL(r.l), akt = aktivitiUntuk(Lj);
-    L.push({ k: "l_" + lv, ikon: "📚", t: r.nama, sub: `${RM(elaunJL(lv, r))}/mgg · ${akt.length} aktiviti`, panel: () => `<p class="kecil">Kesan mingguan: ${esc(KAT_LAJNAH[Lj.kat].teks)}</p><div class="baris">Dana: ${pilihSumber("pl-src-" + lv)}</div>` + gridAkt(akt, (x) => `<button onclick="jalanAktivitiL('${lv}','${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd(`al_${lv}_${x.id}`, x.cd)}<br><span class="kecil">${RM(kosAktL(x, lv))} · ${esc(x.teks)}</span></button>`) });
+    L.push({ k: "l_" + kk, ikon: "📚", t: r.nama, sub: `${RM(elaunJL(lv, r))}/mgg · ${akt.length} aktiviti`, panel: () => `<p class="kecil">Kesan mingguan: ${esc(KAT_LAJNAH[Lj.kat].teks)}</p><div class="baris">Dana: ${pilihSumber("pl-src-" + kk)}</div>` + gridAkt(akt, (x) => `<button onclick="jalanAktivitiL('${kunci}','${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd(`al_${kk}_${x.id}`, x.cd)}<br><span class="kecil">${RM(kosAktL(x, lv))} · ${esc(x.teks)}</span></button>`) });
   });
   if (J.caw) L.push({ k: "caw", ikon: "🏘️", t: J.caw.nama, sub: `${RM(eMin(infoCaw(J.caw.jaw).e))}/mgg · ${AKTIVITI_CAW.length} aktiviti`, panel: () => `<p class="kecil">Kesan tertumpu pada DM ${esc(namaCawangan())}. Ketua Cawangan mendapat kesan penuh.</p><div class="baris">Dana: ${pilihSumber("caw-src")}</div>` + gridAkt(AKTIVITI_CAW, (x) => `<button onclick="jalanAktivitiC('${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd("ac_" + x.id, x.cd)}<br><span class="kecil">${RM(x.kos)} · ${esc(x.teks)}</span></button>`) });
   dewanAktif().forEach((D) => {

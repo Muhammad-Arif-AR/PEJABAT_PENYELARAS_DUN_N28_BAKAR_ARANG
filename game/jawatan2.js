@@ -187,11 +187,15 @@ function namaJL(lv, r) {
 function jl() {
   S.jl ??= {}; S.jl.lajnah ??= {}; S.jl.caw ??= null; S.jl.dewan ??= null; S.jl.dewanLv ??= {}; S.jl.syura ??= null; S.jl.khas ??= null;
   const sah = (r) => r && r.parti === S.parti && r.penggal === S.pemilihan;
-  PERINGKAT_J.forEach((lv) => { const r = S.jl.lajnah[lv]; if (r && !sah(r)) { log(`📋 Jawatan ${r.nama} tamat (${r.parti !== S.parti ? "bertukar parti" : "penggal baharu"}).`); delete S.jl.lajnah[lv]; } });
+  // Lajnah tanpa had: kunci "lv|lajnah" (migrasi daripada kunci peringkat lama)
+  PERINGKAT_J.forEach((lv) => { const r = S.jl.lajnah[lv]; if (r && r.l) { r.lv = lv; S.jl.lajnah[`${lv}|${r.l}`] = r; } delete S.jl.lajnah[lv]; });
+  Object.entries(S.jl.lajnah).forEach(([k, r]) => { if (!r || !sah(r)) { if (r) log(`📋 Jawatan ${r.nama} tamat (${r.parti !== S.parti ? "bertukar parti" : "penggal baharu"}).`); delete S.jl.lajnah[k]; } else r.lv ??= k.split("|")[0]; });
   dewanSaya(); Object.keys(S.jl.dewanLv).forEach((lv) => { const r = S.jl.dewanLv[lv]; if (r && (!sah(r) || !sayap(r.s))) { log(`📋 Jawatan ${r.nama} tamat (${r.parti !== S.parti ? "bertukar parti" : "penggal baharu"}).`); delete S.jl.dewanLv[lv]; } });
   ["caw", "dewan", "syura", "khas"].forEach((k) => { const r = S.jl[k]; if (r && !sah(r)) { log(`📋 Jawatan ${r.nama} tamat (${r.parti !== S.parti ? "bertukar parti" : "penggal baharu"}).`); S.jl[k] = null; } });
   return S.jl;
 }
+const lajnahDi = (lv) => Object.entries(jl().lajnah).filter(([, r]) => r.lv === lv);
+const idKunci = (k) => String(k).replace(/\|/g, "_");
 function peluangMohon(lv, sukar, skill) {
   if (S.presiden) return 95;
   const pen = { cawangan: -20, kawasan: 0, negeri: 15, pusat: 30 }[lv];
@@ -201,14 +205,14 @@ function peluangMohon(lv, sukar, skill) {
 function mohonLajnah(lv) {
   if (!adaParti()) return toast("Anda perlu menjadi ahli parti.");
   const lid = $(`#jl-l-${lv}`)?.value, jid = $(`#jl-j-${lv}`)?.value; if (!lid || !jid) return;
-  if (jl().lajnah[lv]) return toast("Anda sudah memegang jawatan Lajnah/Jabatan di peringkat ini.");
+  if (jl().lajnah[`${lv}|${lid}`]) return toast("Anda sudah memegang satu jawatan dalam Lajnah/Jabatan ini.");
   if (sejukLagi("jl_" + lv, 2)) return;
   if (!bayar(KOS_MOHON[lv], "sendiri")) { delete S.cd["jl_" + lv]; return render(); }
   const L = infoL(lid), J = infoJL(jid);
   L.skill.forEach((s) => xp(s, 3));
   if (Math.random() * 100 < peluangMohon(lv, J.sukar, L.skill)) {
-    const r = { l: lid, jaw: jid, penggal: S.pemilihan, parti: S.parti };
-    r.nama = namaJL(lv, r); S.jl.lajnah[lv] = r; tambahPengaruh(1);
+    const r = { l: lid, jaw: jid, penggal: S.pemilihan, parti: S.parti, lv };
+    r.nama = namaJL(lv, r); S.jl.lajnah[`${lv}|${lid}`] = r; tambahPengaruh(1);
     log(`📋 Anda dilantik sebagai ${r.nama}. Elaun ${RM(elaunJL(lv, r))} seminggu.`, "baik penting");
     modal("📋 Lantikan Baru", `<p>Pimpinan ${esc(parti().id)} ${esc(namaPeringkat(lv))} melantik anda sebagai <b>${esc(r.nama)}</b>.</p><p>Elaun ${RM(elaunJL(lv, r))} seminggu. Kesan mingguan: ${esc(KAT_LAJNAH[L.kat].teks)} + XP ${L.skill.map((s) => KEMAHIRAN.find((k) => k.id === s)?.nama).join(", ")}.</p>`);
   } else {
@@ -218,7 +222,7 @@ function mohonLajnah(lv) {
   simpan(); render();
 }
 function elaunJL(lv, r) { return eMin(ELAUN_MIN + ELAUN_LAJNAH[lv] + 4000 * infoJL(r.jaw).r); }
-function letakJL(lv) { const r = jl().lajnah[lv]; if (!r) return; delete S.jl.lajnah[lv]; log(`Anda meletak jawatan ${r.nama}.`); simpan(); render(); }
+function letakJL(k) { const r = jl().lajnah[k]; if (!r) return; delete S.jl.lajnah[k]; log(`Anda meletak jawatan ${r.nama}.`); simpan(); render(); }
 // Aktiviti & program Lajnah: setiap kategori ada aktiviti sendiri + aktiviti umum.
 // m = pengganda (peringkat × jawatan × kemahiran); kos didarab ikut peringkat.
 const SKALA_KOS_L = { kawasan: 1, negeri: 2.5, pusat: 6 };
@@ -292,12 +296,13 @@ const AKTIVITI_LAJNAH = [
 ];
 function aktivitiUntuk(L) { return AKTIVITI_LAJNAH.filter((a) => a.kat === L.kat || a.kat === "umum"); }
 const kosAktL = (a, lv) => Math.round(a.kos * SKALA_KOS_L[lv]);
-function jalanAktivitiL(lv, aid) {
-  const r = jl().lajnah[lv]; if (!r) return;
+function jalanAktivitiL(kunci, aid) {
+  const r = jl().lajnah[kunci] || lajnahDi(kunci)[0]?.[1]; if (!r) return;
+  const lv = r.lv, kk = idKunci(`${lv}|${r.l}`);
   const L = infoL(r.l), J = infoJL(r.jaw), a = AKTIVITI_LAJNAH.find((x) => x.id === aid); if (!a) return;
-  const cd = `al_${lv}_${aid}`;
+  const cd = `al_${kk}_${aid}`;
   if (sejukLagi(cd, a.cd)) return render();
-  if (!bayar(kosAktL(a, lv), $("#pl-src-" + lv)?.value || "sendiri")) { delete S.cd[cd]; return render(); }
+  if (!bayar(kosAktL(a, lv), $("#pl-src-" + kk)?.value || $("#pl-src-" + lv)?.value || "sendiri")) { delete S.cd[cd]; return render(); }
   const m = FAKTOR_LV[lv] * (0.5 + J.r) * naik(L.skill[0], 0.06);
   const nota = (typeof (_n = a.k(m)) === "string" ? _n : "");
   L.skill.forEach((s) => xp(s, 10)); tambahPengaruh(0.1 * FAKTOR_LV[lv]);
@@ -664,7 +669,7 @@ function elaunJawatanLain() {
   jgSaya().forEach((r) => e.push([r.nama, elaunJG(r.lv, r.jaw)]));
   if (!adaParti()) return e;
   const J = jl();
-  PERINGKAT_J.forEach((lv) => { const r = J.lajnah[lv]; if (r) e.push([r.nama, elaunJL(lv, r)]); });
+  Object.values(J.lajnah).forEach((r) => e.push([r.nama, elaunJL(r.lv, r)]));
   if (J.caw) e.push([J.caw.nama, eMin(infoCaw(J.caw.jaw).e)]);
   Object.values(J.dewanLv).forEach((r) => e.push([r.nama, elaunDewan(r)]));
   if (J.syura) e.push([J.syura.nama, eMin(infoSy(J.syura.jaw).e)]);
@@ -675,9 +680,8 @@ function jawatanLainMingguan() {
   jgSaya().forEach((r) => infoJG(r.jaw).k(FAKTOR_LV[r.lv]));
   if (!adaParti()) return;
   const J = jl();
-  PERINGKAT_J.forEach((lv) => {
-    const r = J.lajnah[lv]; if (!r) return;
-    const L = infoL(r.l), m = FAKTOR_LV[lv] * infoJL(r.jaw).r;
+  Object.values(J.lajnah).forEach((r) => {
+    const lv = r.lv, L = infoL(r.l), m = FAKTOR_LV[lv] * infoJL(r.jaw).r;
     KAT_LAJNAH[L.kat].k(m); L.skill.forEach((s) => xp(s, Math.max(1, Math.round(3 * infoJL(r.jaw).r))));
   });
   if (J.caw) { const C = infoCaw(J.caw.jaw); if (DM[J.caw.dm]) C.k(J.caw.dm); C.skill.forEach((s) => xp(s, 1)); }
@@ -697,18 +701,17 @@ function kadJawatanLain() {
   h += `</section>`;
 
   // Lajnah & Jabatan
-  h += `<section class="kad"><h3>📚 ${Lj} & Jabatan</h3><p class="kecil">Kategori: ${Object.values(KAT_LAJNAH).map((k) => `${k.nama} (${k.teks})`).join(" · ")}. Satu jawatan bagi setiap peringkat. Setiap ${Lj} ada aktiviti & program sendiri (${AKTIVITI_LAJNAH.length} aktiviti keseluruhan) yang boleh dijalankan berulang kali selepas tempoh bertenang.</p>`;
+  h += `<section class="kad"><h3>📚 ${Lj} & Jabatan</h3><p class="kecil">Kategori: ${Object.values(KAT_LAJNAH).map((k) => `${k.nama} (${k.teks})`).join(" · ")}. <b>Tiada had</b>: anda boleh memegang satu jawatan dalam <b>setiap</b> ${Lj}/Jabatan, di setiap peringkat, masing-masing dengan elaun, kesan, aktiviti dan mesyuarat sendiri. Setiap ${Lj} ada aktiviti & program sendiri (${AKTIVITI_LAJNAH.length} aktiviti keseluruhan) yang boleh dijalankan berulang kali selepas tempoh bertenang.</p>`;
   const kat = Object.entries(KAT_LAJNAH);
-  const pilihL = (lv) => `<select id="jl-l-${lv}">${kat.map(([k, K]) => `<optgroup label="${esc(K.nama)}">${LAJNAH.filter((L) => L.kat === k).map((L) => `<option value="${L.id}">${esc(namaLajnah(L))}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const pilihL = (lv) => `<select id="jl-l-${lv}">${kat.map(([k, K]) => `<optgroup label="${esc(K.nama)}">${LAJNAH.filter((L) => L.kat === k && !jl().lajnah[`${lv}|${L.id}`]).map((L) => `<option value="${L.id}">${esc(namaLajnah(L))}</option>`).join("")}</optgroup>`).join("")}</select>`;
   PERINGKAT_J.forEach((lv) => {
-    const r = J.lajnah[lv];
-    h += `<h4>${esc(namaPeringkat(lv))}</h4>`;
-    if (r) {
+    const ada = lajnahDi(lv);
+    h += `<h4>${esc(namaPeringkat(lv))}${ada.length ? ` <span class="kecil">(${ada.length} jawatan)</span>` : ""}</h4>`;
+    ada.forEach(([k, r]) => {
       const L = infoL(r.l);
-      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/mgg · kesan: ${esc(KAT_LAJNAH[L.kat].teks)} <button class="kedua kecil" onclick="pilihJwSaya('l_${lv}')">🎪 Aktiviti</button> <button class="kedua kecil" onclick="letakJL('${lv}')">Letak jawatan</button></p>`;
-    } else {
-      h += `<div class="baris">${pilihL(lv)}<select id="jl-j-${lv}">${JWT_LAJNAH.map((j) => `<option value="${j.id}">${esc(j.nama)} (${RM(elaunJL(lv, { jaw: j.id }))}/mgg, ~${peluangMohon(lv, j.sukar).toFixed(0)}%)</option>`).join("")}</select><button onclick="mohonLajnah('${lv}')">📝 Mohon (${RM(KOS_MOHON[lv])})${labelCd("jl_" + lv, 2)}</button></div>`;
-    }
+      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/mgg · kesan: ${esc(KAT_LAJNAH[L.kat].teks)} <button class="kedua kecil" onclick="pilihJwSaya('l_${idKunci(k)}')">🎪 Aktiviti</button> <button class="kedua kecil" onclick="letakJL('${k}')">Letak jawatan</button></p>`;
+    });
+    h += `<div class="baris">${pilihL(lv)}<select id="jl-j-${lv}">${JWT_LAJNAH.map((j) => `<option value="${j.id}">${esc(j.nama)} (${RM(elaunJL(lv, { jaw: j.id }))}/mgg, ~${peluangMohon(lv, j.sukar).toFixed(0)}%)</option>`).join("")}</select><button onclick="mohonLajnah('${lv}')">📝 Mohon${ada.length ? " lagi" : ""} (${RM(KOS_MOHON[lv])})${labelCd("jl_" + lv, 2)}</button></div>`;
   });
   h += `</section>`;
 

@@ -564,6 +564,16 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - **Sokongan DM** maksimum 100%; susut sekali sebulan ~4% (DM ≥90% susut 2%). Bar DM Jelajah kini selari dengan ramalan kerusi (tidak lagi tersekat ~60%).
 - **Bertanding dua kerusi:** kerusi kedua mempunyai jalur kiraan undi sendiri (dipapar selepas kiraan kerusi utama) dengan keputusan masing-masing.
 
+### 6.4.10.5 Fasa 2: Gabungan, Jawatan & Nama (✅ disahkan, Dis 2026)
+- **Nama watak tidak bercampur kaum:** Melayu (bin/binti), Cina, India (a/l, a/p), Bumiputera Sabah/Sarawak; dipilih ikut demografi kawasan. Nama lama pegawai dibetulkan secara automatik.
+- **Hubungan setiap komponen:** markah 0–100 bagi setiap parti komponen; hubungan gabungan = purata. Kad "🧩 Hubungan dengan Komponen" dalam Parti → Gabungan.
+- **Komponen mengkritik parti kita:** nama parti + sebab ikut keadaan sebenar (sokongan merosot, integriti, terlalu dominan, agihan tidak adil, berbaik dengan lawan, kenyataan tular). Respons: 🗣️ Balas terbuka / 🤝 Jumpa tertutup (RM5,000) / 🙊 Abaikan. Tamat 2 minggu (diam = abaikan).
+- **Komponen berbaik dengan lawan:** dinyatakan komponen, parti lawan dan gabungannya. Tiga kali dalam 6 bulan → amaran "mahu keluar" (pemimpin gabungan boleh mengemukakan usul singkir). Respons: 📢 Amaran terbuka / 🤝 Jumpa tertutup / 🙊 Abaikan. Agenda mesyuarat gabungan menyebut nama parti terlibat.
+- **Lajnah tanpa had:** satu jawatan bagi setiap Lajnah/Jabatan di setiap peringkat, masing-masing dengan elaun, kesan, aktiviti dan mesyuarat sendiri. Dewan/Sayap kekal satu bagi setiap peringkat.
+- **AJK Lantikan parti** sehingga 12 orang di semua peringkat (carta).
+- **Lantik Barisan Pimpinan:** ✋ pilih satu persatu, ⚡ agih auto (isi yang kosong sahaja), 🔄 kosongkan (dengan pengesahan), dan **✅ Sahkan & serah** → kad dilipat; muncul semula pada penggal baharu atau apabila ada jawatan kosong (isi yang kosong sahaja).
+- **Jawatankuasa gabungan:** Setiausaha Agung sentiasa daripada parti Pengerusi; Pengerusi (pemain) mengagih Timbalan (5), Naib (5), Bendahari, Ketua Penerangan dan Pengarah PR kepada komponen — adil ikut kekuatan → hubungan naik; berat sebelah → komponen yang kurang mendapat jawatan tidak berpuas hati. AJK gabungan 12 orang.
+
 ### 6.4.10.2 Sub-tab (✅ disahkan)
 - **Tab Kerajaan:** Jawatan · Peruntukan · Majoriti · Kabinet · Belanjawan · Senator & Majlis · GLC · Pegawai · Gaji & Elaun.
 - **Tab Parti:** Info & Tabung · Mesyuarat · Gabungan · Kumpul Dana · Lantikan · Pemilihan · Parti Baru / Lompat.

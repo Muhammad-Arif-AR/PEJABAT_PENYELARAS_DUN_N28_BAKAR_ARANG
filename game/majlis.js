@@ -23,7 +23,7 @@ function forumSaya() {
   // Jawatan Dewan (setiap peringkat)
   Object.values(jl().dewanLv || {}).forEach((r) => tambah(`${r.lv}|${r.s}`, `Mesyuarat ${namaSy(r.s, r.lv)}`, r.lv, "parti", false));
   // Lajnah / Biro
-  Object.values(S.jl?.lajnah || {}).forEach((r) => r && tambah(`lajnah|${r.lv}`, `Mesyuarat ${r.nama}`, r.lv, "parti", /^Pengerusi|^Ketua/.test(r.nama)));
+  Object.values(S.jl?.lajnah || {}).forEach((r) => r && tambah(`lajnah|${r.lv}|${r.l}`, `Mesyuarat ${r.nama}`, r.lv, "parti", /^Pengerusi|^Ketua/.test(r.nama)));
   // Cawangan
   if (S.jl?.caw) tambah("cawangan", `Mesyuarat Jawatankuasa Cawangan`, "cawangan", "parti", S.jl.caw.jaw === "ketua");
   // Negeri
