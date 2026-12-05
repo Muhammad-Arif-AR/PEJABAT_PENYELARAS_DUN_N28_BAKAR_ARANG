@@ -30,6 +30,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `rundingankerusi.js`: Majlis Rundingan Kerusi gabungan (negeri → pusat → calon parti)
 - `gabkembang.js`: jawatan & aktiviti gabungan tambahan, lebih banyak agenda mesyuarat, Muktamar / Perhimpunan Agung peringkat Pusat
 - `harta.js`: harta & aset peribadi (motosikal, kereta, rumah, tanah, dll.), pinjaman bank, selenggara, sewa/hasil dan aktiviti aset
+- `susunan.js`: senarai jawatan pemain disusun ikut kekananan (pengepala ringkas + senarai penuh)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
 - `style.css`: gaya paparan (mesra telefon)
 

@@ -369,8 +369,8 @@ function bubarSendiri(id) {
     segerakPRN(); simpan(); render();
   }], ["Batal", null]]);
 }
-function kadPembubaran() {
-  const id = idJurisSaya(), J = juris(id), umur = umurPenggal(id);
+function kadPembubaran(id = idJurisSaya()) {
+  const J = juris(id), umur = umurPenggal(id);
   let h = `<section class="kad"><h3>🗓️ Penggal ${id === "pusat" ? "Parlimen" : "DUN " + esc(S.kerusi.nnama)}</h3>
     <p class="kecil">Penggal bermula ${tarikh(Math.max(0, J.mula)).teks}. Kerajaan boleh membubarkan selepas <b>3 tahun</b> (${tarikh(J.mula + PENGGAL_MIN).teks}); bubar automatik apabila cukup 5 tahun (${tarikh(J.mula + PENGGAL_MAX - TEMPOH_KEMPEN).teks}).</p>
     <p>${J.tarikh != null ? `🏛️ <b>Sudah dibubarkan.</b> Hari mengundi: <b>${tarikh(J.tarikh).teks}</b>` : `Belum dibubarkan · umur penggal ${Math.max(0, umur)} minggu`}</p>`;

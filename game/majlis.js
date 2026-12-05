@@ -136,8 +136,8 @@ function desakBubar(id) {
   } else { T.lemah = clamp(T.lemah + 3, 0, 100); log(`❌ Kerajaan (${namaJuris(id)}) menolak desakan untuk bubar (peluang ${Math.round(p)}%).`, "buruk"); }
   simpan(); render();
 }
-function kadPembangkang() {
-  const L = jurisPembangkang(); if (!L.length) return "";
+function kadPembangkang(hanya) {
+  const L = jurisPembangkang().filter((id) => !hanya || (hanya === "pusat") === (id === "pusat")); if (!L.length) return "";
   return L.map((id) => {
     const J = juris(id), T = tekanData(id), umur = umurPenggal(id), boleh = umur >= PENGGAL_MIN;
     let h = `<section class="kad"><h3>📣 Pembangkang: Tekan Kerajaan · ${esc(namaJuris(id))}</h3><p class="kecil">Kerajaan: <b>${esc(J.kerajaan.join(" + "))}</b> · penggal ${Math.floor(umur / 52)} tahun ${umur % 52} minggu · kelemahan kerajaan <b>${Math.round(T.lemah)}/100</b></p>`;
@@ -230,7 +230,7 @@ function kadPusatRunding() {
   const _tm = tambahanMingguan;
   tambahanMingguan = function () { _tm.apply(this, arguments); pembangkangMingguan(); };
   const _vk = vKerajaan;
-  vKerajaan = function () { return kadPembangkang() + kadPusatRunding() + _vk(); };
+  vKerajaan = function () { return _vk(); }; // kad pembangkang & rundingan pusat kini dalam subtab Negeri / Persekutuan
   const _pp = perkaraPenting;
   perkaraPenting = function () {
     const L = _pp();

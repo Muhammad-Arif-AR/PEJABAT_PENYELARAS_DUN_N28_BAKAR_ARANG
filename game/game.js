@@ -1275,23 +1275,16 @@ let TAB = "kawasan";
 function render() {
   if (!S) return renderMula();
   const p = parti(), t = tarikh();
-  const jaw = [];
-  if (S.mb) jaw.push(gelaranKetua()); else if (S.exco) jaw.push("Exco");
-  if (kabinet()) jaw.push(gelaranKabinet());
-  if (S.adun) jaw.push(`${wakil()} ${S.kerusi.dkod || S.kerusi.pkod}`);
-  if (senator()) jaw.push("Senator");
-  if (ahliMajlis()) jaw.push("Ahli Majlis");
-  { const gl = jawatanGLCSenarai(), atas = gl.filter((x) => !x.startsWith("ALP")); jaw.push(...atas); if (gl.length > atas.length) jaw.push(`ALP ${gl.length - atas.length} GLC`); }
-  jaw.push(...senaraiJawatan());
-  { const n = elaunJawatanLain().length; if (n) jaw.push(`+${n} jawatan lain`); }
-  if (!jaw.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
+  const JS = jawatanBersusun(), jaw = JS.slice(0, 3).map((x) => x.t);
+  if (JS.length > 3) jaw.push(`+${JS.length - 3} lagi ▾`);
+  if (!JS.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
   const navLama = document.querySelector("#app header nav"), navX = navLama ? navLama.scrollLeft : 0; // kekalkan kedudukan skrol tab
   const subLama = document.querySelector("#app nav.subnav"), subX = subLama ? [subLama.dataset.k, subLama.scrollLeft] : null;
   $("#app").innerHTML = `
   <header>
     <div class="top">
       <div><div class="nama">${esc(namaPenuh())} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
-      <div class="sub">${esc(jaw.join(" · "))}</div></div>
+      <div class="sub" onclick="lihatJawatan()" style="cursor:pointer" title="Lihat semua jawatan">${esc(jaw.join(" · "))}</div></div>
       <div class="kanan"><button class="btn-menu" onclick="bukaMenu()" title="Menu" aria-label="Menu">☰</button><div class="wang">${RM(S.wang)}</div><div class="sub">Minggu ${S.minggu + 1} · ${t.teks}</div></div>
     </div>
     <div class="stats">
@@ -1446,24 +1439,23 @@ function subTab(kunci, senarai) {
   return `<nav class="subnav" data-k="${kunci}">${ada.map(([id, n]) => `<button class="${id === SUBTAB[kunci] ? "aktif" : ""}" onclick="SUBTAB['${kunci}']='${id}';render()">${n}</button>`).join("")}</nav>` + ada.find((x) => x[0] === SUBTAB[kunci])[2];
 }
 
+const ALIAS_SUB_PARTI = { program: "dana", lantikan: "jawatan", jawatanLain: "jawatan", carta: "jawatan" };
 function vParti() {
+  if (ALIAS_SUB_PARTI[SUBTAB.parti]) SUBTAB.parti = ALIAS_SUB_PARTI[SUBTAB.parti];
   return subTab("parti", [
     ["info", "ℹ️ Info & Tabung", vPartiInfo],
     ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + (typeof kadMesyuaratLain === "function" ? kadMesyuaratLain() : "") + kadAGM()],
     ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + (typeof kadGabBaru === "function" ? kadGabBaru() : "") + kadGabungan() + kadJawatanGab() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
-    ["dana", "💰 Kumpul Dana", () => kadKumpulDana() + kadDanaTambahan()],
-    ["program", "🎪 Program Parti", kadProgramParti],
-    ["lantikan", "📋 Lantikan", kadLantikan],
-    ["jawatanLain", "🏛️ Lajnah & Jawatan Lain", kadJawatanLain],
+    ["dana", "💰 Dana & Program", () => kadKumpulDana() + kadDanaTambahan() + kadProgramParti()],
+    ["jawatan", "📋 Jawatan, Lantikan & Carta", () => kadLantikan() + kadJawatanLain() + kadCartaOrganisasi()],
     ["pemilihan", "🗳️ Pemilihan", vPartiPemilihan],
-    ["carta", "🗂️ Carta Organisasi", kadCartaOrganisasi],
     ["tubuh", "🏗️ Parti Baru / Lompat", () => vPartiTubuh() + kadPartiNPC()],
   ]);
 }
 function vPartiInfo() {
   const p = parti(), t = templat();
   let h = `<section class="kad"><h2>${esc(p.nama)} (${esc(p.id)})</h2><p class="kecil">Gabungan: ${esc(gab())}${p.ideologi ? " · Ideologi: " + esc(p.ideologi) : ""}</p>`;
-  h += `<p>Jawatan: <b>${esc([...senaraiJawatan(), ...elaunJawatanLain().map((x) => x[0])].join(", ") || "Ahli biasa")}</b> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> seminggu</p>`;
+  h += `<p>Jawatan: <b>${esc(jawatanBersusun().filter((x) => x.kat !== "Kerajaan" && x.kat !== "GLC").slice(0, 4).map((x) => x.t).join(", ") || "Ahli biasa")}</b> <button class="kecil kedua" onclick="lihatJawatan()">Semua jawatan</button> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> seminggu</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") h += `<p class="kecil">ℹ️ Ahli ex-officio mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   h += `<div class="baris"><button onclick="programParti()">🕌 Hadir program parti (RM500)</button></div></section>`;
   // Tabung
@@ -1567,8 +1559,6 @@ function vKemahiran() {
   return subTab("kemahiran", [
     ["ringkasan", "📊 Ringkasan", ringkas],
     ["latihan", "🎯 Latihan & Kelebihan", vLatihan],
-    ["bisnes", `💼 Perniagaan (${Object.keys(S.bisnes || {}).length})`, vPerniagaan],
-    ["labur", "📈 Pelaburan", vPelaburan],
     ...KATEGORI_KEMAHIRAN.map(([kat, nama]) => [kat, `${nama} (${KEMAHIRAN.filter((k) => k.kat === kat).length})`, () => KEMAHIRAN.filter((k) => k.kat === kat).map(kadKemahiran).join("")]),
   ]);
 }
@@ -1603,19 +1593,51 @@ function vPRN() {
   return h;
 }
 
+const ALIAS_SUB_KERAJAAN = { status: null, majoriti: null, belanjawan: null, kabinet: "negara", dewan: "negara", glc: "negeri", elaun: "peruntukan" };
 function vKerajaan() {
+  const adaDun = MALAYSIA.find((n) => n.id === S.kerusi.nid).parlimen.some((p) => p.dun?.length);
+  const utama = jenisKerusi() === "dun" && adaDun ? "negeri" : "negara";
+  if (SUBTAB.kerajaan in ALIAS_SUB_KERAJAAN) SUBTAB.kerajaan = ALIAS_SUB_KERAJAAN[SUBTAB.kerajaan] || utama;
+  if (!SUBTAB.kerajaan) SUBTAB.kerajaan = utama;
+  const nPeg = Object.keys(S.pegawai || {}).length + Object.values(S.unitPeg || {}).reduce((a, x) => a + x.length, 0);
   return kadRunding() + subTab("kerajaan", [
-    ["status", "📋 Jawatan", vKerajaanStatus],
-    ["peruntukan", "💰 Peruntukan", kadPeruntukan],
-    ["majoriti", "🤝 Majoriti", kadMajoriti],
-    ["kabinet", "🏛️ Kabinet", kadKabinet],
-    ["belanjawan", "📊 Belanjawan", () => kadBelanjawan() + kadBelanjawanNegeri()],
-    ["dewan", "⚖️ Senator & Majlis", () => kadSenator() + kadMajlis()],
-    ["glc", "🏢 GLC", kadGLC],
-    ["pegawai", `👔 Pegawai (${Object.keys(S.pegawai || {}).length + Object.values(S.unitPeg || {}).reduce((a, x) => a + x.length, 0)})`, () => kadPegawai() + kadUnitPeg()],
-    ["elaun", "💵 Gaji & Elaun", jadualElaun],
+    ["negeri", `🏛️ Negeri ${esc(S.kerusi.nnama)}`, () => vKerajaanNegeri(adaDun)],
+    ["negara", "🇲🇾 Persekutuan", vKerajaanNegara],
+    ["peruntukan", "💰 Peruntukan & Gaji", () => kadPeruntukan() + jadualElaun()],
+    ["pegawai", `👔 Pegawai (${nPeg})`, () => kadPegawai() + kadUnitPeg()],
     ["gelaran", "🎖️ Gelaran", vGelaran],
   ]);
+}
+function vKerajaanNegeri(adaDun) {
+  const kn = adaDun ? juris(S.kerusi.nid) : null;
+  let h = `<section class="kad"><h2>🏛️ Kerajaan Negeri ${esc(S.kerusi.nnama)}</h2>`;
+  if (!adaDun) h += `<p class="kecil">${esc(S.kerusi.nnama)} tiada Dewan Undangan Negeri (ditadbir Kerajaan Persekutuan). Maklumat PBT & GLC berkaitan dipaparkan di bawah.</p>`;
+  else h += `<p>Kerajaan negeri: <b>${esc((kn?.kerajaan || S.kerajaan).join(" + "))}</b> · ${esc(gelaranKetua())}${S.mb ? ": <b>Anda</b>" : ""}</p>
+    <p class="kecil">Status anda: <b>${S.mb ? gelaranKetua() : S.exco ? "Exco Kerajaan Negeri" : S.adun && jenisKerusi() === "dun" ? `${wakil()} ${kerajaanNegeri() ? "Kerajaan" : "Pembangkang"}` : "Bukan ADUN"}</b>. Exco/MB tidak boleh memegang jawatan Menteri; had Exco 10 orang.</p>`;
+  h += `</section>`;
+  if (adaDun) h += kadPembubaran(S.kerusi.nid);
+  if (S.exco) {
+    h += `<section class="kad"><h3>Portfolio anda (${S.exco.length})</h3><ul>${S.exco.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Dana ${S.mb ? gelaranKetua() : "Exco"}: <b>${RM(S.danaNegeri)}</b></p></section>`;
+    const t = tarikh();
+    if (!S.mb && t.bulan === 10 && S.cadanganTahun !== t.tahun) {
+      h += `<section class="kad"><h3>📊 Cadangan Belanjawan Negeri ${t.tahun + 1}</h3><p class="kecil">MB menyediakan belanjawan berdasarkan cadangan Exco. Hantar cadangan untuk setiap portfolio:</p>
+      ${S.exco.map((p, n) => `<div class="baris-s"><span>${esc(p)}</span><select id="cb-${n}"><option value="0">Rendah RM50k</option><option value="1" selected>Sederhana RM100k</option><option value="2">Tinggi RM200k</option></select></div>`).join("")}
+      <button onclick="hantarCadangan()">Hantar kepada MB</button></section>`;
+    } else if (!S.mb) h += `<section class="kad"><p class="kecil">Cadangan belanjawan negeri boleh dihantar setiap bulan Oktober.</p></section>`;
+  }
+  if (typeof kadPembangkang === "function") h += kadPembangkang("negeri") + kadPusatRunding();
+  if (adaDun) h += `<section class="kad"><h3>🗳️ Sokongan Majoriti ${esc(gelaranKetua())}</h3>${kadSokongan("mb")}</section>`;
+  h += kadBelanjawanNegeri() + kadMajlis() + kadGLC("negeri");
+  return h;
+}
+function vKerajaanNegara() {
+  let h = `<section class="kad"><h2>🇲🇾 Kerajaan Persekutuan</h2><p>Kerajaan Persekutuan: <b>${esc(kerajaanPusat().join(" + "))}</b></p>
+    <p class="kecil">Status anda: <b>${kabinet() ? gelaranKabinet() : mp() ? `Ahli Parlimen ${S.kerusi.pkod} (${kerajaanPusat().includes(gab()) ? "Kerajaan" : "Pembangkang"})` : senator() ? "Senator" : "Bukan Ahli Parlimen"}</b>. ADUN dan Ahli Parlimen boleh dipegang serentak.</p></section>`;
+  h += kadPembubaran("pusat");
+  if (typeof kadPembangkang === "function") h += kadPembangkang("pusat");
+  h += `<section class="kad"><h3>🗳️ Sokongan Majoriti Perdana Menteri</h3>${kadSokongan("pm")}</section>`;
+  h += kadKabinet() + kadBelanjawan() + kadSenator() + kadGLC("pusat");
+  return h;
 }
 function vKerajaanStatus() {
   let h = `<section class="kad"><h2>🏢 Jawatan Kerajaan</h2>

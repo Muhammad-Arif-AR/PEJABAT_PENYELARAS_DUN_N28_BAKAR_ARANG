@@ -206,9 +206,10 @@ function elaunGLCPecahan() { const G = S.glc; return Object.entries(G?.jawatan |
 function jawatanGLCSenarai() { const G = S.glc; return Object.entries(G?.jawatan || {}).map(([id, j]) => `${j === "alp" ? "ALP" : JAWATAN_GLC[j].nama} ${G.senarai[id]?.nama || id}`); }
 
 // ---------- Paparan ----------
-function kadGLC() {
+function kadGLC(prPilih) {
+  const okPr = (pr) => !prPilih || pr === prPilih;
   const G = glcData();
-  const pegang = Object.entries(G.jawatan);
+  const pegang = Object.entries(G.jawatan).filter(([id]) => okPr(G.senarai[id]?.peringkat));
   let h = `<section class="kad"><h3>🏢 GLC (Syarikat Berkaitan Kerajaan)</h3><p class="kecil">Pengerusi, Pengarah Urusan dan CEO dilantik <b>PM</b> (GLC Persekutuan) atau <b>${esc(gelaranKetua())}</b> (GLC negeri) daripada ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi <b>ALP</b>. Maksimum ${MAX_ALP} ALP setiap GLC; anda boleh menjadi ALP di banyak GLC. Tempoh lantikan <b>3 tahun</b> (boleh disambung jika prestasi baik). Seorang hanya boleh memegang <b>satu</b> jawatan Pengerusi / Pengarah Urusan / CEO pada satu masa (tidak boleh menjadi Pengerusi lebih daripada satu GLC).</p>
     <div class="baris-s"><span>Elaun Pengerusi / Pengarah Urusan / CEO</span><b>${RM(JAWATAN_GLC.pengerusi.elaun)}/mgg + ${RM(JAWATAN_GLC.pengerusi.peruntukan)}/thn</b></div><div class="baris-s"><span>Elaun ALP (setiap lembaga)</span><b>${RM(JAWATAN_GLC.alp.elaun)}/mgg + ${RM(JAWATAN_GLC.alp.peruntukan)}/thn</b></div>
     <div class="baris-s"><span>Peruntukan khas GLC anda (tidak hangus)</span><b>${RM(G.dana)}</b></div>`;
@@ -225,7 +226,7 @@ function kadGLC() {
     });
   }
   // Tindakan PM / MB
-  ["pusat", "negeri"].forEach((pr) => {
+  ["pusat", "negeri"].filter(okPr).forEach((pr) => {
     const contoh = Object.values(G.senarai).find((g) => g.peringkat === pr);
     if (!contoh || !sayaPelantik(contoh)) return;
     h += `<div class="info-kerusi"><b>👑 Sebagai ${esc(pelantik(contoh))}: urus lantikan GLC ${pr === "pusat" ? "Persekutuan" : "negeri"}</b><div class="baris">
@@ -233,11 +234,11 @@ function kadGLC() {
       </div><p class="kecil">🏗️ Tubuh GLC (${RM(KOS_TUBUH.glc[pr])}) atau Yayasan (${RM(KOS_TUBUH.yayasan[pr])}) daripada ${pr === "pusat" ? "peruntukan khas PM" : "dana portfolio"}. Pilih bidang sendiri.</p>${borangTubuh(pr)}<button onclick="tubuhGLC('${pr}')">🏗️ Tubuh sekarang</button></div>`;
   });
   // Senarai GLC
-  ["pusat", "negeri"].forEach((pr) => {
+  ["pusat", "negeri"].filter(okPr).forEach((pr) => {
     const s = Object.values(G.senarai).filter((g) => g.peringkat === pr);
     if (!s.length) return;
     const tot = s.reduce((a, g) => a + untungSatuGLC(g), 0);
-    h += `<details ${pr === "negeri" ? "" : ""}><summary><b>${pr === "pusat" ? "GLC Persekutuan" : "GLC Negeri " + esc(S.kerusi.nnama)}</b> (${s.length}) · jumlah keuntungan ~${fmtUntung(tot)}/thn</summary>`;
+    h += `<details ${prPilih ? "open" : ""}><summary><b>${pr === "pusat" ? "GLC Persekutuan" : "GLC Negeri " + esc(S.kerusi.nnama)}</b> (${s.length}) · jumlah keuntungan ~${fmtUntung(tot)}/thn</summary>`;
     s.forEach((g) => {
       const mine = G.jawatan[g.id];
       const opsyen = Object.entries(JAWATAN_GLC).filter(([j]) => !sebabTakLayakGLC(g, j) && j !== mine && !(mine && JAWATAN_GLC[mine].atas));
@@ -248,7 +249,7 @@ function kadGLC() {
     });
     h += `<p class="kecil">Lobi: ALP ${RM(3000)}, Pengerusi / Pengarah Urusan / CEO ${RM(10000)}; setiap GLC sekali dalam 13 minggu. Peluang naik dengan pengaruh, Rangkaian, Ekonomi, Pentadbiran dan jawatan parti.</p></details>`;
   });
-  return kadGLCTambahan() + h + `</section>`;
+  return kadGLCTambahan(prPilih) + h + `</section>`;
 }
 
 // ============================================================
@@ -380,19 +381,19 @@ function glcMingguan() {
   agendaLembagaBaru();
   cadanganNPC();
 }
-function kadGLCTambahan() {
+function kadGLCTambahan(prPilih) {
   const G = glcData(); let h = "";
   const A = G.agenda;
-  if (A && G.senarai[A.id]) {
+  if (A && G.senarai[A.id] && (!prPilih || G.senarai[A.id].peringkat === prPilih)) {
     const g = G.senarai[A.id], K = KEPUTUSAN_LEMBAGA[A.a];
     h += `<section class="kad"><h3>🗳️ Keputusan Lembaga Minggu Ini: ${esc(g.nama)}</h3><p><b>${esc(K.t)}</b> <span class="kecil">(${JAWATAN_GLC[G.jawatan[A.id]]?.atas ? "anda pengurusan atasan: kesan penuh" : "anda ALP: kesan separuh"})</span></p>
       ${A.siap ? `<p class="hijau">✅ ${esc(A.keputusan)}</p>` : K.p.map((p, n) => `<button class="pilihan" onclick="putusLembaga(${n})">${esc(p.t)}<br><span class="kecil">${[p.prestasi ? `prestasi ${p.prestasi > 0 ? "+" : ""}${Math.round(p.prestasi * 100)}%` : "", p.rakyat ? `rakyat ${p.rakyat > 0 ? "+" : ""}${p.rakyat}` : "", p.pengaruh ? `pengaruh +${p.pengaruh}` : "", p.integ ? `integriti ${p.integ > 0 ? "+" : ""}${p.integ}` : "", p.risiko ? `risiko ${Math.round(p.risiko * 100)}%` : ""].filter(Boolean).join(" · ") || "tiada kesan besar"}</span></button>`).join("")}</section>`;
   }
-  if (G.cadangNPC) { const C = G.cadangNPC;
+  if (G.cadangNPC && (!prPilih || G.cadangNPC.pr === prPilih)) { const C = G.cadangNPC;
     h += `<section class="kad"><h3>📨 Cadangan Ahli Parti</h3><p>${esc(C.oleh)} mencadangkan penubuhan <b>${esc(C.nama)}</b> (${esc(C.bidang)}). Kos ${RM(KOS_TUBUH[C.jenis][C.pr])} daripada ${C.pr === "pusat" ? "peruntukan khas PM" : "dana portfolio"}.</p>
       <div class="baris"><button onclick="jawabCadanganNPC(true)">Luluskan</button><button class="kedua" onclick="jawabCadanganNPC(false)">Tolak</button></div></section>`; }
   // Cadangan pemain kepada PM / MB
-  ["pusat", "negeri"].forEach((pr) => {
+  ["pusat", "negeri"].filter((pr) => !prPilih || pr === prPilih).forEach((pr) => {
     const contoh = Object.values(G.senarai).find((g) => g.peringkat === pr);
     if (!contoh || sayaPelantik(contoh) || !layakGLC(contoh)) return;
     const lagi = (G.cdCadang ?? -99) + 13 - S.minggu;

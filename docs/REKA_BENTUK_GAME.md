@@ -897,3 +897,9 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Kos selenggara, cukai dan insurans dikenakan; kenderaan susut nilai, manakala rumah dan tanah naik nilai. Rumah sewa, rumah kedai dan kebun memberi hasil.
   - Setiap aset membuka aktiviti untuk menambah pengaruh, contohnya ronda kampung, rumah terbuka, bantuan banjir, kempen bergerak, atau wakaf tanah.
   - Aset mewah menaikkan pengaruh tetapi menjejaskan imej. Harta boleh diisytiharkan setahun sekali untuk menaikkan integriti.
+- **Harta tambahan:** 44 aset dan 34 aktiviti aset. Antaranya basikal, EV, bas mini, kereta klasik, bot mewah, homestay, dewan serbaguna, rumah rehat, apartmen luar negara (berisiko didedahkan media), dusun durian, kolam ikan, ladang lembu (korban), kebun nanas, set khemah & PA, studio podcast, koleksi seni (lelong amal) dan kit bencana.
+- **Susunan jawatan:** semua jawatan pemain (kerajaan, parti, gabungan, GLC, lain-lain) disusun ikut kekananan. Pengepala memaparkan 3 jawatan tertinggi; tekan untuk melihat senarai penuh.
+- **Tab disusun semula:**
+  - Kerajaan: subtab Negeri (status, penggal DUN, pembangkang, majoriti MB, belanjawan negeri, Ahli Majlis, GLC negeri), Persekutuan (status, penggal Parlimen, pembangkang, majoriti PM, kabinet, belanjawan, Senator, GLC Persekutuan), Peruntukan & Gaji, Pegawai, Gelaran.
+  - Parti: Dana & Program digabung; Lantikan, Lajnah/Jawatan Lain dan Carta Organisasi digabung.
+  - Perniagaan & Pelaburan dipindah ke tab Kewangan bersama Harta & Aset.
