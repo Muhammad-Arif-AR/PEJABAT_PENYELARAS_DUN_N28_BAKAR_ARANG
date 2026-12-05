@@ -873,3 +873,13 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Komponen BN: PBRS.
   - Bergerak solo: STAR, SAPP, USNO dan KDM.
 - **Parti sebenar muncul secara rawak:** parti sebenar yang belum ada dalam game mula aktif dari semasa ke semasa, separuh daripada kemunculan parti baharu. Contohnya MUDA, PEJUANG, PUTRA, BERJASA, PSM, PRM, MIPP, URIMAI, KIMMA, PPP, MAP dan PBM.
+- **Majlis Rundingan Kerusi** (16 minggu sebelum mengundi, atau sebaik dibubarkan; hanya jika gabungan ada ≥2 komponen):
+  - Fasa Negeri: wakil setiap parti komponen membincangkan semua kerusi Parlimen & DUN negeri. Setiap parti membentangkan data & fakta (kaum pengundi, penyandang, kerusi Dewan Rakyat, kekuatan jentera, undi gabungan kali lepas) dan menuntut dengan tegas. Kerusi yang tuntutannya hampir sama menjadi buntu.
+  - Fasa Pusat: kerusi buntu diputuskan Majlis Rundingan Pusat; agihan dimuktamadkan dan dimaklumkan kepada negeri.
+  - Fasa Calon: setiap parti menentukan calon bagi kerusi yang diperoleh.
+  - Pemain yang memegang jawatan peringkat negeri/pusat hadir: bentang data, bertegas (hubungan komponen −1.5) atau bertolak ansur (hubungan +3). Pemain lain boleh melobi pimpinan dan melobi untuk dicalonkan.
+  - Jika kerusi pemain diberikan kepada parti rakan, pemain tidak boleh menjadi calon gabungan di situ.
+- **Tab digabung:** Kawasan & DM; Isu & Aduan (2 isu serentak, lebih banyak isu/aduan, notis apabila tinggal 1 minggu).
+- **Pembangkang:** boleh mendedahkan kesilapan kerajaan untuk melemahkannya; desakan bubar hanya selepas penggal mencapai 3 tahun.
+- **Pembentukan kerajaan negeri:** negeri mencadangkan rakan gabungan, tetapi keputusan akhir di tangan pusat; pemain dimaklumkan sebab pilihan dibuat.
+- **Mesyuarat bulanan semua peringkat:** setiap peringkat jawatan pemain (sayap/dewan, induk kawasan, lajnah, negeri, pusat, gabungan kawasan hingga pusat) ada mesyuarat bulanan sendiri.

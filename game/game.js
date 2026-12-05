@@ -1301,7 +1301,7 @@ function render() {
       <span>Jentera <b>${S.jentera}/10</b></span>
       <span>${jenisKerusi() === "parlimen" ? "PRU" : "PRN"} <b>${S.minggu < S.prn ? (S.prn - S.minggu) + " mgg" : "-"}</b></span>
     </div>
-    <nav>${[["kawasan", "🗺️ Kawasan"], ["dm", "📍 DM"], ["aduan", `📢 Aduan (${S.aduan.length})`], ["isu", `📰 Isu${S.isu ? " ●" : ""}`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", `🏢 Kerajaan${S.nas && adaRundingSaya().length ? " ●" : ""}`], ["kewangan", "💵 Kewangan"], ["log", "📜 Log"]]
+    <nav>${[["kawasan", "🗺️ Kawasan & DM"], ["isu", `📢 Isu & Aduan (${S.aduan.length + (S.isuL?.length || 0)})`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", `🏢 Kerajaan${S.nas && adaRundingSaya().length ? " ●" : ""}`], ["kewangan", "💵 Kewangan"], ["log", "📜 Log"]]
       .map(([id, n]) => `<button class="${TAB === id ? "aktif" : ""}" onclick="TAB='${id}';render()">${n}</button>`).join("")}</nav>
   </header>
   <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, kewangan: vKewangan, log: vLog })[TAB]()}</main>
@@ -1449,7 +1449,7 @@ function subTab(kunci, senarai) {
 function vParti() {
   return subTab("parti", [
     ["info", "ℹ️ Info & Tabung", vPartiInfo],
-    ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + kadAGM()],
+    ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + (typeof kadMesyuaratLain === "function" ? kadMesyuaratLain() : "") + kadAGM()],
     ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + (typeof kadGabBaru === "function" ? kadGabBaru() : "") + kadGabungan() + kadJawatanGab() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
     ["dana", "💰 Kumpul Dana", () => kadKumpulDana() + kadDanaTambahan()],
     ["program", "🎪 Program Parti", kadProgramParti],

@@ -25,6 +25,9 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `semasa.js`: parti Sarawak & Sabah, gabungan baharu
 - `jawatan2.js`: jawatankuasa gabungan (Timbalan, Naib, Setiausaha Agung dll.) dan jawatan parti lain (Lajnah/Biro, Jabatan, Cawangan, Dewan, Majlis Syura/Penasihat, jawatan khas)
 - `menu.js`: menu ☰ (simpan, 3 slot simpanan, eksport/import fail, reset permainan, tetapan: auto-simpan, tema gelap, saiz teks, kelajuan pengiraan undi)
+- `isuaduan.js`: tab Isu & Aduan digabung, lebih banyak isu/aduan, 2 isu serentak, notis tinggal 1 minggu; DM dalam tab Kawasan
+- `majlis.js`: mesyuarat bulanan setiap peringkat jawatan (parti, dewan, gabungan), pembangkang tekan/desak bubar, pembentukan kerajaan negeri diputuskan pusat
+- `rundingankerusi.js`: Majlis Rundingan Kerusi gabungan (negeri → pusat → calon parti)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
 - `style.css`: gaya paparan (mesra telefon)
 
