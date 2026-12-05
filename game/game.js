@@ -345,7 +345,7 @@ async function gameBaru(f) {
   S.ahliAwal = S.ahli;
   for (let i = 0; i < 3; i++) aduanBaru();
   log(`Selamat datang ${S.nama}! Anda ahli ${parti().id} di ${kerusiLabel()}, ${S.kerusi.nnama}. PRU16 dan PRN semua negeri akan diadakan serentak: Parlimen dan semua DUN bubar ${tarikh(MINGGU_BUBAR_PRU16).teks}, hari mengundi ${tarikh(S.prn).teks}.`, "penting");
-  TAB = "kawasan"; simpan(); render();
+  TAB = "utama"; simpan(); render();
 }
 function isiTabung() {
   S.tabung = { pusat: S.presiden ? S.tabung.pusat || 5000 : 0 };
@@ -1273,44 +1273,28 @@ function mingguSeterusnya() {
 // ============================================================
 // PAPARAN
 // ============================================================
-let TAB = "kawasan";
+let TAB = "utama", TAB_LEPAS = null;
+// Tab lama → tab baharu (UI ringkas): pautan lama TAB='kewangan' dsb. masih berfungsi
+const ALIAS_TAB = { kemahiran: ["saya", "kemahiran"], kewangan: ["saya", "kewangan"], bantuan: ["kawasan", "bantuan"] };
 function render() {
   if (!S) return renderMula();
-  const p = parti(), t = tarikh();
-  const JS = jawatanBersusun(), jaw = JS.slice(0, 3).map((x) => x.t);
-  if (JS.length > 3) jaw.push(`+${JS.length - 3} lagi ▾`);
-  if (!JS.length) jaw.push(S.calon ? "Calon PRN" : "Ahli biasa");
-  const navLama = document.querySelector("#app header nav"), navX = navLama ? navLama.scrollLeft : 0; // kekalkan kedudukan skrol tab
+  if (ALIAS_TAB[TAB]) { const [t, s] = ALIAS_TAB[TAB]; TAB = t; SUBTAB[t] = s; }
+  const VIEW = { utama: vUtama, kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, parti: vParti, saya: vSaya, prn: vPRN, kerajaan: vKerajaan, log: vLog };
+  if (!VIEW[TAB]) TAB = "utama";
   const subLama = document.querySelector("#app nav.subnav"), subX = subLama ? [subLama.dataset.k, subLama.scrollLeft] : null;
-  $("#app").innerHTML = `
-  <header>
-    <div class="top">
-      <div class="top-kiri">${logo(30)}<div><div class="nama">${esc(namaPenuh())} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
-      <div class="sub" onclick="lihatJawatan()" style="cursor:pointer" title="Lihat semua jawatan">${esc(jaw.join(" · "))}</div></div></div>
-      <div class="kanan"><button class="btn-menu" onclick="bukaMenu()" title="Menu" aria-label="Menu">☰</button><div class="wang">${RM(S.wang)}</div><div class="sub">Minggu ${S.minggu + 1} · ${t.teks}</div></div>
-    </div>
-    <div class="stats">
-      <span>Sokongan <b>${sokPurata().toFixed(1)}%</b></span>
-      <span>Pengaruh parti <b>${Math.round(S.pengaruh)}</b></span>
-      <span>Viral <b class="${S.viral >= 0 ? "hijau" : "merah"}">${S.viral >= 0 ? "+" : ""}${Math.round(S.viral)}</b></span>
-      <span>Jentera <b>${S.jentera}/10</b></span>
-      <span>${jenisKerusi() === "parlimen" ? "PRU" : "PRN"} <b>${S.minggu < S.prn ? (S.prn - S.minggu) + " mgg" : "-"}</b></span>
-    </div>
-    <nav>${[["kawasan", "🗺️ Kawasan & DM"], ["isu", `📢 Isu & Aduan (${S.aduan.length + (S.isuL?.length || 0)})`], ["bantuan", "🎁 Bantuan"], ["parti", "🏛️ Parti"], ["kemahiran", "📚 Kemahiran"], ["prn", "🗳️ Pilihan Raya"], ["kerajaan", `🏢 Kerajaan${S.nas && adaRundingSaya().length ? " ●" : ""}`], ["kewangan", "💵 Kewangan"], ["log", "📜 Log"]]
-      .map(([id, n]) => `<button class="${TAB === id ? "aktif" : ""}" onclick="TAB='${id}';render()">${n}</button>`).join("")}</nav>
-  </header>
-  <main>${({ kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, bantuan: vBantuan, parti: vParti, kemahiran: vKemahiran, prn: vPRN, kerajaan: vKerajaan, kewangan: vKewangan, log: vLog })[TAB]()}</main>
-  <footer>${(() => { const n = typeof perkaraPenting === "function" ? perkaraPenting().length : 0; return n ? `<button class="besar sekat" onclick="tekanMinggu()">⚠️ ${n} perkara penting belum selesai</button>` : `<button class="besar" onclick="tekanMinggu()">Minggu Seterusnya ▶</button>`; })()}</footer>`;
-  const kekal = (nav, x) => {
-    if (!nav) return;
-    nav.scrollLeft = x;
-    // Pastikan tab aktif kelihatan, tanpa menggerakkan skrol halaman
-    const b = nav.querySelector("button.aktif");
-    if (b) { const kiri = b.offsetLeft - nav.offsetLeft, kanan = kiri + b.offsetWidth; if (kiri < nav.scrollLeft) nav.scrollLeft = kiri - 8; else if (kanan > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = kanan - nav.clientWidth + 8; }
-  };
-  kekal(document.querySelector("#app header nav"), navX);
+  const tukar = TAB !== TAB_LEPAS; TAB_LEPAS = TAB;
+  const balik = { dm: ["kawasan", "Kawasan"], aduan: ["isu", "Isu"], log: ["utama", "Utama"] }[TAB];
+  $("#app").innerHTML = `${headerUI()}
+  <main class="${tukar ? "muncul" : ""}">${balik ? `<button class="kedua btn-balik" onclick="TAB='${balik[0]}';render();window.scrollTo(0,0)">⬅ Kembali ke ${balik[1]}</button>` : ""}${VIEW[TAB]()}</main>
+  ${fabUI()}${navBawah()}`;
   const sub = document.querySelector("#app nav.subnav");
-  kekal(sub, sub && subX && subX[0] === sub.dataset.k ? subX[1] : 0);
+  if (sub) {
+    sub.scrollLeft = sub && subX && subX[0] === sub.dataset.k ? subX[1] : 0;
+    const b = sub.querySelector("button.aktif");
+    if (b) { const kiri = b.offsetLeft - sub.offsetLeft, kanan = kiri + b.offsetWidth; if (kiri < sub.scrollLeft) sub.scrollLeft = kiri - 8; else if (kanan > sub.scrollLeft + sub.clientWidth) sub.scrollLeft = kanan - sub.clientWidth + 8; }
+  }
+  if (tukar && !balik) window.scrollTo(0, 0);
+  animasiWang();
 }
 
 function bar(v, warna) { return `<div class="bar"><div style="width:${clamp(v, 0, 100)}%;background:${warna}"></div></div>`; }
@@ -1344,21 +1328,14 @@ function vKawasanSaya() {
     <p class="kecil">${(S.kerusi.pemilih || 0).toLocaleString()} pemilih · ${DM.length} DM · Melayu ${k.melayu.toFixed(0)}% · Cina ${k.cina.toFixed(0)}% · India ${k.india.toFixed(0)}% · Lain-lain/Bumiputera ${k.lain.toFixed(0)}%</p>
     <p class="kecil">${esc(keputusanTeks())}</p>
     ${penyandangSaya()}
-    <p class="kecil">Tiada had masa: selagi ada duit, buat seberapa banyak aktiviti. Pilih DM dalam tab <b>📍 DM</b> untuk lihat masalah dan bantu.</p>
+    <p class="kecil">Tiada had masa: selagi ada duit, buat seberapa banyak aktiviti. Ketik petak DM di bawah untuk pilih tindakan, atau buka <b>📍 DM</b> untuk butiran penuh.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-akt")}</div>
     <div class="baris">
       <button onclick="mediaSosial()">📱 Kempen media sosial (RM2,000)</button>
       <button onclick="tambahJentera()">🚩 Perkukuh jentera (${RM(3000 + S.jentera * 1000)})</button>
     </div>
   </section>
-  <section class="kad">
-    <h3>Peta sokongan DM</h3>
-    <div class="chips"><button class="chip semua" onclick="document.getElementById('serentak').scrollIntoView({behavior:'smooth'})">🌐 Semua DM (${DM.length}) <b>${sokPurata().toFixed(0)}%</b></button>${susun.map(({ d, i, s }) => `<button class="chip ${s >= 50 ? "c-hijau" : "c-merah"}" onclick="bukaDM(${i})" title="${esc(d.kod)}">${esc(d.nama)} <b>${s.toFixed(0)}%</b></button>`).join("")}</div>
-    <div class="dua">
-      <div><div class="kecil">💪 Paling kuat</div>${kuat.map(({ d, s }) => `<div>${esc(d.nama)} <b class="hijau">${s.toFixed(0)}%</b></div>`).join("")}</div>
-      <div><div class="kecil">⚠️ Paling lemah</div>${lemah.map(({ d, s }) => `<div>${esc(d.nama)} <b class="merah">${s.toFixed(0)}%</b></div>`).join("")}</div>
-    </div>
-  </section>
+  ${kadPetakDM()}
   <section class="kad" id="serentak"><h3>🌐 Program serentak di semua DM</h3>
     <p class="kecil">Jalankan aktiviti di kesemua <b>${DM.length} DM</b> sekali gus dengan satu bayaran (diskaun ${Math.round((1 - DISKAUN_SERENTAK) * 100)}%). Sokongan purata sekarang <b>${sokPurata().toFixed(1)}%</b>.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-akt-semua")}</div>
@@ -1446,11 +1423,13 @@ function vBantuan() {
 // ---------- Sub-tab (tab dalam tab) ----------
 let SUBTAB = {};
 // senarai: [[id, label, fungsi]] — sub-tab yang kandungannya kosong disembunyikan
+// Entri ke-4 `true` = sentiasa ada kandungan: fungsi hanya dipanggil bila sub-tab itu dibuka (lebih laju)
 function subTab(kunci, senarai) {
-  const ada = senarai.map(([id, n, f]) => [id, n, f()]).filter((x) => x[2]);
+  const ada = senarai.map(([id, n, f, malas]) => [id, n, malas ? f : f(), malas]).filter((x) => x[2]);
   if (!ada.length) return "";
   if (!ada.some((x) => x[0] === SUBTAB[kunci])) SUBTAB[kunci] = ada[0][0];
-  return `<nav class="subnav" data-k="${kunci}">${ada.map(([id, n]) => `<button class="${id === SUBTAB[kunci] ? "aktif" : ""}" onclick="SUBTAB['${kunci}']='${id}';render()">${n}</button>`).join("")}</nav>` + ada.find((x) => x[0] === SUBTAB[kunci])[2];
+  const pilih = ada.find((x) => x[0] === SUBTAB[kunci]);
+  return `<nav class="subnav" data-k="${kunci}">${ada.map(([id, n]) => `<button class="${id === SUBTAB[kunci] ? "aktif" : ""}" onclick="SUBTAB['${kunci}']='${id}';render()">${n}</button>`).join("")}</nav>` + (pilih[3] ? pilih[2]() : pilih[2]);
 }
 
 const ALIAS_SUB_PARTI = { program: "dana", lantikan: "jawatan", jawatanLain: "jawatan", carta: "jawatan" };
@@ -1757,7 +1736,7 @@ async function pasangSimpanan(data) {
   try { d = JSON.parse(localStorage.getItem(SIMPAN)); } catch (e) { d = null; }
   try {
     await pasangSimpanan(d);
-    try { render(); } catch (e) { console.error(e); TAB = "kawasan"; render(); } // cuba sekali lagi di tab utama
+    try { render(); } catch (e) { console.error(e); TAB = "utama"; render(); } // cuba sekali lagi di tab utama
     window.__BOOT_OK = true;
   } catch (e) {
     console.error(e);

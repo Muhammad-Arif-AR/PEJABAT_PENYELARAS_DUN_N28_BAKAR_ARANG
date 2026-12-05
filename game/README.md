@@ -5,6 +5,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 ## Fail
 - `data/index.js`: semua 16 negeri/wilayah, 222 kerusi Parlimen dan 600 DUN (pemilih, peratus kaum, keputusan pilihan raya terkini)
 - `data/dm/<negeri>.js`: Daerah Mengundi setiap negeri (kod, nama, pusat mengundi). Fail dimuat apabila kawasan dipilih
+- `ui.js`: UI ringkas: header padat dengan 3 meter, bar navigasi bawah (bar sisi di komputer), butang terapung Minggu Seterusnya, tab 🏠 Utama (perlu tindakan, ringkasan minggu lepas, peta mini, pintasan, log terkini), tab 👤 Saya (Kewangan & Harta, Kemahiran), petak DM berwarna dengan bottom sheet tindakan, Peta Kekuatan (🎯 Kekuatan kita)
 - `logo.js`: logo game (SVG kerusi di atas peti undi) untuk skrin mula, header dan menu
 - `data.js`: parti, gabungan, kerajaan negeri semasa, jangkaan tarikh pilihan raya dan templat jawatan parti
 - `content.js`: aduan rakyat, isu semasa, bantuan musim, kemahiran dan janji manifesto

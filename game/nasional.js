@@ -593,13 +593,16 @@ const PETA_WILAYAH = [
   ["Borneo", ["sabah", "sarawak", "labuan"]],
 ];
 function vPeta() {
-  const K = semuaKerusi(), N = nasional(), ramal = (S.petaMod ??= "semasa") === "ramal";
+  const mod = (S.petaMod ??= "kita");
+  const togol = `<div class="togol"><button class="${mod === "kita" ? "aktif" : ""}" onclick="S.petaMod='kita';render()">🎯 Kekuatan kita</button><button class="${mod === "semasa" ? "aktif" : ""}" onclick="S.petaMod='semasa';render()">🏛️ Kerusi semasa</button><button class="${mod === "ramal" ? "aktif" : ""}" onclick="S.petaMod='ramal';render()">🔮 Ramalan</button></div>`;
+  if (mod === "kita") return `<section class="kad"><h3>🗺️ Peta Malaysia</h3>${togol}</section>` + petaKekuatan();
+  const K = semuaKerusi(), N = nasional(), ramal = mod === "ramal";
   const kiraP = (s) => (ramal ? ramalKerusi(s) : kerusiSemasa(s));
   const rp = kiraP(K.P);
   const pilih = (S.petaNegeri ??= S.kerusi.nid);
   const jadi = bentukKerajaan(rp.kiraan, rp.jumlah);
   let h = `<section class="kad"><h3>🗺️ Peta Kekuatan Parti Seluruh Malaysia</h3>
-    <div class="togol"><button class="${ramal ? "" : "aktif"}" onclick="S.petaMod='semasa';render()">🏛️ Kerusi semasa</button><button class="${ramal ? "aktif" : ""}" onclick="S.petaMod='ramal';render()">🔮 Ramalan hari ini</button></div>
+    ${togol}
     <p class="kecil">${ramal ? "Ramalan jika pilihan raya diadakan sekarang (sentimen nasional + kempen). Bukan keputusan sebenar." : "Kerusi yang dimenangi pada pilihan raya terkini. Kerajaan dibentuk berdasarkan kerusi ini."} Setiap petak = satu kerusi Parlimen.</p>
     <h3>Dewan Rakyat · ${rp.jumlah} kerusi</h3>${ringkasKiraan(rp.kiraan, rp.jumlah)}
     <p class="kecil">${ramal ? `Kerajaan sekarang: <b>${kerajaanPusat().join(" + ")}</b> · jika PRU hari ini: <b>${jadi.join(" + ")}</b>` : `Kerajaan Persekutuan: <b>${kerajaanPusat().join(" + ")}</b>`}</p></section>`;

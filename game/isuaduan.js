@@ -198,7 +198,7 @@ vIsu = function () {
     subTab("isu", [["isu", `📰 Isu Semasa (${L.length})`, vIsuSenarai], ["aduan", `📢 Aduan & Permohonan (${S.aduan.length})`, vAduan]]);
 };
 vKawasan = function () {
-  return subTab("kawasan", [["saya", "🏠 Kawasan Saya", vKawasanSaya], ["dm", "📍 Daerah Mengundi (DM)", vDM], ["jelajah", "🔎 Jelajah Malaysia", vJelajah], ["peta", "🗺️ Peta Malaysia", vPeta]]);
+  return subTab("kawasan", [["saya", "🏠 Kawasan Saya", vKawasanSaya, true], ["dm", "📍 DM", vDM, true], ["peta", "🗺️ Peta", vPeta, true], ["bantuan", "🎁 Bantuan", vBantuan, true], ["jelajah", "🔎 Jelajah", vJelajah, true]]);
 };
 // Tab lama "DM" & "Aduan" kini sub-tab
 {

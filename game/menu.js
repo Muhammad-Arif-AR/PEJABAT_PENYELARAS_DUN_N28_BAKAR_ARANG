@@ -74,7 +74,7 @@ async function gantiPermainan(data, sumber) {
   const lama = S;
   const ok = await pasangSimpanan(JSON.parse(JSON.stringify(data)));
   if (!ok) { S = lama; return toast("❌ Fail simpanan tidak sah atau rosak."); }
-  delete S._meta; simpan(true); tutupMenu(); TAB = "kawasan"; render(); toast(`📂 Permainan dimuat (${sumber}).`);
+  delete S._meta; simpan(true); tutupMenu(); TAB = "utama"; render(); toast(`📂 Permainan dimuat (${sumber}).`);
 }
 function importSimpanan(file) {
   if (!file) return;
@@ -100,7 +100,7 @@ function muatSlot(n) {
 function padamSlot(n) { sahkan(`Padam Slot ${n}?`, "Simpanan ini tidak boleh dipulihkan.", () => { localStorage.removeItem(SLOT_KUNCI(n)); bukaMenu("simpan"); }); }
 function sahkanReset() {
   sahkan("Reset permainan?", "Permainan semasa akan dipadam dan anda kembali ke skrin pilihan kawasan. Slot simpanan tidak terjejas.", () => {
-    localStorage.removeItem(SIMPAN); S = null; tutupMenu(); TAB = "kawasan"; render(); toast("🔄 Permainan direset.");
+    localStorage.removeItem(SIMPAN); S = null; tutupMenu(); TAB = "utama"; render(); toast("🔄 Permainan direset.");
   }, "Ya, reset");
 }
 // Kotak pengesahan ringkas (di atas menu)

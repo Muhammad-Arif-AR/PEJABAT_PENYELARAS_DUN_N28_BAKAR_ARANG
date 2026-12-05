@@ -542,6 +542,17 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 
 \* Dibayar kerajaan jika pemain PM / TPM / Menteri / Timbalan Menteri / MB / Exco; selain itu semua gaji daripada duit sendiri. Jika duit tidak cukup, pegawai paling mahal meletak jawatan. Pecat pegawai yang dibayar sendiri: pampasan setengah bulan gaji. Pegawai kecekapan 1–2 kadang-kadang tersilap langkah (viral jatuh).
 
+### 6.4.10.3 Antara Muka Ringkas (✅ disahkan)
+- **Header padat:** logo, nama, parti, gabungan, jawatan, wang (berubah beransur) dan tarikh, serta 3 meter dengan bar warna: Sokongan, Pengaruh parti dan kiraan minggu ke PRU/PRN. Meter disembunyikan bila skrol ke bawah.
+- **Bar navigasi bawah** (bar sisi di skrin komputer): 🏠 Utama, 🗺️ Kawasan, 📰 Isu, 🏛️ Parti, 👤 Saya, dengan lencana merah. 🏢 Kerajaan muncul bila memegang jawatan kerajaan (ADUN/MP, Exco, MB, Menteri, Senator, Ahli Majlis, GLC) atau ada rundingan; 🗳️ PRU/PRN muncul bila pilihan raya kurang 16 minggu, tempoh kempen atau bila menjadi calon. Semua tab tetap boleh dibuka melalui Pintasan di tab Utama.
+- **Butang terapung "Minggu Seterusnya ▶"** sentiasa di atas bar navigasi (merah jika ada perkara penting belum selesai).
+- **Tab Utama:** Perlu tindakan (perkara penting, isu, aduan, manifesto, DM lemah; ketik terus ke tempatnya), Minggu lepas (perubahan sokongan, wang, pengaruh dan isu/aduan baharu), peta mini, status, pintasan dan log terkini. Log penuh dibuka dari Utama.
+- **Tab Kawasan:** Kawasan Saya, DM, Peta, Bantuan, Jelajah. **Tab Saya:** Kewangan & Harta (Kewangan, Harta & Aset, Perniagaan, Pelaburan, Pencen) dan Kemahiran.
+- **Warna tahap sokongan:** Lemah <38% (merah), Goyah 38–46% (oren), Atas pagar 46–52% (kuning), Cerah 52–60% (hijau muda), Kubu ≥60% (hijau tua).
+- **Petak DM** dalam Kawasan Saya ikut warna tahap, dengan amaran DM lemah. Ketik petak untuk membuka bottom sheet tindakan (sumber dana + semua aktiviti DM + butiran penuh).
+- **Peta Kekuatan:** mod 🎯 Kekuatan kita (lalai) selain 🏛️ Kerusi semasa dan 🔮 Ramalan. Pilih Parlimen/DUN; setiap petak = satu kerusi berwarna ikut anggaran sokongan gabungan pemain; kad negeri menunjukkan purata dan bilangan kerusi lemah/goyah; senarai kerusi negeri dipilih disusun paling lemah dahulu; ketik kerusi untuk butiran dan Jelajah.
+- Di telefon, semua tetingkap muncul sebagai **bottom sheet** dari bawah; toast kecil di atas skrin; peralihan tab dan sheet beranimasi ringan.
+
 ### 6.4.10.2 Sub-tab (✅ disahkan)
 - **Tab Kerajaan:** Jawatan · Peruntukan · Majoriti · Kabinet · Belanjawan · Senator & Majlis · GLC · Pegawai · Gaji & Elaun.
 - **Tab Parti:** Info & Tabung · Mesyuarat · Gabungan · Kumpul Dana · Lantikan · Pemilihan · Parti Baru / Lompat.
