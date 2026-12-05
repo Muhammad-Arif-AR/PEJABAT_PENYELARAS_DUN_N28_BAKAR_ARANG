@@ -83,7 +83,13 @@ function semakGabungan() {
   S.gabKerusi ??= {};
   PERINGKAT_GAB.forEach((lv) => {
     const r = S.gabKerusi[lv], ketua = ketuaPeringkat(lv);
-    if (r && r.penggal === S.pemilihan && r.gab === gab() && (r.ketua === ketua || r.pemain)) { if (r.rundingan) { r.rundingan = false; r.parti = r.kekuatan[0].id; } return; }
+    if (r && r.penggal === S.pemilihan && r.gab === gab() && (r.ketua === ketua || r.pemain)) {
+      // Komposisi sentiasa dikemas kini: parti yang ditendang/keluar hilang, parti yang masuk muncul
+      r.kekuatan = kekuatanGab(lv);
+      if (!r.pemain && !r.kekuatan.some((x) => x.id === r.parti)) r.parti = r.kekuatan[0].id;
+      if (r.rundingan) { r.rundingan = false; r.parti = r.kekuatan[0].id; }
+      return;
+    }
     const k = kekuatanGab(lv), a = k[0];
     const dicalon = Math.random() * 100 < peluangCalonGab(lv);
     // Asalnya jawatan jatuh kepada calon parti terkuat; parti lain boleh merampasnya dengan sokongan majoriti

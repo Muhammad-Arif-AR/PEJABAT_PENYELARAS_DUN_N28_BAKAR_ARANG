@@ -1,7 +1,7 @@
 // ============================================================
 // REALITI POLITIK SEMASA (Disember 2026), PARTI SARAWAK & GABUNGAN BAHARU
-// - BERSATU tidak lagi dalam PN (PAS putus kerjasama Jun 2026; keahlian terlucut Ogos 2026). Bergerak solo.
-// - Parti tempatan Sarawak di luar GPS bertanding solo di Sarawak.
+// - Parti tempatan Sarawak & Sabah (dalam GRS, BN atau solo) dimasukkan ke dalam senarai parti.
+// - Parti sebenar yang belum ada dalam game muncul secara rawak dari semasa ke semasa (tambahan.js).
 // - Parti solo (pemain atau NPC) boleh membentuk GABUNGAN BAHARU bersama parti solo lain.
 // State: S.realiti2026, S.gabBaru [{id, nama, warna, lahir, pengasas}]
 // ============================================================
@@ -11,18 +11,22 @@ const PARTI_TEMPATAN = [
   { id: "PSB", nama: "Parti Sarawak Bersatu", warna: "#b71c1c", kaum: "campur", negeri: "sarawak", kuat: 1.2 },
   { id: "PBK", nama: "Parti Bumi Kenyalang", warna: "#5d4037", kaum: "lain", negeri: "sarawak", kuat: 0.8 },
   { id: "PBDS", nama: "Parti Bansa Dayak Sarawak Baru", warna: "#00695c", kaum: "lain", negeri: "sarawak", kuat: 1.3 },
+  // Sabah: komponen GRS (Jun 2026), BN, dan parti yang bergerak solo
+  { id: "UPKO", nama: "Pertubuhan Pasok Momogun Kadazandusun Murut Bersatu", warna: "#ff8f00", kaum: "lain", negeri: "sabah", kuat: 1.5, gab: "GRS" },
+  { id: "LDP", nama: "Parti Liberal Demokratik", warna: "#1976d2", kaum: "cina", negeri: "sabah", kuat: 0.6, gab: "GRS" },
+  { id: "PHRS", nama: "Parti Harapan Rakyat Sabah", warna: "#43a047", kaum: "lain", negeri: "sabah", kuat: 0.8, gab: "GRS" },
+  { id: "PCS", nama: "Parti Cinta Sabah", warna: "#e53935", kaum: "campur", negeri: "sabah", kuat: 0.5, gab: "GRS" },
+  { id: "PBRS", nama: "Parti Bersatu Rakyat Sabah", warna: "#0d47a1", kaum: "lain", negeri: "sabah", kuat: 0.6, gab: "BN" },
+  { id: "STAR", nama: "Parti Solidariti Tanah Airku", warna: "#fbc02d", kaum: "lain", negeri: "sabah", kuat: 1.3 },
+  { id: "SAPP", nama: "Parti Maju Sabah", warna: "#8e24aa", kaum: "cina", negeri: "sabah", kuat: 0.6 },
+  { id: "USNO", nama: "Pertubuhan Kebangsaan Sabah Bersatu Baru", warna: "#2e7d32", kaum: "campur", negeri: "sabah", kuat: 0.6 },
+  { id: "KDM", nama: "Parti Kesejahteraan Demokratik Masyarakat", warna: "#6d4c41", kaum: "lain", negeri: "sabah", kuat: 1.0 },
 ];
 PARTI_TEMPATAN.forEach((p) => {
-  if (!PARTI.some((x) => x.id === p.id)) PARTI.push({ id: p.id, nama: p.nama, gab: p.id, warna: p.warna, templat: "UMUM", tempatan: p.negeri });
+  if (!PARTI.some((x) => x.id === p.id)) PARTI.push({ id: p.id, nama: p.nama, gab: p.gab || p.id, warna: p.warna, templat: "UMUM", tempatan: p.negeri });
   KEKUATAN_PARTI[p.id] ??= { kerusi: Math.round(p.kuat), kaum: p.kaum };
 });
 
-// ---------- BERSATU keluar PN ----------
-function realitiSemasa() {
-  if (!S || S.realiti2026) return;
-  S.realiti2026 = true;
-  if (gabParti("BERSATU") === "PN") pindahParti("BERSATU", "BERSATU", "PAS memutuskan kerjasama (Jun 2026) dan keahlian BERSATU dalam PN terlucut selepas ia merancang gabungan baharu (Ogos 2026)");
-}
 
 // ---------- Gabungan baharu ----------
 const NAMA_GB = { a: ["Gagasan", "Ikatan", "Barisan", "Pakatan", "Angkatan", "Kesatuan", "Muafakat"], b: ["Watan", "Bangsa", "Insan", "Nusantara", "Tanah Air", "Ummah Madani"], c: ["Maju", "Sejahtera", "Baharu", "Bersama", "Makmur", "Gemilang"] };
@@ -67,10 +71,10 @@ function gabBaruMingguan() {
     pindahParti(p, g.id, "diterima sebagai komponen baharu");
     return;
   }
-  // Bentuk gabungan baharu (lebih kerap jika BERSATU masih solo, seperti dirancang di dunia sebenar)
+  // Bentuk gabungan baharu
   if (solo.length < 2 || hidup.length >= 4) return;
-  if (Math.random() >= (solo.includes("BERSATU") ? 0.03 : 0.012)) return;
-  const pengasas = solo.includes("BERSATU") ? "BERSATU" : solo.slice().sort((a, b) => (KEKUATAN_PARTI[b]?.kerusi || 0) - (KEKUATAN_PARTI[a]?.kerusi || 0))[0];
+  if (Math.random() >= 0.012) return;
+  const pengasas = solo.slice().sort((a, b) => (KEKUATAN_PARTI[b]?.kerusi || 0) - (KEKUATAN_PARTI[a]?.kerusi || 0))[0];
   const rakan = solo.filter((p) => p !== pengasas && Math.random() < 0.55).slice(0, 3);
   if (!rakan.length) return;
   const n = namaGabRawak(Math.random); if (!n) return;
@@ -113,4 +117,4 @@ function bentukGabPemain() {
 
 // ---------- Cangkuk ----------
 if (typeof tambahanMingguan === "function") { const _tm = tambahanMingguan; tambahanMingguan = function () { _tm.apply(this, arguments); gabBaruMingguan(); }; }
-{ const _r = render; render = function () { if (S) { realitiSemasa(); daftarGabBaru(); } return _r.apply(this, arguments); }; }
+{ const _r = render; render = function () { if (S) daftarGabBaru(); return _r.apply(this, arguments); }; }

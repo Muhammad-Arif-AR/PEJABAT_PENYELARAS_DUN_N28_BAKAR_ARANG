@@ -22,7 +22,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `peribadi.js`: kelebihan kemahiran, latihan & pengajian, perniagaan dan pelaburan peribadi
 - `tambahan.js`: aktiviti GLC & Yayasan, parti baharu automatik, carta organisasi, aktiviti masyarakat Ahli Majlis
 - `lantikan.js`: lantikan berasaskan kualiti calon, satu jawatan seorang, nama ahli PAS, syarat Presiden PAS
-- `semasa.js`: realiti politik semasa (BERSATU keluar PN), parti Sarawak di luar GPS, gabungan baharu
+- `semasa.js`: parti Sarawak & Sabah, gabungan baharu
 - `jawatan2.js`: jawatankuasa gabungan (Timbalan, Naib, Setiausaha Agung dll.) dan jawatan parti lain (Lajnah/Biro, Jabatan, Cawangan, Dewan, Majlis Syura/Penasihat, jawatan khas)
 - `menu.js`: menu ☰ (simpan, 3 slot simpanan, eksport/import fail, reset permainan, tetapan: auto-simpan, tema gelap, saiz teks, kelajuan pengiraan undi)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia

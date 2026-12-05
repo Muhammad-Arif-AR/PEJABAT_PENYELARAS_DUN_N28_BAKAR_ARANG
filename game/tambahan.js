@@ -95,9 +95,34 @@ function daftarPartiNPC() {
     KEKUATAN_PARTI[p.id] = { kerusi: Math.round(p.kuat), kaum: p.kaum };
   });
 }
+// Parti sebenar yang belum ada dalam game: muncul (aktif bertanding) secara rawak
+const PARTI_NYATA = [
+  { id: "MUDA", nama: "Ikatan Demokratik Malaysia", kaum: "campur", kuat: 1.2, warna: "#111111" },
+  { id: "PEJUANG", nama: "Parti Pejuang Tanah Air", kaum: "melayu", kuat: 0.9, warna: "#00796b" },
+  { id: "PUTRA", nama: "Parti Bumiputera Perkasa Malaysia", kaum: "melayu", kuat: 0.6, warna: "#c62828" },
+  { id: "BERJASA", nama: "Barisan Jemaah Islamiah Se-Malaysia", kaum: "melayu", kuat: 0.5, warna: "#1b5e20" },
+  { id: "PSM", nama: "Parti Sosialis Malaysia", kaum: "campur", kuat: 0.7, warna: "#d50000" },
+  { id: "PRM", nama: "Parti Rakyat Malaysia", kaum: "campur", kuat: 0.4, warna: "#f57f17" },
+  { id: "MIPP", nama: "Parti Rakyat India Malaysia", kaum: "india", kuat: 0.6, warna: "#4a148c" },
+  { id: "URIMAI", nama: "Parti Hak Rakyat Malaysia Urimai", kaum: "india", kuat: 0.6, warna: "#bf360c" },
+  { id: "KIMMA", nama: "Kongres India Muslim Malaysia", kaum: "india", kuat: 0.4, warna: "#33691e" },
+  { id: "PPP", nama: "Parti Progresif Penduduk Malaysia", kaum: "campur", kuat: 0.4, warna: "#b71c1c" },
+  { id: "MAP", nama: "Parti Kemajuan Malaysia", kaum: "india", kuat: 0.4, warna: "#0277bd" },
+  { id: "PBM", nama: "Parti Bangsa Malaysia", kaum: "campur", kuat: 0.6, warna: "#283593" },
+];
+function lahirPartiNyata() {
+  const baki = PARTI_NYATA.filter((x) => !PARTI.some((p) => p.id === x.id) && !S.partiNPC.some((p) => p.id === x.id));
+  if (!baki.length) return null;
+  const x = baki[Math.floor(Math.random() * baki.length)];
+  const p = { id: x.id, nama: x.nama, warna: x.warna, kaum: x.kaum, negeri: null, kuat: x.kuat, lahir: S.minggu, nyata: true, sebab: "parti sedia ada di dunia sebenar yang kini aktif bertanding" };
+  S.partiNPC.push(p); daftarPartiNPC();
+  log(`🆕 ${p.nama} (${p.id}) kini aktif dalam arena politik — ${p.sebab}.`, "penting");
+  return p;
+}
 function lahirPartiNPC(paksa) {
   daftarPartiNPC();
-  if (S.partiNPC.length >= 15) return null;
+  if (S.partiNPC.length >= 25) return null;
+  if (Math.random() < 0.5) { const n = lahirPartiNyata(); if (n) return n; }
   const r = rawakB(benih(S.minggu + "|" + S.partiNPC.length + "|" + (S.nama || "")));
   let nama, id, cuba = 0;
   do {
@@ -158,8 +183,8 @@ if (typeof ramalUndi === "function") {
 function kadPartiNPC() {
   daftarPartiNPC();
   const L = S.partiNPC;
-  return `<section class="kad"><h3>🆕 Parti Baharu Berdaftar (${L.length})</h3><p class="kecil">Parti baharu (rekaan) didaftarkan dari semasa ke semasa, lebih kerap menjelang pilihan raya. Parti ini bertanding solo di negeri pangkalannya atau di sebahagian kerusi seluruh negara, boleh menyertai gabungan, dan anda juga boleh menyertainya (lompat parti).</p>
-    ${L.length ? L.map((p) => `<div class="baris-s"><span><span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <b>${esc(p.nama)}</b><br><span class="kecil">Didaftar ${tarikh(p.lahir).teks} · ${p.negeri ? "berpangkalan di " + esc(MALAYSIA.find((n) => n.id === p.negeri)?.nama || "") : "peringkat nasional"} · ${esc(namaBlok(gabParti(p.id)))}</span></span><b>kekuatan ${p.kuat.toFixed(1)}</b></div>`).join("") : `<p class="kecil">Belum ada parti baharu.</p>`}</section>`;
+  return `<section class="kad"><h3>🆕 Parti Baharu &amp; Parti Sebenar Yang Muncul (${L.length})</h3><p class="kecil">Parti sebenar yang belum ada dalam game dan parti baharu (rekaan) muncul dari semasa ke semasa, lebih kerap menjelang pilihan raya. Parti ini bertanding solo di negeri pangkalannya atau di sebahagian kerusi seluruh negara, boleh menyertai gabungan, dan anda juga boleh menyertainya (lompat parti).</p>
+    ${L.length ? L.map((p) => `<div class="baris-s"><span><span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <b>${esc(p.nama)}</b><br><span class="kecil">${p.nyata ? "Parti sebenar · aktif" : "Rekaan · didaftar"} ${tarikh(p.lahir).teks} · ${p.negeri ? "berpangkalan di " + esc(MALAYSIA.find((n) => n.id === p.negeri)?.nama || "") : "peringkat nasional"} · ${esc(namaBlok(gabParti(p.id)))}</span></span><b>kekuatan ${p.kuat.toFixed(1)}</b></div>`).join("") : `<p class="kecil">Belum ada parti baharu.</p>`}</section>`;
 }
 
 // ============================================================
