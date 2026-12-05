@@ -64,12 +64,17 @@ function ubahHub(v) { S.hubGab = clamp(hubGab() + v, 0, 100); }
 function kuasaPct(id) { const k = kekuatanGab("pusat").find((x) => x.id === id); return k ? k.pct : 0; }
 
 // ---------- Usul & undi ----------
+// Jenis usul tambahan (cth. pakatan antara gabungan, permohonan parti menyertai) didaftar oleh modul lain:
+// USUL_LAIN[jenis] = { teks(u), peluang(u, c), putus(u, lulus) -> teks keputusan (HTML) }
+const USUL_LAIN = {};
+function teksUsul(u) { return USUL_LAIN[u.jenis]?.teks(u) ?? `${u.jenis === "tendang" ? "menyingkirkan" : "menjemput"} ${u.sasaran}`; }
 function calonJemputan() {
   const g = gab(); if (g === "BEBAS") return [];
   return PARTI.filter((p) => gabParti(p.id) !== g && p.id !== S.parti).map((p) => p.id);
 }
 function asalBlok(id) { const g = gabParti(id); return g === id ? PARTI.find((p) => p.id === id)?.gab || g : g; }
 function peluangUndi(u, c) {
+  if (USUL_LAIN[u.jenis]) return clamp(USUL_LAIN[u.jenis].peluang(u, c), 0.05, 0.95);
   const kita = u.oleh === S.parti;
   if (u.jenis === "tendang") {
     if (u.sasaran === S.parti) return clamp(0.15 + (45 - hubGab()) * 0.012, 0.05, 0.85);
@@ -107,7 +112,8 @@ function undiUsul(id, setuju) {
   // Hubungan: membantah usul yang lulus / menyokong usul yang gagal menjejaskan hubungan
   if (u.oleh !== S.parti && setuju !== lulus) ubahHub(-4); else ubahHub(1);
   let teks = "";
-  if (lulus && u.jenis === "tendang") {
+  if (USUL_LAIN[u.jenis]) teks = USUL_LAIN[u.jenis].putus(u, lulus) || (lulus ? "" : `Usul <b>ditolak</b> majoriti komponen.`);
+  else if (lulus && u.jenis === "tendang") {
     if (u.sasaran === S.parti) { keluarSolo(false, "disingkirkan oleh undi majoriti komponen"); teks = `Parti anda <b>disingkirkan</b> daripada gabungan.`; }
     else { pindahParti(u.sasaran, u.sasaran, `disingkirkan oleh undi majoriti ${gab()}`); teks = `<b>${u.sasaran}</b> disingkirkan daripada ${gab()}.`; if (u.oleh === S.parti) tambahPengaruh(3); }
   } else if (lulus) {
@@ -115,8 +121,8 @@ function undiUsul(id, setuju) {
     if (terima) { pindahParti(u.sasaran, gab(), "menerima jemputan"); teks = `<b>${u.sasaran}</b> menerima jemputan dan menyertai ${gab()}.`; if (u.oleh === S.parti) tambahPengaruh(3); }
     else { teks = `Komponen bersetuju, tetapi <b>${u.sasaran}</b> menolak jemputan.`; log(`✉️ ${u.sasaran} menolak jemputan menyertai ${gab()}.`, "buruk"); }
   } else { teks = `Usul <b>ditolak</b> majoriti komponen.`; if (u.oleh === S.parti) tambahPengaruh(-1.5); }
-  log(`🗳️ Usul ${u.jenis === "tendang" ? "singkir" : "jemput"} ${u.sasaran}: ${u.hasil} → ${lulus ? "LULUS" : "DITOLAK"}.`, lulus ? "baik" : "buruk");
-  modal("🗳️ Undian Gabungan", `<p>Usul ${u.jenis === "tendang" ? "menyingkirkan" : "menjemput"} <b>${esc(u.sasaran)}</b>: <b>${u.hasil}</b> (${lulus ? "LULUS" : "DITOLAK"}).</p><p class="kecil">${esc(senarai)}</p><p>${teks}</p>`);
+  log(`🗳️ Usul ${teksUsul(u)}: ${u.hasil} → ${lulus ? "LULUS" : "DITOLAK"}.`, lulus ? "baik" : "buruk");
+  modal("🗳️ Undian Gabungan", `<p>Usul <b>${esc(teksUsul(u))}</b>: <b>${u.hasil}</b> (${lulus ? "LULUS" : "DITOLAK"}).</p><p class="kecil">${esc(senarai)}</p><p>${teks}</p>`);
   semakSiapGab(); simpan(); render();
 }
 
@@ -214,7 +220,8 @@ function autoMesyGab() {
     const pengundi = ahliBlok(gab()).filter((c) => !(u.jenis === "tendang" && c === u.sasaran));
     const ya = pengundi.filter((c) => (c === S.parti ? u.sasaran !== S.parti && Math.random() < 0.5 : Math.random() < peluangUndi(u, c))).length;
     u.lulus = ya > pengundi.length / 2; u.hasil = `${ya}/${pengundi.length} setuju`;
-    if (u.lulus && u.jenis === "tendang") { if (u.sasaran === S.parti) keluarSolo(false, "disingkirkan oleh undi majoriti komponen"); else pindahParti(u.sasaran, u.sasaran, `disingkirkan oleh undi majoriti ${gab()}`); }
+    if (USUL_LAIN[u.jenis]) USUL_LAIN[u.jenis].putus(u, u.lulus);
+    else if (u.lulus && u.jenis === "tendang") { if (u.sasaran === S.parti) keluarSolo(false, "disingkirkan oleh undi majoriti komponen"); else pindahParti(u.sasaran, u.sasaran, `disingkirkan oleh undi majoriti ${gab()}`); }
     else if (u.lulus && Math.random() < clamp(0.3 + serasi(asalBlok(u.sasaran), gab()) * 0.6, 0.05, 0.95)) pindahParti(u.sasaran, gab(), "menerima jemputan");
   });
   if (S.mesyGab) { S.mesyGab.siap = true; log(`🤝 Mesyuarat Majlis Presiden ${gab()} diadakan oleh pimpinan parti: "${AGENDA_GAB[M.a].t}" → ${p.t}.`); }
@@ -269,7 +276,7 @@ function kadGabDinamik() {
     if (M.agendaSiap) h += `<p class="hijau">✅ Keputusan: ${esc(M.keputusan)}</p>`;
     else h += ag.p.map((p, n) => `<button class="pilihan" onclick="pilihAgendaGab(${n})">${esc(p.t)}${p.kos ? ` <span class="kecil">(${RM(p.kos)})</span>` : ""}<br><span class="kecil">${esc(teksKesan(p.kesan)) || "tiada kesan besar"} · hubungan ${p.hub > 0 ? "+" : ""}${p.hub || 0}</span></button>`).join("");
     M.usul.forEach((u) => {
-      h += `<div class="baris-s" style="flex-wrap:wrap"><span>📜 Usul <b>${u.jenis === "tendang" ? "menyingkirkan" : "menjemput"} ${esc(u.sasaran)}</b>${u.jenis === "jemput" ? ` <span class="kecil">(kini ${esc(namaBlok(gabParti(u.sasaran)))})</span>` : ""}<br><span class="kecil">Dikemukakan oleh ${esc(u.oleh)}${u.hasil ? ` · keputusan: ${u.hasil}, ${u.lulus ? "LULUS" : "DITOLAK"}` : ` · ${u.sasaran === S.parti ? "⚠️ sasaran ialah parti ANDA" : `peluang setuju setiap komponen ~${Math.round(peluangUndi(u) * 100)}%`}`}</span></span>
+      h += `<div class="baris-s" style="flex-wrap:wrap"><span>📜 Usul <b>${esc(teksUsul(u))}</b>${u.jenis === "jemput" || u.jenis === "mohon" ? ` <span class="kecil">(kini ${esc(namaBlok(gabParti(u.sasaran)))})</span>` : ""}<br><span class="kecil">Dikemukakan oleh ${esc(u.oleh)}${u.nota ? ` (${esc(u.nota)})` : ""}${u.hasil ? ` · keputusan: ${u.hasil}, ${u.lulus ? "LULUS" : "DITOLAK"}` : ` · ${u.sasaran === S.parti ? "⚠️ sasaran ialah parti ANDA" : `peluang setuju setiap komponen ~${Math.round(peluangUndi(u) * 100)}%`}`}</span></span>
         ${u.hasil ? "" : `<span><button onclick="undiUsul(${u.id},true)">✅ Setuju</button><button class="kedua" onclick="undiUsul(${u.id},false)">❌ Bantah</button>${u.oleh === S.parti ? `<button class="kedua" onclick="lobiUsulGab(${u.id})">🤝 Lobi (RM8,000)</button>` : ""}</span>`}</div>`;
     });
     h += `</div>`;
@@ -280,7 +287,7 @@ function kadGabDinamik() {
   h += `<h4>Usul anda ${pemimpinGab() ? "" : "<span class='kecil'>(hanya Presiden / Pengerusi, Timbalan Pengerusi atau Setiausaha Agung gabungan)</span>"}</h4>
     <div class="baris">Singkir: <select id="usul-tendang">${lain.map((c) => `<option>${c}</option>`).join("")}</select><button ${pemimpinGab() ? "" : "disabled"} onclick="cadangUsul('tendang')">📜 Usul singkir (RM5,000)</button></div>
     <div class="baris">Jemput: <select id="usul-jemput">${calon.map((c) => `<option value="${c}">${c} (${namaBlok(gabParti(c))})</option>`).join("")}</select><button ${pemimpinGab() ? "" : "disabled"} onclick="cadangUsul('jemput')">📜 Usul jemput (RM5,000)</button></div>
-    ${(S.usulGabTunggu || []).length ? `<p class="kecil">Usul menunggu mesyuarat akan datang: ${S.usulGabTunggu.map((u) => `${u.jenis} ${u.sasaran}`).join(", ")}</p>` : ""}
+    ${(S.usulGabTunggu || []).length ? `<p class="kecil">Usul menunggu mesyuarat akan datang: ${S.usulGabTunggu.map((u) => esc(teksUsul(u))).join(", ")}</p>` : ""}
     <div class="baris"><button class="kedua" ${pemimpinGab() ? "" : "disabled"} onclick="mesyKhasGab()">📅 Panggil mesyuarat khas (RM20,000)</button>
     <button class="kedua" onclick="keluarGabungan()">🚪 ${S.presiden ? `Keluar daripada ${esc(g)}` : `Desak pimpinan keluar daripada ${esc(g)} (RM3,000)`}</button></div>
     <p class="kecil">Usul diputuskan dengan undi majoriti parti komponen (setiap parti satu undi). Parti yang dijemput juga mesti bersetuju. Parti yang berpindah membawa undi penyokongnya ke blok baru.</p></section>`;

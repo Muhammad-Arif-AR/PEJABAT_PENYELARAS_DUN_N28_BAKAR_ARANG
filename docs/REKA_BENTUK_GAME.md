@@ -918,3 +918,13 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Jika simpanan tidak serasi dan paparan gagal, pemain melihat skrin pemulihan: Muat semula, Salin simpanan, atau Mula baru. Simpanan lama disandarkan dalam `gpm_malaysia_v2_sandaran_*`, bukan dipadam.
   - Jika game masih belum dibuka selepas 20 saat, skrin yang sama dipaparkan bersama sebabnya.
   - Versi artifak dibina dengan `bina-artifak.sh`: ~30 fail skrip digabung menjadi satu.
+- **Pakatan antara gabungan** (Parti → Gabungan):
+  - Presiden / pimpinan gabungan Pusat boleh mengusulkan pakatan dengan gabungan lain (cth. PN–BN), dengan tiga jenis:
+    - **Tidak bertindih kerusi**: di setiap kerusi, gabungan lebih kuat bertanding dan rakan beri laluan; 35–85% penyokong rakan berpindah ikut keserasian & hubungan. Kerusi pemain sendiri dikekalkan untuk parti pemain.
+    - **Persefahaman membentuk kerajaan**: keserasian rundingan 0.95, dan rakan diutamakan semasa pembentukan kerajaan.
+    - **MoU kerjasama dasar**: keserasian +0.25 dan pengaruh.
+  - Usul dibawa ke Mesyuarat Majlis Presiden dan diundi majoriti komponen (setiap parti ada pendirian tersendiri). Selepas lulus, gabungan rakan pula memutuskan.
+  - Gabungan lain boleh mengajak gabungan pemain (lebih kerap menjelang pilihan raya). Ajakan mesti dibawa ke mesyuarat, atau ditolak terus oleh pimpinan.
+  - Hubungan pakatan (0–100) turun naik setiap bulan dan boleh dieratkan melalui jawatankuasa bersama (RM10,000, sekali setiap 4 minggu). Di bawah 20, rakan mungkin menarik diri. Pakatan juga boleh ditamatkan melalui usul.
+- **Permohonan parti menyertai gabungan:** parti di luar gabungan boleh bertemu parti pemain untuk memohon masuk. Presiden memilih sama ada membawa permohonan itu ke mesyuarat (dengan sokongan atau berkecuali) atau menolaknya. Mesyuarat kemudian mengundi.
+- Usul gabungan kini boleh diperluas melalui `USUL_LAIN` dalam gabdinamik.js.
