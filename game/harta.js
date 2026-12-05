@@ -220,6 +220,6 @@ function vHarta() {
 // ---------- Cangkuk ----------
 {
   const _vk = vKewangan;
-  vKewangan = function () { return subTab("kewangan", [["ringkasan", "💵 Kewangan", _vk], ["harta", `🏠 Harta & Aset (${harta().length})`, vHarta], ["bisnes", `💼 Perniagaan (${Object.keys(S.bisnes || {}).length})`, vPerniagaan], ["labur", "📈 Pelaburan", vPelaburan]]); };
+  vKewangan = function () { return subTab("kewangan", [["ringkasan", "💵 Kewangan", _vk], ["harta", `🏠 Harta & Aset (${harta().length})`, vHarta], ["bisnes", `💼 Perniagaan (${Object.keys(S.bisnes || {}).length})`, vPerniagaan], ["labur", "📈 Pelaburan", vPelaburan], ...(typeof vPencen === "function" ? [["pencen", `🧓 Pencen${S.pencen && Object.keys(S.pencen).length ? ` (${Object.keys(S.pencen).length})` : ""}`, vPencen]] : [])]); };
   const _tm = tambahanMingguan; tambahanMingguan = function () { _tm.apply(this, arguments); hartaMingguan(); };
 }

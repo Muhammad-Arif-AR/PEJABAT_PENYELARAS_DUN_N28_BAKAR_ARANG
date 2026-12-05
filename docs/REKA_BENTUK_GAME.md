@@ -1018,3 +1018,11 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Strategi kempen (pertahan kubu, serang kerusi panas, menyeluruh, siber, bandar, desa): kesan mingguan terkumpul kepada undi gabungan di kerusi sasaran dalam skop peringkat. Tukar strategi setiap 6 minggu.
   - Agih jentera ke kerusi (3/6/10 pasukan bagi kawasan/negeri/pusat); jentera dan kesan ditetapkan semula selepas pilihan raya.
   - Syor calon: Pengarah PR mendapat bonus peluang pencalonan (+15/12/8) dan peluang permohonan kerusi.
+- **Pencen jawatan kerajaan (`pencen.js`, tab Kewangan → 🧓 Pencen):**
+  - Setiap jawatan kerajaan bergaji ada rekod pencen sendiri: ADUN, Ahli Parlimen, Senator, Ahli Majlis, Exco (setiap portfolio), MB/KM, Menteri/Timbalan Menteri (setiap kementerian), TPM, PM dan setiap jawatan GLC.
+  - Pencen = gaji pokok × bilangan penggal (cth. gaji RM50k × 4 penggal = RM200k seminggu).
+  - Dilantik terus dikira 1 penggal; setiap kali kekal selepas pilihan raya juris jawatan itu +1 penggal. GLC, Senator & Ahli Majlis: +1 penggal setiap 2 tahun berterusan.
+  - Dibayar setiap minggu selepas jawatan tamat (proses 4 minggu). Kehilangan jawatan sementara ≤ 8 minggu (cth. pembentukan kerajaan) dikira berterusan.
+  - Memegang semula jawatan yang sama: pencen ditangguhkan; penggal baharu ditambah (cth. 4 + 2 penggal = 6 × gaji pokok).
+  - Pencen semua jawatan dijumlahkan.
+  - Siasatan SPRM membawa kes ke mahkamah (keputusan 12 minggu). Peluang bersalah bergantung pada integriti; jika bersalah semua rekod pencen digugurkan.
