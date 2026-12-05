@@ -1,0 +1,1020 @@
+# Reka Bentuk Game Politik Malaysia (Versi 5)
+
+> Dokumen ini ialah senarai features yang dipersetujui. Ia dikemas kini mengikut maklum balas pemilik projek.
+> Ringkasan semua peraturan yang telah disahkan ada di **Bahagian 12**.
+
+---
+
+## 1. Data Sebenar: DM, DUN, Parlimen, Negeri & Parti
+
+**Peraturan:** nama Daerah Mengundi (DM), DUN, Parlimen, Negeri dan Parti **mesti sama dengan yang sebenar**.
+
+- **Hierarki geografi:** Negeri → Parlimen → DUN → DM. Contoh: Kedah → P.015 Sungai Petani → N.28 Bakar Arang → DM-DM di bawahnya.
+- **Sumber data:** ikut warta persempadanan SPR yang terkini, termasuk kod (P.xxx / N.xx / DM xxx/xx/xx) dan nama rasmi.
+  - Senarai penuh DM untuk setiap DUN perlu diambil daripada sumber rasmi SPR sebelum dimasukkan. Jangan teka nama DM.
+- **Data setiap DM:** bilangan pemilih, peratus kaum, kategori umur, bandar/separa bandar/luar bandar, sektor pekerjaan utama dan keputusan PRU/PRN lepas (jika ada) sebagai sokongan asas.
+- **Fail data berasingan** (contoh `data/kedah.json`) supaya negeri lain mudah ditambah kemudian.
+- **Parti sebenar** guna nama dan struktur jawatan parti masing-masing, contohnya:
+  - PAS: Cawangan → Kawasan → Negeri → Pusat, dengan sayap Pemuda, Muslimat, Ulama dan lain-lain.
+  - UMNO: Cawangan → Bahagian → Negeri → Pusat, dengan Pemuda, Wanita dan Puteri.
+  - PKR: Ranting → Cabang → Negeri → Pusat, dengan AMK dan Wanita.
+  - DAP, Bersatu, Amanah, MCA, MIC, Gerakan dan lain-lain ikut struktur masing-masing.
+- **Watak ahli politik (NPC)** ialah watak rekaan. Nama tokoh sebenar tidak digunakan.
+
+### 1.1 Tubuh Parti Baru
+- Pemain boleh **menubuhkan parti baru** dengan syarat:
+  - Yuran pendaftaran dan kos permohonan kepada **Pendaftar Pertubuhan (RoS)**.
+  - Bilangan minimum ahli pengasas. Permohonan mengambil masa beberapa minggu dan boleh **diluluskan atau ditolak**.
+- Pemain menetapkan **nama, singkatan, logo, warna, ideologi** (contoh Islamik, nasionalis Melayu, multikaum, reformis, sosialis, tempatan/negeri) dan **nama jawatan**. Pemain boleh guna templat struktur PAS, UMNO atau PKR, atau buat struktur sendiri.
+- Parti baru bermula dengan ahli dan jentera yang sedikit, jadi pemain kena buka cawangan satu demi satu.
+- Pemain boleh **memohon masuk gabungan** (PN, PH, BN, GPS, GRS) atau menubuhkan **gabungan baru**.
+- Ahli parti lain boleh dipujuk melompat ke parti pemain. Undang-undang **anti-lompat parti** dilaksanakan: wakil rakyat yang keluar parti akan kehilangan kerusi dan pilihan raya kecil (PRK) diadakan.
+
+---
+
+## 2. Masa & Wang
+
+**Peraturan:** tiada had masa atau tenaga. **Selagi ada duit, pemain boleh buat apa sahaja.**
+
+- Tiada mata aksi (AP) dan tiada had jam sehari.
+- **Duit** menjadi satu-satunya kekangan. Setiap aktiviti ada kos (ceramah, program, bantuan, iklan, latihan dan lain-lain).
+- Kalendar bergerak apabila pemain tekan **"Minggu Seterusnya"**. Ia mencetuskan isu rawak, aduan baru, gaji/elaun dan tarikh pilihan raya.
+- **Sumber pendapatan:**
+  - Gaji dan elaun ADUN, Ahli Parlimen, Exco, MB atau Menteri.
+  - Elaun jawatan parti (lihat Bahagian 6).
+  - Derma penyokong, kutipan majlis makan malam dan kutipan ceramah.
+  - Peruntukan kawasan. Wang ini hanya boleh digunakan untuk projek rakyat, bukan untuk poket sendiri.
+  - Bisnes atau pekerjaan sampingan.
+  - Sumbangan "tauke" yang berisiko dan boleh disiasat SPRM.
+- **Muflis:** jika duit habis, pemain tidak boleh buat aktiviti berbayar. Pemain yang diisytiharkan bankrap **hilang kelayakan bertanding**.
+
+---
+
+## 3. Kerjaya & Jawatan Kerajaan
+
+| Jawatan | Boleh dipegang serentak dengan |
+|---|---|
+| ADUN | Ahli Parlimen, Exco **atau** MB (negeri), jawatan parti |
+| Ahli Parlimen | ADUN, Menteri/Timbalan Menteri **atau** jawatan negeri |
+| Exco Negeri | ADUN, Ahli Parlimen. **Tidak boleh** Menteri/Timbalan Menteri |
+| Menteri Besar | ADUN, Ahli Parlimen. **Tidak boleh** Menteri/Timbalan Menteri |
+| Menteri / Timbalan Menteri | Ahli Parlimen, ADUN. **Tidak boleh** Exco/MB |
+
+**Peraturan utama:**
+1. **ADUN dan Ahli Parlimen boleh dipegang serentak**, jadi pemain boleh bertanding dua kerusi.
+2. **Jawatan negeri (Exco/MB) tidak boleh digabung dengan jawatan persekutuan (Menteri/Timbalan Menteri).** Pemain kena **pilih sama ada jaga negeri atau persekutuan**.
+   - Jika ditawarkan jawatan Menteri semasa menjadi Exco atau MB, pemain kena **letak jawatan negeri dahulu**, atau tolak tawaran itu.
+3. **Laluan kerjaya:** Ahli biasa → Penyelaras DUN → Calon → ADUN/Ahli Parlimen → Exco/Timbalan Menteri → MB/Menteri → (Timbalan) Perdana Menteri.
+4. **Pelantikan** MB, Exco dan Menteri bergantung pada kemenangan gabungan, kedudukan dalam parti, kemahiran dan hubungan dengan pemimpin.
+
+### 3.1 Pembentukan Kabinet Persekutuan (oleh PM)
+- **PM menentukan bilangan kementerian dan kerusi Menteri** yang dikehendaki. Tiada bilangan tetap.
+- **PM boleh pecahkan atau gabungkan kementerian.**
+  - Contoh gabung: Kementerian Pendidikan + Kementerian Pengajian Tinggi menjadi **Kementerian Pendidikan** sahaja.
+  - Contoh pecah: Kementerian Pendidikan dipecah kepada **Kementerian Pendidikan** dan **Kementerian Pengajian Tinggi**.
+  - PM juga boleh menamakan semula kementerian atau mewujudkan kementerian baru.
+- **PM boleh memegang lebih dari satu jawatan Menteri**, contohnya PM + Menteri Kewangan + Menteri Pelaburan.
+- PM melantik Menteri dan Timbalan Menteri, sambil menjaga **keseimbangan parti gabungan, negeri dan kaum**. Rakan gabungan yang kurang kerusi kabinet boleh merajuk atau mengugut keluar gabungan.
+- **Kesan saiz kabinet:**
+  - Kabinet besar: lebih mudah memuaskan rakan gabungan, tetapi **kos gaji lebih tinggi** dan dikritik sebagai "kabinet gemuk".
+  - Kabinet kecil: dipuji jimat, tetapi setiap Menteri memegang beban yang lebih besar dan rakan gabungan mungkin tidak puas hati.
+- Rombakan kabinet boleh dibuat bila-bila masa oleh PM.
+
+### 3.2 Pembentukan Majlis Mesyuarat Kerajaan Negeri (oleh MB)
+- **Had Exco: maksimum 10 orang, tidak termasuk MB** (✅ disahkan).
+- Portfolio negeri mengikut bidang yang sama seperti kementerian Persekutuan (contohnya pendidikan, agama, pertanian, perumahan, kesihatan, belia & sukan, pelancongan, infrastruktur dan lain-lain). Bilangannya **boleh mencecah sekitar 30 portfolio**.
+- Oleh kerana Exco hanya 10, **setiap Exco wajib memegang lebih dari satu portfolio**.
+- **MB juga wajib memegang lebih dari satu portfolio**, biasanya portfolio utama seperti kewangan, tanah dan pelaburan.
+- MB menentukan senarai portfolio (boleh pecah, gabung atau namakan semula) dan **mengagihkan semua portfolio** antara dirinya dan Exco.
+  - **Semua portfolio mesti ada pemegang.** Sistem tidak membenarkan portfolio dibiarkan kosong.
+- **Kesan agihan:**
+  - Exco yang pegang terlalu banyak portfolio bekerja lebih perlahan. Aduan dalam portfolio itu lambat selesai.
+  - Portfolio penting yang diberi kepada Exco yang lemah dalam kemahiran berkaitan menurunkan prestasi kerajaan negeri.
+
+---
+
+## 4. Kemahiran (Boleh Dilatih)
+
+| Kemahiran | Kesan |
+|---|---|
+| Pidato / Ceramah | Kesan ceramah dan debat |
+| Rangkaian / Lobi | Peluang dilantik, rundingan kerusi, sokongan perwakilan parti |
+| Pentadbiran | Kelajuan dan kos selesai aduan, prestasi jabatan semasa memegang jawatan |
+| Media & Digital | Kesan posting, peluang viral positif, kawalan krisis |
+| Agama / Kemasyarakatan | Sokongan surau, masjid, NGO dan komuniti |
+| Ekonomi / Dasar | Kualiti dasar, keupayaan menangani isu ekonomi |
+| Bahasa | Sokongan kumpulan kaum lain (BM, Inggeris, Mandarin, Tamil, loghat utara) |
+| Strategi Pilihan Raya | Kecekapan jentera dan ramalan undi |
+
+**✅ Disahkan: 22 kemahiran dalam 5 kategori.** Setiap kategori ialah sub-tab di bawah tab Kemahiran, ditambah sub-tab Ringkasan:
+
+| Kategori | Kemahiran | Kesan dalam game |
+|---|---|---|
+| 🎤 Komunikasi | Pidato / Ceramah | Ceramah, kutipan derma ceramah, lobi majoriti parti sendiri |
+| | Media & Digital | Kempen media sosial, peluang tular positif |
+| | Bahasa | Kesan positif kepada pengundi Cina dan India |
+| | **Debat & Perbahasan** (baru) | Perbahasan Dewan Negara, kempen pemilihan parti |
+| | **Pengurusan Krisis** (baru) | Kurangkan kesan buruk isu dan aduan tular |
+| 🤝 Politik & Lobi | Rangkaian / Lobi | Ziarah, rujukan agensi, kutipan dana, lobi |
+| | **Rundingan & Diplomasi** (baru) | Peluang lobi sokongan majoriti dan jawatan GLC |
+| | **Kepimpinan Organisasi** (baru) | Pengaruh daripada program parti, ahli baru |
+| | Strategi Pilihan Raya | Undi tambahan semasa menjadi calon |
+| | **Analisis Data & Tinjauan** (baru) | Undi tambahan sebagai calon, kempen media lebih berkesan |
+| 📑 Pentadbiran & Dasar | Pentadbiran | Kos aduan, pengurusan GLC |
+| | Ekonomi / Dasar | Pendapatan sampingan, belanjawan, GLC |
+| | **Undang-undang & Perlembagaan** (baru) | Risiko siasatan SPRM dan kos guaman lebih rendah |
+| | **Etika & Integriti** (baru) | Risiko SPRM susut lebih cepat, integriti naik perlahan |
+| | **Hubungan Antarabangsa** (baru) | Keputusan GLC berisiko kurang gagal |
+| 🏘️ Kemasyarakatan | Agama / Kemasyarakatan | Kesan positif kepada pengundi Melayu |
+| | **Khidmat & Kebajikan** (baru) | Ziarah dan bantuan musim lebih berkesan |
+| | **Mobilisasi Belia** (baru) | Jentera lebih murah, lebih ramai ahli baru |
+| | **Budaya & Masyarakat Pribumi** (baru) | Kesan positif kepada Orang Asal dan Bumiputera Sabah & Sarawak |
+| 💼 Peribadi & Kewangan | **Keusahawanan** (baru) | Pendapatan perniagaan sampingan mingguan |
+| | **Kutipan Dana** (baru) | Hasil makan malam amal, jualan barangan, derma korporat |
+| | **Kecergasan & Stamina** (baru) | Ceramah / ziarah berulang di DM sama kurang merosot |
+
+**Cara melatih:**
+- **Bayar kursus**: kelas pidato, kursus media, program kepimpinan, pengajian pondok/kuliah, kelas bahasa.
+- **Latihan melalui amalan**: setiap ceramah, debat atau aduan yang selesai memberi XP kepada kemahiran berkaitan.
+- **Mentor**: berguru dengan pemimpin veteran. Ini berkesan, tetapi pemain berhutang budi kepada mentor itu.
+- **Pengajian lanjut** (contohnya Sarjana atau PhD) mahal tetapi memberi bonus kekal.
+- Setiap kemahiran ada tahap 1 hingga 10, dan tahap yang lebih tinggi memerlukan latihan yang lebih mahal.
+
+---
+
+## 5. Aduan Rakyat & Isu Semasa Rawak
+
+### 5.1 Jenis Aduan Rakyat
+**Infrastruktur**
+- Jalan berlubang, jalan kampung tidak bertar, jambatan usang
+- Lampu jalan rosak, papan tanda hilang
+- Longkang tersumbat, parit tidak diselenggara, banjir kilat
+- Bekalan air terputus atau air keruh, tekanan air rendah
+- Gangguan bekalan elektrik
+- Liputan internet atau telefon lemah
+- Hentian bas usang, tiada pengangkutan awam
+
+**Kebajikan**
+- Bantuan JKM (warga emas, OKU, ibu tunggal)
+- Bantuan bencana selepas banjir atau ribut
+- Rumah usang atau rumah roboh, permohonan rumah mampu milik/PPR
+- Bantuan persekolahan, yuran asrama, baju sekolah
+- Bantuan bil hospital, dialisis, ubat
+- Pesakit terlantar yang memerlukan kerusi roda atau katil hospital
+- Bantuan zakat yang lambat diproses
+- Bantuan pengebumian atau khairat kematian
+
+**Ekonomi & Pekerjaan**
+- Anak muda menganggur, graduan tiada kerja
+- Peniaga kecil perlukan lesen, tapak berniaga atau modal
+- Penjaja dihalau PBT
+- Pesawah: harga padi rendah, baja/subsidi lambat, tali air rosak
+- Penoreh getah: harga getah jatuh
+- Nelayan: harga minyak, kawasan tangkapan
+- Penternak: penyakit ternakan, padang ragut
+
+**Tanah & Perumahan**
+- Geran tanah tidak siap, tanah pusaka bertindih
+- Pertikaian sempadan tanah
+- Projek perumahan terbengkalai
+- Pengusiran setinggan
+
+**Sosial & Keselamatan**
+- Lumba haram dan mat rempit
+- Dadah di kawasan kampung
+- Kecurian, pecah rumah, rompakan
+- Anjing liar atau monyet mengganggu
+- Pembakaran terbuka, jerebu
+- Bunyi bising dari kilang atau hiburan
+- Masalah pendatang asing tanpa izin
+
+**Pendidikan & Agama**
+- Sekolah sesak, kekurangan guru
+- Tadika atau KAFA kekurangan peruntukan
+- Surau atau masjid perlukan baik pulih
+- Tanah perkuburan penuh
+
+**Kesihatan & Alam Sekitar**
+- Klinik kesihatan sesak, tiada doktor
+- Wabak denggi, kawasan pembiakan aedes
+- Sampah tidak dikutip, tapak pelupusan haram
+- Pencemaran sungai, bau kilang
+- Hakisan tebing sungai
+
+**Pentadbiran**
+- Permohonan IC atau sijil lahir tersangkut
+- Kad OKU tidak diproses
+- Saman PBT yang dirasakan tidak adil
+- Cukai pintu atau cukai tanah naik
+
+> Setiap aduan ada **tahap keutamaan**, **kos**, **tempoh selesai**, **DM terlibat** dan **risiko tular** jika diabaikan.
+
+### 5.1.1 Rujuk Aduan kepada Agensi
+- Setiap jenis aduan dirujuk kepada agensi berkaitan, contohnya Infrastruktur → JKR / Majlis Daerah, Kebajikan → JKM, Tanah → Pejabat Tanah & Galian, Keselamatan → PDRM.
+- Maklum balas diterima selepas 2 minggu dalam tetingkap **📬 Maklum Balas Agensi**, dengan tiga kemungkinan:
+  - ✅ **Selesai:** aduan ditutup dan sokongan DM naik.
+  - 🟡 **Selesai sebahagian:** baki kos dikurangkan separuh dan tempoh sebelum tular dilanjutkan 2 minggu.
+  - ❌ **Tidak dapat diselesaikan**, dengan alasan (contohnya tiada peruntukan atau bukan bidang kuasa). Pemain boleh selesaikan sendiri atau **desak agensi** sekali (RM500) untuk peluang lebih tinggi.
+- Peluang berjaya bergantung pada kemahiran Rangkaian dan sama ada pemain ADUN kerajaan.
+- **Dana tambahan (✅ disahkan):** jika agensi hanya selesai sebahagian, atau gagal kerana kekurangan peruntukan, agensi menyatakan jumlah dana tambahan yang diperlukan. Pemain boleh memilih untuk memberi dana itu (duit sendiri, dana parti atau peruntukan); agensi kemudian menyelesaikan aduan sepenuhnya dalam 1 minggu. Pemain juga masih boleh selesaikan sendiri atau desak agensi.
+- **Urusan agama (✅ disahkan):** Jabatan Agama Islam Negeri **hanya mengurus hal ehwal Islam** (contohnya KAFA, surau, tanah perkuburan Islam). Aduan berkaitan agama lain (kuil, tokong, gereja, tanah perkuburan bukan Islam) dirujuk kepada Unit Hal Ehwal Bukan Islam di Pejabat Setiausaha Kerajaan Negeri. **Peruntukan hal ehwal agama Islam** (Exco Hal Ehwal Agama Islam, Menteri di JPM Hal Ehwal Agama, kategori agama dalam Belanjawan Negeri) hanya untuk urusan Islam: tidak boleh digunakan untuk membina atau membaiki rumah ibadat bukan Islam atau untuk sambutan Tahun Baru Cina, Thaipusam, Deepavali dan Krismas. Pemain perlu guna duit sendiri, dana parti atau peruntukan lain untuk urusan itu.
+- **Rekod Rujukan Agensi** dipaparkan dalam tab Aduan dan tab DM.
+
+### 5.2 Isu Semasa Rawak
+
+**Rujuk agensi untuk tindakan (✅ disahkan):** selain belanja duit sendiri, kenyataan media atau diam, setiap isu (kecuali isu politik) ada pilihan merujuk kepada agensi berkaitan, contohnya Ekonomi → KPDN, Skandal → SPRM, Bencana → NADMA & JPS, Keselamatan → PDRM. Tiada kos; maklum balas dalam 1–3 minggu. Jika agensi bertindak, sokongan naik hampir sama seperti pilihan terbaik isu itu; jika tidak, rakyat sedikit kecewa. Peluang naik dengan kemahiran Rangkaian, status parti kerajaan dan Pegawai Pusat Khidmat.
+
+**Ekonomi**
+- Harga barang naik (ayam, telur, minyak masak, beras)
+- Subsidi bersasar: minyak RON95 atau diesel
+- Kenaikan SST atau cukai baru
+- Ringgit jatuh, kadar OPR naik
+- Kilang besar tutup, pekerja diberhentikan
+- Pelabur asing masuk dan membuka peluang kerja
+- Harga padi, getah atau sawit naik/turun
+- Kekurangan beras tempatan
+
+**Bencana**
+- Banjir monsun (sangat kerap di Kedah)
+- Kemarau, empangan surut, catuan air
+- Ribut, pokok tumbang, tanah runtuh
+- Jerebu rentas sempadan
+- Wabak penyakit (denggi, HFMD, wabak baru)
+
+**Politik**
+- Pembubaran Parlimen atau DUN mengejut
+- Usul undi tidak percaya
+- Wakil rakyat lompat parti, lalu PRK
+- Pakatan pecah atau gabungan baru terbentuk
+- Pemimpin besar meninggal dunia atau bersara
+- Krisis dalaman parti: tuntutan letak jawatan, puak berbalah
+- Isu hubungan Persekutuan–Negeri: peruntukan, royalti dan hak negeri
+- Isu air antara Kedah dan negeri jiran
+
+**Skandal & Undang-undang**
+- Pemimpin lawan disiasat SPRM
+- Pemimpin parti sendiri tersangkut kes, dan pemain kena pilih untuk pertahan atau jauhkan diri
+- Audio atau video bocor tular
+- Laporan Ketua Audit Negara mendedahkan ketirisan
+
+**Sosial & Agama**
+- Isu kaum atau agama tular di media sosial
+- Isu pendidikan: PPSMI, sekolah vernakular, UPU
+- Isu Sukan SEA atau bola sepak negeri (Kedah FC)
+- Isu artis atau influencer kontroversi
+- Isu kewarganegaraan atau pendatang
+
+**Pembangunan**
+- Projek mega diumumkan, contohnya lapangan terbang atau lebuh raya
+- Projek tergendala, kontraktor lari
+- Pembinaan rumah mampu milik
+- Projek perindustrian (contohnya Kulim Hi-Tech) membawa pekerjaan
+
+**Musim & Kalendar**
+- Ramadan & Aidilfitri, Aidiladha (korban), Tahun Baru Cina, Deepavali, Thaipusam, Krismas
+- Maulidur Rasul, Hari Kebangsaan, Hari Malaysia
+- Musim cuti sekolah, SPM dan UPU
+- Belanjawan Negara dan Belanjawan Negeri dibentangkan
+- Musim menanam dan menuai padi
+
+> Setiap isu memberi **pilihan respons** (contohnya kenyataan media, turun padang, salurkan bantuan, diam, atau salahkan pihak lawan). Setiap pilihan ada kesan berbeza ikut kumpulan pengundi.
+
+---
+
+## 6. Pemilihan Parti & Jawatan Dalam Parti
+
+### 6.1 Kitaran Pemilihan
+- **Pemilihan parti diadakan setiap 2 tahun** di peringkat Kawasan, Negeri (sayap sahaja) dan Pusat.
+- **Peringkat Pusat:** semua jawatan dari **Presiden ke bawah dipertandingkan**, termasuk Timbalan Presiden, Naib Presiden, AJK Pusat dan semua jawatan sayap Pusat (✅ disahkan).
+- **Peringkat Negeri: sayap dipertandingkan, badan induk dilantik** (✅ disahkan):
+  - Ketua, Timbalan, Naib dan AJK setiap sayap Negeri (contohnya Dewan Pemuda Negeri) dipilih melalui pemilihan. Ketua sayap Negeri ialah ex-officio dalam Badan Perhubungan Negeri.
+  - Presiden melantik Ketua Negeri (Pesuruhjaya bagi PAS, Pengerusi Perhubungan bagi UMNO, Pengerusi Majlis Pimpinan bagi PKR).
+  - Ketua Negeri melantik Timbalan, Setiausaha, Bendahari, Pengarah Pilihan Raya dan lain-lain.
+- Perwakilan peringkat bawah mengundi untuk peringkat atas, contohnya perwakilan kawasan mengundi di muktamar.
+- Kempen dalam parti: lobi perwakilan, jamuan, sokongan puak, dan sokongan ulama atau pemimpin veteran.
+- Penyandang jawatan Pusat yang tidak menghantar borang dianggap mempertahankan jawatannya. Presiden pengasas parti baru mendapat kelebihan.
+- Semua jawatan lantikan tamat setiap kali pemilihan. Pimpinan baru melantik semula.
+
+### 6.2 Struktur Jawatan (Contoh: PAS)
+| Peringkat | Dipertandingkan | Dilantik |
+|---|---|---|
+| Pusat | Presiden, Timbalan Presiden, Naib Presiden, AJK Pusat; Ketua, Timbalan, Naib dan AJK setiap Dewan Pusat | Oleh Presiden: Setiausaha Agung, Bendahari Agung, Pengarah Pilihan Raya Pusat, Ketua Penerangan Pusat, AJK Lantikan Pusat |
+| Negeri | Ketua, Timbalan, Naib dan AJK setiap Dewan Negeri (Pemuda, Muslimat, Ulama) | Badan induk sahaja. Oleh Presiden: Pesuruhjaya PAS Negeri. Oleh Pesuruhjaya: Timbalan Pesuruhjaya, Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan, AJK Lantikan |
+| Kawasan | Yang Dipertua, Timbalan, Naib, AJK; Ketua, Timbalan, Naib dan AJK setiap Dewan Kawasan | Oleh Yang Dipertua: Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan, AJK Lantikan |
+
+- Setiap jawatan lantikan ada nama jawatan sendiri. **Selepas jawatan bernama penuh, yang lain hanya AJK Lantikan** (✅ disahkan).
+- Jawatan lantikan tidak dikira dalam had satu jawatan bertanding. Pemain boleh memegang satu lantikan bagi setiap peringkat.
+- Apabila pemain menjadi Ketua (Presiden, Ketua Negeri atau Yang Dipertua Kawasan), pemain sendiri melantik barisan pimpinan di peringkatnya.
+- Ketua Negeri dan Ketua sayap Pusat boleh guna tabung unit masing-masing secara terus (ikut 6.3.1).
+
+> Parti lain guna nama jawatan masing-masing, contohnya UMNO "Ketua Bahagian" dan PKR "Ketua Cabang". Parti yang ditubuhkan pemain guna templat yang dipilih.
+
+### 6.3 Gaji / Elaun Jawatan Parti
+- **Gaji asas minimum RM20,000 seminggu** (dibayar penuh setiap minggu) untuk semua pemain, walaupun tiada jawatan.
+- **Setiap jawatan ada elaun mingguan tambahan** ikut kedudukan, di atas gaji asas.
+  - Elaun tambahan minimum **RM2,500**: Kawasan: AJK RM2,500, Naib RM2,750, Timbalan RM3,125, Ketua RM3,750 untuk sayap; badan induk **×2.0** (✅ disahkan): AJK RM5,000, Naib RM5,500, Timbalan RM6,250, Ketua RM7,500; AJK lantikan RM2,500.
+  - Kawasan (lantikan): AJK Lantikan RM2,500, Ketua Penerangan RM2,750, Bendahari RM3,000, Pengarah Pilihan Raya RM3,000, Setiausaha RM3,250.
+  - Sayap Negeri (bertanding): AJK RM2,750, Naib RM3,125, Timbalan RM3,500, Ketua RM4,375.
+  - Negeri (lantikan): AJK Lantikan RM3,125, Ketua Penerangan RM3,750, Bendahari RM4,375, Pengarah Pilihan Raya RM4,375, Setiausaha RM5,000, Timbalan Ketua Negeri RM5,625, **Ketua Negeri (Pesuruhjaya) RM8,750**.
+  - Pusat (bertanding): AJK Pusat RM4,375, Naib Presiden RM7,500, **Timbalan Presiden RM12,500**, **Presiden RM25,000**. Sayap Pusat: AJK RM3,500, Naib RM4,000, Timbalan RM4,750, Ketua RM6,250.
+  - Pusat (lantikan): AJK Lantikan RM3,750, Ketua Penerangan RM5,625, Bendahari Agung RM7,500, Pengarah Pilihan Raya RM7,500, Setiausaha Agung RM10,000.
+  - Syarat pengaruh minimum untuk bertanding di Pusat: AJK Pusat 30, Naib Presiden 45, Timbalan Presiden 60, Presiden 75. Jawatan yang lebih tinggi menerima elaun yang lebih besar.
+  - Contoh: AJK Kawasan < Naib < Timbalan < Ketua/YDP Kawasan < jawatan peringkat Negeri < jawatan peringkat Pusat.
+- Jika pemain memegang jawatan di beberapa peringkat, contohnya Kawasan dan Negeri, **elaun setiap jawatan diterima**.
+- Elaun dibayar daripada tabung parti. Jika tabung parti kosong, elaun boleh lewat atau dipotong.
+
+### 6.3.1 Penggunaan Dana Parti
+- **Pemegang jawatan Ketua boleh guna dana parti terus tanpa memohon.** Jawatan paling rendah yang layak ialah **Ketua di peringkat Kawasan**:
+  - Yang Dipertua Kawasan (badan induk)
+  - Ketua Dewan Pemuda Kawasan
+  - Ketua Dewan Muslimat Kawasan
+  - Ketua Dewan Ulama Kawasan
+  - Semua jawatan Ketua di peringkat lebih tinggi (Negeri dan Pusat) juga layak.
+  - Untuk parti lain, jawatan Ketua peringkat Bahagian atau Cabang adalah setara.
+- **Ahli atau pemegang jawatan lain** (contohnya AJK, Naib, Timbalan, atau Ketua Cawangan) **perlu memohon dahulu**. Permohonan diluluskan atau ditolak oleh Ketua berkenaan, bergantung pada baki tabung dan hubungan pemain dengan Ketua.
+- Ketua hanya boleh guna **tabung unit yang dipimpinnya** (✅ disahkan). Contohnya, Ketua Pemuda Kawasan guna tabung Pemuda Kawasan, bukan tabung badan induk Kawasan.
+- Untuk guna tabung unit lain (contohnya tabung induk atau tabung Negeri), Ketua juga **perlu memohon** kepada Ketua unit tersebut.
+- Penggunaan dana direkod. Penyalahgunaan dana boleh mencetuskan **audit dalaman, tindakan disiplin atau digugurkan dalam pemilihan parti**.
+
+### 6.3.2 Mengumpul Dana Parti
+Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk Kawasan). Setiap kutipan menaikkan pengaruh pemain dalam parti.
+
+| Cara | Kos | Had | Hasil |
+|---|---|---|---|
+| Yuran ahli | – | Automatik setiap minggu | ~RM0.25 seorang ahli; 60% badan induk, 40% dibahagi kepada sayap. Bilangan ahli naik atau turun ikut sokongan |
+| Kempen ahli baru | RM1,000 | – | Tambah ahli (lebih ramai jika sokongan tinggi) |
+| Majlis makan malam amal | RM6,000 | Sekali setiap 8 minggu | Jualan meja (RM1,000 semeja) ikut sokongan dan kemahiran Rangkaian |
+| Jual barangan parti | RM3,000 | Sekali setiap 4 minggu | Jualan baju, bendera dan cenderamata |
+| Lobi derma korporat | RM2,000 | Sekali setiap 8 minggu; perlu Rangkaian tahap 3 | Derma syarikat yang diisytihar dan sah; ×1.5 jika parti dalam kerajaan |
+| Kutipan derma ceramah | – | Boleh dihidupkan atau dimatikan | Derma kecil setiap kali berceramah |
+| Sumbangan peribadi | Ikut jumlah | – | Duit sendiri masuk tabung, menaikkan pengaruh |
+| Potongan elaun wakil rakyat | 0/5/10/20% elaun | Bulanan, untuk ADUN | Masuk tabung, menaikkan pengaruh |
+
+- Modal untuk makan malam dan barangan boleh diambil daripada duit sendiri atau tabung parti (ikut 6.3.1).
+- "Sumbangan" tauke yang meragukan (dalam isu semasa) tetap berisiko siasatan SPRM; derma korporat di sini adalah sah.
+
+### 6.4 Peraturan Had Jawatan (PENTING)
+1. **Satu jawatan bertanding sahaja bagi setiap peringkat.** Ini termasuk semua sayap (Induk, Pemuda, Muslimat dan lain-lain) pada peringkat yang sama.
+   - Contoh: jika bertanding **Ketua Pemuda Kawasan**, pemain **tidak boleh** bertanding AJK, Naib atau Timbalan Ketua Pemuda Kawasan.
+   - Contoh: jika memegang **Timbalan Ketua Pemuda Kawasan**, pemain **tidak boleh bertanding Yang Dipertua Kawasan** atau mana-mana jawatan bertanding lain di peringkat Kawasan.
+2. **Jawatan lantikan dikecualikan.** Pemain yang memegang jawatan bertanding masih **boleh dilantik AJK Kawasan** di peringkat yang sama.
+   - Contoh: Timbalan Ketua Pemuda Kawasan boleh dilantik sebagai AJK PAS Kawasan.
+3. **Ahli ex-officio:** Ketua sayap (Ketua Pemuda, Ketua Muslimat dan Ketua Dewan Ulama) **secara automatik menganggotai mesyuarat harian/AJK badan induk** di peringkat yang sama. Mereka tidak perlu dilantik sebagai AJK.
+4. **Peringkat berbeza dibenarkan.** Pemain boleh memegang satu jawatan di Kawasan, satu di Negeri dan satu di Pusat serentak, contohnya Ketua Pemuda Kawasan + AJK Pemuda Negeri.
+5. Sistem akan **menyekat borang pencalonan** yang melanggar peraturan ini dan memaparkan sebabnya.
+
+### 6.4.1 Mesyuarat Bulanan
+- Setiap bulan ada mesyuarat parti dengan satu agenda isu parti, contohnya tabung berkurangan, jentera tidak aktif, pertikaian cawangan, isu disiplin, media sosial, pendaftaran pengundi, calon "payung terjun".
+- Pemain memilih satu keputusan. Setiap pilihan ada kesan pada pengaruh, jentera, ahli, tabung, sokongan atau integriti.
+- Jika pemain Ketua, pemain menjadi pengerusi mesyuarat dan kesannya 1.5 kali ganda.
+- Tidak hadir: pengaruh −1.
+
+### 6.4.2 Mesyuarat Agung dan Usul
+- Mesyuarat Agung diadakan **setiap tahun**. Pada tahun pemilihan, ia diadakan serentak dengan pemilihan parti.
+- Pemain boleh **mengemukakan 1 atau 2 usul** dalam tempoh 4 minggu sebelum mesyuarat, contohnya mendesak harga lantai padi dinaikkan, had dua penggal untuk Ketua, atau audit tabung terbuka.
+- Peluang usul lulus bergantung pada pengaruh, kemahiran Pidato, lobi perwakilan (RM1,500 setiap kali) dan kesukaran usul. Ketua mendapat kelebihan.
+- Usul yang lulus memberi kesan (sokongan kaum, pengaruh, integriti, jentera atau ahli). Jika pengaruh 50 ke atas, usul dibawa ke Muktamar peringkat Pusat.
+- Usul yang ditolak mengurangkan pengaruh.
+
+### 6.4.3 Gabungan Parti
+- Pengerusi gabungan di peringkat **Kawasan, Negeri dan Pusat**: secara asal jatuh kepada calon **parti terkuat** (✅ disahkan).
+- Kekuatan ialah anggaran daripada kerusi Parlimen parti dan padanan kaum pengundi di kawasan atau negeri itu. Di kawasan sendiri, bilangan ahli parti pemain turut dikira.
+- Pengerusi **tidak semestinya** dari parti terkuat (✅ disahkan): calon parti biasa boleh menjadi Pengerusi dengan syarat mendapat **sokongan majoriti** (lebih 50% kekuatan) parti komponen. Lihat 6.4.9.
+- Calon setiap parti untuk jawatan Pengerusi gabungan **tidak semestinya Ketua** (✅ disahkan):
+  - Peringkat Kawasan: dicalonkan oleh pimpinan parti Negeri.
+  - Peringkat Negeri dan Pusat: dicalonkan oleh pimpinan Pusat.
+  - Peluang dicalonkan bergantung pada pengaruh, kemahiran Rangkaian, jawatan Ketua, jawatan lain di peringkat itu atau lebih tinggi, dan status wakil rakyat.
+  - Jika tidak dicalonkan, pemain boleh **melobi untuk dicalonkan** (RM2,000) sekali setiap penggal.
+- Elaun Pengerusi gabungan: Kawasan RM2,000, Negeri RM4,000, Pusat RM8,000. Pengerusi gabungan Kawasan juga lebih mudah dipilih sebagai calon.
+
+### 6.4.4 Ahli Majlis (Pihak Berkuasa Tempatan)
+- Ahli Majlis Daerah / Perbandaran dilantik oleh Kerajaan Negeri **setiap 2 tahun** daripada calon parti kerajaan. Bagi Wilayah Persekutuan, oleh Kerajaan Persekutuan.
+- Syarat: parti pemain dalam kerajaan negeri, dan pemain bukan ADUN, Ahli Parlimen atau Exco.
+- Peluang dilantik bergantung pada pengaruh, jawatan parti, kemahiran Rangkaian dan jentera. Penyandang lebih berpeluang dilantik semula.
+- Jika tidak dilantik, pemain boleh melobi untuk mengisi kekosongan (RM1,500) sekali setiap penggal.
+- Faedah:
+  - Elaun RM2,000 seminggu.
+  - Aduan berkaitan PBT (Infrastruktur, Alam Sekitar, Pembangunan, Pentadbiran) yang dirujuk mendapat maklum balas dalam 1 minggu dengan peluang berjaya lebih tinggi.
+  - Boleh membawa aduan PBT ke **Mesyuarat Penuh Majlis** tanpa had setiap minggu untuk diselesaikan tanpa kos (aduan yang ditangguhkan boleh dibawa semula minggu berikutnya).
+  - **Peruntukan Ahli Majlis RM50,000 setahun** (✅ disahkan), boleh digunakan untuk semua perbelanjaan. Baki dibawa ke tahun depan, hangus apabila penggal tamat.
+- Lantikan tamat jika parti pemain hilang kuasa kerajaan negeri atau pemain menjadi wakil rakyat.
+
+### 6.4.5 Senator (Dewan Negara)
+- Dua laluan:
+  - **Dipilih DUN** (2 kerusi bagi setiap negeri): parti pemain perlu dalam kerajaan negeri.
+  - **Dilantik Yang di-Pertuan Agong atas nasihat Perdana Menteri**: parti pemain perlu dalam Kerajaan Persekutuan.
+- Penggal 3 tahun, **maksimum 2 penggal**, umur minimum 30 tahun.
+- Tidak boleh serentak menjadi ADUN atau Ahli Parlimen. Jika menang pilihan raya, jawatan Senator dilepaskan.
+- Kekosongan disemak setiap 6 bulan. Peluang dipilih bergantung pada pengaruh, kemahiran Rangkaian dan Ekonomi, jawatan parti di peringkat Negeri atau Pusat, Pengerusi gabungan, dan sama ada pemain pernah bertanding tetapi kalah.
+- Pemain boleh melobi kerusi Senator (RM5,000) sekali bagi setiap kekosongan.
+- Faedah: elaun anggaran RM11,000 seminggu, pengaruh +5 apabila dilantik, dan berbahas di Dewan Negara sebulan sekali (pengaruh, liputan media dan sokongan).
+
+### 6.4.6 Menteri dan Timbalan Menteri
+- Dilantik Perdana Menteri daripada **Ahli Parlimen atau Senator** parti Kerajaan Persekutuan.
+- **Exco atau MB tidak boleh menjadi Menteri.** Jika menerima tawaran, jawatan negeri dilepaskan (pilih negeri atau persekutuan).
+- Bila tawaran berlaku:
+  - Selepas menang PRU sebagai Ahli Parlimen kerajaan (pembentukan kabinet).
+  - Selepas dilantik Senator Persekutuan (laluan "pintu belakang" ke kabinet).
+  - Rombakan kabinet setiap tahun: Timbalan Menteri boleh dinaikkan pangkat, dan Menteri yang bermasalah integriti boleh digugurkan.
+  - Lobi PM (RM8,000) sekali sebelum setiap rombakan.
+- PM menentukan kementerian dan boleh menggabungkan dua kementerian di bawah seorang Menteri.
+- Faedah: elaun tambahan, dana kementerian tahunan (Menteri RM1 juta setiap kementerian, Timbalan Menteri RM600,000) yang boleh digunakan untuk semua perbelanjaan, dan lawatan kerja serta pengumuman projek sebulan sekali.
+- **Perdana Menteri:** mana-mana Ahli Parlimen yang mendapat **sokongan majoriti Dewan Rakyat** (112/222), tidak semestinya Presiden parti (contohnya parti mengangkat teknokrat). Peruntukan khas RM5 juta setahun. Lihat 6.4.9.
+- **Timbalan Perdana Menteri:** **dilantik terus oleh Perdana Menteri** (✅ disahkan), tanpa perlu sokongan majoriti. Tidak semestinya Presiden; pemimpin kanan (Presiden, Timbalan Presiden, Pengerusi gabungan Pusat), berpengaruh dan Menteri sedia ada lebih berpeluang. Boleh dilantik semasa pembentukan kabinet atau rombakan. Peruntukan khas RM2 juta setahun.
+- Jawatan tamat jika parti hilang Kerajaan Persekutuan, atau pemain bukan lagi Ahli Parlimen atau Senator.
+
+### 6.4.6.1 Menteri Kewangan dan Belanjawan Persekutuan (✅ disahkan)
+- Menteri Kewangan dilantik PM seperti Menteri lain, tetapi memerlukan kemahiran Ekonomi (tahap 4 ke atas lebih berpeluang). PM boleh **memegang sendiri** portfolio Kewangan. TPM juga boleh memegangnya.
+- **Menteri Kewangan II** dan **Timbalan Menteri Kewangan** membantu: setiap tahun boleh mencadangkan satu keutamaan (+10% kepada kategori itu).
+- Belanjawan disediakan dan dibentang pada **September–Oktober** setiap tahun:
+  - Perbelanjaan tetap: emolumen RM95b, pencen RM35b, bayaran hutang (~4.5% daripada hutang).
+  - 11 kategori pilihan (50%–160% daripada asas): Pendidikan 70, Kesihatan 42, Keselamatan 25, Infrastruktur 30, Subsidi 25, Bantuan tunai 15, Luar bandar 8, Pelaburan/PKS 8, Perumahan 3, Belia 2, Alam sekitar 3 (RM bilion).
+  - Cukai (slider, ✅ disahkan): SST 1–15% (asal 8%), cukai syarikat 1–35% (asal 24%), cukai individu tertinggi 1–40% (asal 30%). Hasil asas ~17% KDNK. Kenaikan melebihi kadar asal semakin kurang menambah hasil (pengelakan cukai); penurunan cukai menggembirakan rakyat tetapi menambah defisit.
+  - Paparan langsung: jumlah belanjawan, hasil, defisit (% KDNK), jangkaan pertumbuhan dan inflasi, reaksi rakyat dan kesan ikut kaum.
+- **Dividen GLC Persekutuan** (✅ disahkan): GLC wajib membayar **30% hingga 70%** daripada keuntungan (asal 40%). Keuntungan GLC ~4% KDNK (~RM80b), naik turun ikut pertumbuhan. Dividen tinggi menambah hasil tetapi GLC kurang melabur semula, jadi pertumbuhan ekonomi perlahan.
+- Diundi di Dewan Rakyat: belanjawan yang tidak popular atau defisit melebihi 6% boleh **ditolak** oleh penyokong kerajaan sendiri; Menteri perlu meminda dan membentang semula.
+- Kesan selepas lulus: KDNK, pertumbuhan, inflasi, hutang dan **penarafan kredit** (turun jika defisit > 6% atau hutang > 70% KDNK). Sokongan berubah ikut kaum, pengaruh naik.
+- Jika Menteri Kewangan tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan Menteri Kewangan, Menteri Kewangan NPC membentang pada November.
+- Senarai 32 kementerian ikut struktur kabinet terkini, termasuk Kewangan II, Peralihan Tenaga dan Transformasi Air, dan Menteri di JPM (Undang-Undang dan Reformasi Institusi; Hal Ehwal Agama; Wilayah Persekutuan; Sabah, Sarawak dan Tugas-tugas Khas).
+
+### 6.4.6.2 Belanjawan Negeri oleh MB (✅ disahkan)
+- MB / Ketua Menteri / Premier menyediakan dan membentang Belanjawan Negeri pada **September–Oktober** setiap tahun; diundi di DUN.
+- Saiz belanjawan anggaran (RM juta): Perlis 400, Melaka 800, N. Sembilan 900, P. Pinang 1,000, Kelantan 1,300, Kedah 1,400, Perak 1,400, Pahang 1,500, Terengganu 1,800, Johor 1,900, Selangor 2,500, Sabah 6,000, Sarawak 12,000. Belanjawan berkembang ikut pertumbuhan ekonomi negeri.
+- Perbelanjaan tetap: emolumen & pentadbiran 40%. Pilihan (50%–160% daripada asas): infrastruktur 14%, kebajikan 8%, pendidikan & agama 9%, perumahan 5%, pertanian & luar bandar 6%, pelancongan 3%, usahawan & belia 4%, air & alam sekitar 6%, **peruntukan ADUN & dana Exco 5%**.
+- Hasil: cukai tanah & premium (slider 50–200%), eksploitasi sumber asli seperti balak, pasir dan lombong (slider 0–200%), geran Persekutuan, dan pelaburan negeri.
+  - Geran Persekutuan dikurangkan 30% jika kerajaan negeri bukan sekutu Kerajaan Persekutuan.
+  - Eksploitasi sumber asli melebihi 130% menambah hasil tetapi rakyat marah (banjir, pencemaran), integriti jatuh dan risiko SPRM naik.
+- **Dividen GLC negeri** (✅ disahkan): GLC negeri wajib membayar **30% hingga 70%** daripada keuntungan (asal 40%). Keuntungan GLC negeri ~15% daripada saiz belanjawan. Dividen tinggi menambah hasil tetapi memperlahankan pertumbuhan negeri.
+- Defisit diambil daripada **rizab negeri** (permulaan 50% daripada saiz belanjawan); rizab negatif bermakna negeri berhutang dan rakyat tidak puas hati.
+- Peruntukan "ADUN & dana Exco" menentukan **peruntukan ADUN kerajaan dan dana Exco/MB tahun berikutnya** (×0.5 hingga ×1.6).
+- Kesan: sokongan ikut kaum, pengaruh, pertumbuhan dan kepuasan rakyat negeri. Belanjawan tidak popular boleh ditolak DUN; jika MB tidak membentang sebelum November, belanjawan sementara diluluskan dan pengaruh jatuh. Jika pemain bukan MB, MB NPC membentang pada November.
+- Exco masih boleh menghantar cadangan portfolio pada Oktober.
+
+### 6.4.6.3 GLC: Pengerusi, Pengarah Urusan, CEO dan ALP (✅ disahkan)
+- GLC Persekutuan (15, contohnya Petronas, Khazanah, PNB, TNB, TM, FELDA, Tabung Haji) dan GLC negeri (5 setiap negeri, nama generik: Perbadanan Kemajuan Negeri, Kumpulan Pelaburan, Syarikat Air, Perbadanan Pembangunan Pertanian, Yayasan).
+- Pengerusi, Pengarah Urusan dan CEO dilantik **PM** (GLC Persekutuan) atau **MB** (GLC negeri) daripada mana-mana ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. Seorang hanya boleh memegang satu jawatan Pengerusi / Pengarah Urusan / CEO; Pengerusi tidak boleh mempengerusikan lebih daripada satu GLC.
+- **ALP (Ahli Lembaga Pengarah):** maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
+- **PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi ALP.** Jika pemegang jawatan Pengerusi / Pengarah Urusan / CEO dilantik ke jawatan eksekutif kerajaan, jawatan itu ditukar menjadi ALP.
+- Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM125,000; ALP RM43,750 setiap lembaga.
+- Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM875,000; ALP RM175,000 setiap lembaga.
+- Tempoh lantikan **3 tahun**; disambung ikut prestasi GLC, pengaruh dan integriti. Lantikan tamat jika parti hilang kuasa kerajaan.
+- Lobi untuk dilantik: ALP RM3,000, jawatan atasan RM10,000, sekali setiap 13 minggu bagi setiap GLC.
+- **Pengurusan** (Pengerusi / Pengarah Urusan / CEO, setiap 4 minggu), 24 keputusan: kecekapan kos, pelaburan & pengembangan, tadbir urus, naikkan tarif (rakyat marah), CSR di kawasan, kontrak kepada kroni (pengaruh naik, integriti jatuh, risiko SPRM), transformasi digital, pasaran eksport (berisiko), usahasama asing (berisiko), R&D (hasil tahun depan), ESG & tenaga hijau, latihan pekerja, bonus pekerja, rasionalisasi pekerja / VSS (rakyat marah), jual aset (tambah peruntukan GLC), pinjaman bank (berisiko), tender terbuka (integriti naik, kroni kecewa), penjenamaan semula, turunkan harga untuk rakyat, bawa projek ke kawasan sendiri, ambil alih syarikat lain (berisiko), naikkan gaji minimum pekerja, dividen khas kepada kerajaan (pengaruh naik) dan audit forensik. Keputusan berisiko boleh gagal dan menurunkan prestasi; peluang gagal berkurang dengan kemahiran Ekonomi. Prestasi GLC menentukan keuntungan, dan keuntungan menentukan dividen GLC kepada kerajaan dalam Belanjawan Persekutuan / Negeri.
+- **PM / MB:** boleh melantik pemimpin parti sebagai ALP (pengaruh naik), melantik diri sebagai ALP, dan menubuhkan GLC baharu (Persekutuan RM2 juta daripada peruntukan khas PM; negeri RM1 juta daripada dana portfolio).
+
+### 6.4.7 Jadual Gaji dan Elaun (anggaran game; DIBAYAR PENUH SETIAP MINGGU)
+
+**✅ Disahkan: semua gaji dan elaun jawatan dibayar PENUH setiap minggu**, tidak dibahagi. Contohnya gaji asas RM20,000 masuk setiap minggu, ADUN RM11,250 setiap minggu. **Pengecualian:** gaji pegawai peribadi dan potongan elaun ke tabung parti dikira **sebulan sekali** (awal bulan).
+
+**✅ Disahkan (Dis 2026):** gaji asas dinaikkan ke **RM20,000 seminggu**, dan semua gaji & elaun jawatan (kerajaan, parti, gabungan, GLC) dinaikkan **2.5 kali ganda**. Peruntukan/dana tahunan dan gaji pegawai peribadi tidak berubah. Kemudian semua gaji & elaun jawatan **dikurangkan separuh** (jadi 1.25× asal); gaji asas kekal RM20,000.
+
+| Jawatan | Elaun |
+|---|---|
+| Gaji asas semua pemain | RM20,000 |
+| ADUN | RM11,250 |
+| Ahli Parlimen | RM20,000 |
+| Senator | RM13,750 |
+| Exco | +RM7,500 (atas ADUN) |
+| MB / Ketua Menteri / Premier | +RM15,000 (atas ADUN) |
+| Timbalan Menteri | +RM12,500 (atas Ahli Parlimen/Senator) |
+| Menteri | +RM17,500 (atas Ahli Parlimen/Senator) |
+| Timbalan Perdana Menteri | +RM22,500 (atas Ahli Parlimen) |
+| Perdana Menteri | +RM27,500 (atas Ahli Parlimen) |
+| Ahli Majlis | RM2,500 |
+| Pengerusi gabungan Kawasan / Negeri / Pusat | RM2,500 / RM5,000 / RM10,000 |
+
+Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam tab Kerajaan.
+
+### 6.4.8 Peruntukan dan Dana Tahunan (✅ disahkan)
+| Jawatan | Setahun |
+|---|---|
+| ADUN kerajaan | RM612,500 |
+| Ahli Parlimen kerajaan | RM875,000 |
+| Exco | RM1,050,000 |
+| MB / Ketua Menteri / Premier | RM2,625,000 |
+| Timbalan Menteri | RM1,050,000 |
+| Menteri (setiap kementerian) | RM1,750,000 |
+| Timbalan Perdana Menteri (peruntukan khas) | RM3,500,000 |
+| Perdana Menteri (peruntukan khas) | RM8,750,000 |
+| Ahli Majlis | RM87,500 |
+| ADUN pembangkang (peruntukan khas) | RM175,000 |
+| Ahli Parlimen pembangkang (peruntukan khas) | RM525,000 |
+
+**✅ Disahkan (Dis 2026):** semua peruntukan dan dana tahunan (termasuk peruntukan khas GLC) dinaikkan **3.5 kali ganda**. Kemudian **dikurangkan separuh** (jadi 1.75× asal).
+
+- Semua dana boleh digunakan untuk apa-apa perbelanjaan.
+- **Peruntukan khas pembangkang** (✅ disahkan): Ahli Parlimen pembangkang RM525,000 dan ADUN pembangkang RM175,000 setahun. Berbeza dengan wakil kerajaan, baki **hangus jika tidak habis** dalam tahun itu (tidak dibawa ke hadapan).
+- Baki yang tidak habis **dibawa ke tahun depan**, tetapi **hangus semasa pilihan raya** (PRU untuk Parlimen dan kabinet, PRN untuk DUN dan Exco). Selepas pilihan raya, peruntukan baru diberi.
+- Peruntukan boleh ditambah melalui **perbahasan belanjawan** (Oktober–November setiap tahun): +10% setiap kali berjaya, maksimum +50%, set semula selepas pilihan raya. MB dan PM yang menyediakan belanjawan sendiri pasti berjaya.
+
+### 6.4.9 Sokongan Majoriti (✅ disahkan)
+Jawatan **Pengerusi gabungan, Perdana Menteri dan Menteri Besar** tidak semestinya milik Presiden/Ketua atau parti terkuat. Sesiapa yang layak boleh memegangnya dengan syarat mendapat sokongan majoriti.
+
+| Jawatan | Siapa layak | Pengundi | Syarat | Kos lobi |
+|---|---|---|---|---|
+| Pengerusi gabungan | Calon parti (dicalonkan pimpinan) | Parti komponen ikut kekuatan | Lebih 50% | RM3,000 |
+| Perdana Menteri | Mana-mana Ahli Parlimen | Semua parti dalam Dewan Rakyat | 112 daripada 222 | RM10,000 |
+| Menteri Besar / Ketua Menteri / Premier | Mana-mana ADUN | Semua parti dalam DUN | Separuh + 1 | RM5,000 |
+
+- Kerusi setiap parti dianggar daripada keputusan pilihan raya terkini setiap kerusi, diagih kepada parti komponen ikut kekuatan dan kaum.
+- Pemain melobi setiap parti (blok). Parti sendiri lebih mudah jika pemain berpengaruh atau memegang jawatan kanan; parti segabungan lebih mudah daripada parti luar; parti besar lebih sukar. Semakin banyak sokongan dikumpul, semakin mudah parti lain menyertai.
+- Setiap blok boleh dilobi 2 kali sepenggal. Sokongan set semula selepas pilihan raya (atau pemilihan parti, bagi gabungan).
+- Apabila majoriti dicapai, pemain menghadap Agong / Ketua Negeri (atau membawa ke mesyuarat gabungan) dan terus dilantik. Kerajaan baharu dibentuk oleh gabungan para penyokong.
+- PM tidak lagi ditawarkan secara rawak dalam pembentukan kabinet. **TPM tidak perlu sokongan majoriti**: ia dilantik oleh PM (lihat 6.4.6). MB tidak lagi dilantik secara automatik selepas PRN.
+
+### 6.4.10.1 Pegawai Peribadi (✅ disahkan)
+Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan ada 3 calon rekaan dengan kecekapan 1–5 bintang; lebih cekap = kesan lebih besar dan gaji lebih tinggi. **Gaji dikira bulanan** (dibayar awal setiap bulan).
+
+| Pegawai | Gaji (sebulan, ikut kecekapan) | Kesan |
+|---|---|---|
+| Setiausaha Politik* | RM5,100–RM8,700 | Pengaruh parti naik |
+| Setiausaha Akhbar* | RM4,200–RM7,200 | Viral naik, kesan buruk isu dikurangkan |
+| Setiausaha Sulit* | RM3,800–RM6,500 | XP Pentadbiran, kos aduan lebih rendah |
+| Pegawai Khas* | RM3,400–RM5,800 | Sokongan semua DM naik sedikit |
+| Pegawai Pusat Khidmat (Aduan) | RM2,600–RM4,400 | Rujukan aduan & isu lebih mudah berjaya |
+| Pegawai Media Sosial | RM3,000–RM5,100 | Viral naik, XP Media |
+| Pegawai Penyelidik | RM3,000–RM5,100 | XP Ekonomi & Strategi |
+| Penyelaras Jentera | RM2,700–RM4,600 | Jentera bertambah secara berkala |
+| Pegawai Kewangan & Akaun | RM3,100–RM5,400 | Integriti naik, risiko SPRM turun |
+| Pegawai Protokol & Perhubungan | RM2,400–RM4,100 | Pengaruh & XP Rangkaian |
+| Pembantu Peribadi | RM2,000–RM3,500 | Pendapatan perniagaan sampingan naik |
+| Pemandu & Pengawal Peribadi | RM1,900–RM3,200 | Sokongan kecil di DM rawak |
+
+\* Dibayar kerajaan jika pemain PM / TPM / Menteri / Timbalan Menteri / MB / Exco; selain itu semua gaji daripada duit sendiri. Jika duit tidak cukup, pegawai paling mahal meletak jawatan. Pecat pegawai yang dibayar sendiri: pampasan setengah bulan gaji. Pegawai kecekapan 1–2 kadang-kadang tersilap langkah (viral jatuh).
+
+### 6.4.10.2 Sub-tab (✅ disahkan)
+- **Tab Kerajaan:** Jawatan · Peruntukan · Majoriti · Kabinet · Belanjawan · Senator & Majlis · GLC · Pegawai · Gaji & Elaun.
+- **Tab Parti:** Info & Tabung · Mesyuarat · Gabungan · Kumpul Dana · Lantikan · Pemilihan · Parti Baru / Lompat.
+- Sub-tab yang tiada kandungan disembunyikan; kedudukan skrol bar sub-tab dikekalkan.
+
+### 6.4.10 Tab Kewangan (✅ disahkan)
+- Pecahan pendapatan **seminggu** (gaji & elaun penuh setiap minggu; gaji pegawai dan potongan tabung parti bulanan): gaji asas, gaji setiap jawatan kerajaan, elaun setiap jawatan parti dan gabungan, potongan ke tabung parti, serta pendapatan mingguan (perniagaan sampingan dan derma penyokong).
+- Ringkasan duit masuk dan keluar bagi 4 dan 52 minggu, ikut sumber; baki semua dana lain (tabung parti, peruntukan, dana portfolio, kementerian).
+- Rekod transaksi: setiap duit masuk dan keluar dicatat bersama keterangan.
+- Belanja untuk menambah pengaruh (duit sendiri, ada tempoh menunggu):
+
+| Belanja | Kos | Kesan | Setiap |
+|---|---|---|---|
+| Kunjungan hormat pimpinan | RM2,000 | Pengaruh +1.5 | 2 mgg |
+| Taja program sayap / belia | RM3,000 | Pengaruh +2, jentera +3 | 4 mgg |
+| Kempen media sosial berbayar | RM4,000 | Pengaruh +1, viral +6, sokongan +0.5 | 3 mgg |
+| Jamuan makan malam pemimpin parti | RM5,000 | Pengaruh +3 | 4 mgg |
+| Perunding strategi & imej | RM8,000 | Pengaruh +2, integriti +3 | 8 mgg |
+| Rumah terbuka / kenduri rakyat | RM15,000 | Pengaruh +3, sokongan +1.5 | 12 mgg |
+| Sumbangan besar kepada tabung parti | RM20,000 | Pengaruh +5, wang masuk tabung | 12 mgg |
+
+- Kesan pengaruh semakin kecil apabila pengaruh sudah tinggi (×1.0 pada pengaruh 20 ke bawah, hingga ×0.3).
+
+### 6.5 Kesan Jawatan Parti
+- Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
+- Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.
+- Pemain yang kalah dalam pemilihan parti boleh **kehilangan pencalonan** pada pilihan raya akan datang.
+- Puak dalam parti boleh **mensabotaj** pemain, contohnya jentera tidak bergerak semasa PRN.
+
+---
+
+## 7. Bantuan Musim & Sumber Dana
+
+### 7.1 Jenis Bantuan Musim
+| Musim | Contoh bantuan | Kumpulan sasaran utama |
+|---|---|---|
+| Ramadan & Aidilfitri | Hamper Raya, duit raya, bubur lambuk, juadah berbuka, baju raya anak yatim | Melayu/Muslim |
+| Aidiladha | Agihan daging korban, sumbangan lembu korban | Melayu/Muslim |
+| Tahun Baru Cina | Hamper CNY, angpau warga emas, sumbangan persatuan Cina | Cina |
+| Deepavali | Hamper Deepavali, sumbangan kuil, duit kepada keluarga miskin | India |
+| Thaipusam | Sumbangan air minuman/makanan kepada penganut, bantuan kuil | India |
+| Krismas | Hamper Krismas, sumbangan gereja | Kristian |
+| Musim persekolahan | Beg & baju sekolah, bantuan yuran | Keluarga B40 |
+| Selepas banjir | Bakul makanan, tilam, bantuan tunai | Mangsa banjir |
+| Hari Kebangsaan / Malaysia | Program komuniti, bendera, sukan rakyat | Semua |
+
+- Pemain pilih **jenis bantuan, bilangan, kos seunit dan DM sasaran**.
+- Bantuan kepada komuniti lain (contohnya ADUN Melayu beri hamper Deepavali) memberi **bonus sokongan rentas kaum**.
+- Bantuan yang tidak sampai atau tidak cukup boleh **tular** dan menjejaskan sokongan.
+
+### 7.2 Sumber Dana Ikut Status
+| Status pemain | Dana yang boleh digunakan |
+|---|---|
+| **Pembangkang** (bukan Kerajaan) | Duit sendiri, tabung parti (terus jika pemain Ketua peringkat Kawasan atau lebih tinggi; jika tidak, perlu memohon dahulu, lihat 6.3.1), derma penaja |
+| **Kerajaan Negeri** | Duit sendiri, tabung parti (ikut 6.3.1), **peruntukan ADUN kerajaan**, **dana Kerajaan Negeri** (melalui Exco atau agensi negeri) |
+| **Kerajaan Pusat** | Duit sendiri, tabung parti (ikut 6.3.1), **peruntukan Ahli Parlimen kerajaan**, **dana Kerajaan Pusat** (melalui kementerian) |
+| **Kerajaan di kedua-dua peringkat** | Semua sumber di atas |
+
+- Dana kerajaan **hanya boleh diguna di peringkat parti pemain memerintah**.
+  - Contoh: parti pemain memerintah Kedah tetapi menjadi pembangkang di Persekutuan. Pemain boleh guna dana Kerajaan Negeri, tetapi **tidak boleh** guna dana Kerajaan Pusat.
+- Dana kerajaan diambil daripada **peruntukan belanjawan** (lihat Bahagian 8). Jika peruntukan habis, bantuan tidak boleh dibuat dari sumber itu.
+- **Risiko:** menggunakan dana kerajaan dengan logo parti, atau mengagih hanya kepada penyokong sendiri, menaikkan risiko **teguran Laporan Audit Negara** dan **siasatan SPRM**, dan menurunkan integrity score.
+
+---
+
+## 8. Belanjawan
+
+### 8.1 Belanjawan Negeri
+- **Menteri Besar wajib membentangkan Belanjawan Negeri setiap tahun** dalam sidang DUN.
+- **Cara penyediaan** (pemain pilih):
+  1. **Buat sendiri**: MB menetapkan peruntukan setiap sektor.
+  2. **Cadangan Exco**: setiap Exco menghantar cadangan ikut portfolio (contohnya pertanian, agama, perumahan, kebajikan, infrastruktur). MB boleh **terima, ubah atau tolak** setiap cadangan.
+  3. **Gabungan** kedua-duanya.
+- **Hasil negeri:** cukai tanah, premium tanah, hasil hutan, air, pelaburan negeri, dividen syarikat negeri dan **geran Persekutuan**.
+- **Perbelanjaan:** mengurus (gaji kakitangan negeri) dan pembangunan (projek, bantuan, peruntukan ADUN dan bantuan musim).
+- **Pengundian di DUN:** belanjawan perlu diluluskan oleh majoriti.
+  - Jika **ditolak**, ia dianggap tanda hilang kepercayaan: krisis politik, kemungkinan undi tidak percaya, atau pembubaran DUN.
+- **Kesan:** defisit atau lebihan, hutang negeri, kepuasan kumpulan pengundi ikut sektor yang dibantu, dan reaksi media.
+- Jika pemain menjadi **Exco**, pemain menghantar cadangan untuk **setiap portfolio** yang dipegangnya. Cadangan itu boleh diterima atau ditolak MB.
+- Senarai portfolio dalam belanjawan mengikut susunan portfolio yang ditetapkan MB (Bahagian 3.2).
+
+### 8.2 Belanjawan Persekutuan
+- **Dibentang oleh Menteri Kewangan setiap tahun** di Dewan Rakyat **dengan persetujuan Perdana Menteri**.
+  - Perdana Menteri boleh juga memegang jawatan Menteri Kewangan sendiri, kerana PM boleh memegang lebih dari satu jawatan Menteri (Bahagian 3.1).
+  - Senarai kementerian dalam belanjawan mengikut susunan kabinet yang ditetapkan PM.
+- **Cara penyediaan:**
+  1. **Dibuat sendiri** oleh Menteri Kewangan.
+  2. **Cadangan Menteri-menteri**: setiap kementerian menghantar permohonan peruntukan dan dasar baru.
+  3. **Gabungan** kedua-duanya.
+  - Draf akhir mesti **diluluskan PM** sebelum dibentang. PM boleh minta pindaan.
+- **Peranan pemain ikut jawatan:**
+  - **Menteri Kewangan:** menyusun belanjawan dan merundingkannya dengan PM.
+  - **Perdana Menteri:** meluluskan, meminda atau menolak draf.
+  - **Menteri lain:** menghantar cadangan untuk setiap kementerian yang dipegangnya.
+  - **Pembangkang:** membahas, mengundi menentang dan membentang **belanjawan alternatif** untuk mendapat sokongan rakyat.
+- **Kandungan:** subsidi (minyak, elektrik, beras), bantuan tunai rakyat, gaji penjawat awam, projek pembangunan, peruntukan kepada negeri dan peruntukan Ahli Parlimen.
+- **Pengundian di Dewan Rakyat:** peringkat dasar dan peringkat jawatankuasa.
+  - Jika belanjawan **gagal diluluskan**, kerajaan dianggap hilang kepercayaan.
+- **Kesan:** ekonomi negara (inflasi, ringgit, hutang negara), kepuasan rakyat, dan peruntukan yang diterima setiap negeri. Negeri pembangkang mungkin dapat peruntukan lebih kecil, dan ini membuka isu Persekutuan–Negeri.
+
+---
+
+## 9. Manifesto PRU & PRN
+
+### 9.1 Manifesto Parti / Gabungan
+- **Setiap PRU dan PRN, parti mesti mengeluarkan manifesto.**
+- **Parti yang memutuskan kandungan manifesto:**
+  - Jika pemain memegang **jawatan tertinggi** di peringkat berkaitan, contohnya Presiden (PRU) atau Pesuruhjaya/Pengerusi Negeri (PRN), atau pemain ialah pengasas parti sendiri, **pemain memutuskan** manifesto.
+  - Jika tidak, pemain hanya boleh **menghantar cadangan**. Peluang cadangan diterima bergantung pada jawatan parti, kemahiran Rangkaian/Lobi dan hubungan dengan pimpinan.
+- Untuk **gabungan**, parti-parti anggota berunding untuk **manifesto bersama**.
+- Setiap janji ada **anggaran kos** dan **kumpulan sasaran**. Janji yang terlalu mahal boleh dikritik media sebagai "tidak realistik".
+
+### 9.2 Manifesto Calon (Diri Sendiri)
+- **Setiap calon wajib mempunyai manifesto sendiri** untuk kerusi DUN dan/atau Parlimen yang ditandingi.
+- Kandungannya janji tempatan, contohnya baiki jalan X, bina dewan di DM Y, pusat tuisyen percuma, atau atasi banjir di kampung Z.
+- Manifesto calon **tidak boleh bercanggah** dengan manifesto parti. Jika bercanggah, pemain boleh **dikenakan tindakan disiplin parti** dan dikritik lawan.
+
+### 9.3 Penjejak Janji
+- Jika menang, semua janji (parti dan calon) masuk ke **Penjejak Janji**.
+- Janji yang ditunaikan menaikkan **kepercayaan rakyat**. Janji yang dimungkiri digunakan oleh lawan dalam pilihan raya akan datang.
+- Janji kerajaan perlu dimasukkan dalam **belanjawan** (Bahagian 8) supaya dapat dilaksanakan.
+- Pesaing AI juga mengeluarkan manifesto masing-masing, dan setiap kumpulan pengundi menilai janji yang relevan kepada mereka.
+
+---
+
+## 10. Features Teras Lain (dikekalkan dari versi 1)
+- **Peta kawasan** ikut DM, dengan meter sokongan bagi setiap DM.
+- **Tinjauan pendapat** dengan margin ralat.
+- **Malam pilihan raya**: keputusan keluar satu DM demi satu.
+- **Media sosial**: TikTok, Facebook dan grup WhatsApp, dengan viral meter.
+- **Jentera parti**: PACA, petugas dan ketua cawangan.
+- **Pesaing AI** dengan personaliti berbeza.
+- **Etika & SPRM**: integrity score tersembunyi.
+- **Pengakhiran berbeza:** negarawan, kalah, ditangkap, bankrap, atau "katak".
+
+---
+
+## 11. Keutamaan Pembinaan (Cadangan)
+1. Data geografi sebenar untuk Kedah (Negeri → Parlimen → DUN → DM)
+2. Sistem duit tanpa had masa + kalendar mingguan
+3. Aduan rakyat + isu semasa rawak + bantuan musim & sumber dana
+4. Sistem kemahiran boleh dilatih
+5. Struktur parti + pemilihan 2 tahun + peraturan had jawatan + elaun
+6. Dana parti + peraturan kelayakan guna dana
+7. Jawatan kerajaan + peraturan negeri vs persekutuan
+8. Pembentukan kabinet (PM) + agihan portfolio Exco (MB)
+9. Belanjawan Negeri & Persekutuan
+10. Tubuh parti baru + gabungan
+11. PRU/PRN + manifesto + malam pengiraan undi + penjejak janji
+
+---
+
+## 12. Ringkasan Peraturan Yang Disahkan
+
+| # | Peraturan | Bahagian |
+|---|---|---|
+| 1 | Nama DM, DUN, Parlimen, Negeri dan Parti mesti sama dengan yang sebenar | 1 |
+| 2 | Pemain boleh tubuh parti baru | 1.1 |
+| 3 | Tiada had masa; selagi ada duit, boleh buat apa sahaja | 2 |
+| 4 | ADUN dan Ahli Parlimen boleh dipegang serentak | 3 |
+| 5 | Exco/MB tidak boleh digabung dengan Menteri/Timbalan Menteri; kena pilih negeri atau persekutuan | 3 |
+| 6 | PM tentukan bilangan kementerian, boleh pecah/gabung kementerian, dan boleh pegang lebih dari satu jawatan Menteri | 3.1 |
+| 7 | Exco maksimum 10 (tidak termasuk MB); MB dan setiap Exco pegang lebih dari satu portfolio; semua portfolio mesti ada pemegang | 3.2 |
+| 8 | Semua kemahiran boleh dilatih | 4 |
+| 9 | Pemilihan parti setiap 2 tahun; gaji asas RM20,000 untuk semua, setiap jawatan parti dapat elaun tambahan | 6.1, 6.3 |
+| 10 | Dana parti: Ketua peringkat Kawasan ke atas guna terus; yang lain mohon dahulu; Ketua hanya guna tabung unit sendiri | 6.3.1 |
+| 11 | Satu jawatan bertanding bagi setiap peringkat; jawatan lantikan dikecualikan; Ketua sayap ex-officio dalam badan induk | 6.4 |
+| 12 | Bantuan musim: pembangkang guna duit sendiri/parti; kerajaan boleh guna dana kerajaan di peringkat yang diperintah | 7 |
+| 13 | MB bentang Belanjawan Negeri setiap tahun (buat sendiri atau cadangan Exco) | 8.1 |
+| 14 | Menteri Kewangan bentang Belanjawan Persekutuan dengan persetujuan PM (buat sendiri atau cadangan Menteri) | 8.2 |
+| 15 | Setiap PRU/PRN wajib ada manifesto parti (diputuskan parti) dan manifesto calon | 9 |
+| 16 | Permulaan game: Parlimen dan semua DUN dibubarkan serentak; selepas itu kerajaan (PM / MB) boleh bubar hanya selepas 3 tahun, bubar automatik selepas 5 tahun | 13 |
+| 17 | Semua pemain boleh turun berkempen / menjalankan program di mana-mana DM seluruh Malaysia; jawatan Pusat / Negeri menarik lebih ramai orang (kesan +30% / +15%) | 13 |
+| 18 | Gabungan yang memenangi majoriti mudah kerusi mesti membentuk kerajaan | 13 |
+| 21 | Tiada majoriti: gabungan kerusi terbanyak diberi giliran pertama mengajak gabungan lain; jika gagal, giliran gabungan kedua terbesar (sehingga 3 giliran, kemudian kerajaan minoriti). PM / MB kemudian dipilih dengan sokongan majoriti dalam gabungan kerajaan | 13 |
+| 19 | Gaji pegawai peribadi RM1,000–RM2,000 sebulan (ikut jawatan & kecekapan) | 6.4 |
+| 20 | Aduan termasuk permohonan rakyat (khemah berniaga, bantuan kewangan dan lain-lain): lulus, rujuk agensi atau tolak | 5 |
+
+---
+
+## 13. Pilihan Raya Nasional, Jelajah & Peta (✅ disahkan)
+
+- **Pembubaran serentak:** game bermula dengan Parlimen dan semua 13 DUN dibubarkan serentak; hari mengundi 8 minggu dari mula.
+- **Selepas itu:** setiap Dewan ada penggal sendiri. PM (Parlimen) atau MB / Ketua Menteri (DUN negeri sendiri) boleh menasihatkan pembubaran hanya selepas 3 tahun (156 minggu). Penggal tamat automatik pada 5 tahun. Kerajaan NPC mungkin bubar awal selepas 3 tahun; DUN kadang-kadang ikut bubar bersama Parlimen.
+- **Simulasi kerusi:** semua 222 kerusi Parlimen dan 600 DUN diramal daripada keputusan lepas, ayunan nasional dan kempen pemain. Kerajaan dibentuk mengikut kerusi dimenangi (gabungan + rakan gabungan sehingga majoriti).
+- **Tab Kawasan:** sub-tab Kawasan Saya, Jelajah Malaysia (pilih Negeri → Parlimen → DUN → DM; lihat ramalan undi dan sokongan setiap DM) dan Peta Malaysia (kekuatan parti seluruh negara, petak setiap kerusi, unjuran Dewan Rakyat dan DUN, status penggal).
+- **Kempen luar kawasan:** semua pemain boleh turun ke mana-mana DM seluruh Malaysia. Aktiviti: ceramah RM3,000, ziarah RM1,200, gotong-royong RM2,500, agih barangan dapur RM5,000, program belia & sukan RM3,500, iklan media sosial setempat RM2,000 (termasuk perjalanan). Jawatan Pusat (+30%) / Negeri (+15%) menarik lebih ramai orang. Kesannya membantu parti di DUN dan Parlimen berkenaan.
+- **Peta:** dua mod, "Kerusi semasa" (keputusan sebenar, asas kerajaan) dan "Ramalan hari ini". Negeri disusun ikut wilayah (Utara, Pantai Timur, Tengah, Selatan, Borneo) dalam kotak sama saiz.
+- **Semakan kerajaan:** setiap minggu, jika satu gabungan memegang majoriti mudah kerusi tetapi tidak memimpin kerajaan, kerajaan dibentuk semula.
+
+## 14. Lain-lain (✅ disahkan)
+- Pilihan sumber dana (duit sendiri / parti / peruntukan) diingat selepas setiap tindakan.
+- Bantuan musim memaparkan jumlah kos terus (contoh 100 unit = RM8,000) dengan butang pantas 10/50/100/500/1000 unit.
+- **Rundingan pembentukan kerajaan:** jemputan diterima ikut keserasian gabungan (cth. PH–BN tinggi, PH–PN sangat rendah) dan kepentingan kerusi. Presiden parti / Pengerusi gabungan (Pusat), atau Ketua / Pengerusi negeri (DUN sendiri) membuat keputusan sendiri: ajak gabungan (RM20,000 Pusat / RM8,000 negeri setiap pelawaan), serah giliran, atau terima / tolak jemputan. Tempoh 2 minggu; selepas itu keputusan dibuat secara automatik.
+- **Menu ☰** (penjuru atas kanan, juga di skrin mula): Simpan sekarang, 3 slot simpanan, eksport / import fail .json, reset permainan (dengan pengesahan), dan Tetapan (auto-simpan, tema cerah/gelap, saiz teks, kelajuan pengiraan undi, papar keputusan pilihan raya lain, sahkan sebelum minggu seterusnya).
+
+## 15. Darjah Kebesaran & Gelaran (✅ disahkan)
+- Darjah utama Persekutuan (PPN, AMN, KMN, JSM, PJN/PSD "Datuk", PSM "Tan Sri", SSM/SMN "Tun"), Wilayah Persekutuan (KMW, PMW "Datuk", SMW "Datuk Seri") dan setiap negeri (contoh: DPMS "Dato'", SSIS "Dato' Setia", SPMS "Dato' Seri" Selangor; DIMP/SIMP "Dato' Sri" Pahang; DCSM "Datuk Wira", DGSM "Datuk Seri" Melaka; PGDK "Datuk", SPDK "Datuk Seri Panglima" Sabah; PGBK "Datuk", DA "Datuk Amar", DP "Datuk Patinggi" Sarawak).
+- Dikurnia sempena hari keputeraan Agong / Raja / Yang di-Pertua Negeri (bulan anggaran). Pemain layak daripada Persekutuan dan negeri sendiri (Wilayah bagi KL / Putrajaya / Labuan).
+- Merit: jawatan (ADUN, Exco, MB, Menteri, TPM, PM, Presiden), pengaruh, tempoh berkhidmat, kemahiran Kebajikan & Rangkaian, integriti. Dikurnia satu demi satu, jarak minimum 2 tahun daripada pengurnia sama. Tun untuk PM / bekas PM.
+- Gelaran tertinggi dipapar di hadapan nama (cth. "Dato' Seri Ahmad"). Pengaruh dan sokongan naik apabila dianugerahkan. Boleh ditarik balik jika disiasat SPRM ketika integriti sangat rendah.
+- **Program serentak semua DM:** dalam Peta sokongan (Kawasan Saya dan Jelajah Malaysia) ada pilihan "🌐 Semua DM": aktiviti dijalankan di kesemua DM kerusi itu sekali gus dengan satu bayaran berdiskaun (Kawasan Saya 60%; Jelajah Malaysia 99%).
+- **Aktiviti DM sendiri (tab DM):** ceramah RM1,500, ziarah RM600, gotong-royong RM1,200, agih barangan dapur RM2,500, program belia & sukan RM1,800 (peluang rekrut jentera), klinik kesihatan percuma RM3,000, kelas tuisyen percuma RM2,000, kenduri rakyat RM4,000, jualan murah / pasar tani RM2,200, sesi dialog / town hall RM800 (viral naik). Setiap aktiviti dibantu kemahiran berkaitan; ulangan aktiviti sama di DM sama kurang berkesan; kesan +30% bagi calon dalam tempoh kempen. Semua boleh dijalankan serentak di semua DM (Kawasan Saya).
+- **Yuran ahli:** pendaftaran RM10,000 sekali bayar setiap ahli baru; yuran bulanan RM1,000 setiap ahli (dikutip setiap awal bulan); yuran tahunan RM5,000 setiap ahli (dikutip setiap Januari). Semua yuran dibahagi 60% badan induk / pusat dan 40% sayap. Kempen ahli (RM1,000) membawa sekurang-kurangnya 100 ahli baru.
+- **Program serentak:** kos hanya 40% daripada jumlah kos biasa semua DM (diskaun 60%).
+- **Skop Jelajah:** 🇲🇾 Seluruh Malaysia, 🏛️ Negeri, Parlimen atau DUN. Skop luas memaparkan ramalan kerusi Parlimen & DUN, kerusi paling sengit untuk gabungan pemain, dan program serentak di semua DM dalam skop (cth. ~7,700 DM seluruh Malaysia), kawasan sendiri dikecualikan. Semua program serentak Jelajah (negara, negeri, Parlimen, DUN) diberi **diskaun 99%** (bayar 1% sahaja).
+
+- **Kumpul dana parti (tambahan, `dana.js`):** 10 aktiviti lagi: larian amal, konsert amal, bazar, golf amal korporat (Rangkaian tahap 2), kutipan dalam talian, cabutan bertuah ahli, rayuan sumbangan ahli, lelongan amal, rumah terbuka, kutipan diaspora. Setiap satu ada kos, tempoh bertenang dan hasil ikut ahli, pengaruh, sokongan, tular dan kemahiran.
+- **Pelaburan parti:** koperasi (RM100k, ~18%/thn), bangunan pejabat (RM500k, ~12%), syarikat media (RM250k, ~20%), ladang (RM300k, ~16%), dewan serbaguna (RM150k, ~14%). Pulangan masuk tabung parti setiap minggu (turun naik ikut risiko); boleh dijual semula pada 80%–110% modal.
+- **Program Parti (sub-tab baru):** 12 program anjuran parti: ceramah perdana, kursus kader, latihan jentera & PACA, karnival belia, program wanita, kebajikan asnaf, misi bantuan banjir, klinik bergerak, forum dasar, kempen media sosial, konvensyen parti, program keagamaan. Bayar dengan tabung parti atau sumber lain; butang "jalankan semua program yang sedia" sekali gus.
+- **Gaji & peruntukan (Dis 2026, semakan):** gaji asas kekal RM20,000 seminggu; semua elaun jawatan dan semua peruntukan/dana tahunan dikurangkan separuh daripada kenaikan sebelumnya.
+- **Gabungan dinamik (`gabdinamik.js`):** parti komponen boleh disingkirkan atau parti lain dijemput dengan undi majoriti parti komponen (setiap parti satu undi; parti yang dijemput mesti bersetuju). Parti pemain boleh keluar sendiri (Presiden terus; ahli lain mendesak pimpinan), dan memilih kekal menyokong kerajaan atau menjadi pembangkang. Undi penyokong parti yang berpindah dibawa ke blok barunya (ikut kekuatan & kaum setiap kerusi) sehingga kerusi itu bertanding semula. Mesyuarat Majlis Presiden gabungan setiap 2 bulan (bulan genap) dengan agenda & usul; hubungan parti dengan komponen (0–100) mempengaruhi undi, dan hubungan rendah boleh membawa usul menyingkirkan parti pemain. Pemain tanpa jawatan kanan tidak menghadiri mesyuarat (pimpinan memutuskan).
+- **Notis perkara penting:** butang Minggu Seterusnya disekat (merah) selagi ada perkara penting belum selesai: mesyuarat bulanan parti, usul Mesyuarat Agung (atau pilih "tiada usul"), borang pencalonan pemilihan parti, tawaran lantikan, mesyuarat gabungan, rundingan pembentukan kerajaan.
+- **Kemahiran & harta peribadi (`peribadi.js`):** kelebihan pasif pada tahap 5 dan 10 bagi setiap kemahiran; latihan tambahan (buku, bengkel, mentor, kursus luar negara); program pengajian (Diploma, Ijazah, MBA, PhD) beberapa minggu. Perniagaan peribadi (11 jenis, naik taraf 3 tahap, urus sendiri, jual; kontrak kerajaan menaikkan risiko SPRM). Pelaburan peribadi (ASB, bon, saham, emas, hartanah sewaan, kripto, dana global) dengan nilai berubah setiap minggu.
+- **Pegawai:** 5 jawatan baru (Penasihat Undang-undang, Hal Ehwal Agama, Perhubungan Masyarakat, Belia & Sukan, Ekonomi & Pelaburan) dan 6 unit berkumpulan (UTK 2–4 orang, Urus Setia 2–5, Media 2–4, Penyelidikan & Data 2–3, Bilik Gerakan 3–6, Kebajikan 2–4); unit berfungsi hanya selepas bilangan minimum. Gaji RM1,000–RM2,000 sebulan seorang.
+- **GLC:** keputusan pengurusan boleh dibuat setiap minggu; 10 strategi baru (jumlah 34); keputusan lembaga pengarah setiap minggu (ALP kesan separuh). PM/MB boleh menubuhkan GLC (18 bidang, contoh Teknologi & AI) atau Yayasan (8 tujuan) dengan nama sendiri; ahli parti kerajaan boleh mencadangkan GLC/Yayasan kepada PM/MB, dan ahli parti NPC juga menghantar cadangan kepada pemain yang menjadi PM/MB. Yayasan tidak memberi keuntungan tetapi menaikkan sokongan setiap minggu.
+- **Program pengajian (dikembangkan):** 16 bidang × 4 tahap = 64 program (Diploma, Ijazah Sarjana Muda, Sarjana, PhD), sepenuh masa atau separuh masa (75% kos, 1.6× tempoh). Sarjana perlu mana-mana Ijazah; PhD perlu mana-mana Sarjana. Boleh tamat banyak program dalam bidang berlainan (satu pada satu masa). Tamat PhD memberi gelaran **Dr.** pada nama (cth. "Dato' Dr. Ahmad"); transkrip disenaraikan dalam tab Kemahiran → Latihan.
+- **Tempoh pengajian dipendekkan:** Diploma 8 minggu, Ijazah 14, Sarjana 18, PhD 36 (separuh masa 1.6×). Bidang pengajian kini 24 (96 program), termasuk Alam Sekitar, Kesihatan Awam, Perancangan Bandar, Kejuruteraan, Pertanian, Dakwah, Kewangan Awam dan Perhubungan Awam.
+- **Kemahiran tambahan:** 23 kemahiran baru (jumlah 45), contohnya Penulisan, Perhubungan Awam, Reka Grafik, Organisasi Akar Umbi, Daftar Pengundi, Risikan, Protokol, Kewangan Awam, Teknologi, Alam Sekitar, Kesihatan, Pendidikan, Keselamatan, Perancangan Bandar, Pertanian, Dakwah, Sukarelawan, Wanita, Luar Bandar, Pekerja, Kecerdasan Emosi, Pengurusan Masa dan Pelaburan. Setiap satu ada kelebihan pasif tahap 5 dan 10.
+- **Jawatankuasa gabungan (`jawatan2.js`):** selain Pengerusi, setiap peringkat gabungan ada Timbalan Pengerusi, Naib Pengerusi, Setiausaha (Setiausaha Agung di Pusat), Bendahari, Ketua Penerangan, Pengarah Pilihan Raya dan AJK (Ahli Majlis Tertinggi di Pusat). Penyandang lain diagih kepada parti komponen ikut kekuatan. Pemain melobi satu jawatan bagi setiap peringkat. Peluang bergantung pada pengaruh, Rangkaian, Rundingan, kekuatan parti, hubungan gabungan dan jawatan kanan. Jawatan tamat apabila penggal berganti atau parti bertukar gabungan. Timbalan Pengerusi dan Setiausaha Agung Pusat boleh mengemukakan usul gabungan.
+- **Jawatan lain dalam parti (`jawatan2.js`):**
+  - **Lajnah (PAS) / Biro (parti lain) dan Jabatan:** 32 unit dalam 10 kategori. Ada 10 jawatan: Pengerusi, Timbalan, Setiausaha, Penolong SU, Bendahari, Pengarah Program, Ketua Unit, Penyelaras Projek, AJK dan Ahli Pelaksana. Pemain boleh memegang satu jawatan di setiap peringkat (Kawasan/Negeri/Pusat). Program Lajnah boleh dijalankan setiap 4 minggu.
+  - **Jawatankuasa Cawangan:** Ketua, Naib, SU, Bendahari, Ketua Unit Pengundi, Penerangan, Kebajikan dan AJK. Jawatan ini menguatkan DM cawangan itu.
+  - **Jawatan Dewan/sayap:** SU, Penolong SU, Bendahari, Penerangan, Pengarah PR dan Ketua Lajnah, bagi Dewan yang pemain layak.
+  - **Majlis Syura Ulamak (PAS)** atau **Majlis Penasihat (parti lain):** Mursyidul Am, Timbalan, Setiausaha dan Ahli. Bagi PAS, syaratnya tahap Agama dan pengaruh.
+  - **Jawatan khas:** Pengarah Operasi, Strategik, Komunikasi, Media Digital, Penyelidikan, Data dan Latihan; Penolong SU Agung; Ketua Pengarah Pilihan Raya; Pegawai Khas Presiden, Pesuruhjaya dan Ketua Kawasan; Ketua Urusan Ulamak (PAS).
+  - Semua jawatan ini ada elaun mingguan dan kesan mingguan, dan berkuat kuasa sepenggal.
+- **Aktiviti Lajnah:** 51 aktiviti dan program. Ada 3 aktiviti umum (mesyuarat jawatankuasa, kutipan derma, kertas cadangan) dan 4–5 aktiviti khusus bagi setiap kategori. Contohnya: bengkel jentera PR, latihan PACA, usrah & tamrin, kem kader, ceramah perdana, podcast, kuliah masjid, misi bencana, bazar usahawan, koperasi, klinik guaman, rumah terbuka, klinik bergerak, futsal, larian amal, e-sukan dan kajian dasar. Kos dan kesan meningkat ikut peringkat (Kawasan ×1, Negeri ×2.5, Pusat ×6). Kesan juga meningkat ikut jawatan dan kemahiran. Setiap aktiviti ada tempoh bertenang sendiri.
+- **Majlis Syura Ulamak (PAS):** wajib ada PhD dalam bidang agama (Pengajian Islam atau Dakwah & Kepimpinan Islam).
+  - Ahli: Agama tahap 8, pengaruh 65
+  - Setiausaha: Agama tahap 9, pengaruh 75
+  - Timbalan Mursyidul Am: Agama tahap 9, pengaruh 80
+  - Mursyidul Am: Agama tahap 10, pengaruh 90
+- **Elaun minimum RM5,000 seminggu bagi semua jawatan** (parti, sayap, lantikan, gabungan, Lajnah, Cawangan, Dewan, Majlis Syura, jawatan khas, Ahli Majlis). Elaun yang dahulu kurang daripada RM5,000 dinaikkan kepada RM5,000.
+- **Dewan / sayap (dikembangkan):**
+  - **33 jenis jawatan Dewan.**
+    - 16 jawatan umum: SU, Penolong SU, Bendahari, Penolong Bendahari, Penerangan, Pengarah PR, Pengarah Program, Ketua Unit Media, Ketua Lajnah Tarbiyah/Ekonomi/Kebajikan/Pendidikan/Perpaduan/Antarabangsa, AJK dan Ahli Pelaksana.
+    - Jawatan khusus ikut jenis Dewan:
+      - Pemuda: Unit Amal, Unit Keselamatan, Mahasiswa, Sukan, Usahawan Muda, Seni Kreatif
+      - Muslimat/Wanita/Puteri: Pembangunan Keluarga, Kesihatan Wanita, Remaja Puteri, Usahawanita, Tadika
+      - Ulama: Syariah & Fatwa, Pondok & Tahfiz, Dakwah Masjid, Zakat & Wakaf, SU Muzakarah
+  - Pemain boleh memegang satu jawatan Dewan bagi setiap peringkat (Kawasan, Negeri, Pusat). Simpanan lama dipindahkan secara automatik.
+  - **31 aktiviti Dewan:** 6 aktiviti umum (termasuk konvensyen tahunan) dan aktiviti khusus bagi setiap jenis Dewan.
+    - Pemuda: misi Unit Amal, kawalan ceramah, liga futsal, konvoi motosikal, debat kampus, karnival usahawan muda, e-sukan, himpunan aman (berisiko), konsert amal
+    - Muslimat/Wanita: kelas masakan, saringan kesihatan, bantuan ibu tunggal, bazar usahawanita, tadika, kuliah muslimat, ziarah suri rumah
+    - Ulama: muzakarah, majlis tahfiz, kuliah masjid, agihan zakat, kenyataan pandangan syarak (kadangkala kontroversi), ziarah pondok
+  - Aktiviti Dewan juga boleh dijalankan oleh Ketua, Timbalan, Naib dan AJK sayap yang dipilih dalam pemilihan parti.
+- **Aktiviti Cawangan (15):** antaranya mesyuarat agung dan bulanan, gotong-royong, ziarah rumah ke rumah, jamuan rakyat, usrah, bacaan Yasin & tahlil, ceramah kelompok, semakan daftar pengundi, kutipan yuran, sukaneka, bantuan asnaf, khairat kematian, latihan PACA, dan kelas tuisyen & fardu ain. Kesannya tertumpu pada DM cawangan. Ketua Cawangan mendapat kesan penuh.
+- **Aktiviti jawatan khas (26):** 3 aktiviti umum (taklimat pimpinan, laporan khas, lawatan kerja) dan 2–3 aktiviti khusus bagi setiap jawatan. Contohnya:
+  - Pengarah Operasi: bilik gerakan
+  - Pengarah Strategik: pelan kerusi sasaran
+  - Pengarah Komunikasi: kempen naratif
+  - Pengarah Media Digital: kolaborasi pempengaruh
+  - Pengarah Data: peta panas pengundi
+  - Pengarah Latihan: akademi kepimpinan
+  - Ketua Pengarah PR: jelajah jentera dan tapisan calon
+  - Pegawai Khas: iring pemimpin, atur jadual, urus aduan
+  - Ketua Urusan Ulamak: kuliah surau dan ziarah pondok
+  - Kos dan kesan ikut peringkat jawatan.
+- **Dewan Muslimat Muda (Ameerah) — PAS:** sayap baharu bagi ahli wanita berumur 35 tahun ke bawah. Ada jawatan khusus (Biro Kampus & Siswi, Biro Dakwah Remaja) dan aktiviti khusus (usrah remaja puteri, program siswi IPT, kem jati diri).
+- **Jawatankuasa gabungan:** setiap peringkat kini ada 4 kerusi Timbalan Pengerusi dan 5 kerusi Naib Pengerusi, diagih kepada parti komponen.
+- **Kemahiran disusun semula ikut senarai kemahiran politik A–K.** Tab Kemahiran kini ada 12 kategori:
+  - A Kepimpinan; B Komunikasi; C Ilmu Politik & Kenegaraan; D Pentadbiran & Dasar Awam; E Ekonomi & Kewangan; F Strategi Politik
+  - G Media & Teknologi; H Memahami Masyarakat; I Penyelidikan & Pemikiran; J Peribadi & Profesional; K Organisasi & Pengurusan Program
+  - L Bidang Khusus & Kemasyarakatan: agama, dakwah, bahasa, budaya, belia, wanita, luar bandar dll.
+- Semua 100 item senarai kini ada dalam game. Kemahiran sedia ada dipadankan (dan sesetengahnya dinamakan semula); 74 kemahiran baru ditambah. Jumlah: 119 kemahiran.
+- Setiap kemahiran baru ada kelebihan pasif tahap 5 & 10 ikut jenisnya. Jenis kelebihan: pengaruh, sokongan DM, DM paling lemah, hubungan gabungan, jentera, XP, tular, pemulihan tular, integriti, SPRM, peruntukan, ahli, pendapatan, tabung dan sokongan bukan Melayu.
+- Bidang pengajian kini 32 (128 program). Bidang baharu: Sosiologi, Psikologi, Statistik & Penyelidikan, Pengajian Strategik, Pengurusan Projek & Acara, AI & Sains Komputer, Dasar Awam dan Undang-undang Perlembagaan.
+- **Elaun berperingkat (minimum RM5,000 + tambahan ikut jawatan).** Hanya jawatan paling rendah dibayar RM5,000; jawatan lebih kanan dibayar lebih. Badan induk ×1.5. Semua angka ialah elaun seminggu.
+  - **Sayap Kawasan:** Ketua 7,000, Timbalan 6,200, Naib 5,600, AJK 5,000. Badan induk: YDP/Ketua Bahagian 10,500 hingga AJK 7,500.
+  - **Sayap Negeri:** 9,000 / 7,800 / 7,000 / 6,000.
+  - **Sayap Pusat:** 12,000 / 10,000 / 8,500 / 7,000.
+  - **Pusat induk:** Presiden 25,000, Timbalan 18,000, Naib 13,000, AJK 9,000.
+  - **Lantikan Pusat:** SU Agung 16,000 hingga AJK 8,000.
+  - **Lantikan Negeri:** Pesuruhjaya/Pengerusi 14,000 hingga AJK 6,500.
+  - **Lantikan Kawasan:** SU 7,500 hingga AJK 5,500.
+  - **Pengerusi gabungan:** Kawasan 8,000, Negeri 12,000, Pusat 20,000. Jawatankuasa gabungan = 5,000 + tambahan ikut jawatan dan peringkat.
+  - **Lajnah:** 5,000 + tambahan peringkat (0 / 1,500 / 3,500) + hingga 4,000 ikut jawatan (Pengerusi tertinggi).
+  - **Dewan:** 5,000 + tambahan peringkat (0 / 1,000 / 2,500) + hingga 3,000 ikut jawatan.
+  - **Cawangan:** Ketua 6,500 hingga AJK 5,000.
+  - **Majlis Syura:** Mursyidul Am 18,000, Timbalan 13,000, Setiausaha 10,000, Ahli 7,500.
+  - **Jawatan khas:** Ketua Pengarah PR 12,000 hingga Ketua Urusan Ulamak 5,800.
+- **Wang awal permainan:** RM500,000.
+- **Aktiviti GLC & Yayasan (`tambahan.js`):**
+  - 12 program GLC. Contohnya: town hall pekerja, lawatan kilang, roadshow pelabur (berisiko), latihan graduan, program vendor PKS, ESG, audit forensik, rumah pekerja, pameran, MoU universiti, dividen khas, hackathon.
+  - 12 program Yayasan. Contohnya: biasiswa, bantuan bencana, rumah asnaf, klinik & dialisis, tuisyen SPM, geran usahawan B40, festival warisan, tahfiz, warga emas & OKU, akademi sukan, malam amal, pemuliharaan sungai.
+  - Boleh dijalankan oleh pemegang jawatan GLC (Ahli Lembaga mendapat kesan lebih kecil) dan oleh PM/MB bagi entiti di bawahnya. Program GLC menaikkan prestasi GLC; program Yayasan menaikkan sokongan rakyat.
+- **Parti baharu muncul secara automatik:**
+  - Parti rekaan didaftarkan RoS sepanjang permainan: purata satu setiap kira-kira 9 bulan, lebih kerap dalam 6 bulan sebelum pilihan raya. Maksimum 10 parti.
+  - Ada parti peringkat nasional (bertanding kira-kira 1/3 kerusi) dan ada parti negeri (bertanding di negeri pangkalan).
+  - Kekuatan berubah setiap minggu. Undi bergantung pada kekuatan dan padanan kaum kerusi; parti kecil jarang menang, tetapi parti yang kuat boleh merampas kerusi.
+  - Kadangkala parti baharu menyertai PN, PH atau BN. Pemain boleh menyertainya melalui lompat parti.
+  - Senarai parti baharu dipaparkan dalam tab Parti → Parti Baru / Lompat.
+- **Carta organisasi (tab Parti → Carta Organisasi):**
+  - Pimpinan Pusat, Negeri, Kawasan dan Cawangan. Pusat termasuk Mursyidul Am (PAS), Presiden, Timbalan, 3 Naib, lantikan, dan ketua setiap Dewan/sayap.
+  - Nama watak rekaan dijana semula setiap penggal. Jawatan pemain diserlahkan; nama yang pemain lantik sendiri turut dipaparkan.
+  - Selepas pemilihan parti, butang "Lihat carta organisasi baharu" muncul dalam keputusan pemilihan.
+- **Aktiviti masyarakat Ahli Majlis:** 14 aktiviti. Contohnya: Hari Komuniti, majlis sambutan perayaan, gotong-royong perdana PBT, kempen cegah denggi, dialog Jawatankuasa Penduduk, karnival penjaja, perasmian padang, bandar bersih, Anugerah Taman Terbaik, larian komuniti, baik pulih rumah warga emas, bazar Ramadan, Rukun Tetangga, kenduri rakyat. Pemain memilih DM sasaran; kos dibayar daripada Peruntukan Ahli Majlis.
+- **Ahli PAS Melayu Islam:** semua watak ahli PAS (calon lantikan, carta organisasi) bernama Melayu sahaja.
+- **Lantikan berasaskan kualiti calon:**
+  - Setiap penggal ada 16 calon. Setiap calon ada 5 kualiti (Pentadbiran, Kewangan, Strategi & Pilihan Raya, Komunikasi & Media, Kepimpinan), dinilai 1–10.
+  - Setiap jawatan memerlukan satu kualiti: Setiausaha → Pentadbiran, Bendahari → Kewangan, Pengarah PR → Strategi, Penerangan → Komunikasi, Ketua/Timbalan Negeri → Kepimpinan. AJK menggunakan purata.
+  - Sebelum melantik, pemain melihat pratonton: kualiti calon, markah kesesuaian, amaran jika calon lebih sesuai untuk jawatan lain, dan jangkaan kesan mingguan.
+  - Kesan mingguan bergantung kepada kesesuaian. Calon sesuai memberi kesan positif (pengaruh, XP, tabung, sokongan). Calon tidak sesuai memberi kesan negatif (contohnya ketirisan wang atau urusan lambat).
+  - Seorang hanya boleh memegang satu jawatan utama. Calon yang sudah dilantik tidak boleh dipilih untuk jawatan lain.
+- **Syarat Presiden PAS:** wajib ulama dengan PhD dalam kedua-dua bidang agama (Pengajian Islam dan Dakwah & Kepimpinan Islam) serta kemahiran Agama tahap 9. Jika tidak layak, pilihan dalam borang dimatikan dan pencalonan (termasuk penyandang) ditolak. Presiden NPC PAS dalam carta bergelar "Tuan Guru Dr.".
+- **Templat PAS:** parti baharu yang ditubuhkan dengan templat PAS terikat dengan peraturan yang sama: nama ahli Melayu Islam dan syarat ulama bagi Presiden. Permohonan menubuhkan parti bertemplat PAS ditolak jika pemain belum layak menjadi Presiden.
+- **Dewan Ulama:**
+  - 12 jawatan baharu, contohnya Biro Istinbat & Pandangan Hukum, Tarbiyah & Usrah Ulama, Imam/Bilal & Pegawai Masjid, Halal & Ekonomi Islam, Dakwah Non-Muslim & Saudara Baru, Penerbitan Kitab, Ulama Muda, Jenazah & Khairat, Rawatan Islam, Falak dan Hubungan Ulama Antarabangsa.
+  - 14 aktiviti baharu, contohnya qiyamullail, talaqqi kitab turath, multaqa ulama, kursus imam, ibadah korban, musabaqah al-Quran, bimbingan halal dan ijtimak ulama antarabangsa.
+- **Dewan Himpunan Pendukung PAS (DHPP):**
+  - Dewan untuk ahli bersekutu bukan Islam.
+  - Borang watak kini ada pilihan agama. Pemain bukan Islam dalam PAS hanya layak dalam DHPP: tiada jawatan induk, sayap lain, Lajnah, Cawangan, Majlis Syura, jawatan khas atau tawaran lantikan. DHPP pula tidak terbuka kepada pemain Islam.
+  - 8 jawatan biro, contohnya hubungan masyarakat Cina, India, Orang Asli & Bumiputera, dialog antara agama, peniaga, pekerja estet, sekolah vernakular dan media bahasa Cina & Tamil.
+  - 12 aktiviti, contohnya rumah terbuka Tahun Baru Cina, Deepavali dan Gawai/Kaamatan, forum antara agama, sembang kopitiam, tuisyen dan kempen ahli bersekutu.
+  - Pemimpin DHPP dalam carta organisasi bernama bukan Melayu, tanpa gelaran agama.
+- **Parti Sarawak di luar GPS:** PSB, PBK dan PBDS ditambah ke senarai parti. Ketiga-tiganya bertanding solo di kerusi Sarawak.
+- **Gabungan baharu:**
+  - Parti solo (NPC) boleh membentuk atau menyertai gabungan baharu secara rawak. Nama gabungan ialah rekaan.
+  - Presiden parti solo boleh membentuk gabungan baharu dengan mengajak parti solo lain (RM20,000). Setiap parti memutuskan sendiri.
+  - Undi komponen dijumlahkan dalam blok baharu. Gabungan yang tinggal kurang daripada dua parti dibubarkan.
+- **Parti baharu rawak:** lebih kerap, purata satu setiap ~6 bulan dan lebih kerap menjelang pilihan raya, hingga 15 parti.
+- **PRU16 dan PRN serentak ikut jadual dunia sebenar:**
+  - Parlimen dan semua DUN dibubarkan serentak pada 4 Okt 2027. Hari mengundi 29 Nov 2027, sebelum tarikh bubar automatik Parlimen ke-15 (19 Dis 2027).
+  - Tiada pembubaran awal secara rawak sebelum itu.
+- **Komposisi gabungan sentiasa dikemas kini:** parti yang ditendang atau keluar hilang daripada senarai kekuatan gabungan (Kawasan, Negeri, Pusat). Parti yang dijemput masuk muncul serta-merta. Jika parti Pengerusi tersingkir, jawatan berpindah kepada parti terkuat.
+- **Parti Sabah:**
+  - Komponen GRS (Jun 2026): UPKO, LDP, PHRS dan PCS, bersama GAGASAN dan PBS.
+  - Komponen BN: PBRS.
+  - Bergerak solo: STAR, SAPP, USNO dan KDM.
+- **Parti sebenar muncul secara rawak:** parti sebenar yang belum ada dalam game mula aktif dari semasa ke semasa, separuh daripada kemunculan parti baharu. Contohnya MUDA, PEJUANG, PUTRA, BERJASA, PSM, PRM, MIPP, URIMAI, KIMMA, PPP, MAP dan PBM.
+- **Majlis Rundingan Kerusi** (16 minggu sebelum mengundi, atau sebaik dibubarkan; hanya jika gabungan ada ≥2 komponen):
+  - Fasa Negeri: wakil setiap parti komponen membincangkan semua kerusi Parlimen & DUN negeri. Setiap parti membentangkan data & fakta (kaum pengundi, penyandang, kerusi Dewan Rakyat, kekuatan jentera, undi gabungan kali lepas) dan menuntut dengan tegas. Kerusi yang tuntutannya hampir sama menjadi buntu.
+  - Fasa Pusat: kerusi buntu diputuskan Majlis Rundingan Pusat; agihan dimuktamadkan dan dimaklumkan kepada negeri.
+  - Fasa Calon: setiap parti menentukan calon bagi kerusi yang diperoleh.
+  - Pemain yang memegang jawatan peringkat negeri/pusat hadir: bentang data, bertegas (hubungan komponen −1.5) atau bertolak ansur (hubungan +3). Pemain lain boleh melobi pimpinan dan melobi untuk dicalonkan.
+  - Jika kerusi pemain diberikan kepada parti rakan, pemain tidak boleh menjadi calon gabungan di situ.
+- **Tab digabung:** Kawasan & DM; Isu & Aduan (2 isu serentak, lebih banyak isu/aduan, notis apabila tinggal 1 minggu).
+- **Pembangkang:** boleh mendedahkan kesilapan kerajaan untuk melemahkannya; desakan bubar hanya selepas penggal mencapai 3 tahun.
+- **Pembentukan kerajaan negeri:** negeri mencadangkan rakan gabungan, tetapi keputusan akhir di tangan pusat; pemain dimaklumkan sebab pilihan dibuat.
+- **Mesyuarat bulanan semua peringkat:** setiap peringkat jawatan pemain (sayap/dewan, induk kawasan, lajnah, negeri, pusat, gabungan kawasan hingga pusat) ada mesyuarat bulanan sendiri.
+- **Jawatan & aktiviti gabungan tambahan:**
+  - Jawatan baharu: Penolong Setiausaha, Pengarah Strategi, Pengarah Komunikasi, Ketua Sayap Pemuda, Ketua Sayap Wanita, Ketua Biro Ekonomi / Undang-undang / Perpaduan / Kebajikan, dan 3 Penyelaras Kerusi.
+  - 24 aktiviti gabungan, sebahagiannya khusus mengikut jawatan; kos dan kesan meningkat di peringkat negeri dan pusat.
+- **Agenda mesyuarat:** 27 agenda parti dan 18 agenda gabungan.
+- **Muktamar / Perhimpunan Agung peringkat Pusat** (setiap tahun, kira-kira 8 minggu selepas Mesyuarat Agung kawasan):
+  - Presiden memilih tema ucapan dasar.
+  - Perwakilan (pemegang jawatan kawasan/negeri/pusat atau wakil rakyat) boleh berbahas, mengkritik pimpinan, melobi perwakilan, membuka gerai, dan membawa usul serta melobi sokongan untuknya.
+  - Bukan perwakilan hadir sebagai pemerhati.
+- **Harta & aset peribadi** (tab Kewangan → Harta & Aset):
+  - Aset: motosikal, kereta (kompak hingga mewah), MPV, pikap, van kempen, lori pentas, bot, rumah (kampung, teres, kondo, banglo, rumah sewa, rumah kedai), tanah (lot, getah, sawit, sawah, komersial) dan lain-lain.
+  - Beli tunai atau pinjaman (deposit 10%, faedah 4% setahun). Tunggakan 4 minggu menyebabkan aset ditarik bank.
+  - Kos selenggara, cukai dan insurans dikenakan; kenderaan susut nilai, manakala rumah dan tanah naik nilai. Rumah sewa, rumah kedai dan kebun memberi hasil.
+  - Setiap aset membuka aktiviti untuk menambah pengaruh, contohnya ronda kampung, rumah terbuka, bantuan banjir, kempen bergerak, atau wakaf tanah.
+  - Aset mewah menaikkan pengaruh tetapi menjejaskan imej. Harta boleh diisytiharkan setahun sekali untuk menaikkan integriti.
+- **Harta tambahan:** 44 aset dan 34 aktiviti aset. Antaranya basikal, EV, bas mini, kereta klasik, bot mewah, homestay, dewan serbaguna, rumah rehat, apartmen luar negara (berisiko didedahkan media), dusun durian, kolam ikan, ladang lembu (korban), kebun nanas, set khemah & PA, studio podcast, koleksi seni (lelong amal) dan kit bencana.
+- **Susunan jawatan:** semua jawatan pemain (kerajaan, parti, gabungan, GLC, lain-lain) disusun ikut kekananan. Pengepala memaparkan 3 jawatan tertinggi; tekan untuk melihat senarai penuh.
+- **Tab disusun semula:**
+  - Kerajaan: subtab Negeri (status, penggal DUN, pembangkang, majoriti MB, belanjawan negeri, Ahli Majlis, GLC negeri), Persekutuan (status, penggal Parlimen, pembangkang, majoriti PM, kabinet, belanjawan, Senator, GLC Persekutuan), Peruntukan & Gaji, Pegawai, Gelaran.
+  - Parti: Dana & Program digabung; Lantikan, Lajnah/Jawatan Lain dan Carta Organisasi digabung.
+  - Perniagaan & Pelaburan dipindah ke tab Kewangan bersama Harta & Aset.
+- **Susun atur padat:** pilihan keputusan (agenda mesyuarat, isu, keputusan lembaga GLC) disusun berpetak seperti senarai dana. Senarai aktiviti melebihi 8 butang (Lajnah, Dewan, Gabungan, GLC, dana) hanya memaparkan 6 pertama, dengan butang "Lihat semua".
+- **Jawatan GLC tambahan:**
+  - Jawatan baharu: Timbalan Pengerusi, CFO, COO, Pengerusi Jawatankuasa Audit, Pengarah Bebas Bukan Eksekutif, Setiausaha Syarikat dan Penasihat Khas Lembaga.
+  - Maksimum 2 jawatan kanan serentak. Jawatan eksekutif (CFO, COO, Setiausaha) tidak boleh dipegang PM/MB/Menteri/Exco.
+  - Setiap jawatan ada berat keputusan lembaga, pengganda program dan kos lobi sendiri.
+- **Program GLC/Yayasan tambahan:** 16 program GLC baharu, ada yang khusus ikut jawatan (contoh: penstrukturan hutang untuk CFO, automasi kilang untuk COO, tadbir urus untuk Setiausaha/Audit, lawatan tapak untuk ALP), dan 6 program Yayasan baharu.
+- **Papan jawatan:**
+  - Jawatan Lajnah/Jabatan/Cawangan/Dewan/Khas (Parti → Jawatan), jawatan gabungan (Parti → Gabungan) dan entiti GLC/Yayasan (Kerajaan → Negeri/Persekutuan) dipaparkan berpetak seperti senarai dana.
+  - Tekan satu jawatan untuk membuka kotak aktivitinya; tekan sekali lagi untuk menutup.
+- **Pembetulan:** kad aktiviti GLC dan keputusan lembaga kini mengikut subtab Negeri/Persekutuan; sebelum ini pembalut lama mengabaikan penapis peringkat.
+- **Permulaan lebih selamat & pantas:**
+  - Skrin "⏳ Memuatkan game…" dipaparkan serta-merta.
+  - Jika simpanan tidak serasi dan paparan gagal, pemain melihat skrin pemulihan: Muat semula, Salin simpanan, atau Mula baru. Simpanan lama disandarkan dalam `gpm_malaysia_v2_sandaran_*`, bukan dipadam.
+  - Jika game masih belum dibuka selepas 20 saat, skrin yang sama dipaparkan bersama sebabnya.
+  - Versi artifak dibina dengan `bina-artifak.sh`: ~30 fail skrip digabung menjadi satu.
+- **Pakatan antara gabungan** (Parti → Gabungan):
+  - Presiden / pimpinan gabungan Pusat boleh mengusulkan pakatan dengan gabungan lain (cth. PN–BN), dengan tiga jenis:
+    - **Tidak bertindih kerusi**: di setiap kerusi, gabungan lebih kuat bertanding dan rakan beri laluan; 35–85% penyokong rakan berpindah ikut keserasian & hubungan. Kerusi pemain sendiri dikekalkan untuk parti pemain.
+    - **Persefahaman membentuk kerajaan**: keserasian rundingan 0.95, dan rakan diutamakan semasa pembentukan kerajaan.
+    - **MoU kerjasama dasar**: keserasian +0.25 dan pengaruh.
+  - Usul dibawa ke Mesyuarat Majlis Presiden dan diundi majoriti komponen (setiap parti ada pendirian tersendiri). Selepas lulus, gabungan rakan pula memutuskan.
+  - Gabungan lain boleh mengajak gabungan pemain (lebih kerap menjelang pilihan raya). Ajakan mesti dibawa ke mesyuarat, atau ditolak terus oleh pimpinan.
+  - Hubungan pakatan (0–100) turun naik setiap bulan dan boleh dieratkan melalui jawatankuasa bersama (RM10,000, sekali setiap 4 minggu). Di bawah 20, rakan mungkin menarik diri. Pakatan juga boleh ditamatkan melalui usul.
+- **Permohonan parti menyertai gabungan:** parti di luar gabungan boleh bertemu parti pemain untuk memohon masuk. Presiden memilih sama ada membawa permohonan itu ke mesyuarat (dengan sokongan atau berkecuali) atau menolaknya. Mesyuarat kemudian mengundi.
+- Usul gabungan kini boleh diperluas melalui `USUL_LAIN` dalam gabdinamik.js.
+- **Parlimen & Keputusan Kerajaan** (Kerajaan → 📰 Parlimen & Keputusan):
+  - Dewan Rakyat bersidang pada Mac, Julai dan Oktober; DUN negeri pemain pada April, Ogos dan November.
+  - Setiap persidangan ada 3 RUU / enakmen: bacaan pertama → bacaan kedua (bahas & undi) → keputusan. Untuk RUU Persekutuan, Dewan Negara meluluskannya 2 minggu kemudian.
+  - Undian ikut kerusi semasa. Setiap blok ada pendirian (whip), dengan sedikit undi lari bagi RUU kontroversi. Pindaan perlembagaan perlu 2/3.
+  - Ahli Parlimen / ADUN pemain boleh:
+    - mengundi Setuju / Menentang / Berkecuali / Ikut whip;
+    - berbahas (mutu ikut Pidato & Debat);
+    - bertanya soalan lisan.
+  - Melanggar whip: pengaruh −2 dan hubungan gabungan −3, tetapi tular naik.
+  - Keputusan Kabinet & MMKN dibuat setiap minggu (Persekutuan, negeri pemain dan satu negeri lain). Dasar dipilih mengikut kecenderungan gabungan kerajaan dan memberi kesan swing / sokongan. Ada unsur keletihan pentadbiran (−0.35), jadi kerajaan tidak bertambah popular secara automatik.
+  - PM / MB pemain meluluskan atau menolak kertas sendiri; kertas yang tidak diputuskan dalam 2 minggu diluluskan secara automatik.
+  - Menteri / Exco boleh membawa kertas (RM5,000, sekali setiap 6 minggu).
+  - Ringkasan keputusan terkini juga dipaparkan di subtab Negeri dan Persekutuan.
+- **Parlimen & DUN kini subtab berasingan** (Kerajaan → 🏛️ Parlimen | 📜 DUN):
+  - **Parlimen:** kertas Kabinet (PM / Menteri), sidang Dewan Rakyat, dan suapan Kabinet, Dewan Rakyat & Dewan Negara. Tapisan: Semua / Kabinet / Dewan / Saya.
+  - **DUN:** pilih mana-mana negeri. Negeri sendiri dapat sidang penuh dan kertas MMKN (MB / Exco). Negeri lain dapat komposisi kerusi, keputusan MMKN dan enakmen yang diluluskan atau gagal (dengan kiraan undi, kira-kira 30% minggu). Tapisan: Semua / MMKN / DUN / Saya.
+  - Kandungan bertambah: 82 dasar Kabinet, 60 dasar MMKN, 50 RUU dan 32 enakmen.
+- **Ahli Parlimen: isu & aktiviti tambahan**
+  - **19 isu khas Parlimen**, contohnya jalan persekutuan, projek sekolah tergendala, tuduhan jarang hadir Dewan, penjelasan undi RUU, doktor pakar, hutang peneroka, pekerja gig, pampasan tanah lebuh raya, penipuan dalam talian, persempadanan semula, dan peruntukan pembangkang dipotong.
+    - Isu ini muncul pada kira-kira 30% minggu.
+    - Ahli Parlimen boleh ada satu isu tambahan melebihi had biasa.
+    - Pilihan jawapan ikut kedudukan dalam Kerajaan Persekutuan (kerajaan atau pembangkang).
+  - **25 aktiviti Ahli Parlimen** (Kerajaan → 🏛️ Parlimen), dalam empat kategori:
+    - **Khidmat kawasan:** Pusat Khidmat, klinik guaman, jelajah DUN, townhall, rumah terbuka dan lain-lain.
+    - **Kerja Dewan:** usul tergempar 18(1), RUU Ahli Persendirian, sidang media di lobi (tiga ini hanya ketika Dewan bersidang), JPK, PAC, kaukus dan delegasi antarabangsa.
+    - **Penyokong kerajaan:** mohon projek Persekutuan, bawa Menteri melawat kawasan, jelajah penerangan dasar.
+    - **Pembangkang:** tuntut peruntukan sama rata, memorandum, kenyataan Menteri bayangan.
+- **Wakil rakyat: lebih banyak isu & aktiviti**
+  - **Ahli Parlimen:** kini 32 isu khas dan 39 aktiviti.
+    - Isu baharu: bau kilang, air terputus, pemberhentian pekerja, buli, harga rumah, tebatan banjir, kewarganegaraan, pusat data, tuduhan "ambil kredit", judi dalam talian, jambatan retak, kedai runcit, pukat tunda.
+    - Aktiviti baharu: saringan mata murid, karnival kerjaya, tabung pendidikan, doa selamat, perayaan pelbagai kaum, van persatuan, soalan bertulis, bahas titah diraja, jawatankuasa belanjawan, lawatan JPK, agih bantuan agensi, rasmikan projek, himpunan aman, belanjawan alternatif.
+  - **ADUN:** 22 isu negeri yang muncul pada kira-kira 30% minggu (pilihan jawapan ikut Kerajaan Negeri):
+    - geran tanah kampung, pembalakan, cukai pintu, sampah, tanah runtuh, perumahan terbengkalai;
+    - surau, kuil, penjaja, air bersih, banjir kilat, pasar, taman rekreasi, lembu liar;
+    - Tanah Rizab Melayu, tumpahan minyak, tuduhan tidak turun padang, pemberian tanah, setinggan, homestay, lampu jalan, sekolah agama rakyat.
+  - **25 aktiviti ADUN** di Kerajaan → 📜 DUN (negeri sendiri):
+    - **Khidmat kawasan:** 12 aktiviti.
+    - **Kerja DUN:** usul tergempar dan sidang media di lobi (hanya ketika DUN bersidang), soalan bertulis kepada Exco, PAC Negeri, JPK DUN.
+    - **Penyokong kerajaan negeri:** mohon projek, bawa Exco/MB turun padang, serah geran tanah, peruntukan rumah ibadat.
+    - **Pembangkang:** tuntut peruntukan, bantah projek, laporan SPRM, kenyataan Exco bayangan.
+  - Isu bertanda laut (bot asing, pukat tunda, tumpahan minyak) tidak muncul di KL & Putrajaya.
+- **Wakil rakyat (tambahan 2, `wakilrakyat2.js`):**
+  - **Isu Ahli Parlimen:** +24, kini 56. Antaranya kos dialisis, kekurangan guru, ah long, harga beras, jenayah, skim pencen, asrama universiti, haiwan liar, kilang pindah, jerebu, murid tercicir, kematian dalam lokap, penipuan umrah, asrama pekerja asing, kesesakan, bas & tren, yuran IPTS, keracunan makanan, harga hasil tani, cukai e-dagang, taska, lawatan luar negara, video lama tular, dan serangan pemimpin lawan.
+  - **Isu ADUN:** +25, kini 47. Antaranya pencemaran sungai, kuari, tanah perkuburan, kilang haram, pokok tumbang, kelulusan pelan, sewa rumah awam, jalan belum berturap, jambatan gantung, simpang sekolah, kompaun PBT, tanah wakaf, tadika, rumah pam banjir, pencerobohan tanah, jalan ladang, pusat hiburan, kuota rumah mampu milik, bekalan elektrik, dewan rosak, peneroka, sampah pukal, harga tanah, sempadan kampung, dan vandalisme.
+  - **Aktiviti Ahli Parlimen:** +20, kini 59. Antaranya tong gas, klinik gigi bergerak, anugerah pelajar, e-sukan, kelas Bahasa Inggeris, derma darah, usahawan digital, hari keluarga, meja bulat RUU, taklimat KSU, petisyen rakyat, ucapan bahas RUU (ketika sidang), pecah tanah, karnival agensi, jelajah ceramah, dan forum anak muda.
+  - **Aktiviti ADUN:** +20, kini 45. Antaranya hari bertemu PBT, gotong-royong kubur, celik kewangan, alat nelayan, khatam Al-Quran, pesta tanglung & ponggal, kem motivasi, kitar semula, bahas belanjawan negeri dan usul persendirian (ketika sidang), lawatan jawatankuasa, kad bantuan negeri, rasmi dewan, mohon tanah tapak awam, dedah projek terbengkalai, dan petisyen kepada MB.
+- **Kerusi semasa vs ramalan:**
+  - Jelajah Malaysia (Seluruh Malaysia / Negeri) memaparkan **kerusi semasa** Parlimen & DUN (keputusan pilihan raya terkini) di atas ramalan.
+  - Setiap kerusi menunjukkan **penyandang semasa** dan keputusan terkini sebelum ramalan undi. Senarai kerusi sengit turut menunjukkan penyandang.
+  - Kawasan Saya menunjukkan penyandang semasa kerusi Parlimen & DUN pemain.
+- **Carta organisasi v2 (`carta.js`):**
+  - Togol **Parti / Gabungan**, dan pilihan peringkat (Pusat › Negeri › Bahagian › Cawangan).
+  - Paparan berhierarki: puncak (Presiden / Ketua), kanan (Timbalan, Naib), pentadbiran, ketua sayap/dewan, Lajnah/Biro & Jabatan, dan AJK. Kotak berwarna ikut parti, dengan inisial nama; jawatan pemain ditanda ⭐ dan disenaraikan di atas carta.
+  - **Cawangan penuh:** Ketua, Timbalan, Naib, Setiausaha, Penolong SU, Bendahari, Ketua Penerangan, Ketua Kebajikan, Ketua UPU, ketua setiap sayap cawangan, penyelaras (program, belia, daftar pemilih), dan 8 AJK.
+  - **Carta gabungan:**
+    - Pengerusi ialah ketua parti pemegang jawatan (atau pemain jika Pengerusi).
+    - Timbalan dan Naib Pengerusi diagih bergilir antara parti komponen.
+    - Sekretariat: SU, Bendahari, Penerangan, Pengarah PR.
+    - Majlis Presiden / ketua parti komponen beserta peratus kekuatan.
+    - Ahli Majlis Tertinggi / AJK daripada setiap parti.
+    - Jawatan gabungan pemain (S.jwtGab, S.gabKerusi) ditanda.
+    - Butang pautan disediakan dari tab Gabungan.
+- **Bertanding di mana-mana kerusi (`calonkerusi.js`, menggantikan lobi calon Parlimen):**
+  - Kad "🎯 Kerusi Pertandingan" di tab Pilihan Raya, dengan pilihan negeri dan kerusi (Parlimen/DUN) di seluruh Malaysia. Butang "Mohon bertanding di sini" juga ada dalam Jelajah.
+  - **Pindah kerusi utama:**
+    - Lobi pimpinan: RM5k untuk kerusi bertindih, RM8k dalam negeri, RM12k luar negeri; setiap 4 minggu (kerusi kedua: 2 minggu), maksimum 5 kali bagi setiap kerusi. Setiap lobi gagal menambah +10 peluang.
+    - Peluang ikut pengaruh, jawatan dan kemahiran. Kerusi lebih jauh lebih sukar; kerusi rakan gabungan -25; kerusi yang kalah teruk lebih mudah diberi.
+    - Jika direstui, pemain "pindah gelanggang": DM bertukar ke kerusi baharu, dengan sokongan awal -1 (dalam negeri) atau -2.5 (payung terjun luar negeri). ADUN/Exco/MB kerusi lama dilepaskan.
+    - Restu memberi +45 peluang dipilih sebagai calon.
+    - Hanya boleh sebelum calon ditetapkan (8 minggu sebelum mengundi).
+  - **Kerusi kedua:**
+    - Bertanding serentak satu DUN + satu Parlimen, di mana-mana. Kerusi bertindih (Parlimen yang menaungi DUN sendiri, atau sebaliknya) mendapat +25 peluang (minimum 45%), dan calon kerusi utama +8.
+    - Keputusannya disimulasi semasa pilihan raya peringkat itu, dengan bonus profil calon dan kempen Jelajah di sana.
+    - Jika menang, pemain menjadi ADUN/Ahli Parlimen kedua: elaun kedua-dua kerusi, dan mp() aktif bagi Parlimen.
+    - Penggal tamat pada pilihan raya berikutnya jika tidak dipertahankan.
+  - **Arahan pimpinan:**
+    - 9 hingga 22 minggu sebelum mengundi, pimpinan mungkin meminta pemain bertanding di kerusi panas (60% dalam negeri), sama ada sebagai pengganti atau kerusi kedua.
+    - Terima: pengaruh +2. Tolak: pengaruh -3.
+  - Presiden parti menentukan kerusinya sendiri tanpa lobi.
+  - **Permohonan berperingkat (pindah kerusi atau kerusi kedua):**
+    - DUN: Ketua Kawasan/Bahagian → Ketua Negeri. Parlimen: Ketua Kawasan → Ketua Negeri → Presiden (Pusat).
+    - Satu peringkat diputuskan setiap minggu (semua sekaligus jika pilihan raya ≤ 10 minggu lagi). Ditolak di mana-mana peringkat = permohonan gugur.
+    - Di setiap peringkat pemain boleh melobi ketua (maks 2 kali, +12% setiap satu) dan berunding dengan Pengarah Pilihan Raya peringkat itu (+10%).
+    - Jika pemain sendiri ketua peringkat itu, peringkat itu lulus automatik. Jika pemain Pengarah PR peringkat itu, +25%.
+    - Boleh bertanding DUN dan Parlimen serentak (kerusi utama + kerusi kedua) melalui rantaian yang sama.
+- **Pengarah Pilihan Raya (`pengarahpr.js`):**
+  - Pengarah PR (lantikan parti atau jawatankuasa gabungan) atau ketua peringkat membuka **Bilik Gerakan** dalam tab PRN.
+  - Strategi kempen (pertahan kubu, serang kerusi panas, menyeluruh, siber, bandar, desa): kesan mingguan terkumpul kepada undi gabungan di kerusi sasaran dalam skop peringkat. Tukar strategi setiap 6 minggu.
+  - Agih jentera ke kerusi (3/6/10 pasukan bagi kawasan/negeri/pusat); jentera dan kesan ditetapkan semula selepas pilihan raya.
+  - Syor calon: Pengarah PR mendapat bonus peluang pencalonan (+15/12/8) dan peluang permohonan kerusi.
