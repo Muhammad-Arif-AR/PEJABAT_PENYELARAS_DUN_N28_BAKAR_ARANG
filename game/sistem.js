@@ -133,7 +133,7 @@ function cartaGaris(data, kunci, tajuk, fmt, warna) {
       <polyline points="${titik}" fill="none" stroke="${warna}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="${x(data.length - 1).toFixed(1)}" cy="${y(akhir[kunci]).toFixed(1)}" r="4" fill="${warna}" stroke="var(--kad, #fff)" stroke-width="2"/>
       <text x="${pl}" y="${H - 3}" font-size="10" fill="currentColor" fill-opacity=".6">M${data[0].w + 1}</text><text x="${W - pr}" y="${H - 3}" font-size="10" text-anchor="end" fill="currentColor" fill-opacity=".6">M${akhir.w + 1}</text>
-      <text x="${W - pr}" y="9" font-size="10" text-anchor="end" fill="currentColor" fill-opacity=".6">maks ${fmt(mx)}</text>
+      <text x="${pl}" y="9" font-size="10" fill="currentColor" fill-opacity=".6">maks ${fmt(mx)}</text>
       ${hit}</svg></div>`;
 }
 function kadSejarah() {

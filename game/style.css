@@ -408,3 +408,26 @@ details.lipat > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .berita details { margin-top: 6px; }
 .berita details summary { cursor: pointer; }
 .chip.kosong { opacity: .45; }
+
+/* Fasa 5: kemahiran */
+.petak-kat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.petak-kat button{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;padding:8px 10px;background:var(--bg);color:var(--teks);border:1px solid var(--garis)}
+.petak-kat button span{font-size:.8em;line-height:1.2}
+.petak-kat button b{font-size:1.15em}
+/* Fasa 6: misi, laluan kerjaya, pencapaian, carta sejarah, tutorial */
+.misi{padding:6px 0;border-bottom:1px solid var(--garis)}
+.misi:last-child{border-bottom:0}
+.laluan{margin:8px 0}
+.laluan-t{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.85em}
+.laluan-t span{opacity:.55}
+.laluan-t span.capai{opacity:1;font-weight:600}
+.laluan-t i{opacity:.4;font-style:normal}
+.capai-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.capai-g span{font-size:.78em;padding:3px 8px;border-radius:12px;background:var(--bg);opacity:.6}
+.capai-g span.ya{opacity:1;background:#fff4d6}
+body.gelap .capai-g span.ya{background:#4a3c10}
+.carta-k{margin:10px 0}
+.carta-g{width:100%;height:auto;display:block;color:inherit}
+.jadual-s{max-height:220px;overflow:auto}
+.jadual-s .baris-s span{flex:1}
+.kad.tutorial{border-left:4px solid #3f6ad8}
