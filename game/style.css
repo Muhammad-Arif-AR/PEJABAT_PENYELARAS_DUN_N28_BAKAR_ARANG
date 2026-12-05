@@ -274,3 +274,16 @@ body.gelap .dana-grid button.lagi-grid { color: var(--teks); }
 .trek span.siap{background:#1a9c5b22;border-color:#1a9c5b}
 .trek span.kini{background:#e0a80033;border-color:#e0a800;font-weight:700}
 .trek i{opacity:.5;font-style:normal}
+/* Mudah alih: elak teks dibesarkan sendiri (font boosting) & elemen melimpah */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-wrap: break-word; }
+.baris > select, .baris-s > select, .baris-s > span { min-width: 0; }
+.baris-s > select { flex: 0 1 auto; max-width: 62%; text-overflow: ellipsis; }
+.baris-lantik { display: flex; flex-direction: column; gap: 3px; padding: 6px 0; border-bottom: 1px solid var(--garis); }
+.baris-lantik > select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.baris-lantik + p.kecil { margin-top: 2px !important; }
+html, body { overflow-x: clip; }
+@media (max-width: 640px) {
+  nav.subnav { flex-wrap: wrap; overflow-x: visible; -webkit-mask-image: none; mask-image: none; padding-right: 4px; }
+  nav.subnav button { padding: 6px 10px; font-size: 12.5px; flex: 1 1 auto; text-align: center; }
+}

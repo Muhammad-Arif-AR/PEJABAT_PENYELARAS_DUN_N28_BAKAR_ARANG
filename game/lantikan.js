@@ -99,7 +99,7 @@ function barisLantikNPC(lv, sl) {
     return `<option value="${esc(c.nama)}" ${c.nama === kini ? "selected" : ""} ${lain ? "disabled" : ""}>${esc(c.nama)} — ${fit}/10${lain ? ` (sudah: ${esc(lain)})` : ` · terbaik: ${NAMA_PERANAN[terbaikCalon(c)]}`}</option>`;
   });
   if (kini && !calonByNama(kini)) ops.unshift(`<option selected value="${esc(kini)}">${esc(kini)} — 5/10</option>`);
-  let h = `<div class="baris-s"><span class="kecil">${esc(namaLantik(lv, sl.id))}${KUALITI_JAWATAN[sl.id] ? ` <span class="kecil">(perlu ${KUALITI.find((k) => k.id === KUALITI_JAWATAN[sl.id]).nama})</span>` : ""}</span><select onchange="pratontonLantik('${lv}','${sl.id}',this.value)"><option value="">— pilih calon —</option>${ops.join("")}</select></div>`;
+  let h = `<div class="baris-lantik"><span class="kecil">${esc(namaLantik(lv, sl.id))}${KUALITI_JAWATAN[sl.id] ? ` <span class="kecil">(perlu ${KUALITI.find((k) => k.id === KUALITI_JAWATAN[sl.id]).nama})</span>` : ""}</span><select onchange="pratontonLantik('${lv}','${sl.id}',this.value)"><option value="">— pilih calon —</option>${ops.join("")}</select></div>`;
   if (kini) {
     const k = kesanLantikan(lv, sl.id, kini);
     h += `<p class="kecil ${warnaSesuai(k.fit)}" style="margin:-4px 0 8px">↳ ${esc(kini)}: kesesuaian ${k.fit}/10 (${labelSesuai(k.fit)}) — ${esc(k.teks)}</p>`;
