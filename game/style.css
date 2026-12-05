@@ -228,3 +228,8 @@ footer button.sekat { background: #c0392b; color: #fff; }
 .carta-kotak.saya{border-color:var(--utama,#0b7a3b);background:#0b7a3b22;box-shadow:0 0 0 2px #0b7a3b55}
 .bar-q { display: inline-block; width: 80px; height: 8px; background: rgba(127,127,127,.25); border-radius: 4px; vertical-align: middle; overflow: hidden; }
 .bar-q > span { display: block; height: 100%; background: var(--hijau); }
+/* Pilihan keputusan (mesyuarat, isu, lembaga GLC) disusun berpetak seperti senarai dana */
+.pilih-grid button.pilihan { margin: 0; padding: 9px; font-size: 13px; line-height: 1.3; }
+.pilih-grid .kecil { color: var(--sub); }
+.dana-grid button.lagi-grid { background: transparent; color: var(--utama); border: 1px dashed #c7d3e4; text-align: center; font-weight: 600; }
+body.gelap .dana-grid button.lagi-grid { color: var(--teks); }

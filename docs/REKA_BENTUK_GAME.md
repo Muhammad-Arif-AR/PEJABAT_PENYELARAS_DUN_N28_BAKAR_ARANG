@@ -903,3 +903,4 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Kerajaan: subtab Negeri (status, penggal DUN, pembangkang, majoriti MB, belanjawan negeri, Ahli Majlis, GLC negeri), Persekutuan (status, penggal Parlimen, pembangkang, majoriti PM, kabinet, belanjawan, Senator, GLC Persekutuan), Peruntukan & Gaji, Pegawai, Gelaran.
   - Parti: Dana & Program digabung; Lantikan, Lajnah/Jawatan Lain dan Carta Organisasi digabung.
   - Perniagaan & Pelaburan dipindah ke tab Kewangan bersama Harta & Aset.
+- **Susun atur padat:** pilihan keputusan (agenda mesyuarat, isu, keputusan lembaga GLC) disusun berpetak seperti senarai dana. Senarai aktiviti melebihi 8 butang (Lajnah, Dewan, Gabungan, GLC, dana) hanya memaparkan 6 pertama, dengan butang "Lihat semua".

@@ -48,3 +48,35 @@ function lihatJawatan() {
     return _r.apply(this, arguments);
   };
 }
+// ============================================================
+// SUSUN ATUR PADAT: butang pilihan keputusan (mesyuarat, isu, lembaga GLC dll.) disusun berpetak
+// seperti senarai dana; senarai aktiviti yang panjang dilipat (6 pertama + "Lihat semua").
+// ============================================================
+const GRID_BUKA = new Set();
+function padatkanPaparan() {
+  const m = document.querySelector("#app main"); if (!m) return;
+  const siap = new Set();
+  m.querySelectorAll("button.pilihan").forEach((b) => {
+    if (siap.has(b) || b.parentElement.classList.contains("pilih-grid")) return;
+    const grp = [b]; let n = b.nextElementSibling;
+    while (n && n.matches("button.pilihan")) { grp.push(n); n = n.nextElementSibling; }
+    grp.forEach((x) => siap.add(x));
+    if (grp.length < 2) return;
+    const w = document.createElement("div"); w.className = "dana-grid pilih-grid";
+    b.before(w); grp.forEach((x) => w.appendChild(x));
+  });
+  [...m.querySelectorAll(".dana-grid:not(.pilih-grid)")].forEach((g, i) => {
+    const bs = [...g.children].filter((x) => x.tagName === "BUTTON"); if (bs.length <= 8) return;
+    const kunci = `${TAB}|${SUBTAB[TAB] || ""}|${i}`;
+    if (GRID_BUKA.has(kunci)) return;
+    bs.slice(6).forEach((x) => (x.style.display = "none"));
+    const t = document.createElement("button"); t.className = "lagi-grid";
+    t.textContent = `▾ Lihat semua (${bs.length})`;
+    t.onclick = () => { GRID_BUKA.add(kunci); bs.forEach((x) => (x.style.display = "")); t.remove(); };
+    g.appendChild(t);
+  });
+}
+{
+  const _r2 = render;
+  render = function () { const h = _r2.apply(this, arguments); try { padatkanPaparan(); } catch (e) { console.error(e); } return h; };
+}
