@@ -990,11 +990,20 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
     - Ahli Majlis Tertinggi / AJK daripada setiap parti.
     - Jawatan gabungan pemain (S.jwtGab, S.gabKerusi) ditanda.
     - Butang pautan disediakan dari tab Gabungan.
-- **Lobi calon Parlimen (`calonparlimen.js`):**
-  - Pemain di kerusi DUN boleh melobi pimpinan parti (RM5,000, setiap 6 minggu, maksimum 3 kali) untuk dicalonkan di kerusi Parlimen yang menaungi DUNnya. Lobi dibuat di tab Pilihan Raya.
-  - Peluang lobi bergantung pada pengaruh, jawatan (Ketua Bahagian/Kawasan paling besar), kemahiran Jaringan & Rundingan, status ADUN, sokongan kawasan, dan siapa pemegang kerusi itu kali lepas (lebih sukar jika rakan gabungan).
-  - Jika direstui, pemain boleh **pindah gelanggang**:
-    - Kawasan permainan menjadi semua DM dalam Parlimen itu, dan sokongan DM sedia ada dibawa.
-    - Pilihan raya pemain menjadi PRU.
-    - ADUN yang berpindah melepaskan kerusi DUN, serta jawatan Exco/MB jika ada.
-    - Ketika Parlimen dibubarkan, restu parti menambah +45 peluang dipilih sebagai calon.
+- **Bertanding di mana-mana kerusi (`calonkerusi.js`, menggantikan lobi calon Parlimen):**
+  - Kad "🎯 Kerusi Pertandingan" di tab Pilihan Raya, dengan pilihan negeri dan kerusi (Parlimen/DUN) di seluruh Malaysia. Butang "Mohon bertanding di sini" juga ada dalam Jelajah.
+  - **Pindah kerusi utama:**
+    - Lobi pimpinan: RM5k untuk kerusi bertindih, RM8k dalam negeri, RM12k luar negeri; setiap 4 minggu, maksimum 3 kali bagi setiap kerusi.
+    - Peluang ikut pengaruh, jawatan dan kemahiran. Kerusi lebih jauh lebih sukar; kerusi rakan gabungan -25; kerusi yang kalah teruk lebih mudah diberi.
+    - Jika direstui, pemain "pindah gelanggang": DM bertukar ke kerusi baharu, dengan sokongan awal -1 (dalam negeri) atau -2.5 (payung terjun luar negeri). ADUN/Exco/MB kerusi lama dilepaskan.
+    - Restu memberi +45 peluang dipilih sebagai calon.
+    - Hanya boleh sebelum calon ditetapkan (8 minggu sebelum mengundi).
+  - **Kerusi kedua:**
+    - Bertanding serentak satu DUN + satu Parlimen, di mana-mana.
+    - Keputusannya disimulasi semasa pilihan raya peringkat itu, dengan bonus profil calon dan kempen Jelajah di sana.
+    - Jika menang, pemain menjadi ADUN/Ahli Parlimen kedua: elaun kedua-dua kerusi, dan mp() aktif bagi Parlimen.
+    - Penggal tamat pada pilihan raya berikutnya jika tidak dipertahankan.
+  - **Arahan pimpinan:**
+    - 9 hingga 22 minggu sebelum mengundi, pimpinan mungkin meminta pemain bertanding di kerusi panas (60% dalam negeri), sama ada sebagai pengganti atau kerusi kedua.
+    - Terima: pengaruh +2. Tolak: pengaruh -3.
+  - Presiden parti menentukan kerusinya sendiri tanpa lobi.

@@ -969,7 +969,7 @@ function pemilihanCalon() {
     if (Object.values(S.lantik).some(Boolean)) peluang += 5;
     if (ketuaNegeri()) peluang += 25; else if (S.pjPusat) peluang += 15; else if (S.pjNegeri) peluang += 8;
     if (S.gabKerusi?.kawasan?.pemain) peluang += 12;
-    if (S.calonP?.lulus && S.calonP.parti === S.parti && jenisKerusi() === "parlimen" && S.calonP.pkod === S.kerusi.pkod) peluang += 45;
+    if (typeof tanding === "function" && tanding().restu === kunciKerusiSaya() && S.tanding.restuParti === S.parti) peluang += 45;
     let nota = "";
     const h = S.kerusi.hasil?.undi || {};
     if (h[gab()] == null && RAKAN[gab()] && h[RAKAN[gab()]] != null) { peluang -= 30; nota = `Rundingan kerusi: ${esc(kerusiLabel())} kali lepas diberi kepada rakan ${RAKAN[gab()]}.`; }

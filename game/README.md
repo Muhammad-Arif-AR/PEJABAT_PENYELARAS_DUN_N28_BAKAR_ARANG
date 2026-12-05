@@ -40,7 +40,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `wakilrakyat.js`: tambahan isu & aktiviti Ahli Parlimen (kini 32 isu, 39 aktiviti) dan isu & aktiviti ADUN (22 isu negeri, 25 aktiviti di Kerajaan → 📜 DUN); isu laut tidak muncul di KL & Putrajaya
 - `wakilrakyat2.js`: lebih banyak lagi isu & aktiviti wakil rakyat. Jumlah kini: isu Ahli Parlimen 56, aktiviti Ahli Parlimen 59, isu ADUN 47, aktiviti ADUN 45
 - `carta.js`: carta organisasi v2: carta parti berperingkat (Pusat, Negeri, Bahagian, Cawangan penuh) dan carta organisasi gabungan (Pusat, Negeri, Kawasan)
-- `calonparlimen.js`: lobi calon Parlimen (pemain DUN) & pindah gelanggang ke kerusi Parlimen yang menaungi DUNnya
+- `calonkerusi.js`: bertanding di mana-mana kerusi DUN/Parlimen (pindah kerusi utama), bertanding dua kerusi (DUN + Parlimen), dan arahan pimpinan bertanding di kerusi panas
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
