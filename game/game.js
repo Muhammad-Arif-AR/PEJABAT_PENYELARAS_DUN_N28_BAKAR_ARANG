@@ -1318,6 +1318,17 @@ function keputusanTeks() {
   if (!h) return "Tiada data keputusan lepas";
   return `Keputusan ${h.tahun}: ` + Object.entries(h.undi).sort((a, b) => b[1] - a[1]).map(([b, v]) => `${b} ${v}%`).join(" · ");
 }
+// Penyandang semasa kerusi Parlimen & DUN pemain (keputusan terkini, bukan ramalan)
+function penyandangSaya() {
+  if (typeof kerusiSemasa !== "function") return "";
+  const K = semuaKerusi(), kr = S.kerusi, L = [];
+  const pk = K.byKey[`P|${kr.nid}|${kr.pkod}`], dk = kr.dkod ? K.byKey[`D|${kr.nid}|${kr.pkod}|${kr.dkod}`] : null;
+  for (const [k, lbl] of [[pk, "Parlimen " + kr.pkod], [dk, "DUN " + kr.dkod]]) {
+    if (!k) continue; const g = kerusiSemasa([k]).menang[k.key];
+    L.push(`${esc(lbl)}: <b style="color:${WARNA_GAB[g] || "#555"}">${g}</b>`);
+  }
+  return L.length ? `<p class="kecil">🏛️ Penyandang semasa · ${L.join(" · ")}</p>` : "";
+}
 function vKawasan() {
   return subTab("kawasan", [["saya", "🏠 Kawasan Saya", vKawasanSaya], ["jelajah", "🔎 Jelajah Malaysia", vJelajah], ["peta", "🗺️ Peta Malaysia", vPeta]]);
 }
@@ -1330,6 +1341,7 @@ function vKawasanSaya() {
     <h2>${esc(S.kerusi.nnama)} › ${esc(S.kerusi.pkod)} ${esc(S.kerusi.pnama)}${S.kerusi.dkod ? ` › ${esc(S.kerusi.dkod)} ${esc(S.kerusi.dnama)}` : ""}</h2>
     <p class="kecil">${(S.kerusi.pemilih || 0).toLocaleString()} pemilih · ${DM.length} DM · Melayu ${k.melayu.toFixed(0)}% · Cina ${k.cina.toFixed(0)}% · India ${k.india.toFixed(0)}% · Lain-lain/Bumiputera ${k.lain.toFixed(0)}%</p>
     <p class="kecil">${esc(keputusanTeks())}</p>
+    ${penyandangSaya()}
     <p class="kecil">Tiada had masa: selagi ada duit, buat seberapa banyak aktiviti. Pilih DM dalam tab <b>📍 DM</b> untuk lihat masalah dan bantu.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-akt")}</div>
     <div class="baris">

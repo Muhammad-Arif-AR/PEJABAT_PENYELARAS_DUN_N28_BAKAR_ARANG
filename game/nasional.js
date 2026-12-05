@@ -438,6 +438,7 @@ function dmSkop(j) {
   return out;
 }
 const kerusiMilikGab = (senarai) => senarai.filter((k) => { const u = ramalUndi(k); return pemenangKerusi(u) === pengundiBlok(u, gab()); }).length;
+const kerusiSemasaGab = (senarai) => { const m = kerusiSemasa(senarai).menang; return senarai.filter((k) => m[k.key] === gab()).length; };
 // Kesan satu aktiviti pada satu DM luar (dan kerusi DUN / Parlimen yang mengandunginya)
 function terapLuar(k, d, v) {
   const N = nasional(), kd = kunciDM(k, d);
@@ -481,15 +482,19 @@ function vJelajahLuas(j) {
   }
   const K = semuaKerusi(), P = K.P.filter((k) => nids.includes(k.nid)), D = K.D.filter((k) => nids.includes(k.nid));
   const rp = ramalKerusi(P), rd = D.length ? ramalKerusi(D) : null, g = gab();
+  const sp = kerusiSemasa(P), sd = D.length ? kerusiSemasa(D) : null;
   const tajuk = j.skop === "negara" ? "🇲🇾 Seluruh Malaysia" : `🏛️ Negeri ${esc(cariNegeri(j.nid).nama)}`;
   let h = `<section class="kad"><h2>${tajuk}</h2>
-    <h3>Ramalan Parlimen · ${P.length} kerusi</h3>${ringkasKiraan(rp.kiraan, rp.jumlah)}
-    ${rd ? `<h3>Ramalan DUN · ${D.length} kerusi</h3>${ringkasKiraan(rd.kiraan, rd.jumlah)}` : ""}
+    <h3>🏛️ Kerusi semasa Parlimen · ${P.length} kerusi</h3>${ringkasKiraan(sp.kiraan, sp.jumlah)}
+    ${sd ? `<h3>🏛️ Kerusi semasa DUN · ${D.length} kerusi</h3>${ringkasKiraan(sd.kiraan, sd.jumlah)}` : ""}
+    <p class="kecil">Kerusi yang dimenangi pada pilihan raya terkini. ${g} kini memegang <b>${kerusiSemasaGab(P)}</b> kerusi Parlimen${sd ? ` dan <b>${kerusiSemasaGab(D)}</b> DUN` : ""}.</p>
+    <h3>🔮 Ramalan Parlimen jika PRU hari ini</h3>${ringkasKiraan(rp.kiraan, rp.jumlah)}
+    ${rd ? `<h3>🔮 Ramalan DUN jika PRN hari ini</h3>${ringkasKiraan(rd.kiraan, rd.jumlah)}` : ""}
     <p class="kecil">${j.skop === "negara" ? `Kerajaan Persekutuan: <b>${kerajaanPusat().join(" + ")}</b>` : NEGERI_TANPA_DUN.includes(j.nid) ? "Wilayah Persekutuan" : `Kerajaan Negeri: <b>${juris(j.nid).kerajaan.join(" + ")}</b>`} · ${g} dijangka menang <b>${kerusiMilikGab(P)}</b> kerusi Parlimen${rd ? ` dan <b>${kerusiMilikGab(D)}</b> DUN` : ""}.</p></section>`;
   // Kerusi paling sengit untuk gabungan pemain
-  const unit = unitSkop(j).map((k) => { const u = ramalUndi(k), b = pengundiBlok(u, g), saya = u[b] || 0, lawan = Math.max(0, ...Object.entries(u).filter(([x]) => x !== b).map(([, v]) => v)); return { k, saya, lawan, beza: saya - lawan }; });
+  const unit = unitSkop(j).map((k) => { const u = ramalUndi(k), b = pengundiBlok(u, g), saya = u[b] || 0, lawan = Math.max(0, ...Object.entries(u).filter(([x]) => x !== b).map(([, v]) => v)); return { k, saya, lawan, beza: saya - lawan, sy: kerusiSemasa([k]).menang[k.key] }; });
   const sengit = unit.filter((x) => x.k.key !== kunciKerusiSaya()).sort((a, b) => Math.abs(a.beza) - Math.abs(b.beza)).slice(0, 10);
-  h += `<section class="kad"><h3>🎯 Kerusi paling sengit untuk ${g}</h3><p class="kecil">Tekan untuk jelajah kerusi itu.</p>${sengit.map((x) => `<div class="baris-s" style="cursor:pointer" onclick="S.jelajah={nid:'${x.k.nid}',pkod:'${x.k.pkod}',dkod:${x.k.dkod ? `'${x.k.dkod}'` : "null"},dm:0,skop:'${x.k.dkod ? "dun" : "parlimen"}'};render()"><span>${esc(x.k.label)} <span class="kecil">${esc(x.k.nnama)}</span></span><b class="${x.beza >= 0 ? "hijau" : "merah"}">${x.beza >= 0 ? "+" : ""}${x.beza.toFixed(1)}%</b></div>`).join("")}</section>`;
+  h += `<section class="kad"><h3>🎯 Kerusi paling sengit untuk ${g}</h3><p class="kecil">Tekan untuk jelajah kerusi itu.</p>${sengit.map((x) => `<div class="baris-s" style="cursor:pointer" onclick="S.jelajah={nid:'${x.k.nid}',pkod:'${x.k.pkod}',dkod:${x.k.dkod ? `'${x.k.dkod}'` : "null"},dm:0,skop:'${x.k.dkod ? "dun" : "parlimen"}'};render()"><span>${esc(x.k.label)} <span class="kecil">${esc(x.k.nnama)} · penyandang <b style="color:${WARNA_GAB[x.sy] || "#555"}">${x.sy}</b></span></span><b class="${x.beza >= 0 ? "hijau" : "merah"}">${x.beza >= 0 ? "+" : ""}${x.beza.toFixed(1)}%</b></div>`).join("")}</section>`;
   // Program serentak
   const dms = dmSkop(j) || [], tot = dms.reduce((a, x) => a + x.d.pemilih, 0) || 1;
   const cacheU = new Map(), purata = dms.reduce((a, { k, d }) => { if (!cacheU.has(k.key)) cacheU.set(k.key, ramalUndi(k, true)); return a + sokDMLuar(k, d, cacheU.get(k.key)) * d.pemilih; }, 0) / tot;
@@ -551,8 +556,9 @@ function vJelajah() {
   const lepas = nasional().hasil[k.key] ? "keputusan terkini dalam permainan" : k.undi ? `keputusan ${(k.jenis === "dun" ? p.dun.find((d) => d.kod === k.dkod)?.prn : p.pru)?.tahun || "lepas"}` : "tiada data";
   h += `<section class="kad"><h2>${esc(k.label)} <span class="kecil">${esc(k.nnama)}</span></h2>
     <p class="kecil">${k.pemilih.toLocaleString()} pemilih · Melayu ${k.kaum.melayu.toFixed(0)}% · Cina ${k.kaum.cina.toFixed(0)}% · India ${k.kaum.india.toFixed(0)}% · Lain ${k.kaum.lain.toFixed(0)}% · asas: ${lepas}</p>
-    <h3>Ramalan undi sekarang · dijangka menang: <span style="color:${WARNA_GAB[menang]}">${menang}</span></h3>${barUndi(u)}
-    ${k.jenis === "dun" && pk ? `<p class="kecil">Parlimen ${esc(pk.label)}: dijangka <b style="color:${WARNA_GAB[pemenangKerusi(ramalUndi(pk))]}">${pemenangKerusi(ramalUndi(pk))}</b></p>` : ""}
+    ${(() => { const sy = kerusiSemasa([k]).menang[k.key], hs = nasional().hasil[k.key] || k.undi; return `<h3>🏛️ Penyandang semasa: <span style="color:${WARNA_GAB[sy] || "#555"}">${sy}</span></h3>${hs ? `<p class="kecil">Keputusan pilihan raya terkini (${lepas}):</p>${barUndi(hs)}` : ""}`; })()}
+    <h3>🔮 Ramalan undi sekarang · dijangka menang: <span style="color:${WARNA_GAB[menang]}">${menang}</span></h3>${barUndi(u)}
+    ${k.jenis === "dun" && pk ? `<p class="kecil">Parlimen ${esc(pk.label)}: penyandang <b style="color:${WARNA_GAB[kerusiSemasa([pk]).menang[pk.key]] || "#555"}">${kerusiSemasa([pk]).menang[pk.key]}</b> · dijangka <b style="color:${WARNA_GAB[pemenangKerusi(ramalUndi(pk))]}">${pemenangKerusi(ramalUndi(pk))}</b></p>` : ""}
     <p class="kecil">Kerajaan ${NEGERI_TANPA_DUN.includes(j.nid) ? "Persekutuan" : "Negeri " + esc(n.nama)}: <b>${kerajaanNegeriDi(j.nid).join(" + ")}</b>${nasional().luarK[k.key] ? ` · kesan kempen anda di sini: +${nasional().luarK[k.key].toFixed(2)}%` : ""}</p></section>`;
   if (k.key === kunciKerusiSaya()) return h + `<section class="kad"><p>🏠 Ini kawasan anda sendiri. Guna sub-tab <b>Kawasan Saya</b> dan tab <b>DM</b>.</p></section>`;
   // DM
