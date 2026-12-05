@@ -241,3 +241,30 @@ body.gelap .dana-grid button.lagi-grid { color: var(--teks); }
 .boot-pulih { max-width: 560px; margin: 30px auto; padding: 16px; background: #fff; color: #1b2a41; border-radius: 12px; }
 .boot-pulih button { display: block; width: 100%; margin: 8px 0; padding: 12px; border-radius: 10px; border: 0; background: #1e3a64; color: #fff; font-size: 1em; }
 .boot-pulih pre { white-space: pre-wrap; font-size: .8em; max-height: 160px; overflow: auto; }
+/* ---------- Carta organisasi v2 ---------- */
+.c2-peringkat{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}
+.c2-peringkat .chip.aktif{background:var(--utama,#0b7a3b);color:#fff;border-color:transparent}
+.c2-panah{opacity:.5;font-weight:700}
+.carta2{border:1px solid #8883;border-radius:14px;padding:10px 8px 12px;background:linear-gradient(180deg,#8881,transparent 120px);margin-top:6px}
+.c2-kepala{text-align:center;font-weight:800;font-size:1.02em;padding:8px 10px;margin:-2px 0 8px;border-radius:10px;background:var(--utama,#0b7a3b);color:#fff;letter-spacing:.2px}
+.c2-garis{width:2px;height:14px;margin:0 auto;background:linear-gradient(var(--utama,#0b7a3b),#8886)}
+.c2-aras{position:relative}
+.c2-tajuk{text-align:center;font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.6px;opacity:.7;margin:2px 0 5px}
+.c2-baris{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ck{--w:#0b7a3b;display:flex;align-items:center;gap:7px;text-align:left;border:1px solid #8884;border-left:4px solid var(--w);border-radius:10px;padding:6px 8px;background:var(--kad,#fff);box-shadow:0 1px 2px #0001;flex:1 1 150px;max-width:230px;min-width:140px}
+.ck-av{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.72em;font-weight:800;color:#fff;background:var(--w)}
+.ck-t{min-width:0;line-height:1.2}
+.ck-j{font-size:.68em;font-weight:700;text-transform:uppercase;letter-spacing:.3px;opacity:.65}
+.ck-n{font-size:.82em;font-weight:700;overflow-wrap:anywhere}
+.ck-p{display:inline-block;margin-top:2px;font-size:.62em;font-weight:800;padding:0 5px;border-radius:6px;color:#fff;background:var(--w)}
+.ck-x{display:block;font-size:.62em;opacity:.6}
+.ck-puncak{flex:0 1 260px;max-width:280px;padding:9px 12px;border-width:2px;border-left-width:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--w) 14%,transparent),var(--kad,#fff))}
+.ck-puncak .ck-av{width:40px;height:40px;font-size:.9em}
+.ck-puncak .ck-n{font-size:.95em}
+.ck-penasihat{flex:0 1 240px;border-style:dashed}
+.ck-kanan{background:color-mix(in srgb,var(--w) 7%,var(--kad,#fff))}
+.ck-ajk{flex:1 1 120px;max-width:170px;min-width:110px;padding:4px 6px}
+.ck-ajk .ck-av{width:22px;height:22px;font-size:.6em}
+.ck-ajk .ck-n{font-size:.74em}
+.ck.saya{border-color:#e0a800;border-left-color:#e0a800;box-shadow:0 0 0 2px #e0a80066}
+.ck.saya .ck-av{background:#e0a800}

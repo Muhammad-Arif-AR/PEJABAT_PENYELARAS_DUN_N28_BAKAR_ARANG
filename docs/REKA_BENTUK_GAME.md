@@ -978,3 +978,15 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Jelajah Malaysia (Seluruh Malaysia / Negeri) memaparkan **kerusi semasa** Parlimen & DUN (keputusan pilihan raya terkini) di atas ramalan.
   - Setiap kerusi menunjukkan **penyandang semasa** dan keputusan terkini sebelum ramalan undi. Senarai kerusi sengit turut menunjukkan penyandang.
   - Kawasan Saya menunjukkan penyandang semasa kerusi Parlimen & DUN pemain.
+- **Carta organisasi v2 (`carta.js`):**
+  - Togol **Parti / Gabungan**, dan pilihan peringkat (Pusat › Negeri › Bahagian › Cawangan).
+  - Paparan berhierarki: puncak (Presiden / Ketua), kanan (Timbalan, Naib), pentadbiran, ketua sayap/dewan, Lajnah/Biro & Jabatan, dan AJK. Kotak berwarna ikut parti, dengan inisial nama; jawatan pemain ditanda ⭐ dan disenaraikan di atas carta.
+  - **Cawangan penuh:** Ketua, Timbalan, Naib, Setiausaha, Penolong SU, Bendahari, Ketua Penerangan, Ketua Kebajikan, Ketua UPU, ketua setiap sayap cawangan, penyelaras (program, belia, daftar pemilih), dan 8 AJK.
+  - **Carta gabungan:**
+    - Pengerusi ialah ketua parti pemegang jawatan (atau pemain jika Pengerusi).
+    - Timbalan dan Naib Pengerusi diagih bergilir antara parti komponen.
+    - Sekretariat: SU, Bendahari, Penerangan, Pengarah PR.
+    - Majlis Presiden / ketua parti komponen beserta peratus kekuatan.
+    - Ahli Majlis Tertinggi / AJK daripada setiap parti.
+    - Jawatan gabungan pemain (S.jwtGab, S.gabKerusi) ditanda.
+    - Butang pautan disediakan dari tab Gabungan.
