@@ -209,7 +209,36 @@ const PERNIAGAAN_PARTI = [
   ["konvensyen", "🎪", "Pusat konvensyen & dewan besar", 2500000, 0.1, 0.25, "hartanah", { manfaat: ["katering"] }],
 ].map(([id, ikon, nama, modal, kadar, risiko, kat, x]) => ({ id, ikon, nama, modal, kadar, risiko, kat, ...(x || {}) }));
 
-const LABEL_MANFAAT = { media: "📰 respons berita lebih berkesan & tular", tinjauan: "📊 ramalan undi", cetak: "🖨️ kos program 15% murah", katering: "🍱 kos program 15% murah", angkut: "🚌 kos program 15% murah", medsos: "🛡️ kurangkan kesan berita buruk", ahli: "👥 ahli baru", jentera: "🚩 jentera" };
+// Syarikat strategik (perkara 56): boleh dimiliki parti ATAU pemain; manfaat ikut pemilik
+const SYARIKAT_STRATEGIK = [
+  ["akhbar", "🗞️", "Akhbar", 400000, 0.12, 0.45, { manfaat: ["media"] }],
+  ["agensiPR", "🎤", "Agensi perhubungan awam (PR)", 150000, 0.18, 0.4, { manfaat: ["media", "medsos"] }],
+  ["analitikMedia", "📈", "Syarikat analitik data media", 200000, 0.18, 0.4, { manfaat: ["tinjauan", "medsos"] }],
+  ["kajianPolitik", "🔎", "Syarikat kajian politik", 180000, 0.12, 0.35, { manfaat: ["tinjauan"] }],
+  ["dataPengundi", "🗂️", "Syarikat data pengundi", 220000, 0.12, 0.35, { manfaat: ["tinjauan", "jentera"] }],
+  ["strategiKempen", "♟️", "Perunding strategi kempen", 150000, 0.2, 0.4, { manfaat: ["tinjauan"] }],
+  ["perundingDasar", "📑", "Perunding dasar", 120000, 0.18, 0.3, { manfaat: ["dasar"] }],
+  ["pemikir", "🧠", "Pusat pemikir (think tank)", 250000, 0.06, 0.2, { manfaat: ["dasar"] }],
+  ["acara", "🎪", "Syarikat pengurusan acara", 100000, 0.2, 0.35, { manfaat: ["katering"] }],
+  ["pentasPA", "🔊", "Sewa peralatan pentas & PA", 80000, 0.22, 0.3, { manfaat: ["cetak"] }],
+  ["mikro", "💳", "Syarikat pembiayaan mikro (berlesen)", 500000, 0.16, 0.45, { manfaat: ["dana"] }],
+  ["syktLabur", "🏦", "Syarikat pelaburan", 800000, 0.14, 0.4, { manfaat: ["dana"] }],
+  ["urusDana", "💼", "Syarikat pengurusan dana", 600000, 0.13, 0.3, { manfaat: ["dana"] }],
+  ["takafulS", "🤲", "Syarikat takaful", 900000, 0.12, 0.25, { manfaat: ["dana"] }],
+  ["panggilan", "☎️", "Pusat panggilan", 120000, 0.16, 0.3, { manfaat: ["jentera"] }],
+  ["lamanWeb", "🌐", "Syarikat pembangunan laman web", 80000, 0.22, 0.4, { manfaat: ["media"] }],
+  ["siber", "🛡️", "Syarikat keselamatan siber", 250000, 0.2, 0.4, { manfaat: ["medsos"] }],
+  ["sistemAhli", "👥", "Syarikat sistem pengurusan ahli", 150000, 0.16, 0.3, { manfaat: ["ahli"] }],
+  ["kontraktorKecil", "🧰", "Kontraktor kecil", 300000, 0.22, 0.45, { kontrak: true }],
+  ["kejuruteraan", "📐", "Perunding kejuruteraan", 350000, 0.2, 0.35, { kontrak: true }],
+];
+KAT_BISNES.strategik = "🏢 Syarikat Strategik"; KAT_BISNES_P.strategik = "🏢 Syarikat Strategik";
+SYARIKAT_STRATEGIK.forEach(([id, ikon, nama, modal, kadar, risiko, x]) => {
+  const o = { ikon, nama, modal, kadar, risiko, kat: "strategik", ...x };
+  if (!PERNIAGAAN.some((P) => P.id === id)) PERNIAGAAN.push({ id, ...o });
+  if (!PERNIAGAAN_PARTI.some((P) => P.id === id)) PERNIAGAAN_PARTI.push({ id, ...o });
+});
+const LABEL_MANFAAT = { media: "📰 respons berita lebih berkesan & tular", tinjauan: "📊 ramalan undi", cetak: "🖨️ kos program 15% murah", katering: "🍱 kos program 15% murah", angkut: "🚌 kos program 15% murah", medsos: "🛡️ kurangkan kesan berita buruk", ahli: "👥 ahli baru", jentera: "🚩 jentera", dana: "💰 dana masuk stabil (risiko rendah)", dasar: "📑 idea dasar & manifesto (XP Dasar)" };
 
 // ---------- Data & kebenaran ----------
 function bisnesParti() { return (S.bisnesParti ??= {}); }
@@ -264,7 +293,7 @@ function untungBisnesParti(id, anggar) {
   const P = PERNIAGAAN_PARTI.find((x) => x.id === id), b = bisnesParti()[id]; if (!P || !b) return 0;
   let u = (P.modal * P.kadar / 52) * NAIK_TARAF[b.tahap] * naik("perniagaan", 0.03);
   if (P.kontrak && (kerajaanNegeri() || kerajaanPusatKita())) u *= 1.5;
-  if (!anggar) { u *= 1 + rnd(-P.risiko, P.risiko); if (b.urus === S.minggu - 1) u *= 1.25; }
+  if (!anggar) { u *= 1 + rnd(-P.risiko, P.risiko) * (P.manfaat?.includes("dana") ? 0.4 : 1); if (b.urus === S.minggu - 1) u *= 1.25; }
   return u;
 }
 
@@ -296,6 +325,7 @@ function niagaPartiMingguan() {
     if (P.manfaat?.includes("ahli") && Math.random() < 0.15 * g && typeof ahliBaru === "function") ahliBaru(rint(1, 3));
     if (P.manfaat?.includes("jentera") && Math.random() < 0.03 * g && S.jentera < 10) S.jentera++;
     if (P.manfaat?.includes("media")) S.viral = clamp(S.viral + 0.1 * g, -50, 50);
+    if (P.manfaat?.includes("dasar")) xp("analisisDasar", 2);
     // Kontrak kerajaan → risiko isu integriti
     if (P.kontrak && (kerajaanNegeri() || kerajaanPusatKita())) {
       S.sprm += lvl("integriti") >= 10 ? 0 : lvl("integriti") >= 5 ? 0.08 : 0.2;
@@ -318,7 +348,8 @@ function anggarPulanganParti() {
 // Manfaat peribadi (item 56): media promosi diri, pengangkutan jentera sendiri
 function manfaatPeribadiMingguan() {
   if (adaManfaat("media", "saya")) S.viral = clamp(S.viral + 0.15, -50, 50);
-  if (adaManfaat("angkut", "saya") && Math.random() < 0.02 && S.jentera < 10) S.jentera++;
+  if ((adaManfaat("angkut", "saya") || adaManfaat("jentera", "saya")) && Math.random() < 0.02 && S.jentera < 10) S.jentera++;
+  if (adaManfaat("dasar", "saya")) xp("analisisDasar", 2);
 }
 
 // ---------- Cangkuk ----------
