@@ -1603,7 +1603,8 @@ function vKerajaan() {
   return kadRunding() + subTab("kerajaan", [
     ["negeri", `🏛️ Negeri ${esc(S.kerusi.nnama)}`, () => vKerajaanNegeri(adaDun)],
     ["negara", "🇲🇾 Persekutuan", vKerajaanNegara],
-    ["parlimen", `📰 Parlimen & Keputusan${typeof dewan === "function" && dewan().tunggu.length ? ` (${dewan().tunggu.length})` : ""}`, () => (typeof vDewan === "function" ? vDewan() : "")],
+    ["parlimen", `🏛️ Parlimen${typeof dewan === "function" && dewan().tunggu.some((x) => x.lv === "pusat") ? ` (${dewan().tunggu.filter((x) => x.lv === "pusat").length})` : ""}`, () => (typeof vParlimen === "function" ? vParlimen() : "")],
+    ["dun", `📜 DUN${typeof dewan === "function" && dewan().tunggu.some((x) => x.lv !== "pusat") ? ` (${dewan().tunggu.filter((x) => x.lv !== "pusat").length})` : ""}`, () => (typeof vDUN === "function" ? vDUN() : "")],
     ["peruntukan", "💰 Peruntukan & Gaji", () => kadPeruntukan() + jadualElaun()],
     ["pegawai", `👔 Pegawai (${nPeg})`, () => kadPegawai() + kadUnitPeg()],
     ["gelaran", "🎖️ Gelaran", vGelaran],

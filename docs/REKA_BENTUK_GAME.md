@@ -941,3 +941,7 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - PM / MB pemain meluluskan atau menolak kertas sendiri; kertas yang tidak diputuskan dalam 2 minggu diluluskan secara automatik.
   - Menteri / Exco boleh membawa kertas (RM5,000, sekali setiap 6 minggu).
   - Ringkasan keputusan terkini juga dipaparkan di subtab Negeri dan Persekutuan.
+- **Parlimen & DUN kini subtab berasingan** (Kerajaan → 🏛️ Parlimen | 📜 DUN):
+  - **Parlimen:** kertas Kabinet (PM / Menteri), sidang Dewan Rakyat, dan suapan Kabinet, Dewan Rakyat & Dewan Negara. Tapisan: Semua / Kabinet / Dewan / Saya.
+  - **DUN:** pilih mana-mana negeri. Negeri sendiri dapat sidang penuh dan kertas MMKN (MB / Exco). Negeri lain dapat komposisi kerusi, keputusan MMKN dan enakmen yang diluluskan atau gagal (dengan kiraan undi, kira-kira 30% minggu). Tapisan: Semua / MMKN / DUN / Saya.
+  - Kandungan bertambah: 82 dasar Kabinet, 60 dasar MMKN, 50 RUU dan 32 enakmen.

@@ -116,7 +116,7 @@ const namaLv = (lv) => (lv === "pusat" ? "Persekutuan" : cariNegeri(lv)?.nama ||
 const adaDUN = (nid) => !!nasional().negeri?.[nid];
 const negeriSaya = () => (adaDUN(S.kerusi.nid) ? S.kerusi.nid : null);
 const ahliDewan = (id) => (id === "pusat" ? mp() : !!S.adun && jenisKerusi() === "dun" && id === S.kerusi.nid);
-function rekodDewan(r) { const D = dewan(); D.rekod.unshift({ m: S.minggu, ...r }); if (D.rekod.length > 220) D.rekod.length = 220; }
+function rekodDewan(r) { const D = dewan(); D.rekod.unshift({ m: S.minggu, ...r }); if (D.rekod.length > 400) D.rekod.length = 400; }
 const teksPop = (p) => (p >= 1 ? "disambut baik rakyat" : p >= 0.3 ? "reaksi positif" : p <= -1 ? "dibantah ramai" : p <= -0.3 ? "reaksi negatif" : "reaksi bercampur");
 function pilihDasar(L, gov) {
   const w = L.map((x) => (!x.gab ? 1 : x.gab.some((g) => gov.includes(g)) ? 3 : 0.25));
@@ -193,7 +193,7 @@ function bukaSidang(id) {
   D.sidang[id] = { nama: pusat ? `Mesyuarat ${ke} Dewan Rakyat ${t.tahun}` : `Persidangan ${ke} DUN ${namaLv(id)} ${t.tahun}`, mula: S.minggu,
     ruu: [...ids].map((i, n) => ({ i, mula: S.minggu + n, tahap: 0, blok: null, undiSaya: null, bahas: false })) };
   rekodDewan({ lv: id, b: pusat ? "dr" : "dun", t: `${D.sidang[id].nama} bersidang`, h: `${ids.size} rang undang-undang akan dibentang`, k: "", p: 0 });
-  if (ahliDewan(id)) log(`🏛️ ${D.sidang[id].nama} bermula. Anda boleh berbahas, bertanya & mengundi (Kerajaan → Parlimen & Keputusan).`, "penting");
+  if (ahliDewan(id)) log(`🏛️ ${D.sidang[id].nama} bermula. Anda boleh berbahas, bertanya & mengundi (Kerajaan → Parlimen / DUN).`, "penting");
 }
 const ruuData = (id, r) => (id === "pusat" ? RUU_PUSAT : RUU_NEGERI)[r.i];
 function kerusiDewan(id) { const K = kerusiSemasa(senaraiJuris(id)); return { K: K.kiraan, jum: K.jumlah }; }
@@ -297,7 +297,8 @@ function dewanMingguan() {
   if (Math.random() < 0.7) keputusanKerajaan("pusat");
   const ns = negeriSaya(); if (ns && Math.random() < 0.6) keputusanKerajaan(ns);
   const lain = Object.keys(N.negeri || {}).filter((x) => x !== ns);
-  for (let n = 0; n < 1 && lain.length; n++) keputusanKerajaan(lain.splice(rint(0, lain.length - 1), 1)[0], true);
+  for (let n = 0; n < 2 && lain.length; n++) keputusanKerajaan(lain.splice(rint(0, lain.length - 1), 1)[0], true);
+  if (lain.length && Math.random() < 0.3) enakmenNegeriLain(lain[rint(0, lain.length - 1)]);
 }
 {
   const _tm = tambahanMingguan;
@@ -331,13 +332,13 @@ function kadSidang(id) {
   if (ahli) h += `<button class="kedua" onclick="soalanLisan('${id}')">❓ Kemukakan soalan lisan${labelCd("soalan_" + id, 2)}</button>`;
   return h + `</section>`;
 }
-function kadKertasSaya() {
-  const D = dewan(); let h = "";
-  if (D.tunggu.length) h += `<section class="kad"><h3>📋 Kertas Menunggu Keputusan Anda (${D.tunggu.length})</h3><p class="kecil">Sebagai ${kabinet() === "pm" ? "Perdana Menteri" : gelaranKetua()}, anda mempengerusikan mesyuarat. Kertas yang tidak diputuskan dalam 2 minggu akan diluluskan secara automatik.</p>`
-    + D.tunggu.map((x) => { const d = (x.lv === "pusat" ? DASAR_KABINET : DASAR_MMKN)[x.i]; return `<div class="baris-s" style="flex-wrap:wrap"><span><b>${esc(d.t.replace("{n}", namaLv(x.lv)))}</b><br><span class="kecil">${x.lv === "pusat" ? "Kabinet" : "MMKN"} · jangkaan: ${teksPop(d.p)}${d.b ? " · " + esc(d.b) : ""}</span></span><span><button onclick="putusKertas(${x.id},true)">✅ Lulus</button><button class="kedua" onclick="putusKertas(${x.id},false)">❌ Tolak</button></span></div>`; }).join("") + `</section>`;
+function kadKertasSaya(pusatSahaja) {
+  const D = dewan(), T = D.tunggu.filter((x) => (x.lv === "pusat") === pusatSahaja); let h = "";
+  if (T.length) h += `<section class="kad"><h3>📋 Kertas ${pusatSahaja ? "Kabinet" : "MMKN"} Menunggu Keputusan Anda (${T.length})</h3><p class="kecil">Sebagai ${pusatSahaja ? "Perdana Menteri" : gelaranKetua()}, anda mempengerusikan mesyuarat. Kertas yang tidak diputuskan dalam 2 minggu akan diluluskan secara automatik.</p>`
+    + T.map((x) => { const d = (x.lv === "pusat" ? DASAR_KABINET : DASAR_MMKN)[x.i]; return `<div class="baris-s" style="flex-wrap:wrap"><span><b>${esc(d.t.replace("{n}", namaLv(x.lv)))}</b><br><span class="kecil">${x.lv === "pusat" ? "Kabinet" : "MMKN"} · jangkaan: ${teksPop(d.p)}${d.b ? " · " + esc(d.b) : ""}</span></span><span><button onclick="putusKertas(${x.id},true)">✅ Lulus</button><button class="kedua" onclick="putusKertas(${x.id},false)">❌ Tolak</button></span></div>`; }).join("") + `</section>`;
   const peluang = [];
-  if (kabinet() && kabinet() !== "pm") peluang.push("pusat");
-  if (S.exco && !S.mb && negeriSaya()) peluang.push(negeriSaya());
+  if (pusatSahaja && kabinet() && kabinet() !== "pm") peluang.push("pusat");
+  if (!pusatSahaja && S.exco && !S.mb && negeriSaya()) peluang.push(negeriSaya());
   peluang.forEach((lv) => {
     const L = lv === "pusat" ? DASAR_KABINET : DASAR_MMKN, k = "kertas_" + (lv === "pusat" ? "p" : "n");
     h += `<section class="kad"><h3>📝 Bawa Kertas ke ${lv === "pusat" ? "Mesyuarat Jemaah Menteri" : "MMKN " + esc(namaLv(lv))}</h3><p class="kecil">Kos RM5,000 · sekali setiap 6 minggu${labelCd(k, 6)}. Peluang lulus bergantung pada pengaruh, Rundingan & Pentadbiran.</p>
@@ -353,20 +354,47 @@ function rekodHTML(L) {
     return tj + `<div class="baris-s"><span>${NAMA_BADAN[r.b] || ""} <span class="kecil">${esc(r.b === "kabinet" || r.b === "dr" || r.b === "dn" ? "" : namaLv(r.lv))}</span><br><b>${esc(r.t)}</b>${r.saya ? " ⭐" : ""}<br><span class="kecil">${esc(r.h)}${r.k ? " · " + esc(r.k) : ""}</span></span></div>`;
   }).join("");
 }
-function vDewan() {
-  const D = dewan(), ns = negeriSaya(), f = SUBTAB._dewanF || "semua";
-  const tapis = { semua: () => true, pusat: (r) => r.lv === "pusat", negeri: (r) => r.lv === ns, lain: (r) => r.lv !== "pusat" && r.lv !== ns, saya: (r) => r.saya };
-  const L = D.rekod.filter(tapis[f] || tapis.semua).slice(0, 40);
-  return kadKertasSaya() + kadSidang("pusat") + (ns ? kadSidang(ns) : "")
-    + `<section class="kad"><h3>📰 Keputusan Kerajaan & Dewan</h3><p class="kecil">Keputusan Kabinet, MMKN, Dewan Rakyat, Dewan Negara dan DUN. ⭐ = melibatkan anda.</p>
-      <div class="baris">${[["semua", "Semua"], ["pusat", "🇲🇾 Persekutuan"], ...(ns ? [["negeri", `🏛️ ${namaLv(ns)}`]] : []), ["lain", "Negeri lain"], ["saya", "⭐ Saya"]].map(([k, l]) => `<button class="${f === k ? "" : "kedua"}" onclick="SUBTAB._dewanF='${k}';render()">${esc(l)}</button>`).join("")}</div>
-      ${rekodHTML(L)}</section>`;
+const butangTapis = (kunci, L, f) => `<div class="baris">${L.map(([k, l]) => `<button class="${f === k ? "" : "kedua"}" onclick="SUBTAB['${kunci}']='${k}';render()">${esc(l)}</button>`).join("")}</div>`;
+// Subtab PARLIMEN: Dewan Rakyat, Dewan Negara & Kabinet
+function vParlimen() {
+  const D = dewan(), f = SUBTAB._parF || "semua";
+  const tapis = { semua: (r) => r.lv === "pusat", kabinet: (r) => r.b === "kabinet", dewan: (r) => r.b === "dr" || r.b === "dn", saya: (r) => r.lv === "pusat" && r.saya };
+  const L = D.rekod.filter(tapis[f] || tapis.semua).slice(0, 50);
+  return kadKertasSaya(true) + kadSidang("pusat")
+    + `<section class="kad"><h3>📰 Keputusan Kerajaan Persekutuan & Parlimen</h3><p class="kecil">Keputusan Mesyuarat Jemaah Menteri, Dewan Rakyat dan Dewan Negara. ⭐ = melibatkan anda.</p>
+      ${butangTapis("_parF", [["semua", "Semua"], ["kabinet", "🇲🇾 Kabinet"], ["dewan", "🏛️ Dewan Rakyat & Negara"], ["saya", "⭐ Saya"]], f)}${rekodHTML(L)}</section>`;
+}
+// Subtab DUN: DUN & MMKN negeri sendiri, serta negeri lain
+function vDUN() {
+  const D = dewan(), N = nasional(), ns = negeriSaya(), semua = Object.keys(N.negeri || {});
+  if (!semua.length) return "";
+  const nid = semua.includes(SUBTAB._dunN) ? SUBTAB._dunN : ns || semua[0], sendiri = nid === ns, f = SUBTAB._dunF || "semua";
+  const tapis = { semua: (r) => r.lv === nid, mmkn: (r) => r.lv === nid && r.b === "mmkn", dun: (r) => r.lv === nid && r.b === "dun", saya: (r) => r.lv === nid && r.saya };
+  const L = D.rekod.filter(tapis[f] || tapis.semua).slice(0, 50);
+  const pilih = `<section class="kad"><div class="baris">Negeri: <select onchange="SUBTAB._dunN=this.value;render()">${semua.map((x) => `<option value="${x}" ${x === nid ? "selected" : ""}>${esc(namaLv(x))}${x === ns ? " (negeri anda)" : ""}</option>`).join("")}</select></div>
+    <p class="kecil">${sendiri ? "Negeri anda: persidangan DUN penuh, undian & keputusan MMKN." : "Negeri lain: keputusan MMKN & enakmen yang diluluskan DUN negeri ini."}</p></section>`;
+  return (sendiri ? kadKertasSaya(false) : "") + pilih + (sendiri ? kadSidang(nid) : kadSidangRingkas(nid))
+    + `<section class="kad"><h3>📰 Keputusan Kerajaan Negeri & DUN ${esc(namaLv(nid))}</h3><p class="kecil">Keputusan Majlis Mesyuarat Kerajaan Negeri (MMKN) dan Dewan Undangan Negeri. ⭐ = melibatkan anda.</p>
+      ${butangTapis("_dunF", [["semua", "Semua"], ["mmkn", "🏛️ MMKN"], ["dun", "📜 DUN"], ...(sendiri ? [["saya", "⭐ Saya"]] : [])], f)}${rekodHTML(L)}</section>`;
+}
+function kadSidangRingkas(nid) {
+  if (!juris(nid)) return "";
+  const { K, jum } = kerusiDewan(nid), gov = juris(nid).kerajaan, kk = gov.reduce((a, g) => a + (K[g] || 0), 0);
+  return `<section class="kad"><h3>🏛️ DUN ${esc(namaLv(nid))}</h3><p>Kerajaan negeri: <b>${esc(gov.join(" + "))}</b> · ${kk}/${jum} kerusi${kk * 3 >= jum * 2 ? " (majoriti 2/3)" : kk * 2 > jum ? " (majoriti mudah)" : " (tiada majoriti)"}</p>
+    <p class="kecil">${Object.entries(K).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<span style="color:${WARNA_GAB[g] || "inherit"}">${esc(g)} ${n}</span>`).join(" · ")}${sudahBubar(nid) ? " · ⚠️ DUN telah dibubarkan" : ""}</p></section>`;
+}
+// Enakmen negeri lain: diluluskan / gagal secara automatik (dengan kiraan undi)
+function enakmenNegeriLain(nid) {
+  if (sudahBubar(nid) || !juris(nid)) return;
+  const r = { i: pilihDasar(RUU_NEGERI, juris(nid).kerajaan) }; tetapBlok(nid, r);
+  const u = kiraUndi(nid, r), d = RUU_NEGERI[r.i];
+  rekodDewan({ lv: nid, b: "dun", t: d.t, h: `${u.lulus ? "LULUS" : "GAGAL"}: ${u.ya} setuju, ${u.tidak} menentang${u.perlu ? ` (perlu ${u.perlu} — majoriti 2/3)` : ""}`, k: u.lulus ? teksPop(d.p) : "", p: u.lulus ? d.p : 0 });
 }
 function kadRingkasDewan(lv) {
   if (!S || !juris(lv)) return "";
   const L = dewan().rekod.filter((r) => r.lv === lv && r.b !== "dn").slice(0, 4), sd = dewan().sidang[lv];
   return `<section class="kad"><h3>📰 Keputusan Terkini ${lv === "pusat" ? "Kerajaan Persekutuan" : esc(namaLv(lv))}</h3>${sd ? `<p>🏛️ <b>${esc(sd.nama)}</b> sedang bersidang.</p>` : ""}${rekodHTML(L)}
-    <button class="kedua" onclick="SUBTAB.kerajaan='parlimen';SUBTAB._dewanF='${lv === "pusat" ? "pusat" : "negeri"}';render()">Lihat semua & sidang dewan →</button></section>`;
+    <button class="kedua" onclick="SUBTAB.kerajaan='${lv === "pusat" ? "parlimen" : "dun"}';SUBTAB._dunN='${lv}';render()">Lihat semua & sidang ${lv === "pusat" ? "Parlimen" : "DUN"} →</button></section>`;
 }
 {
   const _vn = vKerajaanNegara;
