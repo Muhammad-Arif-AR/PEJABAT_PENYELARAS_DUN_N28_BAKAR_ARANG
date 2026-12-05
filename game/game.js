@@ -203,7 +203,7 @@ function lawanUtama(g = gab()) {
   const calon = Object.entries(h).filter(([b]) => b !== g && !(pakatan && b === RAKAN[g]) && b !== "LAIN").sort((a, b) => b[1] - a[1]);
   return calon[0]?.[0] || (g === "PN" ? "PH" : "PN");
 }
-function sok(i) { return clamp(base(DM[i]) + S.bonus[i], 2, 97); }
+function sok(i) { return clamp(base(DM[i]) + S.bonus[i], 2, 100); }
 function sokPurata() {
   let t = 0, p = 0;
   DM.forEach((d, i) => { t += d.pemilih * sok(i); p += d.pemilih; });
@@ -284,6 +284,12 @@ function bayar(amt, src) {
   if (src === "adun") {
     if (S.peruntukan < amt) return gagal("Peruntukan wakil rakyat tak cukup.");
     S.peruntukan -= amt; return true;
+  }
+  if (src === "kerajaanNegeri") {
+    const NB = S.negeriBajet;
+    if (NB && NB.nid === S.kerusi.nid) { if (NB.rizab * 1e6 < amt) return gagal("Rizab Kerajaan Negeri tidak cukup."); NB.rizab = +(NB.rizab - amt / 1e6).toFixed(3); return true; }
+    S.kewNegeri ??= 50e6; if (S.kewNegeri < amt) return gagal("Kewangan Kerajaan Negeri tidak cukup.");
+    S.kewNegeri -= amt; return true;
   }
   if (src === "negeri") {
     if (S.danaNegeri < amt) return gagal("Dana portfolio tak cukup.");
@@ -371,15 +377,15 @@ function kosAduan(a) { return Math.round(a.kos * (1 - 0.04 * (lvl("pentadbiran")
 // Agensi perlukan dana tambahan: pemain boleh menyalurkannya supaya agensi menyelesaikan aduan sepenuhnya
 function danaAgensi(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a || !a.perluDana) return;
-  if (sekatDanaAgama(a.bukanIslam, $(`#src-a${id}`).value)) return;
-  if (!bayar(a.perluDana, $(`#src-a${id}`).value)) return render();
+  if (sekatDanaAgama(a.bukanIslam, ($(`#src-a${id}`) || { value: "sendiri" }).value)) return;
+  if (!bayar(a.perluDana, ($(`#src-a${id}`) || { value: "sendiri" }).value)) return render();
   log(`💰 Anda menyalurkan ${RM(a.perluDana)} kepada ${a.agensi} untuk menyelesaikan aduan "${a.t}". Tindakan penuh dalam 1 minggu.`, "baik");
   a.dibiayai = true; a.rujuk = 1; a.separa = false; a.gagal = false; delete a.perluDana; a.had = Math.max(a.had, a.umur + 2);
   xp("rangkaian", 4); simpan(); render();
 }
 function selesaiAduan(id) {
   const a = S.aduan.find((x) => x.id === id); if (!a) return;
-  const src = $(`#src-a${id}`).value;
+  const src = ($(`#src-a${id}`) || { value: "sendiri" }).value;
   if (sekatDanaAgama(a.bukanIslam, src)) return;
   if (!bayar(kosAduan(a), src)) return render();
   S.aduan = S.aduan.filter((x) => x.id !== id);
@@ -490,9 +496,11 @@ const AKSI_SAYA = [
   { id: "ziarah", ikon: "🤝", nama: "Ziarah rumah ke rumah", kos: 600 },
   ...AKSI_DM,
 ];
+// Sumber dana aktiviti DM: panel DM (jika terbuka) atau Kawasan Saya
+const srcAkt = () => ($("#src-sheet") || $("#src-akt") || { value: "sendiri" }).value;
 function aktivitiDM(id, i, serentak) {
   const A = AKSI_DM.find((x) => x.id === id); if (!A) return;
-  if (!serentak) { const src = $("#src-akt").value; if (!bayar(A.kos, src)) return render(); }
+  if (!serentak) { const src = srcAkt(); if (!bayar(A.kos, src)) return render(); }
   const c = kali(id + i) * (1 - 0.06 * (lvl("stamina") - 1));
   let v = (A.kuasa * naik(A.skill, A.k)) / (1 + c);
   if (S.calon && S.minggu >= S.prn - 8) v *= 1.3;
@@ -513,7 +521,7 @@ function semuaDMSaya(jenis) {
   simpan(); render();
 }
 function ceramah(i, serentak) {
-  if (!serentak) { const src = $("#src-akt").value; if (!bayar(1500, src)) return render(); }
+  if (!serentak) { const src = srcAkt(); if (!bayar(1500, src)) return render(); }
   const c = kali("ceramah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
   let v = 1.6 * (1 + 0.12 * (lvl("pidato") - 1)) / (1 + c);
   if (S.calon && S.minggu >= S.prn - 8) v *= 1.5;
@@ -527,7 +535,7 @@ function ceramah(i, serentak) {
   simpan(); render();
 }
 function ziarah(i, serentak) {
-  if (!serentak) { const src = $("#src-akt").value; if (!bayar(600, src)) return render(); }
+  if (!serentak) { const src = srcAkt(); if (!bayar(600, src)) return render(); }
   const c = kali("ziarah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
   const v = 0.9 * (1 + 0.06 * (lvl("rangkaian") - 1)) * naik("kebajikan", 0.06) / (1 + c);
   S.bonus[i] += v; xp("rangkaian", 6); xp("kebajikan", 6); xp("budaya", 3); xp("stamina", 3);
@@ -920,7 +928,7 @@ function lompatParti(id) {
 function musimSemasa() { return MUSIM.filter((m) => m.bulan === tarikh().bulan && (!m.negeri || m.negeri.includes(S.kerusi.nid))); }
 function agihBantuan(id) {
   const m = MUSIM.find((x) => x.id === id);
-  const dmv = ($(`#bm-dm-${id}`) || { value: String(S.dmPilih) }).value, qty = +$(`#bm-q-${id}`).value, src = $(`#bm-src-${id}`).value;
+  const dmv = ($(`#bm-dm-${id}`) || { value: String(S.dmPilih) }).value, qty = +($(`#bm-q-${id}`) || { value: S.bmQty?.[id] || 100 }).value, src = ($(`#bm-src-${id}`) || $("#src-sheet") || { value: "sendiri" }).value;
   if (!(qty > 0)) return toast("Masukkan bilangan.");
   if (sekatDanaAgama(m.bukanIslam, src)) return;
   if (!bayar(qty * m.seunit, src)) return render();
@@ -1025,7 +1033,7 @@ function hariMengundi() {
       let s = sok(i) + rnd(-4, 4) + S.jentera * 0.35 + S.viral * 0.05;
       if (S.calon) s += lvl("strategi") * 0.2 + lvl("data") * 0.12 - (S.integ < 35 ? 3 : 0);
       else s -= 2; // calon NPC kurang dikenali
-      kita = Math.round(undi * clamp(s, 1, 97) / 100);
+      kita = Math.round(undi * clamp(s, 1, 100) / 100);
     }
     const lain = Math.round(undi * 0.004);
     return { d, kita, lawan: undi - kita - lain, lain };
@@ -1190,8 +1198,9 @@ function mingguSeterusnya() {
   semakPegawai(t.bulan !== t0.bulan);
   // Pertambahan / susutan ahli semula jadi; ahli baru membayar yuran pendaftaran
   { const n = Math.round(S.ahli * (1 + (sokPurata() - 45) / 20000)) - S.ahli; if (n > 0) ahliBaru(n); else S.ahli = Math.max(0, S.ahli + n); }
-  // Sokongan merosot perlahan (rakyat cepat lupa)
-  S.bonus = S.bonus.map((b) => clamp(b * 0.975, -35, 35));
+  // Sokongan merosot sekali sebulan ~4% (rakyat cepat lupa); DM kubu kuat (≥90%) susut lebih perlahan (2%)
+  if (t.bulan !== t0.bulan) S.bonus = S.bonus.map((b, i) => clamp(b * (sok(i) >= 90 ? 0.98 : 0.96), -65, 65));
+  else S.bonus = S.bonus.map((b) => clamp(b, -65, 65));
   S.viral *= 0.85;
   // Aduan
   const maklum = [];
@@ -1243,7 +1252,7 @@ function mingguSeterusnya() {
   // Isu
   if (Math.random() < 0.45) isuBaru();
   // Musim
-  if (t.bulan !== t0.bulan) musimSemasa().forEach((m) => log(`🎊 Musim ${m.nama}: peluang agih ${m.barang} (tab Bantuan).`));
+  if (t.bulan !== t0.bulan) musimSemasa().forEach((m) => log(`🎊 Musim ${m.nama}: peluang agih ${m.barang} (Kawasan → Bantuan).`));
   // SPRM
   if (S.sprm > 0 && Math.random() * 100 < (S.sprm / 6) * (1 - 0.06 * (lvl("undang") - 1))) {
     const denda = Math.round(S.wang * 0.4 * (1 - 0.04 * (lvl("undang") - 1)));
@@ -1295,6 +1304,7 @@ function render() {
   }
   if (tukar && !balik) window.scrollTo(0, 0);
   animasiWang();
+  if (typeof segarSheet === "function") segarSheet();
 }
 
 function bar(v, warna) { return `<div class="bar"><div style="width:${clamp(v, 0, 100)}%;background:${warna}"></div></div>`; }
@@ -1328,7 +1338,7 @@ function vKawasanSaya() {
     <p class="kecil">${(S.kerusi.pemilih || 0).toLocaleString()} pemilih · ${DM.length} DM · Melayu ${k.melayu.toFixed(0)}% · Cina ${k.cina.toFixed(0)}% · India ${k.india.toFixed(0)}% · Lain-lain/Bumiputera ${k.lain.toFixed(0)}%</p>
     <p class="kecil">${esc(keputusanTeks())}</p>
     ${penyandangSaya()}
-    <p class="kecil">Tiada had masa: selagi ada duit, buat seberapa banyak aktiviti. Ketik petak DM di bawah untuk pilih tindakan, atau buka <b>📍 DM</b> untuk butiran penuh.</p>
+    <p class="kecil">Tiada had masa: selagi ada duit, buat seberapa banyak aktiviti. Ketik petak DM di bawah untuk lihat butiran, aduan dan tindakan di DM itu.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-akt")}</div>
     <div class="baris">
       <button onclick="mediaSosial()">📱 Kempen media sosial (RM2,000)</button>
@@ -1337,12 +1347,12 @@ function vKawasanSaya() {
   </section>
   ${kadPetakDM()}
   <section class="kad" id="serentak"><h3>🌐 Program serentak di semua DM</h3>
-    <p class="kecil">Jalankan aktiviti di kesemua <b>${DM.length} DM</b> sekali gus dengan satu bayaran (diskaun ${Math.round((1 - DISKAUN_SERENTAK) * 100)}%). Sokongan purata sekarang <b>${sokPurata().toFixed(1)}%</b>.</p>
+    <p class="kecil">Jalankan aktiviti di kesemua <b>${DM.length} DM</b> sekali gus dengan satu bayaran. Sokongan purata sekarang <b>${sokPurata().toFixed(1)}%</b>.</p>
     <div class="baris">Bayar guna: ${pilihSumber("src-akt-semua")}</div>
-    <div class="aksi-luar">${AKSI_SAYA.map((A) => `<button onclick="semuaDMSaya('${A.id}')">${A.ikon} ${A.nama} · semua DM<span>${RM(kosSerentak(A.kos, DM.length))} <s>${RM(A.kos * DM.length)}</s></span></button>`).join("")}</div>
+    <div class="aksi-luar">${AKSI_SAYA.map((A) => `<button onclick="semuaDMSaya('${A.id}')">${A.ikon} ${A.nama} · semua DM<span>${RM(kosSerentak(A.kos, DM.length))}</span></button>`).join("")}</div>
   </section>`;
 }
-function bukaDM(i) { S.dmPilih = i; TAB = "dm"; simpan(); render(); window.scrollTo(0, 0); }
+function bukaDM(i) { S.dmPilih = i; TAB = "kawasan"; SUBTAB.kawasan = "saya"; simpan(); render(); sheetDM(i); }
 
 function vDM() {
   const i = clamp(S.dmPilih || 0, 0, DM.length - 1), d = DM[i], s = sok(i);
@@ -1437,7 +1447,7 @@ function vParti() {
   if (ALIAS_SUB_PARTI[SUBTAB.parti]) SUBTAB.parti = ALIAS_SUB_PARTI[SUBTAB.parti];
   return subTab("parti", [
     ["info", "ℹ️ Info & Tabung", vPartiInfo],
-    ["mesyuarat", "🗓️ Mesyuarat", () => kadMesyuarat() + (typeof kadMesyuaratLain === "function" ? kadMesyuaratLain() : "") + kadAGM()],
+    ["mesyuarat", "🗓️ Mesyuarat", kadMesyuaratSemua, true],
     ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + (typeof kadGabBaru === "function" ? kadGabBaru() : "") + kadGabungan() + kadJawatanGab() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
     ["dana", "💰 Dana & Program", () => kadKumpulDana() + kadDanaTambahan() + kadProgramParti()],
     ["jawatan", "📋 Jawatan, Lantikan & Carta", () => kadLantikan() + kadJawatanLain() + kadCartaOrganisasi()],

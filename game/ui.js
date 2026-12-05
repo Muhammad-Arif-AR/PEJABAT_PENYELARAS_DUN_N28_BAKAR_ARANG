@@ -153,7 +153,7 @@ function vUtama() {
     <span>Kerajaan ${jenisKerusi() === "dun" ? "negeri" : "pusat"} <b>${esc(S.kerajaan.join(" + "))}</b></span>
     <span>Persekutuan <b>${esc(kerajaanPusat().join(" + "))}</b></span></div></section>
   <section class="kad"><h3>🧭 Pintasan</h3><div class="pintas">
-    ${[["🏠", "Kawasan Saya", "TAB='kawasan';SUBTAB.kawasan='saya'"], ["📍", "Daerah Mengundi", "TAB='kawasan';SUBTAB.kawasan='dm'"], ["🗺️", "Peta Malaysia", "TAB='kawasan';SUBTAB.kawasan='peta'"], ["🎁", "Bantuan", "TAB='kawasan';SUBTAB.kawasan='bantuan'"],
+    ${[["🏠", "Kawasan Saya", "TAB='kawasan';SUBTAB.kawasan='saya'"], ["🗺️", "Peta Malaysia", "TAB='kawasan';SUBTAB.kawasan='peta'"], ["🎁", "Bantuan", "TAB='kawasan';SUBTAB.kawasan='bantuan'"],
       ["📰", "Isu & Aduan", "TAB='isu'"], ["🏛️", "Parti", "TAB='parti'"], ["🏢", "Kerajaan", "TAB='kerajaan'"], ["🗳️", namaPR(), "TAB='prn'"],
       ["💵", "Kewangan", "TAB='saya';SUBTAB.saya='kewangan'"], ["📚", "Kemahiran", "TAB='saya';SUBTAB.saya='kemahiran'"], ["📜", "Log penuh", "TAB='log'"]]
       .map(([ik, n, go]) => `<button onclick="${go};render();window.scrollTo(0,0)"><span>${ik}</span>${esc(n)}</button>`).join("")}</div></section>
@@ -174,19 +174,34 @@ function kadPetakDM() {
     <div class="petak-dm">${DM.map((d, i) => { const t = tahapSok(s[i]), n = S.aduan.filter((a) => a.dm === i).length; return `<button class="pdm" style="background:${t.warna};color:${t.teks}" onclick="sheetDM(${i})"><b>${s[i].toFixed(0)}%</b><span>${esc(d.nama)}</span>${n ? `<i class="lencana-n">${n}</i>` : ""}</button>`; }).join("")}</div>
     ${lemah.length ? `<div class="amaran-dm">⚠️ <b>${lemah.length} DM lemah:</b> ${lemah.slice(0, 5).map((x) => `${esc(x.d.nama)} ${x.v.toFixed(0)}%`).join(", ")}${lemah.length > 5 ? "…" : ""}. Ketik petak untuk pilih tindakan.</div>` : `<p class="kecil">✅ Tiada DM lemah. Ketik petak untuk pilih tindakan.</p>`}</section>`;
 }
-function sheetDM(i) {
-  const d = DM[i], s = sok(i), t = tahapSok(s), n = S.aduan.filter((a) => a.dm === i).length;
-  modal(`📍 ${esc(d.nama)}`, `<p class="kecil">${esc(d.kod)} · ~${d.pemilih.toLocaleString()} pemilih · <b style="color:${t.warna === "#f1c40f" ? "#a07800" : t.warna}">${t.nama} ${s.toFixed(1)}%</b>${n ? ` · 📢 ${n} aduan` : ""}</p>
-    ${bar(s, t.warna)}
+function isiSheetDM(i) {
+  const d = DM[i], s = sok(i), t = tahapSok(s), aduan = S.aduan.filter((a) => a.dm === i), ms = musimSemasa();
+  const projek = typeof projekDM === "function" ? projekDM(i) : "";
+  return `<p class="kecil">${esc(d.kod)} · Pusat mengundi: ${esc(d.pusat || "-")}<br>~${d.pemilih.toLocaleString()} pemilih · Melayu ${d.kaum.melayu}% · Cina ${d.kaum.cina}% · India ${d.kaum.india}% · Lain ${d.kaum.lain}%</p>
+    <p><b style="color:${t.warna === "#f1c40f" ? "#a07800" : t.warna}">${t.nama} · ${s.toFixed(1)}%</b></p>${bar(s, t.warna)}
     <div class="baris">Bayar guna: ${pilihSumber("src-sheet")}</div>
-    ${AKSI_SAYA.map((A) => `<button class="pilihan" onclick="aksiSheet('${A.id}',${i})"><b>${A.ikon} ${esc(A.nama)}</b> <span class="kecil">${RM(A.kos)}${A.ket ? " · " + esc(A.ket) : ""}</span></button>`).join("")}
-    <button class="pilihan" onclick="document.querySelector('.modal.sheet-dm')?.remove();bukaDM(${i})">📋 Lihat butiran penuh DM ${n ? `(${n} aduan)` : ""} ›</button>`, [["Tutup", null]]);
-  document.body.lastElementChild.classList.add("sheet-dm");
+    <div class="aksi-sheet">${AKSI_SAYA.map((A) => `<button class="pilihan" onclick="aksiSheet('${A.id}',${i})"><b>${A.ikon} ${esc(A.nama)}</b> <span class="kecil">${RM(A.kos)}${A.ket ? " · " + esc(A.ket) : ""}</span></button>`).join("")}</div>
+    <h3>📢 Aduan di ${esc(d.nama)} (${aduan.length})</h3>${aduan.length ? aduan.map(kadAduan).join("") : `<p class="kecil">Tiada aduan di DM ini. 👍</p>`}
+    ${ms.map((m) => `<h3>🎁 ${esc(m.nama)}</h3><p class="kecil">${esc(m.barang)} · ${RM(m.seunit)} seunit</p><div class="baris">${inputUnit(m, 50)}</div><div class="baris">${pilihSumber("bm-src-" + m.id)}<button onclick="S.dmPilih=${i};agihBantuan('${m.id}')">Agih di ${esc(d.nama)}</button></div>`).join("")}
+    ${projek}
+    <p class="kecil">Aktiviti yang sama berulang di DM yang sama semakin kurang berkesan. Semasa kempen, kesan aktiviti calon lebih besar. Rekod rujukan agensi di tab Isu → Aduan.</p>`;
+}
+function sheetDM(i) {
+  document.querySelector(".modal.sheet-dm")?.remove();
+  S.dmPilih = i;
+  modal(`📍 ${esc(DM[i].nama)}`, isiSheetDM(i), [["Tutup", null]]);
+  const m = document.body.lastElementChild; m.classList.add("sheet-dm"); m.dataset.dm = i;
+}
+// Kemas kini kandungan panel DM selepas sebarang tindakan (panel kekal terbuka)
+function segarSheet() {
+  const m = document.querySelector(".modal.sheet-dm"); if (!m || !S) return;
+  const i = +m.dataset.dm; if (!DM[i]) return m.remove();
+  const isi = m.querySelector(".modal-i"), y = isi.scrollTop, src = $("#src-sheet")?.value;
+  isi.innerHTML = isiSheetDM(i); isi.scrollTop = y;
+  const sel = $("#src-sheet"); if (sel && src && [...sel.options].some((o) => o.value === src)) sel.value = src;
+  m.querySelector("h2").textContent = `📍 ${DM[i].nama}`;
 }
 function aksiSheet(id, i) {
-  const v = $("#src-sheet")?.value;
-  document.querySelector(".modal.sheet-dm")?.remove();
-  const src = $("#src-akt"); if (src && v) src.value = v;
   if (id === "ceramah") ceramah(i); else if (id === "ziarah") ziarah(i); else aktivitiDM(id, i);
 }
 

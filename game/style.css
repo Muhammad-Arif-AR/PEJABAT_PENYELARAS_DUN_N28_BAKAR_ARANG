@@ -65,7 +65,7 @@ footer button { max-width: 740px; display: block; margin: 0 auto; }
 .modal-k h2 { margin: 0 0 8px; font-size: 18px; }
 .modal-i { overflow-y: auto; }
 .besar { font-size: 17px; }
-#kira { max-height: 50vh; overflow-y: auto; font-size: 13px; }
+#kira, #kira2 { max-height: 50vh; overflow-y: auto; font-size: 13px; }
 .kira-row { display: grid; grid-template-columns: 1fr 70px 70px; gap: 6px; padding: 3px 0; border-bottom: 1px solid #f0ece4; animation: masuk .3s; }
 .kira-row b, .kira-row span:last-child { text-align: right; }
 .jum { margin-top: 10px; padding: 8px; background: #f5f2ea; border-radius: 8px; font-size: 14px; }
@@ -396,3 +396,7 @@ body.gelap .peta-n.kk { border-color: var(--garis); }
   footer { bottom: 0; }
   #app { padding-bottom: 90px; }
 }
+/* Lipatan (usul gabungan, dll.) */
+details.lipat { margin: 8px 0; border: 1px solid var(--garis, #e5e0d6); border-radius: 10px; padding: 6px 10px; }
+details.lipat > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.log-i.buruk { opacity: .85; }

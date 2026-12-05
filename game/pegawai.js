@@ -147,12 +147,12 @@ function semakPegawai(bulanBaru) {
   if (P.akhbar) S.viral = clamp(S.viral + 0.6 * g("akhbar"), -50, 50);
   if (P.medsos) { S.viral = clamp(S.viral + 0.9 * g("medsos"), -50, 50); xp("media", Math.round(2 * g("medsos"))); }
   if (P.sulit) xp("pentadbiran", Math.round(3 * g("sulit")));
-  if (P.khas) S.bonus = S.bonus.map((b) => clamp(b + 0.06 * g("khas"), -35, 35));
+  if (P.khas) S.bonus = S.bonus.map((b) => clamp(b + 0.06 * g("khas"), -65, 65));
   if (P.penyelidik) { xp("ekonomi", Math.round(2 * g("penyelidik"))); xp("strategi", Math.round(2 * g("penyelidik"))); }
   if (P.jentera && S.jentera < 10 && Math.random() < 0.05 * g("jentera")) { S.jentera++; log(`🚩 Penyelaras Jentera ${P.jentera.nama} berjaya menambah petugas: jentera ${S.jentera}/10.`, "baik"); }
   if (P.kewangan) { S.integ = clamp(S.integ + 0.08 * g("kewangan"), 0, 100); S.sprm = Math.max(0, S.sprm - 0.05 * g("kewangan")); }
   if (P.protokol) { S.pengaruh = clamp(S.pengaruh + 0.1 * g("protokol"), 0, 100); xp("rangkaian", Math.round(2 * g("protokol"))); }
-  if (P.pemandu) { const i = rint(0, S.bonus.length - 1); S.bonus[i] = clamp(S.bonus[i] + 0.25 * g("pemandu"), -35, 35); }
+  if (P.pemandu) { const i = rint(0, S.bonus.length - 1); S.bonus[i] = clamp(S.bonus[i] + 0.25 * g("pemandu"), -65, 65); }
   if (P.undang) { S.sprm = Math.max(0, S.sprm - 0.08 * g("undang")); xp("undang", Math.round(2 * g("undang"))); }
   if (P.agama) { kesanKaum(null, { melayu: 0.03 * g("agama"), cina: 0, india: 0, lain: 0 }); xp("agama", Math.round(2 * g("agama"))); }
   if (P.masyarakat) { kesanKaum(null, { melayu: 0, cina: 0.03 * g("masyarakat"), india: 0.03 * g("masyarakat"), lain: 0.03 * g("masyarakat") }); xp("bahasa", Math.round(g("masyarakat"))); xp("budaya", Math.round(g("masyarakat"))); }

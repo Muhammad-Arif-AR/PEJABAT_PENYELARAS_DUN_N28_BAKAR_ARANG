@@ -49,7 +49,7 @@ function mesy2Bulanan() {
   const F = forumSaya(), M = mesy2();
   F.forEach((f) => {
     const m = M[f.kunci];
-    if (m && !m.siap) { tambahPengaruh(-0.5); log(`📋 Anda tidak menghadiri ${f.nama} bulan lepas (pengaruh −0.5).`, "buruk"); }
+    if (m && !m.siap) { rekodMesy(f.nama, (f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI)[m.a]?.t || "", "", false); tambahPengaruh(-0.5); log(`📋 Anda tidak menghadiri ${f.nama} bulan lepas (pengaruh −0.5).`, "buruk"); }
     agendaBaru(f);
   });
   Object.keys(M).forEach((k) => { if (!F.some((f) => f.kunci === k)) delete M[k]; });
@@ -65,7 +65,7 @@ function pilihAgenda2(kunci, n) {
   if (p.hub) ubahHub(p.hub);
   if (p.skill) xp(p.skill, 8);
   tambahPengaruh(0.3 * (GANDA_LV[f.lv] || 1)); xp("rangkaian", 4); xp("kepimpinan", 2);
-  m.siap = true; m.keputusan = p.t;
+  m.siap = true; m.keputusan = p.t; rekodMesy(f.nama, ag.t, p.t);
   log(`📋 ${f.nama}: "${ag.t}" → ${p.t}.`, "baik");
   simpan(); render();
 }
@@ -75,6 +75,7 @@ function kadMesyuaratLain() {
   return F.map((f) => {
     if (!M[f.kunci]) agendaBaru(f);
     const m = M[f.kunci], ag = (f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI)[m.a];
+    if (m.siap) return "";
     let h = `<section class="kad"><h3>📋 ${esc(f.nama)}</h3><p class="kecil">Mesyuarat bulanan peringkat ${esc(f.lv)}. ${f.pengerusi ? "Anda <b>pengerusi</b> (kesan 1.5×). " : ""}Kesan ${GANDA_LV[f.lv] > 1 ? `${GANDA_LV[f.lv]}× (peringkat lebih tinggi)` : "biasa"}${f.jenis === "gab" ? " · menjejaskan hubungan dengan komponen" : ""}.</p><p><b>Agenda:</b> ${esc(ag.t)}</p>`;
     if (m.siap) h += `<p class="hijau">✅ Keputusan: ${esc(m.keputusan)}</p>`;
     else h += ag.p.map((p, n) => `<button class="pilihan" onclick="pilihAgenda2('${f.kunci}',${n})">${esc(p.t)}${p.kos ? ` <span class="kecil">(${RM(p.kos)})</span>` : ""}<br><span class="kecil">${esc(teksKesan(p.kesan)) || "tiada kesan besar"}${p.hub ? ` · hubungan ${p.hub > 0 ? "+" : ""}${p.hub}` : ""}</span></button>`).join("");

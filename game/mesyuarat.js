@@ -209,6 +209,25 @@ function kadAGM() {
 // ============================================================
 // MESYUARAT BULANAN: bincang isu parti setiap bulan
 // ============================================================
+// Rekod Keputusan Mesyuarat: simpan 3 bulan (13 minggu) terakhir
+function rekodMesy(nama, agenda, kep, hadir = true) {
+  const t = tarikh();
+  (S.rekodMesy ??= []).unshift({ w: S.minggu, b: `${BULAN[t.bulan - 1]} ${t.tahun}`, nama, agenda, kep: kep || "", hadir });
+  S.rekodMesy = S.rekodMesy.filter((r) => r.w > S.minggu - 13).slice(0, 60);
+}
+function kadRekodMesy() {
+  const R = (S.rekodMesy || []).filter((r) => r.w > S.minggu - 13);
+  if (!R.length) return "";
+  const kump = {}; R.forEach((r) => (kump[r.b] ??= []).push(r));
+  return `<section class="kad"><h3>📜 Rekod Keputusan Mesyuarat</h3><p class="kecil">Keputusan 3 bulan terakhir. Mesyuarat yang tidak dihadiri ditanda ❌.</p>${Object.entries(kump).map(([b, L]) => `<details ${b === R[0].b ? "open" : ""}><summary><b>${esc(b)}</b> <span class="kecil">(${L.length} mesyuarat)</span></summary>${L.map((r) => `<div class="log-i ${r.hadir ? "" : "buruk"}">${r.hadir ? "✅" : "❌"} <b>${esc(r.nama)}</b><br><span class="kecil">${esc(r.agenda)} → ${r.hadir ? esc(r.kep) : "<i>tidak hadir</i>"}</span></div>`).join("")}</details>`).join("")}</section>`;
+}
+function kadMesyuaratSemua() {
+  const tunggu = (S.mesyuarat && adaParti() && !S.mesyuarat.siap ? 1 : 0) + (typeof mesy2Tertunggak === "function" ? mesy2Tertunggak().length : 0);
+  const kad = kadMesyuarat() + (typeof kadMesyuaratLain === "function" ? kadMesyuaratLain() : "");
+  const t = tarikh(), dpn = new Date(t.tahun, t.bulan, 1);
+  const siap = !tunggu && adaParti() ? `<section class="kad"><p class="hijau">✅ Semua mesyuarat bulan ini telah selesai.</p><p class="kecil">Mesyuarat seterusnya: awal ${BULAN[dpn.getMonth()]} ${dpn.getFullYear()}.</p></section>` : "";
+  return siap + kad + kadAGM() + kadRekodMesy();
+}
 function namaMesyuarat() {
   const ada = senaraiJawatan().length;
   return ada ? `Mesyuarat Bulanan ${sayap(S.pj?.sayap || "induk")?.nama || parti().id}` : `Mesyuarat Cawangan ${parti().id}`;
@@ -222,6 +241,7 @@ function mesyuaratBaru() {
 function bulananParti() {
   if (!adaParti()) { S.mesyuarat = null; return; }
   if (S.mesyuarat && !S.mesyuarat.siap) {
+    rekodMesy(namaMesyuarat(), AGENDA_PARTI[S.mesyuarat.a]?.t || "", "", false);
     S.pengaruh = clamp(S.pengaruh - 1, 0, 100);
     log(`📋 Anda tidak menghadiri ${namaMesyuarat()} bulan lepas (pengaruh −1).`, "buruk");
   }
@@ -237,7 +257,7 @@ function pilihAgenda(n) {
   const ganda = pengerusiMesyuarat() ? 1.5 : 1;
   terapKesan(k, ganda);
   S.pengaruh = clamp(S.pengaruh + 0.5, 0, 100); xp("rangkaian", 4);
-  m.siap = true; m.keputusan = p.t;
+  m.siap = true; m.keputusan = p.t; rekodMesy(namaMesyuarat(), AGENDA_PARTI[m.a].t, p.t);
   log(`📋 ${namaMesyuarat()}: "${AGENDA_PARTI[m.a].t}" → ${p.t}.`, "baik");
   simpan(); render();
 }
@@ -245,6 +265,7 @@ function kadMesyuarat() {
   if (!adaParti()) return "";
   if (!S.mesyuarat) mesyuaratBaru();
   const m = S.mesyuarat, ag = AGENDA_PARTI[m.a];
+  if (m.siap) return "";
   let h = `<section class="kad"><h3>📋 ${esc(namaMesyuarat())}</h3><p class="kecil">${pengerusiMesyuarat() ? "Anda <b>pengerusi mesyuarat</b>: keputusan anda memberi kesan 1.5 kali ganda." : "Anda hadir sebagai ahli mesyuarat dan boleh mencadangkan keputusan."} Tidak hadir: pengaruh −1.</p>
     <p><b>Agenda:</b> ${esc(ag.t)}</p>`;
   if (m.siap) h += `<p class="hijau">✅ Keputusan mesyuarat: ${esc(m.keputusan)}</p><p class="kecil">Mesyuarat seterusnya bulan depan.</p>`;

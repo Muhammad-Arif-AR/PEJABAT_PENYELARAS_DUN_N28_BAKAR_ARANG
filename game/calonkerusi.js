@@ -198,7 +198,7 @@ function sahkanPindah(key, baru) {
   if (S.adun) ada.push(`kerusi ${wakil()} ${kerusiLabel()}`);
   if (S.exco) ada.push(S.mb ? `jawatan ${gelaranKetua()}` : "jawatan Exco");
   modal(`🔁 Pindah gelanggang ke ${k.label}?`, `<p>${baru ? "✅ Direstui! " : ""}Anda akan bertanding <b>${esc(labelPenuh(k))}</b> sebagai kerusi utama, bukan lagi ${esc(kerusiLabel())}.</p>
-    <ul class="kecil"><li>Kawasan & tab DM bertukar kepada DM di ${esc(k.label)} (${jarakKerusi(k) === "luar" ? "luar negeri: anda dianggap <b>calon payung terjun</b>, sokongan awal lebih rendah" : jarakKerusi(k) === "negeri" ? "kawasan baharu dalam negeri yang sama: sokongan awal sedikit rendah" : "sokongan DM yang bertindih dibawa bersama"}).</li>
+    <ul class="kecil"><li>Kawasan & DM bertukar kepada DM di ${esc(k.label)} (${jarakKerusi(k) === "luar" ? "luar negeri: anda dianggap <b>calon payung terjun</b>, sokongan awal lebih rendah" : jarakKerusi(k) === "negeri" ? "kawasan baharu dalam negeri yang sama: sokongan awal sedikit rendah" : "sokongan DM yang bertindih dibawa bersama"}).</li>
     <li>Pilihan raya anda kini ${k.jenis === "dun" ? "PRN " + esc(k.nnama) : "PRU (Parlimen)"}.</li>
     ${ada.length ? `<li>⚠️ Anda <b>melepaskan ${ada.join(" dan ")}</b>.</li>` : ""}
     <li>Aduan kawasan lama diserahkan kepada pengganti anda. Jawatan parti anda kekal.</li></ul>
@@ -263,6 +263,7 @@ function bonusCalonKedua() { return clamp(1.5 + S.pengaruh * 0.04 + S.viral * 0.
       T.kedua = null;
     }
     setTimeout(() => { try { toast(menang ? `🎉 Menang kerusi kedua ${k.label}!` : `Kalah di kerusi kedua ${k.label}.`); } catch (e) {} }, 50);
+    try { kiraUndiKedua(k, u, menang, w); } catch (e) {}
     return r;
   };
 }
@@ -390,4 +391,36 @@ function kadTanding() {
     const i = h.indexOf("</section>", h.indexOf("</section>") + 10);
     return i > 0 ? h.slice(0, i + 10) + b + h.slice(i + 10) : h + b;
   };
+}
+
+// Kiraan undi kerusi kedua: jalur kiraan berasingan dengan keputusan sendiri (dipapar selepas kiraan kerusi utama)
+function kiraUndiKedua(k, u, menang, w) {
+  if (typeof document === "undefined" || typeof dmKerusi !== "function") return;
+  const b = pengundiBlok(u, gab()), lw = menang ? Object.entries(u).filter(([g]) => g !== b).sort((x, y) => y[1] - x[1])[0]?.[0] : w;
+  let dms = dmKerusi(k) || [];
+  if (!dms.length) dms = Array.from({ length: 8 }, (_, i) => ({ kod: `S${i + 1}`, nama: `Pusat Mengundi ${i + 1}`, pemilih: Math.round(((k.pemilih || 40000) / 8) * (0.7 + Math.random() * 0.6)), kaum: k.kaum }));
+  const keluar = rnd(66, 74) / 100, tot = dms.reduce((a, d) => a + d.pemilih, 0) || 1;
+  const raw = dms.map((d) => sokDMLuar(k, d, u)), avg = raw.reduce((a, s, i) => a + s * dms[i].pemilih, 0) / tot || 1;
+  const sk = (u[b] || 0) / avg, sl = u[lw] || 0, bakiK = Math.max(1, 100 - (u[b] || 0));
+  const baris = dms.map((d, i) => { const undi = Math.round(d.pemilih * keluar), s = clamp(raw[i] * sk + rnd(-3, 3), 0, 100); return { d, kita: Math.round((undi * s) / 100), lawan: Math.round((undi * sl * (100 - s)) / bakiK / 100) }; });
+  const mula = () => {
+    if (typeof _kiraJalan !== "undefined" && _kiraJalan) return setTimeout(mula, 400);
+    let i = 0, tk = 0, tl = 0;
+    modal(`🗳️ Kiraan Undi Kerusi Kedua — ${esc(k.label)}`, `<p class="kecil">${esc(labelPenuh(k))} · jalur kiraan berasingan daripada kerusi utama.</p><div id="kira2"></div><div id="kira2-jum" class="jum"></div><p id="kira2-hasil"></p>`);
+    const mod = [...document.querySelectorAll(".modal")].pop();
+    const tick = setInterval(() => {
+      if (!mod.isConnected || i >= baris.length) {
+        clearInterval(tick);
+        if (!mod.isConnected) return;
+        const h = mod.querySelector("#kira2-hasil");
+        if (h) h.innerHTML = menang ? `<b class="hijau">🎉 MENANG kerusi kedua · majoriti ${Math.abs(tk - tl).toLocaleString()}</b>` : `<b class="merah">😞 Kalah kepada ${esc(w)}</b>`;
+        return;
+      }
+      const r = baris[i++]; tk += r.kita; tl += r.lawan;
+      const box = mod.querySelector("#kira2"), jum = mod.querySelector("#kira2-jum");
+      if (box) { box.insertAdjacentHTML("beforeend", `<div class="kira-row"><span>${esc(r.d.kod || "")} ${esc(r.d.nama)}</span><b class="${r.kita > r.lawan ? "hijau" : "merah"}">${r.kita.toLocaleString()}</b><span>${r.lawan.toLocaleString()}</span></div>`); box.scrollTop = box.scrollHeight; }
+      if (jum) jum.innerHTML = `Anda (${esc(parti().id)}): <b>${tk.toLocaleString()}</b> &nbsp;|&nbsp; ${esc(lw || "Lawan")}: <b>${tl.toLocaleString()}</b> <span class="kecil">(${i}/${baris.length} DM)</span>`;
+    }, Math.max(80, Math.min(300, 5000 / baris.length)));
+  };
+  setTimeout(mula, 300);
 }

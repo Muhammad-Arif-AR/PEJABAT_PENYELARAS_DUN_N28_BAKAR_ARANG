@@ -455,50 +455,52 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - Pengerusi, Pengarah Urusan dan CEO dilantik **PM** (GLC Persekutuan) atau **MB** (GLC negeri) daripada mana-mana ahli parti kerajaan, tidak kira jawatan parti, termasuk Ahli Parlimen dan ADUN. Seorang hanya boleh memegang satu jawatan Pengerusi / Pengarah Urusan / CEO; Pengerusi tidak boleh mempengerusikan lebih daripada satu GLC.
 - **ALP (Ahli Lembaga Pengarah):** maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
 - **PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh menjadi ALP.** Jika pemegang jawatan Pengerusi / Pengarah Urusan / CEO dilantik ke jawatan eksekutif kerajaan, jawatan itu ditukar menjadi ALP.
-- Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM125,000; ALP RM43,750 setiap lembaga.
-- Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM875,000; ALP RM175,000 setiap lembaga.
+- Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM125,000; ALP RM45,000 setiap lembaga.
+- Peruntukan khas (setahun, **tidak hangus**, dibawa ke tahun depan): Pengerusi / Pengarah Urusan / CEO RM900,000; ALP RM200,000 setiap lembaga.
 - Tempoh lantikan **3 tahun**; disambung ikut prestasi GLC, pengaruh dan integriti. Lantikan tamat jika parti hilang kuasa kerajaan.
 - Lobi untuk dilantik: ALP RM3,000, jawatan atasan RM10,000, sekali setiap 13 minggu bagi setiap GLC.
 - **Pengurusan** (Pengerusi / Pengarah Urusan / CEO, setiap 4 minggu), 24 keputusan: kecekapan kos, pelaburan & pengembangan, tadbir urus, naikkan tarif (rakyat marah), CSR di kawasan, kontrak kepada kroni (pengaruh naik, integriti jatuh, risiko SPRM), transformasi digital, pasaran eksport (berisiko), usahasama asing (berisiko), R&D (hasil tahun depan), ESG & tenaga hijau, latihan pekerja, bonus pekerja, rasionalisasi pekerja / VSS (rakyat marah), jual aset (tambah peruntukan GLC), pinjaman bank (berisiko), tender terbuka (integriti naik, kroni kecewa), penjenamaan semula, turunkan harga untuk rakyat, bawa projek ke kawasan sendiri, ambil alih syarikat lain (berisiko), naikkan gaji minimum pekerja, dividen khas kepada kerajaan (pengaruh naik) dan audit forensik. Keputusan berisiko boleh gagal dan menurunkan prestasi; peluang gagal berkurang dengan kemahiran Ekonomi. Prestasi GLC menentukan keuntungan, dan keuntungan menentukan dividen GLC kepada kerajaan dalam Belanjawan Persekutuan / Negeri.
-- **PM / MB:** boleh melantik pemimpin parti sebagai ALP (pengaruh naik), melantik diri sebagai ALP, dan menubuhkan GLC baharu (Persekutuan RM2 juta daripada peruntukan khas PM; negeri RM1 juta daripada dana portfolio).
+- **PM / MB:** boleh melantik pemimpin parti sebagai ALP (pengaruh naik), melantik diri sebagai ALP, dan menubuhkan GLC baharu (Persekutuan RM2 juta daripada peruntukan khas PM; negeri RM1 juta daripada kewangan Kerajaan Negeri, bukan dana portfolio MB). Maksimum 3 penubuhan seminggu; MB auto dilantik Pengarah Bebas Bukan Eksekutif (RM60,000/mgg) bagi GLC negeri tubuhannya. MB juga boleh memegang jawatan PBBE (bukan CEO / Pengerusi / Pengarah Urusan); PBBE menggantikan ALP di GLC yang sama.
 
 ### 6.4.7 Jadual Gaji dan Elaun (anggaran game; DIBAYAR PENUH SETIAP MINGGU)
 
-**✅ Disahkan: semua gaji dan elaun jawatan dibayar PENUH setiap minggu**, tidak dibahagi. Contohnya gaji asas RM20,000 masuk setiap minggu, ADUN RM11,250 setiap minggu. **Pengecualian:** gaji pegawai peribadi dan potongan elaun ke tabung parti dikira **sebulan sekali** (awal bulan).
+**✅ Disahkan: semua gaji dan elaun jawatan dibayar PENUH setiap minggu**, tidak dibahagi. Contohnya gaji asas RM20,000 masuk setiap minggu, ADUN RM19,000 setiap minggu. **Pengecualian:** gaji pegawai peribadi dan potongan elaun ke tabung parti dikira **sebulan sekali** (awal bulan).
 
 **✅ Disahkan (Dis 2026):** gaji asas dinaikkan ke **RM20,000 seminggu**, dan semua gaji & elaun jawatan (kerajaan, parti, gabungan, GLC) dinaikkan **2.5 kali ganda**. Peruntukan/dana tahunan dan gaji pegawai peribadi tidak berubah. Kemudian semua gaji & elaun jawatan **dikurangkan separuh** (jadi 1.25× asal); gaji asas kekal RM20,000.
 
 | Jawatan | Elaun |
 |---|---|
 | Gaji asas semua pemain | RM20,000 |
-| ADUN | RM11,250 |
-| Ahli Parlimen | RM20,000 |
-| Senator | RM13,750 |
-| Exco | +RM7,500 (atas ADUN) |
-| MB / Ketua Menteri / Premier | +RM15,000 (atas ADUN) |
-| Timbalan Menteri | +RM12,500 (atas Ahli Parlimen/Senator) |
-| Menteri | +RM17,500 (atas Ahli Parlimen/Senator) |
-| Timbalan Perdana Menteri | +RM22,500 (atas Ahli Parlimen) |
-| Perdana Menteri | +RM27,500 (atas Ahli Parlimen) |
-| Ahli Majlis | RM2,500 |
-| Pengerusi gabungan Kawasan / Negeri / Pusat | RM2,500 / RM5,000 / RM10,000 |
+| ADUN | RM19,000 |
+| Ahli Parlimen | RM30,000 |
+| Senator | RM22,500 |
+| Exco | +RM11,500 (atas ADUN) |
+| MB / Ketua Menteri / Premier | +RM22,500 (atas ADUN) |
+| Timbalan Menteri | +RM19,000 (atas Ahli Parlimen/Senator) |
+| Menteri | +RM26,500 (atas Ahli Parlimen/Senator) |
+| Timbalan Perdana Menteri | +RM34,000 (atas Ahli Parlimen) |
+| Perdana Menteri | +RM41,500 (atas Ahli Parlimen) |
+| Ahli Majlis | RM5,000 |
+| Pengerusi gabungan Kawasan / Negeri / Pusat | RM8,000 / RM12,000 / RM20,000 |
+
+**✅ Disahkan (Dis 2026, Fasa 1):** semua elaun & peruntukan digenapkan ke atas (cth ALP RM43,750 → RM45,000); gaji kerajaan dinaikkan untuk mengimbangi pembundaran, kemudian **×1.5** bagi MB, PM, TPM, Menteri, Timbalan Menteri, Exco, ADUN, Ahli Parlimen dan Senator, dan digenapkan ke RM500 terdekat ke atas. Angka dalam jadual di atas ialah angka akhir.
 
 Elaun jawatan parti disenaraikan dalam 6.3. Jadual penuh juga dipaparkan dalam tab Kerajaan.
 
 ### 6.4.8 Peruntukan dan Dana Tahunan (✅ disahkan)
 | Jawatan | Setahun |
 |---|---|
-| ADUN kerajaan | RM612,500 |
-| Ahli Parlimen kerajaan | RM875,000 |
-| Exco | RM1,050,000 |
-| MB / Ketua Menteri / Premier | RM2,625,000 |
-| Timbalan Menteri | RM1,050,000 |
+| ADUN kerajaan | RM650,000 |
+| Ahli Parlimen kerajaan | RM900,000 |
+| Exco | RM1,250,000 |
+| MB / Ketua Menteri / Premier | RM2,750,000 |
+| Timbalan Menteri | RM1,250,000 |
 | Menteri (setiap kementerian) | RM1,750,000 |
 | Timbalan Perdana Menteri (peruntukan khas) | RM3,500,000 |
-| Perdana Menteri (peruntukan khas) | RM8,750,000 |
-| Ahli Majlis | RM87,500 |
-| ADUN pembangkang (peruntukan khas) | RM175,000 |
-| Ahli Parlimen pembangkang (peruntukan khas) | RM525,000 |
+| Perdana Menteri (peruntukan khas) | RM9,000,000 |
+| Ahli Majlis | RM100,000 |
+| ADUN pembangkang (peruntukan khas) | RM200,000 |
+| Ahli Parlimen pembangkang (peruntukan khas) | RM550,000 |
 
 **✅ Disahkan (Dis 2026):** semua peruntukan dan dana tahunan (termasuk peruntukan khas GLC) dinaikkan **3.5 kali ganda**. Kemudian **dikurangkan separuh** (jadi 1.75× asal).
 
@@ -547,11 +549,20 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 - **Bar navigasi bawah** (bar sisi di skrin komputer): 🏠 Utama, 🗺️ Kawasan, 📰 Isu, 🏛️ Parti, 👤 Saya, dengan lencana merah. 🏢 Kerajaan muncul bila memegang jawatan kerajaan (ADUN/MP, Exco, MB, Menteri, Senator, Ahli Majlis, GLC) atau ada rundingan; 🗳️ PRU/PRN muncul bila pilihan raya kurang 16 minggu, tempoh kempen atau bila menjadi calon. Semua tab tetap boleh dibuka melalui Pintasan di tab Utama.
 - **Butang terapung "Minggu Seterusnya ▶"** sentiasa di atas bar navigasi (merah jika ada perkara penting belum selesai).
 - **Tab Utama:** Perlu tindakan (perkara penting, isu, aduan, manifesto, DM lemah; ketik terus ke tempatnya), Minggu lepas (perubahan sokongan, wang, pengaruh dan isu/aduan baharu), peta mini, status, pintasan dan log terkini. Log penuh dibuka dari Utama.
-- **Tab Kawasan:** Kawasan Saya, DM, Peta, Bantuan, Jelajah. **Tab Saya:** Kewangan & Harta (Kewangan, Harta & Aset, Perniagaan, Pelaburan, Pencen) dan Kemahiran.
+- **Tab Kawasan:** Kawasan Saya (petak DM membuka panel penuh DM: sokongan, aktiviti, aduan, bantuan musim), Peta, Bantuan, Jelajah. Sub-tab DM dibuang. Harga aktiviti serentak dan Jelajah ditunjuk terus tanpa "diskaun". **Tab Saya:** Kewangan & Harta (Kewangan, Harta & Aset, Perniagaan, Pelaburan, Pencen) dan Kemahiran.
 - **Warna tahap sokongan:** Lemah <38% (merah), Goyah 38–46% (oren), Atas pagar 46–52% (kuning), Cerah 52–60% (hijau muda), Kubu ≥60% (hijau tua).
 - **Petak DM** dalam Kawasan Saya ikut warna tahap, dengan amaran DM lemah. Ketik petak untuk membuka bottom sheet tindakan (sumber dana + semua aktiviti DM + butiran penuh).
 - **Peta Kekuatan:** mod 🎯 Kekuatan kita (lalai) selain 🏛️ Kerusi semasa dan 🔮 Ramalan. Pilih Parlimen/DUN; setiap petak = satu kerusi berwarna ikut anggaran sokongan gabungan pemain; kad negeri menunjukkan purata dan bilangan kerusi lemah/goyah; senarai kerusi negeri dipilih disusun paling lemah dahulu; ketik kerusi untuk butiran dan Jelajah.
 - Di telefon, semua tetingkap muncul sebagai **bottom sheet** dari bawah; toast kecil di atas skrin; peralihan tab dan sheet beranimasi ringan.
+
+### 6.4.10.4 Fasa 1: Pembaikan & Imbangan (✅ disahkan, Dis 2026)
+- **Mesyuarat:** kad mesyuarat hilang selepas keputusan dibuat; dipapar "✅ Semua mesyuarat bulan ini telah selesai" dan tarikh seterusnya. **📜 Rekod Keputusan** menyimpan 3 bulan terakhir (bulanan parti, mesyuarat ikut jawatan, Majlis Presiden gabungan, Lembaga GLC), termasuk ❌ bagi mesyuarat yang tidak dihadiri. Kad AGM / Muktamar kekal sehingga berlangsung.
+- **Usul gabungan** (jemput / singkir / mesyuarat khas) dilipat dan hanya ditunjuk kepada pemimpin gabungan; ahli lain melihat satu baris makluman. Usul yang sedang diundi tetap tampak.
+- **GLC:** maksimum 3 penubuhan seminggu; GLC negeri dibiayai daripada kewangan Kerajaan Negeri (rizab negeri), bukan dana portfolio MB; Pengarah Bebas Bukan Eksekutif RM60,000/mgg (MB boleh memegangnya; menggantikan ALP di GLC sama; auto bagi GLC negeri tubuhan MB; dikira pencen).
+- **Gaji & elaun** digenapkan ke atas dan gaji kerajaan ×1.5 (lihat 6.4.7 dan 6.4.8).
+- **Pengajian serentak tanpa had.**
+- **Sokongan DM** maksimum 100%; susut sekali sebulan ~4% (DM ≥90% susut 2%). Bar DM Jelajah kini selari dengan ramalan kerusi (tidak lagi tersekat ~60%).
+- **Bertanding dua kerusi:** kerusi kedua mempunyai jalur kiraan undi sendiri (dipapar selepas kiraan kerusi utama) dengan keputusan masing-masing.
 
 ### 6.4.10.2 Sub-tab (✅ disahkan)
 - **Tab Kerajaan:** Jawatan · Peruntukan · Majoriti · Kabinet · Belanjawan · Senator & Majlis · GLC · Pegawai · Gaji & Elaun.

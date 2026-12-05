@@ -204,7 +204,7 @@ function bulananGab(bulanBaru) {
   if (!bulanBaru) return;
   const t = tarikh(), g = gab();
   if (g === "BEBAS" || ahliBlok(g).length < 2 || t.bulan % 2) return;
-  if (S.mesyGab && !S.mesyGab.siap) { ubahHub(-6); tambahPengaruh(-1); log("🤝 Anda tidak menyelesaikan mesyuarat gabungan lepas (hubungan gabungan −6).", "buruk"); }
+  if (S.mesyGab && !S.mesyGab.siap) { rekodMesy(`Majlis Presiden ${g}`, AGENDA_GAB[S.mesyGab.a]?.t || "", "", false); ubahHub(-6); tambahPengaruh(-1); log("🤝 Anda tidak menyelesaikan mesyuarat gabungan lepas (hubungan gabungan −6).", "buruk"); }
   mulaMesyGab(false);
   if (!wakilGab()) autoMesyGab();
 }
@@ -250,7 +250,7 @@ function pilihAgendaGab(n) {
   if (k.tabung < 0 && adaTabungParti() && (S.tabung[unitTabung()] || 0) < -k.tabung) return toast(`${namaUnit(unitTabung())} tidak cukup.`);
   if (p.kos && !bayar(p.kos, "sendiri")) return render();
   terapKesan(k, pemimpinGab() ? 1.5 : 1); ubahHub(p.hub || 0); xp("rundingan", 6); if (p.skill) xp(p.skill, 6);
-  M.agendaSiap = true; M.keputusan = p.t;
+  M.agendaSiap = true; M.keputusan = p.t; rekodMesy(`Majlis Presiden ${gab()}`, AGENDA_GAB[M.a].t, p.t);
   log(`🤝 Mesyuarat ${gab()}: "${AGENDA_GAB[M.a].t}" → ${p.t} (hubungan gabungan ${p.hub > 0 ? "+" : ""}${p.hub || 0}).`);
   semakSiapGab(); simpan(); render();
 }
@@ -284,12 +284,13 @@ function kadGabDinamik() {
     const t = tarikh(); h += `<p class="kecil">📅 Mesyuarat Majlis Presiden ${esc(g)} diadakan <b>setiap 2 bulan</b> (bulan genap). Seterusnya: awal ${["", "Februari", "Februari", "April", "April", "Jun", "Jun", "Ogos", "Ogos", "Oktober", "Oktober", "Disember", "Disember"][t.bulan] || "bulan genap"}${t.bulan === 12 ? " (tahun depan: Februari)" : ""}.</p>`;
   }
   const calon = calonJemputan();
-  h += `<h4>Usul anda ${pemimpinGab() ? "" : "<span class='kecil'>(hanya Presiden / Pengerusi, Timbalan Pengerusi atau Setiausaha Agung gabungan)</span>"}</h4>
-    <div class="baris">Singkir: <select id="usul-tendang">${lain.map((c) => `<option>${c}</option>`).join("")}</select><button ${pemimpinGab() ? "" : "disabled"} onclick="cadangUsul('tendang')">📜 Usul singkir (RM5,000)</button></div>
-    <div class="baris">Jemput: <select id="usul-jemput">${calon.map((c) => `<option value="${c}">${c} (${namaBlok(gabParti(c))})</option>`).join("")}</select><button ${pemimpinGab() ? "" : "disabled"} onclick="cadangUsul('jemput')">📜 Usul jemput (RM5,000)</button></div>
-    ${(S.usulGabTunggu || []).length ? `<p class="kecil">Usul menunggu mesyuarat akan datang: ${S.usulGabTunggu.map((u) => esc(teksUsul(u))).join(", ")}</p>` : ""}
-    <div class="baris"><button class="kedua" ${pemimpinGab() ? "" : "disabled"} onclick="mesyKhasGab()">📅 Panggil mesyuarat khas (RM20,000)</button>
-    <button class="kedua" onclick="keluarGabungan()">🚪 ${S.presiden ? `Keluar daripada ${esc(g)}` : `Desak pimpinan keluar daripada ${esc(g)} (RM3,000)`}</button></div>
+  const tunggu = (S.usulGabTunggu || []).length ? `<p class="kecil">📜 Usul menunggu mesyuarat akan datang: ${S.usulGabTunggu.map((u) => esc(teksUsul(u))).join(", ")}</p>` : "";
+  if (pemimpinGab()) h += `<details class="lipat"><summary>📜 Usul gabungan & mesyuarat khas</summary>
+    <div class="baris">Singkir: <select id="usul-tendang">${lain.map((c) => `<option>${c}</option>`).join("")}</select><button onclick="cadangUsul('tendang')">📜 Usul singkir (RM5,000)</button></div>
+    <div class="baris">Jemput: <select id="usul-jemput">${calon.map((c) => `<option value="${c}">${c} (${namaBlok(gabParti(c))})</option>`).join("")}</select><button onclick="cadangUsul('jemput')">📜 Usul jemput (RM5,000)</button></div>
+    <div class="baris"><button class="kedua" onclick="mesyKhasGab()">📅 Panggil mesyuarat khas (RM20,000)</button></div></details>`;
+  else h += `<p class="kecil">ℹ️ Usul menjemput / menyingkir parti dan mesyuarat khas hanya boleh dibuat oleh Presiden / Pengerusi, Timbalan Pengerusi atau Setiausaha Agung gabungan. Anda akan dimaklumkan dalam log apabila ada usul baharu.</p>`;
+  h += `${tunggu}<div class="baris"><button class="kedua" onclick="keluarGabungan()">🚪 ${S.presiden ? `Keluar daripada ${esc(g)}` : `Desak pimpinan keluar daripada ${esc(g)} (RM3,000)`}</button></div>
     <p class="kecil">Usul diputuskan dengan undi majoriti parti komponen (setiap parti satu undi). Parti yang dijemput juga mesti bersetuju. Parti yang berpindah membawa undi penyokongnya ke blok baru.</p></section>`;
   return h;
 }

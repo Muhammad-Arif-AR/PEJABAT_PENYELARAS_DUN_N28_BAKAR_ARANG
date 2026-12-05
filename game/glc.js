@@ -4,15 +4,15 @@
 //   Boleh dilantik daripada mana-mana ahli parti kerajaan, termasuk Ahli Parlimen dan ADUN.
 // - PM, MB, Menteri, Timbalan Menteri dan Exco hanya boleh memegang jawatan ALP (Ahli Lembaga Pengarah).
 // - ALP: maksimum 20 orang setiap GLC; seorang boleh menjadi ALP di seberapa banyak GLC.
-// - Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM125,000; ALP RM43,750 setiap lembaga.
-// - Peruntukan khas (setahun, tidak hangus): Pengerusi / Pengarah Urusan / CEO RM875,000; ALP RM175,000 setiap lembaga.
+// - Elaun (dibayar penuh setiap minggu): Pengerusi / Pengarah Urusan / CEO RM125,000; ALP RM45,000 setiap lembaga.
+// - Peruntukan khas (setahun, tidak hangus): Pengerusi / Pengarah Urusan / CEO RM900,000; ALP RM200,000 setiap lembaga.
 // - Pengerusi / Pengarah Urusan / CEO mengurus GLC untuk menaikkan keuntungan yang dibayar sebagai dividen kepada kerajaan.
 // ============================================================
 const JAWATAN_GLC = {
-  pengerusi: { nama: "Pengerusi", elaun: 125000, peruntukan: 875000, atas: true },
-  pengarah: { nama: "Pengarah Urusan", elaun: 125000, peruntukan: 875000, atas: true },
-  ceo: { nama: "CEO", elaun: 125000, peruntukan: 875000, atas: true },
-  alp: { nama: "Ahli Lembaga Pengarah", elaun: 43750, peruntukan: 175000, atas: false },
+  pengerusi: { nama: "Pengerusi", elaun: 125000, peruntukan: 900000, atas: true },
+  pengarah: { nama: "Pengarah Urusan", elaun: 125000, peruntukan: 900000, atas: true },
+  ceo: { nama: "CEO", elaun: 125000, peruntukan: 900000, atas: true },
+  alp: { nama: "Ahli Lembaga Pengarah", elaun: 45000, peruntukan: 200000, atas: false },
 };
 const MAX_ALP = 20, PENGGAL_GLC = 156;
 // bhg = bahagian keuntungan GLC Persekutuan (%), anggaran untuk game
@@ -91,7 +91,7 @@ function lobiGLC(id) {
   const G = glcData(), g = G.senarai[id], jaw = $(`#glc-j-${id}`)?.value || "alp";
   if (!g) return;
   const sebab = sebabTakLayakGLC(g, jaw); if (sebab) return toast(sebab);
-  if (sayaPelantik(g)) { if (jaw !== "alp") return toast("PM / MB hanya boleh menjadi ALP."); lantikGLC(g, "alp", `Sebagai ${pelantik(g)}, anda melantik diri`); return simpan(), render(); }
+  if (sayaPelantik(g)) { if (jaw !== "alp" && jaw !== "bebas") return toast("PM / MB hanya boleh menjadi ALP atau Pengarah Bebas Bukan Eksekutif."); lantikGLC(g, jaw, `Sebagai ${pelantik(g)}, anda melantik diri`); return simpan(), render(); }
   if ((G.cuba[id] ?? -99) + 13 > S.minggu) return toast(`Boleh melobi GLC ini semula dalam ${G.cuba[id] + 13 - S.minggu} minggu.`);
   const kos = JAWATAN_GLC[jaw].kos ?? (JAWATAN_GLC[jaw].atas ? 10000 : 3000);
   if (!bayar(kos, "sendiri")) return render();
@@ -159,7 +159,7 @@ function urusGLC(id, sid) {
   if (s.risiko && Math.random() < s.risiko * (1 - (lvl("ekonomi") - 1) * 0.05) * (1 - (lvl("antarabangsa") - 1) * 0.05)) { ubah = -Math.abs(s.prestasi) * 0.6; gagal = true; }
   if (s.lambat) g.rnd = (g.rnd || 0) + s.lambat * mahir;
   if (s.dana) { S.glc.dana += s.dana; catatAkaun?.("masuk", s.dana, `Jualan aset ${g.nama}`, "glc"); }
-  if (s.kawasan) S.bonus = S.bonus.map((b) => clamp(b + s.kawasan * (0.6 + Math.random() * 0.8), -35, 35));
+  if (s.kawasan) S.bonus = S.bonus.map((b) => clamp(b + s.kawasan * (0.6 + Math.random() * 0.8), -65, 65));
   g.prestasi = clamp(+(g.prestasi + ubah).toFixed(3), 0.4, 2);
   if (s.integ) S.integ = clamp(S.integ + s.integ, 0, 100);
   if (s.sprm) S.sprm += s.sprm;
@@ -231,7 +231,7 @@ function kadGLC(prPilih) {
     if (!contoh || !sayaPelantik(contoh)) return;
     h += `<div class="info-kerusi"><b>👑 Sebagai ${esc(pelantik(contoh))}: urus lantikan GLC ${pr === "pusat" ? "Persekutuan" : "negeri"}</b><div class="baris">
       <button onclick="lantikAhliParti('${pr}')">🤝 Lantik pemimpin parti sebagai ALP (pengaruh +, setiap 4 mgg)</button>
-      </div><p class="kecil">🏗️ Tubuh GLC (${RM(KOS_TUBUH.glc[pr])}) atau Yayasan (${RM(KOS_TUBUH.yayasan[pr])}) daripada ${pr === "pusat" ? "peruntukan khas PM" : "dana portfolio"}. Pilih bidang sendiri.</p>${borangTubuh(pr)}<button onclick="tubuhGLC('${pr}')">🏗️ Tubuh sekarang</button></div>`;
+      </div><p class="kecil">🏗️ Tubuh GLC (${RM(KOS_TUBUH.glc[pr])}) atau Yayasan (${RM(KOS_TUBUH.yayasan[pr])}) daripada ${pr === "pusat" ? "peruntukan khas PM" : "kewangan Kerajaan Negeri (rizab negeri, bukan dana portfolio)"}. Maksimum 3 penubuhan seminggu. Pilih bidang sendiri.${pr === "negeri" ? " Anda auto dilantik Pengarah Bebas Bukan Eksekutif bagi GLC negeri yang anda tubuhkan." : ""}</p>${borangTubuh(pr)}<button onclick="tubuhGLC('${pr}')">🏗️ Tubuh sekarang</button></div>`;
   });
   // Senarai GLC
   ["pusat", "negeri"].filter(okPr).forEach((pr) => {
@@ -301,7 +301,7 @@ function putusLembaga(n) {
   if (p.pengaruh) tambahPengaruh(p.pengaruh * w);
   if (p.rakyat) kesanSemua(p.rakyat * w);
   xp("ekonomi", 4); xp("pentadbiran", 3);
-  A.siap = true; A.keputusan = p.t;
+  A.siap = true; A.keputusan = p.t; if (typeof rekodMesy === "function") rekodMesy(`Lembaga ${g.nama}`, KEPUTUSAN_LEMBAGA[A.a].t, p.t);
   log(`🏢 Lembaga ${g.nama}: "${KEPUTUSAN_LEMBAGA[A.a].t}" → ${p.t} (prestasi ×${g.prestasi.toFixed(2)}).`, ubah >= 0 ? "baik" : "");
   simpan(); render();
 }
@@ -333,9 +333,12 @@ function tubuhGLC(pr) {
   const G = glcData(), jenis = $("#tb-jenis-" + pr)?.value || "glc", bidang = $("#tb-bidang-" + pr)?.value || BIDANG_GLC[0];
   const nama = ($("#tb-nama-" + pr)?.value || "").trim().slice(0, 60) || namaAutoGLC(jenis, bidang, pr);
   if (G.bilBaru >= 20) return toast("Terlalu banyak GLC / Yayasan baharu.");
+  if (G.tubuhW === S.minggu && (G.tubuhN || 0) >= 3) return toast("Had penubuhan: maksimum 3 GLC / Yayasan seminggu.");
   const kos = KOS_TUBUH[jenis][pr];
-  if (!bayar(kos, pr === "pusat" ? "khas" : "negeri")) return render();
-  tubuhEntiti(pr, jenis, bidang, nama);
+  if (!bayar(kos, pr === "pusat" ? "khas" : "kerajaanNegeri")) return render();
+  if (G.tubuhW !== S.minggu) { G.tubuhW = S.minggu; G.tubuhN = 0; } G.tubuhN++;
+  const gb = tubuhEntiti(pr, jenis, bidang, nama);
+  if (pr === "negeri" && S.mb && !G.jawatan[gb.id]) { G.jawatan[gb.id] = "bebas"; G.tamat[gb.id] = S.minggu + PENGGAL_GLC; G.dana += JAWATAN_GLC.bebas.peruntukan; log(`🏢 Sebagai pengasas, anda dilantik Pengarah Bebas Bukan Eksekutif ${gb.nama} (elaun ${RM(JAWATAN_GLC.bebas.elaun)}/mgg).`, "baik"); }
   tambahPengaruh(2); xp("ekonomi", 15); if (jenis === "yayasan") xp("kebajikan", 15);
   simpan(); render();
 }
@@ -369,7 +372,7 @@ function cadanganNPC() {
 function jawabCadanganNPC(terima) {
   const G = glcData(), C = G.cadangNPC; if (!C) return;
   if (terima) {
-    if (!bayar(KOS_TUBUH[C.jenis][C.pr], C.pr === "pusat" ? "khas" : "negeri")) return render();
+    if (!bayar(KOS_TUBUH[C.jenis][C.pr], C.pr === "pusat" ? "khas" : "kerajaanNegeri")) return render();
     tubuhEntiti(C.pr, C.jenis, C.bidang, C.nama); tambahPengaruh(2.5);
   } else { tambahPengaruh(-0.5); log(`Anda menolak cadangan ${C.oleh} untuk menubuhkan ${C.nama}.`); }
   G.cadangNPC = null; simpan(); render();
@@ -390,7 +393,7 @@ function kadGLCTambahan(prPilih) {
       ${A.siap ? `<p class="hijau">✅ ${esc(A.keputusan)}</p>` : K.p.map((p, n) => `<button class="pilihan" onclick="putusLembaga(${n})">${esc(p.t)}<br><span class="kecil">${[p.prestasi ? `prestasi ${p.prestasi > 0 ? "+" : ""}${Math.round(p.prestasi * 100)}%` : "", p.rakyat ? `rakyat ${p.rakyat > 0 ? "+" : ""}${p.rakyat}` : "", p.pengaruh ? `pengaruh +${p.pengaruh}` : "", p.integ ? `integriti ${p.integ > 0 ? "+" : ""}${p.integ}` : "", p.risiko ? `risiko ${Math.round(p.risiko * 100)}%` : ""].filter(Boolean).join(" · ") || "tiada kesan besar"}</span></button>`).join("")}</section>`;
   }
   if (G.cadangNPC && (!prPilih || G.cadangNPC.pr === prPilih)) { const C = G.cadangNPC;
-    h += `<section class="kad"><h3>📨 Cadangan Ahli Parti</h3><p>${esc(C.oleh)} mencadangkan penubuhan <b>${esc(C.nama)}</b> (${esc(C.bidang)}). Kos ${RM(KOS_TUBUH[C.jenis][C.pr])} daripada ${C.pr === "pusat" ? "peruntukan khas PM" : "dana portfolio"}.</p>
+    h += `<section class="kad"><h3>📨 Cadangan Ahli Parti</h3><p>${esc(C.oleh)} mencadangkan penubuhan <b>${esc(C.nama)}</b> (${esc(C.bidang)}). Kos ${RM(KOS_TUBUH[C.jenis][C.pr])} daripada ${C.pr === "pusat" ? "peruntukan khas PM" : "kewangan Kerajaan Negeri"}.</p>
       <div class="baris"><button onclick="jawabCadanganNPC(true)">Luluskan</button><button class="kedua" onclick="jawabCadanganNPC(false)">Tolak</button></div></section>`; }
   // Cadangan pemain kepada PM / MB
   ["pusat", "negeri"].filter((pr) => !prPilih || pr === prPilih).forEach((pr) => {

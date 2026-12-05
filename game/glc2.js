@@ -9,9 +9,9 @@ Object.assign(JAWATAN_GLC, {
   cfo: { nama: "Ketua Pegawai Kewangan (CFO)", elaun: 90000, peruntukan: 600000, w: 0.8, fak: 1, pel: -18, kos: 8000, eks: true },
   coo: { nama: "Ketua Pegawai Operasi (COO)", elaun: 90000, peruntukan: 600000, w: 0.8, fak: 1, pel: -18, kos: 8000, eks: true },
   audit: { nama: "Pengerusi Jawatankuasa Audit", elaun: 60000, peruntukan: 300000, w: 0.7, fak: 0.9, pel: -8, kos: 5000 },
-  bebas: { nama: "Pengarah Bebas Bukan Eksekutif", elaun: 50000, peruntukan: 220000, w: 0.6, fak: 0.8, pel: -3, kos: 4000 },
+  bebas: { nama: "Pengarah Bebas Bukan Eksekutif", elaun: 60000, peruntukan: 250000, w: 0.6, fak: 0.8, pel: -3, kos: 4000 },
   setiausaha: { nama: "Setiausaha Syarikat", elaun: 45000, peruntukan: 150000, w: 0.5, fak: 0.75, pel: 0, kos: 3000, eks: true },
-  penasihat: { nama: "Penasihat Khas Lembaga", elaun: 35000, peruntukan: 120000, w: 0.5, fak: 0.7, pel: 5, kos: 2500 },
+  penasihat: { nama: "Penasihat Khas Lembaga", elaun: 35000, peruntukan: 150000, w: 0.5, fak: 0.7, pel: 5, kos: 2500 },
 });
 const MAX_KANAN_GLC = 2; // had jawatan kanan (bukan ALP / bukan Pengerusi-PU-CEO) serentak
 {
