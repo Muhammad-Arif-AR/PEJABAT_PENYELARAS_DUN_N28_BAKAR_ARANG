@@ -115,7 +115,7 @@ function sahkan(tajuk, teks, fn, ya = "Ya") {
 function perkaraPenting() {
   const L = [], pergi = (tab, sub) => `TAB='${tab}';${sub ? `SUBTAB['${tab}']='${sub}';` : ""}`;
   if (adaParti()) {
-    if (S.mesyuarat && !S.mesyuarat.siap) L.push({ t: `📋 ${namaMesyuarat()}: buat keputusan agenda "${AGENDA_PARTI[S.mesyuarat.a].t}"`, go: pergi("parti", "mesyuarat") });
+    if (S.mesyuarat && !S.mesyuarat.siap) L.push({ t: `📋 ${namaMesyuarat()}: buat keputusan agenda "${agM(S.mesyuarat).t}"`, go: pergi("parti", "mesyuarat") });
     if (templat() && S.minggu >= S.agm - 4 && !S.usul?.length && S.usulTiada !== S.agm) L.push({ t: `🏛️ ${namaAGM()} (${tarikh(S.agm).teks}): hantar usul atau pilih "tiada usul"`, go: pergi("parti", "mesyuarat") });
     if (templat() && S.minggu >= S.pemilihan - 4 && S.calonJawatan === undefined) L.push({ t: `🗳️ Pemilihan parti (${tarikh(S.pemilihan).teks}): hantar borang pencalonan (atau pilih tidak bertanding)`, go: pergi("parti", "pemilihan") });
     if (S.tawaran?.length) L.push({ t: `📩 ${S.tawaran.length} tawaran lantikan parti menunggu jawapan`, go: pergi("parti", "lantikan") });

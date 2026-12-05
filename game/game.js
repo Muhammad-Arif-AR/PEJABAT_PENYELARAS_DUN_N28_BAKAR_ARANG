@@ -1268,6 +1268,7 @@ function mingguSeterusnya() {
     log(`😞 Permohonan "${a.t}" daripada ${a.nama} (${DM[a.dm].nama}) tidak dilayan. Pemohon kecewa.`, "buruk");
   });
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had).forEach((a) => {
+    (S.aduanGagal ??= []).push({ dm: a.dm, t: a.t, k: a.k, kos: a.kos, w: S.minggu }); if (S.aduanGagal.length > 20) S.aduanGagal.shift();
     a.tular = true; S.bonus[a.dm] -= 1.5 * (1 - 0.05 * (lvl("krisis") - 1)); kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)) * (1 - 0.04 * (lvl("krisis") - 1))); xp("krisis", 5);
     S.viral = clamp(S.viral - 3, -50, 50);
     log(`🔥 TULAR: Aduan "${a.t}" di ${DM[a.dm].nama} diabaikan dan tular di media sosial!`, "buruk");
@@ -1309,11 +1310,11 @@ function mingguSeterusnya() {
 // ============================================================
 let TAB = "utama", TAB_LEPAS = null;
 // Tab lama → tab baharu (UI ringkas): pautan lama TAB='kewangan' dsb. masih berfungsi
-const ALIAS_TAB = { kemahiran: ["saya", "kemahiran"], kewangan: ["saya", "kewangan"], bantuan: ["kawasan", "bantuan"] };
+const ALIAS_TAB = { kemahiran: ["saya", "kemahiran"], kewangan: ["saya", "kewangan"], bantuan: ["kawasan", "bantuan"], log: ["berita", "log"] };
 function render() {
   if (!S) return renderMula();
   if (ALIAS_TAB[TAB]) { const [t, s] = ALIAS_TAB[TAB]; TAB = t; SUBTAB[t] = s; }
-  const VIEW = { utama: vUtama, kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, parti: vParti, saya: vSaya, prn: vPRN, kerajaan: vKerajaan, log: vLog };
+  const VIEW = { utama: vUtama, kawasan: vKawasan, dm: vDM, aduan: vAduan, isu: vIsu, parti: vParti, saya: vSaya, prn: vPRN, kerajaan: vKerajaan, log: vLog, berita: typeof vBerita === "function" ? vBerita : vLog };
   if (!VIEW[TAB]) TAB = "utama";
   const subLama = document.querySelector("#app nav.subnav"), subX = subLama ? [subLama.dataset.k, subLama.scrollLeft] : null;
   const tukar = TAB !== TAB_LEPAS; TAB_LEPAS = TAB;

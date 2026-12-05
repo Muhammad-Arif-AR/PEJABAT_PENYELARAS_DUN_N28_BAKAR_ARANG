@@ -69,7 +69,7 @@ const hubSatu = (c) => (hubKomp(), S.hubKomp[c] ?? 60);
 // ---------- (3) & (4) Kritik dan berbaik dengan lawan ----------
 function sebabKritik(c) {
   const S2 = [];
-  if (sokPurata() < 40) S2.push(`sokongan ${parti().id} di ${S.kerusi.nama} merosot dan menjejaskan peluang gabungan`);
+  if (sokPurata() < 40) S2.push(`sokongan ${parti().id} di ${(S.kerusi.dnama || S.kerusi.pnama)} merosot dan menjejaskan peluang gabungan`);
   if (S.integ < 45) S2.push(`isu integriti pemimpin ${parti().id} memalukan gabungan`);
   if (kuasaPct(S.parti) > kuasaPct(c) + 15) S2.push(`${parti().id} dikatakan terlalu dominan dan meminggirkan komponen kecil`);
   if (hubSatu(c) < 40) S2.push(`pembahagian kerusi dan jawatan dianggap tidak adil kepada ${c}`);

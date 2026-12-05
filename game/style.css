@@ -400,3 +400,11 @@ body.gelap .peta-n.kk { border-color: var(--garis); }
 details.lipat { margin: 8px 0; border: 1px solid var(--garis, #e5e0d6); border-radius: 10px; padding: 6px 10px; }
 details.lipat > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .log-i.buruk { opacity: .85; }
+/* Berita */
+.berita { border-bottom: 1px solid var(--garis, #eee); padding: 10px 0; }
+.berita:last-child { border-bottom: 0; }
+.berita.saya { background: linear-gradient(90deg, rgba(241,196,15,.12), transparent 60%); padding-left: 8px; border-left: 3px solid #f1c40f; border-radius: 6px; }
+.berita.utama > b { font-size: 1.08em; }
+.berita details { margin-top: 6px; }
+.berita details summary { cursor: pointer; }
+.chip.kosong { opacity: .45; }

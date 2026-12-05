@@ -597,6 +597,25 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 
 - Kesan pengaruh semakin kecil apabila pengaruh sudah tinggi (×1.0 pada pengaruh 20 ke bawah, hingga ×0.3).
 
+### 6.4.10.6 Fasa 3: Berita, Agenda Pintar, Isu & Aduan Pintar (✅ disahkan, Dis 2026)
+
+| Ciri | Peraturan |
+|---|---|
+| Tab 🗞️ Berita | Butang navigasi baharu (sebelum Parti); subtab Berita + Log. Lencana = berita tentang pemain yang belum dijawab |
+| Seksyen | Utama, Nasional, Negeri, Politik, Kawasan, Ekonomi, Skandal, Bencana, Antarabangsa; penapis ⭐ Saya |
+| Sumber berita | 200+ templat (dengan variasi) + berita daripada peristiwa sebenar dalam game (log, perubahan sokongan, aduan tular, kritikan komponen, PRN, banjir, musim, SPRM) |
+| Jumlah | 4–8 berita seminggu, disimpan 13 minggu |
+| Respons | Pilihan ikut jenis berita (puji, kritik, isu, skandal, dll.); peluang berjaya ikut kemahiran & pengaruh; respons berisiko boleh memakan diri |
+| Susulan | Berita susulan sehingga tahap 3 (dipuji / dipertikai lawan) |
+| Diam | Berita tentang pemain yang tamat tanpa respons → penalti kecil; berita tentang pemain menyekat Minggu Seterusnya (maks 3) |
+| Agenda pintar | 60% agenda daripada keadaan sebenar (DM lemah, aduan tertunggak, PRN, kritikan komponen, banjir, tabung, integriti, pemilihan, hubungan gabungan, musim, berita), 40% kombinasi (tindakan × topik × sasaran × masa) |
+| Tiada ulangan | Agenda yang sama tidak berulang dalam mesyuarat yang sama dalam 26 minggu, atau dalam bulan yang sama; skala kesan ikut peringkat (cawangan 0.6 → pusat 3.5) |
+| Sayap | Agenda Pemuda/Wanita/Puteri/Putera ikut konteks sayap |
+| Isu pintar | 50% isu dijana ikut ciri kawasan (bandar / luar bandar / pantai), peristiwa sebenar (banjir monsun, DM lemah, harga barang, wakil baharu, kerajaan bertukar, musim, aduan tertunggak, projek lewat) |
+| Pilihan isu | Ikut jawatan: Ahli Majlis, Exco, kabinet, kerajaan atau pembangkang; kesan ikut kaum |
+| Aduan pintar | 50% aduan ikut ciri kawasan; tidak berulang bagi DM yang sama dalam 26 minggu |
+| Aduan susulan | Aduan yang tular/gagal kembali sebagai SUSULAN (kos ×1.4, tempoh 2–4 minggu) |
+
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
 - Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.

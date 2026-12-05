@@ -204,7 +204,7 @@ function bulananGab(bulanBaru) {
   if (!bulanBaru) return;
   const t = tarikh(), g = gab();
   if (g === "BEBAS" || ahliBlok(g).length < 2 || t.bulan % 2) return;
-  if (S.mesyGab && !S.mesyGab.siap) { rekodMesy(`Majlis Presiden ${g}`, AGENDA_GAB[S.mesyGab.a]?.t || "", "", false); ubahHub(-6); tambahPengaruh(-1); log("🤝 Anda tidak menyelesaikan mesyuarat gabungan lepas (hubungan gabungan −6).", "buruk"); }
+  if (S.mesyGab && !S.mesyGab.siap) { rekodMesy(`Majlis Presiden ${g}`, agM(S.mesyGab, AGENDA_GAB)?.t || "", "", false); ubahHub(-6); tambahPengaruh(-1); log("🤝 Anda tidak menyelesaikan mesyuarat gabungan lepas (hubungan gabungan −6).", "buruk"); }
   mulaMesyGab(false);
   if (!wakilGab()) autoMesyGab();
 }
@@ -213,7 +213,7 @@ function wakilGab() { return !!(pemimpinGab() || S.jwtGab?.pusat || S.jwtGab?.ne
 // Mesyuarat tanpa pemain: pimpinan parti membuat keputusan sendiri
 function autoMesyGab() {
   const M = S.mesyGab; if (!M) return;
-  const p = AGENDA_GAB[M.a].p[rint(0, AGENDA_GAB[M.a].p.length - 1)];
+  const p = agM(M, AGENDA_GAB).p[rint(0, agM(M, AGENDA_GAB).p.length - 1)];
   ubahHub(p.hub || 0); M.agendaSiap = true; M.keputusan = p.t + " (diputuskan pimpinan parti)";
   M.usul.forEach((u) => {
     if (u.hasil) return;
@@ -224,7 +224,7 @@ function autoMesyGab() {
     else if (u.lulus && u.jenis === "tendang") { if (u.sasaran === S.parti) keluarSolo(false, "disingkirkan oleh undi majoriti komponen"); else pindahParti(u.sasaran, u.sasaran, `disingkirkan oleh undi majoriti ${gab()}`); }
     else if (u.lulus && Math.random() < clamp(0.3 + serasi(asalBlok(u.sasaran), gab()) * 0.6, 0.05, 0.95)) pindahParti(u.sasaran, gab(), "menerima jemputan");
   });
-  if (S.mesyGab) { S.mesyGab.siap = true; log(`🤝 Mesyuarat Majlis Presiden ${gab()} diadakan oleh pimpinan parti: "${AGENDA_GAB[M.a].t}" → ${p.t}.`); }
+  if (S.mesyGab) { S.mesyGab.siap = true; log(`🤝 Mesyuarat Majlis Presiden ${gab()} diadakan oleh pimpinan parti: "${agM(M, AGENDA_GAB).t}" → ${p.t}.`); }
 }
 function mulaMesyGab(khas) {
   const g = gab(), t = tarikh();
@@ -236,7 +236,7 @@ function mulaMesyGab(khas) {
   if (lain.length && Math.random() < 0.3) { const c = calonJemputan().sort((x, y) => serasi(asalBlok(y), g) - serasi(asalBlok(x), g))[rint(0, 2)]; if (c) buatUsul("jemput", c, lain[rint(0, lain.length - 1)]); }
   if (lain.length > 1 && Math.random() < 0.12) { const s = lain[rint(0, lain.length - 1)], o = lain.find((x) => x !== s); buatUsul("tendang", s, o); }
   if (hubGab() < 30 && lain.length && Math.random() < 0.35) buatUsul("tendang", S.parti, lain[0]);
-  log(`🤝 Mesyuarat ${khas ? "khas " : ""}Majlis Presiden ${g}: "${AGENDA_GAB[a].t}"${S.mesyGab.usul.length ? ` + ${S.mesyGab.usul.length} usul` : ""}. Lihat tab Parti → Gabungan.`, "penting");
+  log(`🤝 Mesyuarat ${khas ? "khas " : ""}Majlis Presiden ${g}: "${agM(S.mesyGab, AGENDA_GAB).t}"${S.mesyGab.usul.length ? ` + ${S.mesyGab.usul.length} usul` : ""}. Lihat tab Parti → Gabungan.`, "penting");
 }
 function mesyKhasGab() {
   if (!pemimpinGab()) return toast("Hanya Presiden atau Pengerusi gabungan Pusat boleh memanggil mesyuarat khas.");
@@ -246,12 +246,12 @@ function mesyKhasGab() {
 }
 function pilihAgendaGab(n) {
   const M = S.mesyGab; if (!M || M.agendaSiap) return;
-  const p = AGENDA_GAB[M.a].p[n], k = p.kesan || {};
+  const p = agM(M, AGENDA_GAB).p[n], k = p.kesan || {};
   if (k.tabung < 0 && adaTabungParti() && (S.tabung[unitTabung()] || 0) < -k.tabung) return toast(`${namaUnit(unitTabung())} tidak cukup.`);
   if (p.kos && !bayar(p.kos, "sendiri")) return render();
   terapKesan(k, pemimpinGab() ? 1.5 : 1); ubahHub(p.hub || 0); xp("rundingan", 6); if (p.skill) xp(p.skill, 6);
-  M.agendaSiap = true; M.keputusan = p.t; rekodMesy(`Majlis Presiden ${gab()}`, AGENDA_GAB[M.a].t, p.t);
-  log(`🤝 Mesyuarat ${gab()}: "${AGENDA_GAB[M.a].t}" → ${p.t} (hubungan gabungan ${p.hub > 0 ? "+" : ""}${p.hub || 0}).`);
+  M.agendaSiap = true; M.keputusan = p.t; rekodMesy(`Majlis Presiden ${gab()}`, agM(M, AGENDA_GAB).t, p.t);
+  log(`🤝 Mesyuarat ${gab()}: "${agM(M, AGENDA_GAB).t}" → ${p.t} (hubungan gabungan ${p.hub > 0 ? "+" : ""}${p.hub || 0}).`);
   semakSiapGab(); simpan(); render();
 }
 function semakSiapGab() { const M = S.mesyGab; if (M && M.agendaSiap && M.usul.every((u) => u.hasil)) M.siap = true; }
@@ -271,7 +271,7 @@ function kadGabDinamik() {
     <p>Hubungan ${esc(parti().id)} dengan komponen: <b class="${H >= 50 ? "hijau" : H < 30 ? "merah" : ""}">${H.toFixed(0)}/100</b> <span class="kecil">${H < 30 ? "⚠️ rendah: komponen lain mungkin mengemukakan usul menyingkirkan parti anda" : "Bertolak ansur dalam mesyuarat menaikkan hubungan."}</span></p>`;
   const M = S.mesyGab;
   if (M && !M.siap) {
-    const ag = AGENDA_GAB[M.a];
+    const ag = agM(M, AGENDA_GAB);
     h += `<div class="info-kerusi"><b>📅 Mesyuarat ${M.khas ? "khas " : ""}Majlis Presiden ${esc(g)}</b> <span class="lencana">Perlu diselesaikan</span><p><b>Agenda:</b> ${esc(ag.t)}</p>`;
     if (M.agendaSiap) h += `<p class="hijau">✅ Keputusan: ${esc(M.keputusan)}</p>`;
     else h += ag.p.map((p, n) => `<button class="pilihan" onclick="pilihAgendaGab(${n})">${esc(p.t)}${p.kos ? ` <span class="kecil">(${RM(p.kos)})</span>` : ""}<br><span class="kecil">${esc(teksKesan(p.kesan)) || "tiada kesan besar"} · hubungan ${p.hub > 0 ? "+" : ""}${p.hub || 0}</span></button>`).join("");

@@ -58,6 +58,7 @@ function navBawah() {
     ["utama", "🏠", "Utama", pp.length],
     ["kawasan", "🗺️", "Kawasan", 0],
     ["isu", "📰", "Isu", nIsu],
+    ["berita", "🗞️", "Berita", (S.berita || []).filter((b) => b.pemain && !b.resp && S.minggu <= b.tamat).length],
     ["parti", "🏛️", "Parti", nParti],
     ...(adaJawatanKerajaan() || TAB === "kerajaan" ? [["kerajaan", "🏢", "Kerajaan", runding ? "●" : 0]] : []),
     ...(prDekat() || TAB === "prn" ? [["prn", "🗳️", jenisKerusi() === "parlimen" ? "PRU" : "PRN", 0]] : []),

@@ -241,30 +241,30 @@ function mesyuaratBaru() {
 function bulananParti() {
   if (!adaParti()) { S.mesyuarat = null; return; }
   if (S.mesyuarat && !S.mesyuarat.siap) {
-    rekodMesy(namaMesyuarat(), AGENDA_PARTI[S.mesyuarat.a]?.t || "", "", false);
+    rekodMesy(namaMesyuarat(), agM(S.mesyuarat)?.t || "", "", false);
     S.pengaruh = clamp(S.pengaruh - 1, 0, 100);
     log(`📋 Anda tidak menghadiri ${namaMesyuarat()} bulan lepas (pengaruh −1).`, "buruk");
   }
   mesyuaratBaru();
-  log(`📋 ${namaMesyuarat()} bulan ini: "${AGENDA_PARTI[S.mesyuarat.a].t}". Lihat tab Parti.`);
+  log(`📋 ${namaMesyuarat()} bulan ini: "${agM(S.mesyuarat).t}". Lihat tab Parti.`);
 }
 function pengerusiMesyuarat() { return isKetua(); }
 function pilihAgenda(n) {
   const m = S.mesyuarat; if (!m || m.siap) return;
-  const p = AGENDA_PARTI[m.a].p[n], k = p.kesan || {};
+  const p = agM(m).p[n], k = p.kesan || {};
   if (k.tabung < 0 && adaTabungParti() && (S.tabung[unitTabung()] || 0) < -k.tabung) return toast(`${namaUnit(unitTabung())} tidak cukup.`);
   if (p.kos && !bayar(p.kos, "sendiri")) return render();
   const ganda = pengerusiMesyuarat() ? 1.5 : 1;
   terapKesan(k, ganda);
   S.pengaruh = clamp(S.pengaruh + 0.5, 0, 100); xp("rangkaian", 4);
-  m.siap = true; m.keputusan = p.t; rekodMesy(namaMesyuarat(), AGENDA_PARTI[m.a].t, p.t);
-  log(`📋 ${namaMesyuarat()}: "${AGENDA_PARTI[m.a].t}" → ${p.t}.`, "baik");
+  m.siap = true; m.keputusan = p.t; rekodMesy(namaMesyuarat(), agM(m).t, p.t);
+  log(`📋 ${namaMesyuarat()}: "${agM(m).t}" → ${p.t}.`, "baik");
   simpan(); render();
 }
 function kadMesyuarat() {
   if (!adaParti()) return "";
   if (!S.mesyuarat) mesyuaratBaru();
-  const m = S.mesyuarat, ag = AGENDA_PARTI[m.a];
+  const m = S.mesyuarat, ag = agM(m);
   if (m.siap) return "";
   let h = `<section class="kad"><h3>📋 ${esc(namaMesyuarat())}</h3><p class="kecil">${pengerusiMesyuarat() ? "Anda <b>pengerusi mesyuarat</b>: keputusan anda memberi kesan 1.5 kali ganda." : "Anda hadir sebagai ahli mesyuarat dan boleh mencadangkan keputusan."} Tidak hadir: pengaruh −1.</p>
     <p><b>Agenda:</b> ${esc(ag.t)}</p>`;

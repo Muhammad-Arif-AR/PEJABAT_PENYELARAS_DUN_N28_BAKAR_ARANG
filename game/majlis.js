@@ -49,7 +49,7 @@ function mesy2Bulanan() {
   const F = forumSaya(), M = mesy2();
   F.forEach((f) => {
     const m = M[f.kunci];
-    if (m && !m.siap) { rekodMesy(f.nama, (f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI)[m.a]?.t || "", "", false); tambahPengaruh(-0.5); log(`📋 Anda tidak menghadiri ${f.nama} bulan lepas (pengaruh −0.5).`, "buruk"); }
+    if (m && !m.siap) { rekodMesy(f.nama, agM(m, f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI)?.t || "", "", false); tambahPengaruh(-0.5); log(`📋 Anda tidak menghadiri ${f.nama} bulan lepas (pengaruh −0.5).`, "buruk"); }
     agendaBaru(f);
   });
   Object.keys(M).forEach((k) => { if (!F.some((f) => f.kunci === k)) delete M[k]; });
@@ -57,7 +57,7 @@ function mesy2Bulanan() {
 }
 function pilihAgenda2(kunci, n) {
   const f = forumSaya().find((x) => x.kunci === kunci), m = mesy2()[kunci]; if (!f || !m || m.siap) return;
-  const ag = (f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI)[m.a], p = ag.p[n], k = p.kesan || {};
+  const ag = agM(m, f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI), p = ag.p[n], k = p.kesan || {};
   if (k.tabung < 0 && adaTabungParti() && (S.tabung[unitTabung()] || 0) < -k.tabung) return toast(`${namaUnit(unitTabung())} tidak cukup.`);
   if (p.kos && !bayar(p.kos, "sendiri")) return render();
   const g = (GANDA_LV[f.lv] || 1) * (f.pengerusi ? 1.5 : 1);
@@ -74,7 +74,7 @@ function kadMesyuaratLain() {
   const M = mesy2();
   return F.map((f) => {
     if (!M[f.kunci]) agendaBaru(f);
-    const m = M[f.kunci], ag = (f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI)[m.a];
+    const m = M[f.kunci], ag = agM(m, f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI);
     if (m.siap) return "";
     let h = `<section class="kad"><h3>📋 ${esc(f.nama)}</h3><p class="kecil">Mesyuarat bulanan peringkat ${esc(f.lv)}. ${f.pengerusi ? "Anda <b>pengerusi</b> (kesan 1.5×). " : ""}Kesan ${GANDA_LV[f.lv] > 1 ? `${GANDA_LV[f.lv]}× (peringkat lebih tinggi)` : "biasa"}${f.jenis === "gab" ? " · menjejaskan hubungan dengan komponen" : ""}.</p><p><b>Agenda:</b> ${esc(ag.t)}</p>`;
     if (m.siap) h += `<p class="hijau">✅ Keputusan: ${esc(m.keputusan)}</p>`;
