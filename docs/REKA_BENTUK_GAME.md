@@ -616,6 +616,49 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
 | Aduan pintar | 50% aduan ikut ciri kawasan; tidak berulang bagi DM yang sama dalam 26 minggu |
 | Aduan susulan | Aduan yang tular/gagal kembali sebagai SUSULAN (kos ×1.4, tempoh 2–4 minggu) |
 
+### 6.4.10.7 Fasa 4: Pelaburan, Perniagaan & Harta (✅ disahkan, Dis 2026)
+
+| Ciri | Peraturan |
+|---|---|
+| Perniagaan peribadi | 11 → 65 jenis dalam 6 kategori cip (Makanan & Runcit, Perkhidmatan, Profesional & Kesihatan, Pertanian & Ternakan, Industri & Teknikal, Lain-lain). Satu bagi setiap jenis; naik taraf 1–3; urus seminggu (+25%); jual. Sesetengah dikunci ikut kemahiran |
+| Pelaburan peribadi | 7 → 43 instrumen dalam 6 kategori cip (Simpanan & Amanah, Saham, Dana & ETF, Emas & Komoditi, Hartanah, Risiko Tinggi). Paparan Milik Saya berasingan |
+| Tab Parti → 📈 Pelaburan & Perniagaan | Subtab Milik Parti / Perniagaan (50) / Pelaburan (26). Hanya Ketua peringkat atau Bendahari boleh membeli, mengurus atau menjual. Pulangan masuk tabung parti setiap minggu |
+| Migrasi | 5 "pelaburan parti" lama (koperasi, bangunan pejabat, percetakan & media, ladang, dewan) dipindah ke Perniagaan Parti; bilangan unit lama = tahap (maks 3) |
+| Pelaburan parti | Dividen tunai ke tabung + perubahan nilai. Dana sosial: wakaf & pembangunan komuniti (sokongan), tabung pendidikan & dana amanah ahli (ahli baru), dana bencana (misi banjir 30% murah) |
+| Kontrak kerajaan | Perniagaan kontrak (kawalan keselamatan, pembersihan, pembangunan) untung ×1.5 bila parti berkuasa, tetapi risiko SPRM & isu konflik kepentingan |
+| Manfaat milik parti | Media (portal, radio, video, podcast, filem): tular naik & respons berita +15%. Tinjauan / IT & data: kad ramalan untuk pimpinan. Percetakan / katering / pengangkutan: program parti 15% murah. Media sosial: kesan berita buruk −40%. Klinik, dialisis, yatim, food bank dll.: sokongan mingguan. Tahfiz, taska, latihan, inkubator: ahli baru. Bas & lori: jentera |
+| Syarikat strategik | 20 syarikat (akhbar, agensi PR, analitik media, kajian politik, data pengundi, strategi kempen, perunding dasar, pusat pemikir, pengurusan acara, peralatan pentas & PA, pembiayaan mikro berlesen, pelaburan, pengurusan dana, takaful, pusat panggilan, laman web, keselamatan siber, sistem ahli, kontraktor kecil, perunding kejuruteraan) boleh dimiliki parti atau pemain; manfaat ikut pemilik |
+| Manfaat milik peribadi | Untuk pemain sahaja: pemasaran digital / studio foto (tular mingguan), logistik (jentera sendiri), IT & aplikasi (tinjauan peribadi rahsia). Kedua-dua parti dan peribadi boleh wujud serentak |
+| Sewa & hasil harta | Naik taraf tahap 2 (+50%) dan 3 (+100%), kos 25% / 40% harga, nilai naik 80% kos; Urus seminggu +25%; bonus Ekonomi + Pelaburan + Perniagaan hingga +30%; pengurus harta RM1,500/mgg (+15%, auto); sewa naik ~3% setahun |
+| Harta Saya | Cip kategori dengan bilangan (kelabu jika 0); item boleh lipat; kategori kosong → butang 🛒 Beli ke kategori sama |
+| Tanah & Kebun | 9 → 115 jenis: Tanah 9, Ladang 11, Dusun & Buah 11, Sayur & Tanaman 9, Ternakan 39 (5 kumpulan cip), Akuakultur 36 (5 kumpulan cip) |
+| Musim & risiko | Buah bermusim ×1.6 dalam musim, ×0.7 luar musim; ternakan korban bermusim. Risiko banjir (tinggi pada monsun Nov–Jan), wabak ternakan, pencemaran air (sangkar laut, kerang): hasil minggu itu hilang & nilai turun |
+| Aktiviti baharu | Lawatan bersama penternak; jamuan ikan bakar untuk penduduk; korban untuk lembu & kambing |
+
+### 6.4.10.8 Fasa 5: Tab Kemahiran (✅ disahkan, Dis 2026)
+
+| Ciri | Peraturan |
+|---|---|
+| Subtab | 14 → 4: 📊 Ringkasan · 📚 Kemahiran · 🎓 Pengajian · 🎯 Latihan & Kelebihan |
+| Ringkasan | Purata tahap, jumlah, bilangan tahap ≥ 5 dan maksimum; 12 petak kategori (purata; tekan → senarai kategori itu); ⭐ 5 terbaik; 💡 5 cadangan (hampir buka kelebihan, hampir naik tahap, kemahiran teras, ikut jawatan) dengan butang kursus |
+| Kemahiran | Cip Semua + A–L, carian nama, penapis (Semua / Boleh naik / Maksimum), susun (Asal / Nama / Tahap ↓ / Tahap ↑); setiap kemahiran satu baris boleh lipat dengan XP, kesan, kelebihan T5/T10 dan butang kursus |
+| Pengajian | Program pengajian (sedang diikuti & baharu) + senarai kelayakan akademik |
+| Latihan & Kelebihan | Latihan tambahan; kelebihan yang sudah dibuka; 5 paling hampir dibuka; "Lihat semua ▾" |
+
+### 6.4.10.9 Fasa 6: Sistem Permainan (✅ disahkan, Dis 2026)
+
+| Ciri | Peraturan |
+|---|---|
+| Ringkasan mingguan | Kad "Minggu lepas" di Utama: perubahan sokongan, wang, pengaruh, isu/aduan baharu + 5 peristiwa penting |
+| Misi | 3 misi serentak (sokongan, pengaruh, aduan, ahli, DM lemah, simpanan, tular, kemahiran), tempoh 4–12 minggu, ganjaran wang/pengaruh/sokongan |
+| Sasaran kerjaya | 3 laluan: Negeri (Ahli → Calon → ADUN → Exco → MB), Persekutuan (Ahli → Calon → MP → Menteri → PM), Parti (Ahli → kawasan → negeri → pusat → Presiden) |
+| Pencapaian | 20 pencapaian; setiap satu pengaruh +0.5 |
+| Tutorial | 6 langkah di Utama untuk pemain baharu; boleh langkau; buka semula dari Menu → Tetapan |
+| ⏩ Langkau 4 minggu | Auto-selesaikan aduan murah ikut bajet (lalai RM10,000); berhenti jika ada perkara penting, isu, manifesto, notis atau peristiwa besar |
+| Perbelanjaan wajib | Bulanan: sara hidup keluarga RM4,000, derma parti RM1,000 setiap jawatan parti (masuk tabung). Tahunan: cukai 12% atas pendapatan melebihi RM100,000; zakat/derma 2.5% simpanan melebihi RM50,000 (maks RM500,000) |
+| Kesukaran | Mudah (kos ×0.85, susut ×0.6, wajib ×0.6), Sederhana (asal), Sukar (kos ×1.2, susut ×1.4, wajib ×1.4); tukar dari Menu → Tetapan |
+| Sejarah | Graf sokongan, wang dan pengaruh (carta berasingan, 2 tahun terakhir), rekod pilihan raya, jadual data 26 minggu |
+
 ### 6.5 Kesan Jawatan Parti
 - Jawatan yang lebih tinggi memberi lebih **pengaruh dalam pemilihan calon PRU/PRN**.
 - Ketua Kawasan atau Bahagian biasanya mencadangkan calon di kawasannya.

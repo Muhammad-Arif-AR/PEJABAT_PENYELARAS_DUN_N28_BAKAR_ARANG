@@ -1476,6 +1476,7 @@ function vParti() {
     ["mesyuarat", "🗓️ Mesyuarat", kadMesyuaratSemua, true],
     ["gabungan", "🤝 Gabungan", () => kadGabDinamik() + (typeof kadGabBaru === "function" ? kadGabBaru() : "") + kadGabungan() + kadJawatanGab() + (S.presiden && S.partiBaru && S.partiBaru.gab === "BEBAS" ? `<section class="kad"><h3>🤝 Mohon masuk gabungan (RM3,000)</h3><div class="baris">${["PN", "PH", "BN"].map((g) => `<button onclick="mohonGabungan('${g}')">${g}</button>`).join("")}</div></section>` : "")],
     ["dana", "💰 Dana & Program", () => kadKumpulDana() + kadDanaTambahan() + kadProgramParti()],
+    ...(typeof vNiagaParti === "function" ? [["niaga", "📈 Pelaburan & Perniagaan", vNiagaParti, true]] : []),
     ["jawatan", "📋 Jawatan, Lantikan & Carta", () => kadLantikan() + kadJawatanLain() + kadCartaOrganisasi()],
     ["pemilihan", "🗳️ Pemilihan", vPartiPemilihan],
     ["tubuh", "🏗️ Parti Baru / Lompat", () => vPartiTubuh() + kadPartiNPC()],

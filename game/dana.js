@@ -143,7 +143,7 @@ function semuaProgram() {
 // ---------- Paparan ----------
 function kadDanaTambahan() {
   if (!adaTabungParti()) return "";
-  const L = danaData(), mgg = pulanganMingguan();
+  const mgg = typeof anggarPulanganParti === "function" ? anggarPulanganParti() : 0;
   return `<section class="kad"><h3>🎯 Lebih Banyak Aktiviti Kumpul Dana</h3>
     <p class="kecil">Semua kutipan masuk <b>${esc(namaUnit(unitTabung()))}</b>. Kemahiran Dana menambah hasil setiap aktiviti.</p>
     <div class="baris">Modal guna: ${pilihSumber("src-dana2")}</div>
@@ -151,11 +151,7 @@ function kadDanaTambahan() {
       const kunci = A.min && lvl(A.min[0]) < A.min[1];
       return `<button ${kunci ? "disabled" : ""} onclick="jalanDana('${A.id}')">${A.ikon} ${A.nama}${labelCd("dana_" + A.id, A.cd)}<br><span class="kecil">Kos ${RM(A.kos)} · setiap ${A.cd} minggu · ${esc(A.teks)}${kunci ? ` · perlu ${A.min[0]} tahap ${A.min[1]}` : ""}</span></button>`;
     }).join("")}</div></section>
-  <section class="kad"><h3>📈 Pelaburan Parti</h3>
-    <p class="kecil">Aset parti memberi pulangan ke tabung parti <b>setiap minggu</b> (turun naik ikut risiko). Boleh beli beberapa unit, dan jual semula pada 80%–110% modal. Anggaran pulangan sekarang: <b>${RM(mgg)}</b> seminggu.</p>
-    <div class="baris">Modal guna: ${pilihSumber("src-labur")}</div>
-    ${PELABURAN_PARTI.map((P) => `<div class="baris-s"><span>${P.ikon} <b>${P.nama}</b>${L[P.id] ? ` · <b>${L[P.id]} unit</b>` : ""}<br><span class="kecil">Modal ${RM(P.modal)} · pulangan ~${Math.round(P.kadar * 100)}% setahun (≈ ${RM(Math.round(P.modal * P.kadar / 52))}/mgg) · risiko ${P.risiko >= 0.4 ? "tinggi" : P.risiko >= 0.25 ? "sederhana" : "rendah"}</span></span>
-      <span><button onclick="laburParti('${P.id}')">Labur</button>${L[P.id] ? `<button class="kedua" onclick="jualLabur('${P.id}')">Jual 1</button>` : ""}</span></div>`).join("")}
+  <section class="kad"><h3>📈 Pelaburan & Perniagaan Parti</h3><p class="kecil">Kini di subtab <a href="#" onclick="SUBTAB.parti='niaga';render();return false">📈 Pelaburan & Perniagaan</a>. Anggaran pulangan sekarang: <b>${RM(mgg)}</b> seminggu.</p>
   </section>`;
 }
 function kadProgramParti() {

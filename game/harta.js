@@ -168,7 +168,7 @@ function hartaMingguan() {
     const H = infoHarta(h.id); if (!H) return;
     h.nilai = Math.max(Math.round(H.harga * 0.1), Math.round(h.nilai * (1 + (H.ubah + (Math.random() - 0.5) * 0.1) / 100)));
     sel += Math.round(H.harga * H.sel / 100);
-    if (H.hasil) hasil += Math.round(H.harga * H.hasil / 100 * (H.turun ? hargaKomoditi : 1));
+    if (H.hasil) hasil += typeof hasilHarta === "function" ? hasilHarta(h, false, hargaKomoditi) : Math.round(H.harga * H.hasil / 100 * (H.turun ? hargaKomoditi : 1));
     // kesan imej mingguan
     if (H.img) kesanSemua(H.img);
     if (H.mewah) { tambahPengaruh(0.04); kesanSemua(-0.008); }

@@ -49,6 +49,10 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `agenda.js`: agenda mesyuarat pintar (60% daripada keadaan sebenar, 40% kombinasi), tiada ulangan dalam 26 minggu, ikut sayap & peringkat
 - `berita.js`: tab 🗞️ Berita: 9 seksyen, media rekaan, 200+ templat + berita daripada peristiwa game, respons ikut kemahiran, berita susulan hingga tahap 3
 - `isupintar.js`: isu & aduan pintar ikut ciri kawasan (bandar/luar bandar/pantai), peristiwa semasa dan jawatan; aduan susulan bila aduan lama gagal
+- `niaga.js`: 65 perniagaan & 43 pelaburan peribadi; Pelaburan (26) & Perniagaan (50) Parti untuk Ketua peringkat/Bendahari; manfaat ikut pemilik (media, tinjauan, diskaun program, pertahan parti)
+- `harta2.js`: naik taraf, urus & pengurus harta (sewa/hasil), Harta Saya ikut cip kategori, Tanah & Kebun 115 jenis dengan musim & risiko
+- `kemahiran2.js`: tab Kemahiran 4 subtab (Ringkasan, Kemahiran dengan cip/carian/penapis/susun, Pengajian, Latihan & Kelebihan)
+- `sistem.js`: misi, sasaran kerjaya & pencapaian, tutorial, langkau 4 minggu + auto-urus, perbelanjaan wajib, tahap kesukaran, graf sejarah
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
