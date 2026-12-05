@@ -904,3 +904,12 @@ Pemain boleh melantik pegawai sendiri (tab Kerajaan → Pegawai). Setiap jawatan
   - Parti: Dana & Program digabung; Lantikan, Lajnah/Jawatan Lain dan Carta Organisasi digabung.
   - Perniagaan & Pelaburan dipindah ke tab Kewangan bersama Harta & Aset.
 - **Susun atur padat:** pilihan keputusan (agenda mesyuarat, isu, keputusan lembaga GLC) disusun berpetak seperti senarai dana. Senarai aktiviti melebihi 8 butang (Lajnah, Dewan, Gabungan, GLC, dana) hanya memaparkan 6 pertama, dengan butang "Lihat semua".
+- **Jawatan GLC tambahan:**
+  - Jawatan baharu: Timbalan Pengerusi, CFO, COO, Pengerusi Jawatankuasa Audit, Pengarah Bebas Bukan Eksekutif, Setiausaha Syarikat dan Penasihat Khas Lembaga.
+  - Maksimum 2 jawatan kanan serentak. Jawatan eksekutif (CFO, COO, Setiausaha) tidak boleh dipegang PM/MB/Menteri/Exco.
+  - Setiap jawatan ada berat keputusan lembaga, pengganda program dan kos lobi sendiri.
+- **Program GLC/Yayasan tambahan:** 16 program GLC baharu, ada yang khusus ikut jawatan (contoh: penstrukturan hutang untuk CFO, automasi kilang untuk COO, tadbir urus untuk Setiausaha/Audit, lawatan tapak untuk ALP), dan 6 program Yayasan baharu.
+- **Papan jawatan:**
+  - Jawatan Lajnah/Jabatan/Cawangan/Dewan/Khas (Parti → Jawatan), jawatan gabungan (Parti → Gabungan) dan entiti GLC/Yayasan (Kerajaan → Negeri/Persekutuan) dipaparkan berpetak seperti senarai dana.
+  - Tekan satu jawatan untuk membuka kotak aktivitinya; tekan sekali lagi untuk menutup.
+- **Pembetulan:** kad aktiviti GLC dan keputusan lembaga kini mengikut subtab Negeri/Persekutuan; sebelum ini pembalut lama mengabaikan penapis peringkat.

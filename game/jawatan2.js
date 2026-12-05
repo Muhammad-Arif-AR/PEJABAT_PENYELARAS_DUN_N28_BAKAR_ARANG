@@ -705,7 +705,7 @@ function kadJawatanLain() {
     h += `<h4>${esc(namaPeringkat(lv))}</h4>`;
     if (r) {
       const L = infoL(r.l);
-      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/mgg · kesan: ${esc(KAT_LAJNAH[L.kat].teks)}</p><div class="baris">Dana: ${pilihSumber("pl-src-" + lv)}<button class="kedua" onclick="letakJL('${lv}')">Letak jawatan</button></div><div class="dana-grid">${aktivitiUntuk(L).map((x) => `<button onclick="jalanAktivitiL('${lv}','${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd(`al_${lv}_${x.id}`, x.cd)}<br><span class="kecil">${RM(kosAktL(x, lv))} · ${esc(x.teks)}</span></button>`).join("")}</div>`;
+      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/mgg · kesan: ${esc(KAT_LAJNAH[L.kat].teks)} <button class="kedua kecil" onclick="pilihJwSaya('l_${lv}')">🎪 Aktiviti</button> <button class="kedua kecil" onclick="letakJL('${lv}')">Letak jawatan</button></p>`;
     } else {
       h += `<div class="baris">${pilihL(lv)}<select id="jl-j-${lv}">${JWT_LAJNAH.map((j) => `<option value="${j.id}">${esc(j.nama)} (${RM(elaunJL(lv, { jaw: j.id }))}/mgg, ~${peluangMohon(lv, j.sukar).toFixed(0)}%)</option>`).join("")}</select><button onclick="mohonLajnah('${lv}')">📝 Mohon (${RM(KOS_MOHON[lv])})${labelCd("jl_" + lv, 2)}</button></div>`;
     }
@@ -714,7 +714,7 @@ function kadJawatanLain() {
 
   // Cawangan
   h += `<section class="kad"><h3>🏘️ Jawatankuasa Cawangan</h3>`;
-  if (J.caw) h += `<p class="hijau">✅ ${esc(J.caw.nama)} · ${RM(eMin(infoCaw(J.caw.jaw).e))}/mgg · ${esc(infoCaw(J.caw.jaw).teks)} <button class="kedua" onclick="letakCaw()">Letak jawatan</button></p><h4>🎪 Aktiviti Cawangan (${AKTIVITI_CAW.length})</h4><p class="kecil">Kesan tertumpu pada DM ${esc(namaCawangan())}. Ketua Cawangan mendapat kesan penuh.</p><div class="baris">Dana: ${pilihSumber("caw-src")}</div><div class="dana-grid">${AKTIVITI_CAW.map((x) => `<button onclick="jalanAktivitiC('${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd("ac_" + x.id, x.cd)}<br><span class="kecil">${RM(x.kos)} · ${esc(x.teks)}</span></button>`).join("")}</div>`;
+  if (J.caw) h += `<p class="hijau">✅ ${esc(J.caw.nama)} · ${RM(eMin(infoCaw(J.caw.jaw).e))}/mgg · ${esc(infoCaw(J.caw.jaw).teks)} <button class="kedua kecil" onclick="pilihJwSaya('caw')">🎪 Aktiviti</button> <button class="kedua kecil" onclick="letakCaw()">Letak jawatan</button></p>`;
   else h += `<p class="kecil">Cawangan ialah unit paling bawah parti di setiap DM. Jawatan cawangan menguatkan sokongan DM itu sendiri.</p><div class="baris">DM: <select id="jl-cawdm">${DM.map((d, i) => `<option value="${i}" ${i === (S.jl.dm ?? 0) ? "selected" : ""}>${esc(d.nama)}</option>`).join("")}</select><select id="jl-caw">${opt(JWT_CAW.map((j) => [j.id, `${j.nama} (${RM(eMin(j.e))}/mgg, ~${peluangMohon("cawangan", j.sukar, j.skill).toFixed(0)}%)`]))}</select><button onclick="mohonCaw()">📝 Bertanding (${RM(KOS_MOHON.cawangan)})${labelCd("jl_caw", 2)}</button></div>`;
   h += `</section>`;
 
@@ -727,13 +727,7 @@ function kadJawatanLain() {
     const sid = SUBTAB._dwSayap && sl.some((x) => x.id === SUBTAB._dwSayap) ? SUBTAB._dwSayap : sl[0].id;
     h += `<div class="baris"><select id="dw-sayap" onchange="SUBTAB._dwSayap=this.value;render()">${sl.map((x) => `<option value="${x.id}" ${x.id === sid ? "selected" : ""}>${esc(asasDewan(x))}</option>`).join("")}</select><select id="dw-lv">${opt(PERINGKAT_J.filter((lv) => !DL[lv]).map((lv) => [lv, nLv(lv)]))}</select><select id="dw-jaw">${opt(jawDewanUntuk(sid).map((j) => [j.id, `${j.nama.replace("Lajnah", Lj)} (~${peluangMohon("kawasan", j.sukar, j.skill).toFixed(0)}% di ${nLv("kawasan")})`]))}</select><button onclick="mohonDewan()">📝 Mohon</button></div>`;
   }
-  const DA = dewanAktif();
-  if (DA.length) {
-    h += `<h4>🎪 Aktiviti Dewan</h4><p class="kecil">Boleh dijalankan oleh pemegang jawatan Dewan, termasuk Ketua/Timbalan/Naib/AJK sayap. Kos & kesan ikut peringkat.</p>`;
-    DA.forEach((D) => {
-      h += `<h4>${esc(namaDewan(D.s, D.lv))} <span class="kecil">(${esc(D.nama)})</span></h4><div class="baris">Dana: ${pilihSumber(`dw-src-${D.s}-${D.lv}`)}</div><div class="dana-grid">${aktivitiDewanUntuk(D.s).map((x) => `<button onclick="jalanAktivitiD('${D.s}','${D.lv}','${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd(`ad_${D.s}_${D.lv}_${x.id}`, x.cd)}<br><span class="kecil">${RM(kosAktD(x, D.lv))} · ${esc(x.teks)}</span></button>`).join("")}</div>`;
-    });
-  }
+  if (dewanAktif().length) h += `<p class="kecil">🎪 Aktiviti Dewan: tekan jawatan Dewan anda dalam <b>🗂️ Jawatan Saya</b> di atas.</p>`;
   h += `</section>`;
 
   // Majlis Syura / Penasihat
@@ -744,7 +738,7 @@ function kadJawatanLain() {
 
   // Jawatan khas
   h += `<section class="kad"><h3>⭐ Jawatan Khas</h3>`;
-  if (J.khas) { const K = infoKh(J.khas.jaw); h += `<p class="hijau">✅ ${esc(J.khas.nama)} · ${RM(eMin(K.e))}/mgg · ${esc(K.teks)} <button class="kedua" onclick="letakKhas()">Letak jawatan</button></p><h4>🎪 Aktiviti Jawatan Khas</h4><div class="baris">Dana: ${pilihSumber("khas-src")}</div><div class="dana-grid">${aktivitiKhasUntuk(K.id).map((x) => `<button onclick="jalanAktivitiK('${x.id}')">${x.ikon} ${esc(x.nama)}${labelCd("ak_" + x.id, x.cd)}<br><span class="kecil">${RM(Math.round(x.kos * SKALA_KHAS[K.lv]))} · ${esc(x.teks)}</span></button>`).join("")}</div>`; }
+  if (J.khas) { const K = infoKh(J.khas.jaw); h += `<p class="hijau">✅ ${esc(J.khas.nama)} · ${RM(eMin(K.e))}/mgg · ${esc(K.teks)} <button class="kedua kecil" onclick="pilihJwSaya('khas')">🎪 Aktiviti</button> <button class="kedua kecil" onclick="letakKhas()">Letak jawatan</button></p>`; }
   else h += `<div class="baris"><select id="jl-khas">${opt(JWT_KHAS.filter((j) => (!j.pas || adaPAS()) && !j.bukan?.()).map((j) => [j.id, `${namaKh(j)} — ${RM(eMin(j.e))}/mgg, ~${peluangMohon(j.lv, j.sukar, j.skill).toFixed(0)}%: ${j.teks}`]))}</select><button onclick="mohonKhas()">📝 Mohon${labelCd("jl_khas", 3)}</button></div>`;
   h += `</section>`;
   return h;

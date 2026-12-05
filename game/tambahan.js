@@ -50,7 +50,7 @@ function entitiSaya() {
 }
 function faktorEntiti(g) {
   const G = glcData(), j = G.jawatan?.[g.id];
-  return (j ? (JAWATAN_GLC[j].atas ? 1.2 : 0.7) : 1) * (g.peringkat === "pusat" ? 1.5 : 1) * naik("ekonomi", 0.05);
+  return (j ? (JAWATAN_GLC[j].fak ?? (JAWATAN_GLC[j].atas ? 1.2 : 0.7)) : 1) * (g.peringkat === "pusat" ? 1.5 : 1) * naik("ekonomi", 0.05);
 }
 function jalanAktGLC(gid, aid) {
   const G = glcData(), g = G.senarai[gid]; if (!g) return;
@@ -73,7 +73,7 @@ function kadAktivitiGLC() {
     <div class="baris">Dana: ${pilihSumber("ag-src-" + pilih.id)}</div>
     <div class="dana-grid">${L.map((a) => `<button onclick="jalanAktGLC('${pilih.id}','${a.id}')">${a.ikon} ${esc(a.nama)}${labelCd(`ag_${pilih.id}_${a.id}`, a.cd)}<br><span class="kecil">${a.kos ? RM(a.kos) : "Tiada kos"} · ${esc(a.teks)}</span></button>`).join("")}</div></section>`;
 }
-if (typeof kadGLCTambahan === "function") { const _kgt = kadGLCTambahan; kadGLCTambahan = function () { return kadAktivitiGLC() + _kgt(); }; }
+if (typeof kadGLCTambahan === "function") { const _kgt = kadGLCTambahan; kadGLCTambahan = function (pr) { return kadAktivitiGLC(pr) + _kgt(pr); }; }
 
 // ============================================================
 // 2. PARTI BAHARU MUNCUL SECARA AUTOMATIK (rekaan)

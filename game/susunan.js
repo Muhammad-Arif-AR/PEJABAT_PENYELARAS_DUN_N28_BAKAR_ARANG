@@ -65,7 +65,7 @@ function padatkanPaparan() {
     const w = document.createElement("div"); w.className = "dana-grid pilih-grid";
     b.before(w); grp.forEach((x) => w.appendChild(x));
   });
-  [...m.querySelectorAll(".dana-grid:not(.pilih-grid)")].forEach((g, i) => {
+  [...m.querySelectorAll(".dana-grid:not(.pilih-grid):not(.papan)")].forEach((g, i) => {
     const bs = [...g.children].filter((x) => x.tagName === "BUTTON"); if (bs.length <= 8) return;
     const kunci = `${TAB}|${SUBTAB[TAB] || ""}|${i}`;
     if (GRID_BUKA.has(kunci)) return;

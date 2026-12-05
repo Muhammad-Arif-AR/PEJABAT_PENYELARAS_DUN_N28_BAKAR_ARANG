@@ -233,3 +233,6 @@ footer button.sekat { background: #c0392b; color: #fff; }
 .pilih-grid .kecil { color: var(--sub); }
 .dana-grid button.lagi-grid { background: transparent; color: var(--utama); border: 1px dashed #c7d3e4; text-align: center; font-weight: 600; }
 body.gelap .dana-grid button.lagi-grid { color: var(--teks); }
+/* Papan jawatan: jawatan dipilih ditonjolkan; panel aktiviti di bawah */
+.dana-grid.papan button.aktif-papan { outline: 3px solid var(--aksen); outline-offset: 1px; filter: brightness(1.15); }
+.panel-papan { border-top: 1px solid var(--garis); margin-top: 8px; padding-top: 6px; }

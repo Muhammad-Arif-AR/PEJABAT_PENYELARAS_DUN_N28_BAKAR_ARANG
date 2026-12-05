@@ -83,7 +83,7 @@ function lantikGLC(g, jaw, sebab) {
   if (jaw === "alp") g.alp = Math.min(MAX_ALP, g.alp + 1);
   G.jawatan[g.id] = jaw; G.tamat[g.id] = S.minggu + PENGGAL_GLC;
   const J = JAWATAN_GLC[jaw]; G.dana += J.peruntukan;
-  S.pengaruh = clamp(S.pengaruh + (J.atas ? 4 : 2), 0, 100);
+  S.pengaruh = clamp(S.pengaruh + (J.atas ? 4 : J.w ? 3 : 2), 0, 100);
   log(`🏢 ${sebab}: anda dilantik ${J.nama} ${g.nama} (elaun ${RM(J.elaun)}/mgg, peruntukan khas ${RM(J.peruntukan)} setahun).`, "baik penting");
   modal("🏢 Lantikan GLC", `<p>${esc(sebab)}: anda dilantik sebagai <b>${esc(J.nama)} ${esc(g.nama)}</b> untuk tempoh 3 tahun.</p><ul class="kecil"><li>Elaun ${RM(J.elaun)} seminggu</li><li>Peruntukan khas ${RM(J.peruntukan)} setahun (tidak hangus, dibawa ke tahun depan)</li>${J.atas ? "<li>Anda boleh mengurus GLC ini untuk menaikkan keuntungan dan dividen kepada kerajaan</li>" : "<li>Anda boleh menjadi ALP di GLC lain juga</li>"}</ul>`);
 }
@@ -93,7 +93,7 @@ function lobiGLC(id) {
   const sebab = sebabTakLayakGLC(g, jaw); if (sebab) return toast(sebab);
   if (sayaPelantik(g)) { if (jaw !== "alp") return toast("PM / MB hanya boleh menjadi ALP."); lantikGLC(g, "alp", `Sebagai ${pelantik(g)}, anda melantik diri`); return simpan(), render(); }
   if ((G.cuba[id] ?? -99) + 13 > S.minggu) return toast(`Boleh melobi GLC ini semula dalam ${G.cuba[id] + 13 - S.minggu} minggu.`);
-  const kos = JAWATAN_GLC[jaw].atas ? 10000 : 3000;
+  const kos = JAWATAN_GLC[jaw].kos ?? (JAWATAN_GLC[jaw].atas ? 10000 : 3000);
   if (!bayar(kos, "sendiri")) return render();
   G.cuba[id] = S.minggu; xp("rangkaian", 8); xp("rundingan", 6);
   const pel = peluangGLC(g, jaw);
@@ -247,7 +247,7 @@ function kadGLC(prPilih) {
       else if (!mine) h += `<span class="kecil">${esc(sebabTakLayakGLC(g, "alp") || "")}</span>`;
       h += `</div>`;
     });
-    h += `<p class="kecil">Lobi: ALP ${RM(3000)}, Pengerusi / Pengarah Urusan / CEO ${RM(10000)}; setiap GLC sekali dalam 13 minggu. Peluang naik dengan pengaruh, Rangkaian, Ekonomi, Pentadbiran dan jawatan parti.</p></details>`;
+    h += `<p class="kecil">Lobi: ALP ${RM(3000)}, jawatan kanan (Timbalan Pengerusi, CFO, COO, Audit, Pengarah Bebas, Setiausaha, Penasihat) ${RM(2500)}–${RM(8000)}, Pengerusi / Pengarah Urusan / CEO ${RM(10000)}; maksimum ${MAX_KANAN_GLC} jawatan kanan; setiap GLC sekali dalam 13 minggu. Peluang naik dengan pengaruh, Rangkaian, Ekonomi, Pentadbiran dan jawatan parti.</p></details>`;
   });
   return kadGLCTambahan(prPilih) + h + `</section>`;
 }
@@ -292,7 +292,7 @@ function agendaLembagaBaru() {
 function putusLembaga(n) {
   const G = glcData(), A = G.agenda; if (!A || A.siap) return;
   const g = G.senarai[A.id], j = G.jawatan[A.id]; if (!g || !j) return;
-  const p = KEPUTUSAN_LEMBAGA[A.a].p[n], w = JAWATAN_GLC[j].atas ? 1 : 0.5;
+  const p = KEPUTUSAN_LEMBAGA[A.a].p[n], w = JAWATAN_GLC[j].w ?? (JAWATAN_GLC[j].atas ? 1 : 0.5);
   let ubah = (p.prestasi || 0) * w * (1 + (lvl("ekonomi") - 1) * 0.05);
   if (p.risiko && Math.random() < p.risiko) ubah = -Math.abs(p.prestasi || 0.02) * w;
   g.prestasi = clamp(+(g.prestasi + ubah).toFixed(3), 0.4, 2);
