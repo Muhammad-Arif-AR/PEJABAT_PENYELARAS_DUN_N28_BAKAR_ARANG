@@ -137,7 +137,9 @@ function aktHarta(uid, aid) {
   const h = harta().find((x) => x.uid === uid), A = AKT_HARTA[aid]; if (!h || !A) return;
   const H = infoHarta(h.id), cd = `ah_${uid}_${aid}`;
   if (A.buang) {
-    if (h.pinjam) return toast("Jelaskan pinjaman dahulu sebelum mewakafkan tanah.");
+    if (h.pinjam) return toast("Jelaskan pinjaman dahulu sebelum menyerahkan aset ini.");
+    if (!h._sah) { return modal(`${A.ikon} Sahkan`, `<p>${esc(A.nama)}: <b>${esc(H.nama)}</b> (nilai ${RM(h.nilai)}) akan <b>diserahkan dan tidak lagi menjadi milik anda</b>. Teruskan?</p>`, [["Ya, serahkan", () => { h._sah = true; aktHarta(uid, aid); }], ["Batal", () => {}]]); }
+    delete h._sah;
     harta().splice(harta().indexOf(h), 1); A.k(h);
     log(aid === "wakaf" ? `${A.ikon} Anda mewakafkan ${H.nama} (nilai ${RM(h.nilai)}) untuk kegunaan masyarakat. Rakyat amat menghargainya!` : `${A.ikon} ${H.nama} dilelong (${RM(h.nilai)}) dan seluruh hasilnya disalurkan kepada asnaf. Rakyat amat menghargainya!`, "baik penting");
     return simpan(), render();
@@ -172,10 +174,12 @@ function hartaMingguan() {
     else tambahPengaruh(0.01);
     if (h.pinjam) {
       if (S.wang >= h.pinjam.ans) { S.wang -= h.pinjam.ans; catatAkaun("keluar", h.pinjam.ans, `Ansuran pinjaman ${H.nama}`, "sendiri"); h.pinjam.baki -= h.pinjam.ans; h.tunggak = 0; if (h.pinjam.baki <= 0) { h.pinjam = null; log(`🏦 Pinjaman ${H.nama} selesai dibayar. Aset kini milik penuh anda.`, "baik"); } }
-      else if (++h.tunggak >= 4) {
-        harta().splice(harta().indexOf(h), 1); tambahPengaruh(-3); _int(-2); _vir(-2);
-        log(`🚨 ${H.nama} ditarik balik oleh bank kerana tunggakan ansuran 4 minggu! Berita tersebar.`, "buruk penting");
-      } else log(`⚠️ Ansuran ${H.nama} tertunggak (${h.tunggak}/4 minggu). Aset akan ditarik jika tidak dibayar.`, "buruk");
+      else {
+        // Harta TIDAK ditarik: ansuran yang tidak dibayar ditambah ke baki pinjaman dengan caj lewat 5%
+        h.tunggak++; const caj = Math.round(h.pinjam.ans * 0.05); h.pinjam.baki += caj;
+        if (h.tunggak % 4 === 0) { tambahPengaruh(-1); _int(-1); log(`🚨 Ansuran ${H.nama} tertunggak ${h.tunggak} minggu. Bank mengenakan caj lewat dan nama anda mula disebut-sebut. Aset kekal milik anda; bayar atau jelaskan pinjaman.`, "buruk penting"); }
+        else log(`⚠️ Ansuran ${H.nama} tertunggak (${h.tunggak} minggu): caj lewat ${RM(caj)} ditambah ke baki pinjaman.`, "buruk");
+      }
     }
   });
   if (sel) pendapatanPeribadi(-sel, "Selenggara, cukai & insurans harta");
@@ -184,7 +188,7 @@ function hartaMingguan() {
 // ---------- Paparan ----------
 function vHarta() {
   const L = harta(), anggarSel = L.reduce((a, h) => a + Math.round(infoHarta(h.id).harga * infoHarta(h.id).sel / 100), 0), anggarHasil = L.reduce((a, h) => a + Math.round(infoHarta(h.id).harga * (infoHarta(h.id).hasil || 0) / 100), 0);
-  let s = `<section class="kad"><h2>🏠 Harta & Aset Peribadi</h2><p class="kecil">Seperti dunia nyata: beli tunai atau pinjaman bank (deposit 10%, faedah ${KADAR_PINJAM * 100}% setahun; kenderaan 5 tahun, rumah/tanah 10 tahun). Ada kos selenggara, cukai & insurans. Kenderaan susut nilai, rumah & tanah naik nilai. Sesetengah aset menjana sewa/hasil dan setiap aset membuka aktiviti untuk menambah pengaruh. Aset <b>mewah</b> menaikkan pengaruh dalam kalangan elit tetapi boleh menjejaskan sokongan rakyat.</p>
+  let s = `<section class="kad"><h2>🏠 Harta & Aset Peribadi</h2><p class="kecil">Seperti dunia nyata: beli tunai atau pinjaman bank (deposit 10%, faedah ${KADAR_PINJAM * 100}% setahun; kenderaan 5 tahun, rumah/tanah 10 tahun). Ada kos selenggara, cukai & insurans. Kenderaan susut nilai, rumah & tanah naik nilai. Sesetengah aset menjana sewa/hasil dan setiap aset membuka aktiviti untuk menambah pengaruh. Aset <b>mewah</b> menaikkan pengaruh dalam kalangan elit tetapi boleh menjejaskan sokongan rakyat. <b>Harta kekal milik anda sehingga anda sendiri menjualnya</b> (atau memilih untuk mewakaf/melelongnya); ansuran tertunggak hanya dikenakan caj lewat, aset tidak ditarik.</p>
     <div class="baris-s"><span>Nilai semua harta</span><b>${RM(nilaiHarta())}</b></div><div class="baris-s"><span>Baki pinjaman</span><b class="merah">${RM(hutangHarta())}</b></div>
     <div class="baris-s"><span>Selenggara seminggu (anggaran)</span><b class="merah">−${RM(anggarSel)}</b></div><div class="baris-s"><span>Sewa & hasil seminggu (anggaran)</span><b class="hijau">${RM(anggarHasil)}</b></div>
     <button class="kedua" onclick="isytiharHarta()">📄 Isytihar harta secara terbuka${S.isytihar != null && S.minggu - S.isytihar < 52 ? ` (lagi ${52 - (S.minggu - S.isytihar)} mgg)` : ""}</button></section>`;
