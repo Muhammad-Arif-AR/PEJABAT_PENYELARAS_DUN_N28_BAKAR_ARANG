@@ -48,7 +48,7 @@ function kadKenalCiri() {
   if (!S.kenal) return "";
   const L = KENAL_CIRI.filter((c) => S.kenal[c.id] === "baru");
   if (!L.length) return "";
-  return `<section class="kad kenal-ciri"><h3>🔓 Ciri baharu untuk dicuba</h3>${L.map((c) => `<div class="kenal-i"><div><b>${c.t}</b><p class="kecil">${c.isi}</p></div><div class="baris"><button class="kecil" onclick="cubaCiri('${c.id}')">Cuba</button><button class="kedua kecil" onclick="S.kenal['${c.id}']=1;simpan();render()" aria-label="Tutup ${esc(c.t)}">✕</button></div></div>`).join("")}</section>`;
+  return `<section class="kad kenal-ciri"><h3>🔓 Ciri baharu untuk dicuba${L.length > 2 ? ` <span class="kecil">(${L.length - 2} lagi selepas ini)</span>` : ""}</h3>${L.slice(0, 2).map((c) => `<div class="kenal-i"><div><b>${c.t}</b><p class="kecil">${c.isi}</p></div><div class="baris"><button class="kecil" onclick="cubaCiri('${c.id}')">Cuba</button><button class="kedua kecil" onclick="S.kenal['${c.id}']=1;simpan();render()" aria-label="Tutup ${esc(c.t)}">✕</button></div></div>`).join("")}</section>`;
 }
 function cubaCiri(id) { const c = KENAL_CIRI.find((x) => x.id === id); if (!c) return; S.kenal[id] = 1; simpan(); pergiPanduan(c.tab); }
 
