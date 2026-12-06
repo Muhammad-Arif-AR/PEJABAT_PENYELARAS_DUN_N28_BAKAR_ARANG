@@ -763,6 +763,35 @@ Fail `dewan2.js`.
 
 ---
 
+### 6.4.10.14 Fasa 11: Media Sosial, Senario, Mod Mampat & Darjah Negeri Lain (✅ disahkan, Dis 2026)
+
+Fail `sosial.js`.
+
+- **Media sosial (53):** Subtab Berita → 📱 Media Sosial.
+  - Paparan: pengikut, tular, serangan cyber, trending mingguan (dijana daripada isu dan tular pemain), dan status pasukan.
+  - Posting (sekali seminggu setiap jenis): kerja kawasan, isu semasa, video santai, kritik lawan. Kualiti bergantung pada kemahiran Media, Visual dan Penulisan; ada peluang tular.
+  - Cybertrooper lawan menyerang (lebih aktif semasa kempen) dan menjatuhkan tular serta sokongan.
+  - Tindakan balas: balas komen netizen (Krisis/PR), lapor akaun palsu (Teknologi), dan pasukan sendiri (RM3,000 seminggu).
+  - 5 influencer rekaan; ada risiko didedah sebagai iklan berbayar.
+- **Mod senario (54):** Pilihan pada skrin mula: Biasa, ADUN/MP pembangkang, Exco muda, Tokoh veteran, dan Krisis gabungan menjelang PRU.
+- **Tetapan (55):** Mod mampat (ruang dikecilkan). Bahasa Inggeris dicatat sebagai akan datang.
+- **Darjah negeri lain (57):** Sumbangan kebajikan (RM50k) dan menghadap istana negeri lain.
+  - Syarat layak dicalonkan: sumbangan 30+, hubungan 40+ dan integriti 40+.
+  - Peluang dikurangkan ikut tahap sumbangan dan hubungan.
+  - Darjah bertindan; gelaran tertinggi dipapar, dan darjah boleh ditarik balik jika berlaku skandal (mekanisme sedia ada).
+
+### 6.4.10.15 Fasa 12: Kandungan Tambahan & Optimum Telefon (✅ disahkan, Dis 2026)
+
+Fail `tambahan2.js`.
+
+- **Kandungan tambahan (6):**
+  - Cari dana: +5 aktiviti (bazar amal, golf amal korporat, malam lelongan, derma RM1 dalam talian, jamuan meja tajaan).
+  - ADUN: +11 aktiviti (khidmat kawasan, kerja DUN, penyokong kerajaan negeri, pembangkang).
+  - Ahli Parlimen: +11 aktiviti (khidmat kawasan, kerja Dewan, penyokong kerajaan, pembangkang).
+- **Optimum telefon (45):** Salinan simpanan dipangkas (log 300, akaun 400, berita 120); data dalam memori tidak terjejas.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

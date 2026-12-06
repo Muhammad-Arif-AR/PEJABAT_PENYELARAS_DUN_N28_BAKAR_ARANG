@@ -57,6 +57,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `kehidupan.js`: umur, kesihatan & tekanan, pasangan & anak, persaraan & pewaris; 3 seteru politik dengan memori; debat calon PRN
 - `kempen.js`: kempen PRN (had belanja SPR, ceramah perdana, bilik gerakan, petisyen), tinjauan pendapat, pengundi berlapis
 - `dewan2.js`: usul persendirian, walk-out, bahas keras & Speaker, disiplin whip; hubungan Istana & perkenan bubar; rangkaian 12 kenalan
+- `sosial.js`: media sosial (pengikut, trending, cybertrooper, influencer), mod senario, mod mampat, darjah negeri lain
+- `tambahan2.js`: +27 aktiviti (cari dana, ADUN, MP), simpanan ringkas
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
