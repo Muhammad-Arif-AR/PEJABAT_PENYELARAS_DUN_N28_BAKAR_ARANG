@@ -1007,6 +1007,12 @@ Fail `penyempurnaan.js`.
 - Prestasi: semua data DM dikekalkan (tekan Parlimen → semua DM; Jelajah 1 Malaysia → semua DM). Bundle artifak boleh dimampatkan dengan `ESBUILD=... ./bina-artifak.sh`.
 - Fail: `game/lanjutan.js`.
 
+### 6.4.10.30 Respons Sepadan dengan Isi Berita & Isu
+
+- Pilihan respons berita kini ditentukan oleh **isi** berita, bukan jenis sahaja. Contoh: cabaran debat → Terima cabaran / Balas dengan fakta / Tolak dengan baik; aduan perkhidmatan (jalan, sampah, air) → Turun padang / Desak PBT / Jelaskan tindakan; berita baik kerajaan → Alu-alukan / Pastikan rakyat dapat manfaat; skandal parti sendiri lain daripada skandal lawan; bencana tanpa mangsa (amaran, jerebu, kemarau) → Sebar amaran / Bersiap siaga.
+- Isu automatik (isu pintar) kini ada **tindakan utama khusus** ikut isu (harga naik → agih bantuan barang keperluan; jeti usang → baiki jeti; pecah rumah → CCTV & rondaan; wakil baharu → jelajah kenal wakil, dan lain-lain) menggantikan "Turun padang & selesaikan segera" untuk semua isu.
+- Fail: `game/berita.js` (`kunciRespon`), `game/isupintar.js` (`TINDAKAN_ISU`).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

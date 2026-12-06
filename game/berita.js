@@ -211,13 +211,51 @@ _BIDANG_ISU.forEach((b) => {
 const RESPON_BERITA = {
   puji: [["kongsi", "📣 Kongsi di media sosial", { viral: 1.5, peng: 0.3 }, "media"], ["turun", "🚶 Ucap terima kasih & turun padang (RM2,000)", { kos: 2000, sok: 0.12 }, "kebajikan"], ["rendah", "🙏 Kenyataan rendah diri", { integ: 0.5, peng: 0.2 }, "pidato"]],
   kritik: [["nafi", "🗣️ Nafi & jelaskan fakta", { viral: 0.5, peng: 0.2 }, "media", 0.5], ["maaf", "🙇 Mohon maaf & betulkan (RM3,000)", { kos: 3000, sok: 0.15, integ: 0.5 }, "krisis"], ["saman", "⚖️ Ancam tindakan undang-undang (RM5,000)", { kos: 5000, peng: 0.5, viral: -0.5 }, "undang", 0.6]],
-  isu: [["sokong", "✊ Kenyataan bersama rakyat", { sok: 0.05, viral: 0.5 }, "pidato"], ["cadang", "💡 Cadang penyelesaian", { peng: 0.4 }, "dasar"], ["kritik", "🎯 Kritik pihak bertanggungjawab", { viral: 1, peng: 0.2 }, "media", 0.4]],
+  isu: [["sokong", "✊ Kenyataan bersama rakyat", { sok: 0.05, viral: 0.5 }, "pidato"], ["cadang", "💡 Cadang penyelesaian", { peng: 0.4 }, "analisisDasar"], ["kritik", "🎯 Kritik pihak bertanggungjawab", { viral: 1, peng: 0.2 }, "media", 0.4]],
   bencana: [["bantu", "🚑 Turun bantu mangsa (RM5,000)", { kos: 5000, sok: 0.2 }, "kebajikan"], ["tabung", "💰 Lancar tabung bantuan", { peng: 0.4, viral: 0.5 }, "dana"], ["simpati", "🕯️ Kenyataan simpati", { sok: 0.03 }, "pidato"]],
   ekonomi: [["ulas", "📊 Ulas kesan kepada rakyat", { peng: 0.3 }, "ekonomi"], ["inisiatif", "🧺 Cadang inisiatif kawasan (RM2,000)", { kos: 2000, sok: 0.08 }, "ekonomi"], ["kritik", "🎯 Kritik dasar ekonomi", { viral: 0.8 }, "media", 0.4]],
   antarabangsa: [["solidariti", "🤝 Kenyataan sokongan / solidariti", { peng: 0.3, viral: 0.5 }, "antarabangsa"], ["dasar", "🌐 Ulas dasar luar negara", { peng: 0.4 }, "antarabangsa"], ["kritik", "🎯 Kritik pendirian kerajaan", { viral: 0.8 }, "media", 0.4]],
   politik: [["pertahan", "🛡️ Pertahan parti / gabungan", { peng: 0.5, hub: 0.5 }, "pidato"], ["serang", "⚔️ Serang balas pihak lawan", { viral: 1, peng: 0.3 }, "media", 0.5], ["damai", "🕊️ Seru perpaduan", { hub: 1 }, "rundingan"]],
-  skandal: [["siasat", "🔎 Desak siasatan telus", { integ: 0.8, peng: 0.2 }, "undang"], ["jarak", "↔️ Jarakkan diri", { integ: 0.3 }, "krisis"], ["eksploit", "📢 Eksploit isu untuk serang lawan", { viral: 1.5, integ: -0.5 }, "media", 0.5]],
+  skandal: [["siasat", "🔎 Desak siasatan telus", { integ: 0.8, peng: 0.2 }, "undang"], ["reform", "🏛️ Desak reformasi tadbir urus", { integ: 0.5, peng: 0.3 }, "analisisDasar"], ["eksploit", "📢 Eksploit isu untuk serang lawan", { viral: 1.5, integ: -0.5 }, "media", 0.5]],
 };
+// Set respons tambahan supaya pilihan sepadan dengan ISI berita (bukan jenis sahaja)
+Object.assign(RESPON_BERITA, {
+  pujiPimpin: [["rendah", "🙏 Kenyataan rendah diri", { integ: 0.5, peng: 0.2 }, "pidato"], ["kredit", "🤝 Kreditkan pasukan & parti", { peng: 0.4, hub: 0.5 }, "kepimpinan"], ["kongsi", "📣 Kongsi di media sosial", { viral: 1.5, peng: 0.2 }, "media"]],
+  kritikKhidmat: [["turun", "🚶 Turun padang & selesaikan (RM3,000)", { kos: 3000, sok: 0.15 }, "kebajikan"], ["agensi", "📞 Desak PBT / agensi bertindak segera", { sok: 0.06, peng: 0.2 }, "rundingan"], ["jelas", "🗣️ Jelaskan tindakan yang sedang diambil", { viral: 0.5, peng: 0.2 }, "media", 0.5]],
+  kritikDebat: [["terima", "🎤 Terima cabaran debat", { viral: 1.2, peng: 0.4 }, "debat", 0.5], ["fakta", "📊 Balas dengan fakta pembangunan", { peng: 0.3, sok: 0.03 }, "media"], ["tolak", "🙅 Tolak dengan baik: fokus bekerja", { integ: 0.4 }, "krisis"]],
+  kritikDalam: [["jumpa", "🤝 Jumpa & selesaikan secara dalaman", { peng: 0.3, hub: 0.5 }, "rundingan"], ["setia", "🛡️ Tegaskan kesetiaan kepada parti", { peng: 0.4 }, "pidato"], ["balas", "🗣️ Balas secara terbuka", { viral: 1, hub: -0.5 }, "media", 0.5]],
+  isuBaik: [["alu", "👏 Alu-alukan langkah ini", { peng: 0.3, sok: 0.03 }, "pidato"], ["manfaat", "📋 Pastikan rakyat kawasan dapat manfaat", { sok: 0.06 }, "analisisDasar"], ["pantau", "🔍 Sokong, tetapi minta pelaksanaan dipantau", { peng: 0.3, integ: 0.3 }, "analisisDasar"]],
+  ekonomiBaik: [["ulas", "📊 Ulas manfaat kepada rakyat", { peng: 0.3 }, "ekonomi"], ["peluang", "🧺 Bantu rakyat kawasan rebut peluang (RM2,000)", { kos: 2000, sok: 0.08 }, "ekonomi"], ["kredit", "🏅 Kreditkan dasar kerajaan / gabungan", { peng: 0.3, hub: 0.3 }, "pidato"]],
+  ekonomiBuruk: [["ulas", "📊 Ulas kesan kepada rakyat", { peng: 0.3 }, "ekonomi"], ["bantu", "🧺 Cadang bantuan untuk golongan terjejas (RM2,000)", { kos: 2000, sok: 0.08 }, "ekonomi"], ["kritik", "🎯 Kritik pengurusan ekonomi", { viral: 0.8 }, "media", 0.4]],
+  politikKita: [["sokong", "👍 Sokong & sertai usaha ini", { peng: 0.4, hub: 0.3 }, "kepimpinan"], ["kongsi", "📣 Hebahkan di media sosial", { viral: 1 }, "media"], ["cadang", "💡 Beri cadangan strategi", { peng: 0.3 }, "strategi"]],
+  politikTegang: [["damai", "🕊️ Seru perbincangan tertutup", { hub: 1 }, "rundingan"], ["pertahan", "🛡️ Pertahan kepentingan parti", { peng: 0.5, hub: -0.3 }, "pidato"], ["diam", "🤐 Serah kepada pucuk pimpinan", { integ: 0.2, hub: 0.3 }, "krisis"]],
+  isuDasar: [["ulas", "📝 Ulas kesan kepada rakyat kawasan", { peng: 0.3 }, "analisisDasar"], ["cadang", "💡 Kemuka cadangan penambahbaikan", { peng: 0.4 }, "analisisDasar"], ["soal", "❓ Persoal butiran pelaksanaan", { viral: 0.6, peng: 0.2 }, "media", 0.4]],
+  kritikPolitik: [["fakta", "📊 Jawab dengan rekod kerja", { peng: 0.3, sok: 0.03 }, "media"], ["balas", "⚔️ Balas serangan", { viral: 1, peng: 0.2 }, "debat", 0.5], ["abai", "🙂 Tidak layan, terus bekerja", { integ: 0.3 }, "emosi"]],
+  politikNeutral: [["ulas", "🎙️ Beri ulasan politik", { peng: 0.3 }, "analisisPolitik"], ["yakin", "🛡️ Yakinkan penyokong gabungan kekal kukuh", { peng: 0.4, hub: 0.3 }, "pidato"], ["pantau", "👀 Pantau & kumpul maklumat", { peng: 0.2 }, "risikan"]],
+  skandalLawan: [["siasat", "🔎 Desak siasatan telus", { integ: 0.8, peng: 0.2 }, "undang"], ["serang", "📢 Guna isu untuk serang lawan", { viral: 1.5, integ: -0.3 }, "media", 0.5], ["biar", "⚖️ Biar pihak berkuasa jalankan tugas", { integ: 0.5 }, "undang"]],
+  skandalKita: [["telus", "🔎 Sokong siasatan telus", { integ: 0.8, peng: -0.1 }, "undang"], ["pertahan", "🛡️ Pertahan rakan parti", { peng: 0.4, integ: -0.5 }, "pidato", 0.5], ["jarak", "↔️ Jarakkan diri", { integ: 0.3 }, "krisis"]],
+  bencanaAmaran: [["amaran", "📢 Sebar amaran & nasihat keselamatan", { sok: 0.04, viral: 0.5 }, "media"], ["siaga", "🧰 Gerakkan jentera bersiap siaga (RM2,000)", { kos: 2000, sok: 0.08 }, "kepimpinan"], ["desak", "🏛️ Desak agensi ambil langkah pencegahan", { peng: 0.3 }, "analisisDasar"]],
+  antarabangsaBaik: [["alu", "👏 Alu-alukan perkembangan ini", { peng: 0.3 }, "antarabangsa"], ["peluang", "💼 Ulas peluang untuk rakyat & usahawan", { peng: 0.3, sok: 0.02 }, "ekonomi"], ["dasar", "🌐 Ulas dasar luar negara", { peng: 0.4 }, "antarabangsa"]],
+  antarabangsaRakyat: [["prihatin", "🙏 Nyatakan keprihatinan & doa", { sok: 0.03 }, "pidato"], ["bantu", "📞 Bantu keluarga di kawasan hubungi Wisma Putra", { sok: 0.06, peng: 0.2 }, "kebajikan"], ["desak", "🏛️ Desak kerajaan percepat bantuan", { viral: 0.6, peng: 0.2 }, "media", 0.4]],
+});
+// Tentukan set respons ikut isi berita (templat asal digunakan jika ada supaya pihak {parti}/{lawan} jelas)
+const RX_BAIK = /lancar|umum (?:projek|skim|inisiatif|dividen|kenaikan gaji)|naikkan elaun|perkenal skim|rekod|terima pelaburan|pelaburan (?:baharu|langsung)|meningkat tahun|menurun|mengukuh|tinggi didorong|keuntungan|pertumbuhan|pulih|untung|dana pelaburan|stabil|lahirkan|dipulihkan|dimulakan semula|kata sepakat|puji usaha|longgarkan|meterai|tuan rumah|perluas kerjasama|kunjungan rasmi|diperkukuh|hantar bantuan|bekalan air baharu|lulus pindaan|cuti umum|tubuh jawatankuasa|kempen keselamatan|pendaftaran pemilih/i;
+function kunciRespon(b) {
+  if (b.rk && RESPON_BERITA[b.rk]) return b.rk;
+  const t = (b.tpl != null && TB[b.tpl] ? TB[b.tpl][2] : b.tajuk) || "", j = b.jenis;
+  let k = j;
+  if (j === "puji") k = /disebut|usul|tumpuan nasional|puji kerjasama|dipuji|terima kasih/.test(t) && !/{dm}|{kawasan}/.test(t) ? "pujiPimpin" : "puji";
+  else if (j === "kritik") k = /berdebat|cabar/.test(t) ? "kritikDebat" : /sumber dalaman|tidak senang|{komp}|sindir/.test(t) ? "kritikDalam"
+    : /longkang|jalan berlubang|banjir|lampu jalan|sampah|bekalan air|lambat|jarang turun|tidak diendahkan|kecewa dengan janji|tidak puas hati|lampu jalan|tidak dibaiki|terputus/i.test(t) ? "kritikKhidmat" : /persoal prestasi|dikecam|dakwa peruntukan/i.test(t) ? "kritikPolitik" : "kritik";
+  else if (j === "isu") k = RX_BAIK.test(t) && !/bantah|desak|dakwa|kontroversi|tertangguh|terhimpit|kekurangan|dedah|kecurian/.test(t) ? "isuBaik" : /gubal|had laju|disasarkan|tumpuan kepada|kaji semula|ubah landskap|bahasa kebangsaan|putuskan|bahas|pakar gesa/i.test(t) ? "isuDasar" : "isu";
+  else if (j === "ekonomi") k = /jatuh|melemah|naik|terjejas|bimbang|dikritik|desak|berubah/.test(t) && !/mengukuh|melonjak di pasaran dunia/.test(t) ? "ekonomiBuruk" : RX_BAIK.test(t) || /melonjak|rekod/.test(t) ? "ekonomiBaik" : "ekonomi";
+  else if (j === "politik") k = /{lawan}.*(?:dakwa|serang|umum|untungkan)|dakwa .*berpecah|bersaing/.test(t) ? "politik" : /pakatan baharu|parti baharu didaftarkan|untungkan|penganalisis|manifesto/i.test(t) ? "politikNeutral" : /bertelingkah|mahu lebih banyak kerusi|keluar parti|nafi khabar/.test(t) ? "politikTegang" : /{parti}|{gab}|lompat ke {parti}/.test(t) ? "politikKita" : "politik";
+  else if (j === "skandal") k = /{parti}/.test(t) ? "skandalKita" : /{lawan}/.test(t) ? "skandalLawan" : "skandal";
+  else if (j === "bencana") k = /tiada kemusnahan|amaran|diarah tidak turun|ancam|paras kritikal|jerebu|indeks pencemaran|gambut|denggi/i.test(t) ? "bencanaAmaran" : "bencana";
+  else if (j === "antarabangsa") k = /harga minyak|jejas eksport/i.test(t) ? "ekonomiBuruk" : /rakyat malaysia di|pelajar malaysia di|terkandas/i.test(t) ? "antarabangsaRakyat" : RX_BAIK.test(t) && !/ketegangan|pertikaian|panggil duta|melonjak susulan konflik|krisis/.test(t) ? "antarabangsaBaik" : "antarabangsa";
+  b.rk = RESPON_BERITA[k] ? k : (RESPON_BERITA[j] ? j : "isu");
+  return b.rk;
+}
 const DIAM_BERITA = { puji: { peng: -0.1 }, kritik: { sok: -0.12, peng: -0.4 }, default: { peng: -0.1 } };
 
 // ---------- Penjanaan ----------
@@ -302,7 +340,7 @@ function beritaMingguan() {
 }
 function responBerita(id, pil) {
   const b = (S.berita || []).find((x) => x.id === id); if (!b || b.resp) return;
-  const R = (RESPON_BERITA[b.jenis] || RESPON_BERITA.isu).find((x) => x[0] === pil); if (!R) return;
+  const R = RESPON_BERITA[kunciRespon(b)].find((x) => x[0] === pil); if (!R) return;
   const [kod, nama, k, skill, risiko] = R;
   if (k.kos && !bayar(k.kos, $("#src-berita")?.value || "sendiri")) return render();
   // Peluang berjaya ikut kemahiran; respons berisiko boleh memakan diri
@@ -323,7 +361,7 @@ function responBerita(id, pil) {
 
 // ---------- Paparan ----------
 function kadBerita(b, buka) {
-  const R = RESPON_BERITA[b.jenis] || RESPON_BERITA.isu, aktif = !b.resp && S.minggu <= b.tamat;
+  const R = RESPON_BERITA[kunciRespon(b)], aktif = !b.resp && S.minggu <= b.tamat;
   const susul = b.induk ? `<span class="lencana">susulan ${b.tahap}/3</span> ` : "";
   return `<div class="berita ${b.pemain ? "saya" : ""} ${b.utama ? "utama" : ""}">
     <div class="kecil">${b.pemain ? "⭐ " : ""}${esc(SEKSYEN_BERITA[b.sek] || b.sek)} · ${esc(b.media)} · ${tarikh(b.w).teks}</div>

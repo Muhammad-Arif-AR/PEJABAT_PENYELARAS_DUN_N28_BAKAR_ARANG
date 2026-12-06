@@ -17,10 +17,41 @@ function kesanIkutKaum(v) {
   const K = S.kerusi.kaum || {};
   return _kK(+(v * (0.6 + (K.melayu || 0) / 100)).toFixed(1), +(v * (0.6 + (K.cina || 0) / 100)).toFixed(1), +(v * (0.6 + (K.india || 0) / 100)).toFixed(1));
 }
-function pilihanPintar(kos, kat) {
+// Tindakan utama yang sepadan dengan isu (bukan "turun padang" umum untuk semua isu)
+const TINDAKAN_ISU = [
+  [/harga (?:hasil tani|getah|padi).*jatuh|hasil tani jatuh/i, "Sumbang input pertanian & desak harga lantai", "pertanian"],
+  [/jeti/i, "Baiki jeti sementara & mohon peruntukan naik taraf", "projek"],
+  [/nelayan/i, "Sumbang bantuan diesel & peralatan kepada nelayan", "kebajikan"],
+  [/harga .*naik/i, "Agih bantuan barang keperluan di DM terjejas", "kebajikan"],
+  [/sewa kedai/i, "Rundingkan sewa dengan pemilik & beri geran kecil peniaga", "perniagaan"],
+  [/banjir|air pasang/i, "Turun padang, buka pusat pemindahan & agih bantuan", "kebajikan"],
+  [/hakisan|benteng/i, "Pasang benteng sementara & desak JPS bertindak", "projek"],
+  [/kenal wakil baharu/i, "Adakan jelajah kenal wakil & kumpul senarai keutamaan", "komuniti"],
+  [/peralihan kerajaan/i, "Jumpa pegawai daerah pastikan projek diteruskan", "rundingan"],
+  [/menjelang .*(?:kesesakan|keselamatan)|kesesakan dan keselamatan/i, "Sumbang kon & gerakkan sukarelawan kawal lalu lintas", "sukarelawan"],
+  [/kesesakan/i, "Sumbang kajian trafik & desak lampu isyarat baharu", "perancangan"],
+  [/lampu isyarat/i, "Desak PBT baiki segera & pasang lampu sementara", "rundingan"],
+  [/pecah rumah|samun|kecurian/i, "Sumbang CCTV & anjur rondaan Rukun Tetangga", "keselamatan"],
+  [/portfolio/i, "Arah semakan prestasi jabatan & umum pelan tindakan", "pentadbiran"],
+  [/lewat siap/i, "Desak kontraktor & pantau tapak projek setiap minggu", "projek"],
+  [/dipinggirkan pembangunan/i, "Lancar projek kecil segera di DM itu", "projek"],
+  [/sampah/i, "Gotong-royong pembersihan & sediakan tong sampah", "komuniti"],
+  [/letak kereta/i, "Sewa tapak letak kereta sementara & mohon PBT bina baharu", "perancangan"],
+  [/klinik/i, "Anjur klinik bergerak bersama doktor sukarelawan", "kesihatan"],
+  [/sekolah kekurangan|kelas dan guru/i, "Sumbang kelas tambahan & desak PPD tambah guru", "pendidikan"],
+  [/bas sekolah/i, "Sewa bas sekolah tambahan sementara", "pendidikan"],
+  [/warga emas/i, "Lancar program ziarah & bantuan bulanan warga emas", "kebajikan"],
+  [/geran tanah|tanah pusaka/i, "Bantu waris berurusan dengan pejabat tanah & peguam", "undang"],
+  [/internet/i, "Desak penyedia telco & pasang WiFi komuniti sementara", "teknologi"],
+  [/jalan kampung|jalan raya rosak|jalan .*rosak/i, "Tampal jalan segera & mohon peruntukan baik pulih", "projek"],
+  [/bekalan air/i, "Hantar lori tangki air & desak syarikat air baiki paip", "rundingan"],
+  [/aduan ".*" .*belum selesai/i, "Turun padang & selesaikan aduan itu segera", "aduanRakyat"],
+];
+function pilihanPintar(kos, kat, teks) {
   const kerajaan = S.adun ? kerajaanNegeri() : typeof kerajaanPusatKita === "function" && kerajaanPusatKita();
+  const T = TINDAKAN_ISU.find(([rx]) => rx.test(teks || "")) || [null, "Turun padang & selesaikan segera", "kebajikan"];
   const P = [
-    { t: `Turun padang & selesaikan segera (${RM(kos)})`, kos, kesan: kesanIkutKaum(3), xp: "kebajikan" },
+    { t: `${T[1]} (${RM(kos)})`, kos, kesan: kesanIkutKaum(3), xp: KEMAHIRAN.some((k) => k.id === T[2]) ? T[2] : "kebajikan" },
     { t: "Adakan dialog bersama penduduk", kos: Math.round(kos * 0.2 / 100) * 100, kesan: kesanIkutKaum(1.5), pengaruh: 0.3, xp: "pidato" },
   ];
   if (typeof ahliMajlis === "function" && ahliMajlis() && /Infrastruktur|Alam Sekitar|Pembangunan/.test(kat)) P.push({ t: "Bawa ke Mesyuarat Penuh Majlis (PBT)", kos: 0, kesan: kesanIkutKaum(1.2), xp: "pentadbiran" });
@@ -56,7 +87,7 @@ function isuKombinasi() {
 }
 function isuPintar() {
   const N = isuNyata(), asas = Math.random() < 0.5 && N.length ? pick(N) : isuKombinasi();
-  const p = pilihanPintar(asas.kos, asas.k).filter((x) => !x.cond || (x.cond === "kerajaan") === !!(S.adun && kerajaanNegeri()) || x.cond === "pembangkang");
+  const p = pilihanPintar(asas.kos, asas.k, asas.t).filter((x) => !x.cond || (x.cond === "kerajaan") === !!(S.adun && kerajaanNegeri()) || x.cond === "pembangkang");
   const i = { k: asas.k, t: asas.t, p, pintar: true };
   const ag = asas.k in AGENSI_ISU ? AGENSI_ISU[asas.k] : AGENSI[asas.k];
   if (ag) { const iD = i.p.findIndex((x) => /^Diam/.test(x.t)); i.p.splice(iD < 0 ? i.p.length : iD, 0, { t: `📨 Rujuk ${ag} untuk tindakan`, kos: 0, kesan: {}, rujuk: ag }); }
