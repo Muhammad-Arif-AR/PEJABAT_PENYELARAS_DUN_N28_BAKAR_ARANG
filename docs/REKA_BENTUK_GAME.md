@@ -1043,6 +1043,14 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Mesyuarat itu tidak lagi muncul sebagai "perkara penting" dan tidak menyekat minggu seterusnya.
 - Mesyuarat kini merekod gabungan asalnya (`g`); jika pemain berpindah ke gabungan lain, mesyuarat gabungan lama juga dibatalkan.
 
+### 6.4.10.35 Kerusi Ikut Parti Apabila Bertukar Gabungan
+
+- Apabila parti keluar, ditendang atau menyertai gabungan lain, kerusi Parlimen dan DUN yang dipegang wakilnya **turut berpindah** ke blok baru parti itu (cth. PAS keluar PN → kerusi PAS dikira "PAS", bukan lagi "PN").
+- Bilangan kerusi yang berpindah = bahagian parti dalam blok asal (ikut kekuatan & kaum setiap kerusi, sama seperti agihan Dewan); kerusi pemain sendiri (dan kerusi kedua yang dimenangi) sentiasa ikut parti pemain.
+- Rekod pindah ditanda `kerusi: true` supaya kerusi tidak dikira dua kali dalam agihan Dewan.
+- Simpanan lama dimigrasi sekali secara automatik (log "🪑 … kerusi dikemas kini").
+- Pembentukan kerajaan & majoriti menggunakan kiraan kerusi baharu ini.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

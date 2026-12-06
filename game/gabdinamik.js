@@ -17,7 +17,7 @@ function ahliBlok(g) {
 // Ahli blok untuk agihan kerusi: ahli semasa + ahli lama yang keluar selepas keputusan kerusi itu
 function ahliBlokPada(g, key) {
   const ids = ahliBlok(g), hm = key ? S.nas?.hasilM?.[key] ?? -1 : -1;
-  (S.pindahGab || []).forEach((m) => { if (m.dari === g && hm < m.minggu && !ids.includes(m.p)) ids.push(m.p); });
+  (S.pindahGab || []).forEach((m) => { if (!m.kerusi && m.dari === g && hm < m.minggu && !ids.includes(m.p)) ids.push(m.p); });
   return ids;
 }
 const namaBlok = (g) => (BASE_SOKONGAN[g] || g === "LAIN" || g === "BEBAS" || S?.gabBaru?.some((x) => x.id === g) ? g : `${g} (solo)`);
@@ -40,10 +40,45 @@ function pindahUndi(u, kaum, key) {
 function pindahParti(p, ke, sebab) {
   const dari = gabParti(p); if (dari === ke) return;
   S.gabAhli ??= {}; S.pindahGab ??= [];
-  S.pindahGab.push({ p, dari, ke, minggu: S.minggu, ahli: ahliBlok(dari) });
+  const pindah = typeof nasional === "function" && S.nas ? kerusiMilik(p, dari) : [];
+  S.pindahGab.push({ p, dari, ke, minggu: S.minggu, ahli: ahliBlok(dari), kerusi: true });
   S.gabAhli[p] = ke; warnaBlok(ke);
+  if (pindah.length) {
+    const N = nasional(); pindah.forEach((key) => (N.kerusi[key] = ke)); N.versi = (N.versi || 0) + 1;
+    const nP = pindah.filter((k) => k[0] === "P").length, nD = pindah.length - nP;
+    log(`🪑 ${nP ? nP + " kerusi Parlimen" : ""}${nP && nD ? " dan " : ""}${nD ? nD + " kerusi DUN" : ""} milik ${p} kini dikira sebagai kerusi ${namaBlok(ke)} (dahulu ${namaBlok(dari)}).`, "penting");
+  }
   if (typeof _cacheDewan === "object") Object.keys(_cacheDewan).forEach((x) => delete _cacheDewan[x]);
   log(`🔀 ${p} ${ke === p ? `keluar daripada ${dari} dan kini bergerak solo` : `menyertai ${namaBlok(ke)} (dahulu ${namaBlok(dari)})`}${sebab ? " — " + sebab : ""}.`, "penting");
+}
+
+// Kerusi semasa blok `dari` yang dipegang wakil parti p (dipanggil SEBELUM p berpindah).
+// Bilangan kerusi p = bahagiannya dalam blok (ikut kekuatan & kaum setiap kerusi, sama seperti agihan Dewan);
+// kerusi pemain sendiri (jika wakil rakyat) sentiasa dikira milik partinya.
+function kerusiMilik(p, dari) {
+  if (!dari || dari === "BEBAS" || dari === "LAIN") return [];
+  const K = semuaKerusi(), N = nasional(), hasil = [];
+  const milikSaya = new Set();
+  if (p === S.parti) {
+    if (S.adun || mp()) milikSaya.add(kunciKerusiSaya());
+    const K2 = S.tanding?.kedua; if (K2?.menang) milikSaya.add(K2.key);
+  }
+  const kumpulan = { P: K.P };
+  K.D.forEach((k) => (kumpulan["D" + k.nid] ??= []).push(k));
+  Object.values(kumpulan).forEach((senarai) => {
+    const calon = [];
+    senarai.forEach((k) => {
+      const w = N.kerusi?.[k.key] || pemenangKerusi(k.undi); if (w !== dari) return;
+      const ids = ahliBlokPada(dari, k.key); if (!ids.includes(p)) return;
+      const berat = ids.map((id) => { const x = KEKUATAN_PARTI[id] || { kerusi: 0, kaum: "campur" }; return (x.kerusi + 1) * padanKaum(x.kaum, k.kaum); });
+      const tot = berat.reduce((a, b) => a + b, 0) || 1;
+      calon.push({ key: k.key, sh: milikSaya.has(k.key) ? 2 : berat[ids.indexOf(p)] / tot, b: berat[ids.indexOf(p)] / tot });
+    });
+    let n = Math.round(calon.reduce((a, c) => a + c.b, 0));
+    calon.filter((c) => milikSaya.has(c.key)).forEach(() => (n = Math.max(n, 1)));
+    calon.sort((a, b) => b.sh - a.sh).slice(0, n).forEach((c) => hasil.push(c.key));
+  });
+  return hasil;
 }
 
 // Kerajaan: blok baru parti pemain kekal menyokong kerajaan, atau jadi pembangkang
@@ -149,7 +184,7 @@ function keluarGabungan() {
 function tanyaKeluar(g, desakan) {
   const dlmKerajaan = kerajaanNegeri() || kerajaanPusatKita();
   modal(`🚪 Keluar daripada ${g}?`, `<p>${desakan ? "Pimpinan parti bersetuju dengan desakan anda. " : ""}${esc(parti().id)} akan keluar daripada <b>${esc(g)}</b> dan bergerak solo.</p>
-    <ul class="kecil"><li>Undi penyokong ${esc(parti().id)} dibawa ke blok baru; kerusi sedia ada kekal sehingga pilihan raya.</li><li>Jawatan Pengerusi gabungan (jika ada) gugur.</li>${dlmKerajaan ? "<li>Parti anda dalam kerajaan: pilih sama ada kekal menyokong kerajaan atau menjadi pembangkang.</li>" : ""}</ul>`,
+    <ul class="kecil"><li>Undi penyokong ${esc(parti().id)} dibawa ke blok baru; kerusi yang dipegang wakil ${esc(parti().id)} kini dikira sebagai kerusi ${esc(parti().id)}.</li><li>Jawatan Pengerusi gabungan (jika ada) gugur.</li>${dlmKerajaan ? "<li>Parti anda dalam kerajaan: pilih sama ada kekal menyokong kerajaan atau menjadi pembangkang.</li>" : ""}</ul>`,
     dlmKerajaan ? [["Keluar, kekal sokong kerajaan", () => { keluarSolo(true, "tidak sehaluan dengan dasar parti", true); simpan(); render(); }], ["Keluar & jadi pembangkang", () => { keluarSolo(true, "tidak sehaluan dengan dasar parti", false); simpan(); render(); }], ["Batal", null]]
       : [["Ya, keluar", () => { keluarSolo(true, "tidak sehaluan dengan dasar parti", false); simpan(); render(); }], ["Batal", null]]);
 }
@@ -301,4 +336,21 @@ function kadGabDinamik() {
   h += `${tunggu}<div class="baris"><button class="kedua" onclick="keluarGabungan()">🚪 ${S.presiden ? `Keluar daripada ${esc(g)}` : `Desak pimpinan keluar daripada ${esc(g)} (RM3,000)`}</button></div>
     <p class="kecil">Usul diputuskan dengan undi majoriti parti komponen (setiap parti satu undi). Parti yang dijemput juga mesti bersetuju. Parti yang berpindah membawa undi penyokongnya ke blok baru.</p></section>`;
   return h;
+}
+
+// Simpanan lama: parti yang sudah berpindah sebelum kerusi ikut dipindah — pindahkan kerusinya sekali sahaja
+function migrasiKerusiGab() {
+  if (!S?.pindahGab?.length || !S.nas || typeof semuaKerusi !== "function") return;
+  const lama = S.pindahGab.filter((m) => !m.kerusi); if (!lama.length) return;
+  const N = nasional(); let n = 0;
+  lama.forEach((m) => {
+    const keys = kerusiMilik(m.p, m.dari).filter((key) => (N.hasilM?.[key] ?? -1) < m.minggu);
+    const ke = gabParti(m.p); keys.forEach((key) => (N.kerusi[key] = ke)); n += keys.length;
+    m.kerusi = true;
+  });
+  if (n) { N.versi = (N.versi || 0) + 1; if (typeof _cacheDewan === "object") Object.keys(_cacheDewan).forEach((x) => delete _cacheDewan[x]); log(`🪑 ${n} kerusi dikemas kini mengikut gabungan semasa parti wakilnya.`); }
+}
+{
+  const _r = render;
+  render = function () { try { migrasiKerusiGab(); } catch (e) { console.warn(e); } return _r.apply(this, arguments); };
 }
