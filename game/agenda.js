@@ -81,7 +81,7 @@ function agendaNyata(c) {
     { t: "Agih bantuan kepada asnaf", kesan: { tabung: -Math.round(4000 * s), kaum: _k4(0.2) }, skill: "kebajikan" },
     { t: "Ucapan di media sosial sahaja", kesan: { viral: 0.5 } }] }));
   const bk = (S.berita || []).find((b) => b.pemain && b.jenis === "kritik" && !b.induk && S.minggu - b.w < 4);
-  if (bk) L.push({ key: "berita_" + bk.id, t: `Laporan media: "${bk.tajuk.length > 70 ? bk.tajuk.slice(0, 68).replace(/\s+\S*$/, "") + "…" : bk.tajuk}"`, p: [
+  if (bk) L.push({ key: "berita_" + bk.id, t: `Laporan media: "${bk.tajuk}"`, p: [
     { t: "Sidang media menjelaskan fakta", kesan: { viral: 1.5, pengaruh: 0.3 }, skill: "media" },
     { t: "Gerak penerangan ke akar umbi", kesan: { kaum: _k4(0.15) }, skill: "pidato" },
     { t: "Diamkan, fokus kerja", kesan: { viral: -0.5 } }] });

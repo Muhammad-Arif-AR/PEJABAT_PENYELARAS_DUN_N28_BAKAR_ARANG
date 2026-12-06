@@ -173,7 +173,7 @@ function kadPetakDM() {
   const lemah = DM.map((d, i) => ({ d, v: s[i] })).filter((x) => x.v < 38).sort((a, b) => a.v - b.v);
   return `<section class="kad"><h3>🗺️ Peta DM · sokongan anda</h3>${legendaTahap()}
     <div class="petak-dm">${DM.map((d, i) => { const t = tahapSok(s[i]), n = S.aduan.filter((a) => a.dm === i).length; return `<button class="pdm" style="background:${t.warna};color:${t.teks}" onclick="sheetDM(${i})"><b>${s[i].toFixed(0)}%</b><span>${esc(d.nama)}</span>${n ? `<i class="lencana-n">${n}</i>` : ""}</button>`; }).join("")}</div>
-    ${lemah.length ? `<div class="amaran-dm">⚠️ <b>${lemah.length} DM lemah:</b> ${lemah.slice(0, 5).map((x) => `${esc(x.d.nama)} ${x.v.toFixed(0)}%`).join(", ")}${lemah.length > 5 ? "…" : ""}. Ketik petak untuk pilih tindakan.</div>` : `<p class="kecil">✅ Tiada DM lemah. Ketik petak untuk pilih tindakan.</p>`}</section>`;
+    ${lemah.length ? `<div class="amaran-dm">⚠️ <b>${lemah.length} DM lemah:</b> ${lemah.map((x) => `${esc(x.d.nama)} ${x.v.toFixed(0)}%`).join(", ")}. Ketik petak untuk pilih tindakan.</div>` : `<p class="kecil">✅ Tiada DM lemah. Ketik petak untuk pilih tindakan.</p>`}</section>`;
 }
 function isiSheetDM(i) {
   const d = DM[i], s = sok(i), t = tahapSok(s), aduan = S.aduan.filter((a) => a.dm === i), ms = musimSemasa();

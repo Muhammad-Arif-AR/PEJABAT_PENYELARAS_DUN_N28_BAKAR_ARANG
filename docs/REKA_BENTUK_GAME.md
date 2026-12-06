@@ -1063,6 +1063,11 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Agenda mesyuarat gabungan "Laporan media" tidak lagi mengambil berita susulan dan memotong tajuk dengan kemas.
 - Paparan kesan mesyuarat: pengaruh/viral/integriti dipapar sebagai mata (cth. "pengaruh +0.3"), bukan "+30%"; sokongan kaum sama rata dipapar "sokongan semua kaum +0.15%".
 
+### 6.4.10.37 Ayat Penuh (Tiada Pemotongan)
+
+- Tajuk berita, berita susulan, log respons, senarai perkara penting, agenda "Laporan media", notis aduan dan senarai DM lemah kini dipapar **penuh** tanpa dipotong ("…").
+- Nama pemain dan jawatan di header boleh berbalut ke baris kedua (tidak lagi dipotong).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

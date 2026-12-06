@@ -315,8 +315,8 @@ header.hdr { padding: 10px 12px; }
 .hdr .top { display: flex; align-items: center; gap: 8px; }
 .hdr .top-kiri { flex: 1; min-width: 0; }
 .hdr .id { min-width: 0; }
-.hdr .nama { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hdr .jw { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr .nama { font-size: 15.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.hdr .jw { cursor: pointer; line-height: 1.25; overflow-wrap: anywhere; }
 .hdr .kanan { text-align: right; flex: none; }
 .hdr .wang { font-size: 18px; transition: color .3s; }
 .hdr .wang.naik { color: #7dffb0; } .hdr .wang.turun { color: #ffb3a8; }

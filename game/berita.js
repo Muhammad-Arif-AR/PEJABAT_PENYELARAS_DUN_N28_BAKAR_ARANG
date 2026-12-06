@@ -299,7 +299,7 @@ function beritaPeristiwa() {
   const logW = S.log.filter((l) => l.w === w);
   // Log penting → berita
   logW.filter((l) => /penting/.test(l.jenis || "")).slice(0, 3).forEach((l) => {
-    const t = l.t.replace(/^[^\wÀ-ɏ]+/u, "").replace(/\s*Lihat tab[^.]*\.?/g, "").replace(/\s*\([^)]*tab[^)]*\)/g, "").slice(0, 140);
+    const t = l.t.replace(/^[^\wÀ-ɏ]+/u, "").replace(/\s*Lihat tab[^.]*\.?/g, "").replace(/\s*\([^)]*tab[^)]*\)/g, "");
     const pemain = /\b(anda|Anda)\b/.test(l.t);
     const sek = /gabungan|komponen|Majlis Presiden|usul/i.test(l.t) ? "politik" : /GLC|Yayasan|dividen/i.test(l.t) ? "ekonomi" : /SPRM|rasuah|siasat/i.test(l.t) ? "skandal" : /aduan|DM|kawasan/i.test(l.t) ? "kawasan" : /DUN|negeri|Exco/i.test(l.t) ? "negeri" : "nasional";
     L.push({ sek, jenis: pemain ? (/buruk/.test(l.jenis) ? "kritik" : "puji") : sek === "politik" ? "politik" : sek === "ekonomi" ? "ekonomi" : sek === "skandal" ? "skandal" : "isu", tajuk: pemain ? t.replace(/\bAnda\b/g, namaPenuh()).replace(/\banda\b/g, namaPenuh()) : t, pemain });
@@ -329,7 +329,7 @@ function beritaMingguan() {
   S.berita.forEach((b) => {
     if (!b.resp && S.minggu > b.tamat) {
       b.resp = "diam";
-      if (b.pemain) { terapKesanBerita(DIAM_BERITA[b.jenis] || DIAM_BERITA.default, b.induk ? 0.5 : 1); log(`🗞️ Anda tidak memberi respons kepada berita "${b.tajuk.slice(0, 60)}…".`); }
+      if (b.pemain) { terapKesanBerita(DIAM_BERITA[b.jenis] || DIAM_BERITA.default, b.induk ? 0.5 : 1); log(`🗞️ Anda tidak memberi respons kepada berita "${b.tajuk}".`); }
     }
   });
   const sasar = rint(4, 8), ev = beritaPeristiwa().slice(0, Math.ceil(sasar / 2) + 1), baru = [...ev];
@@ -358,7 +358,7 @@ function responBerita(id, pil) {
   terapKesanBerita(k, (ok ? 1 : -0.8) * (b.pemain ? 1 : 0.6));
   xp(skill, 4);
   b.resp = kod; b.respNama = nama; b.ok = ok;
-  log(`🗞️ Respons kepada "${b.tajuk.slice(0, 60)}…": ${nama}${ok ? "" : " — memakan diri"}.`, ok ? "baik" : "buruk");
+  log(`🗞️ Respons kepada "${b.tajuk}": ${nama}${ok ? "" : " — memakan diri"}.`, ok ? "baik" : "buruk");
   beritaSusulan(b, ok, nama);
   simpan(); render();
 }
@@ -368,7 +368,7 @@ function responBerita(id, pil) {
 // - Lawan mempertikai → hanya bagi berita kritik/isu, atau jika respons memakan diri; pilihan respons berbeza.
 function beritaSusulan(b, ok, nama) {
   if (b.tahap >= 3 || b.susulPuji) return;
-  const akar = b.akar || b.tajuk, pendek = akar.length > 60 ? akar.slice(0, 58).replace(/\s+\S*$/, "") + "…" : akar;
+  const akar = b.akar || b.tajuk, pendek = akar;
   const asalBaik = ["puji"].includes(b.jenisAkar || b.jenis);
   const pertikai = !ok || (!asalBaik && Math.random() < 0.35);
   if (Math.random() > (pertikai ? 0.6 : b.pemain ? 0.4 : 0.25)) return;
@@ -423,7 +423,7 @@ function vBerita() { return subTab("berita", [["berita", "🗞️ Berita", vBeri
   const _pp = perkaraPenting;
   perkaraPenting = function () {
     const L = _pp.apply(this, arguments);
-    if (S) (S.berita || []).filter((b) => b.pemain && !b.resp && S.minggu <= b.tamat).slice(0, 3).forEach((b) => L.push({ t: `🗞️ Berita ⭐: "${b.tajuk.slice(0, 60)}${b.tajuk.length > 60 ? "…" : ""}" — beri respons`, go: "TAB='berita';SUBTAB['berita']='berita';S.beritaSek='saya';" }));
+    if (S) (S.berita || []).filter((b) => b.pemain && !b.resp && S.minggu <= b.tamat).slice(0, 3).forEach((b) => L.push({ t: `🗞️ Berita ⭐: "${b.tajuk}" — beri respons`, go: "TAB='berita';SUBTAB['berita']='berita';S.beritaSek='saya';" }));
     return L;
   };
   const _ms = mingguSeterusnya;

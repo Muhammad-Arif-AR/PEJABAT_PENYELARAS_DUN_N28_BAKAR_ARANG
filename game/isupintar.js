@@ -69,7 +69,7 @@ function isuNyata() {
   if (S.minggu - (S.kerusiBaruW ?? -99) < 8) L.push({ k: "Pentadbiran", t: `Penduduk ${(S.kerusi.dnama || S.kerusi.pnama)} mahu kenal wakil baharu dan senarai keutamaan kawasan`, kos: 3000 });
   if (S.minggu - (S.kerajaanBerubahW ?? -99) < 8) L.push({ k: "Pentadbiran", t: `Peralihan kerajaan: projek di ${(S.kerusi.dnama || S.kerusi.pnama)} dikhuatiri tergendala`, kos: 5000 });
   if (typeof musimSemasa === "function") musimSemasa().slice(0, 1).forEach((m) => L.push({ k: "Keselamatan", t: `Kesesakan dan keselamatan jalan raya menjelang ${m.nama} di ${(S.kerusi.dnama || S.kerusi.pnama)}`, kos: 4000 }));
-  (S.aduan || []).filter((a) => a.umur >= a.had - 1 && !a.selesai).slice(0, 1).forEach((a) => L.push({ k: a.k in AGENSI ? a.k : "Pentadbiran", t: `Aduan "${a.t.slice(0, 60)}" di ${DM[a.dm]?.nama || "kawasan"} belum selesai, penduduk semakin marah`, kos: Math.round(a.kos * 1.3 / 100) * 100 }));
+  (S.aduan || []).filter((a) => a.umur >= a.had - 1 && !a.selesai).slice(0, 1).forEach((a) => L.push({ k: a.k in AGENSI ? a.k : "Pentadbiran", t: `Aduan "${a.t}" di ${DM[a.dm]?.nama || "kawasan"} belum selesai, penduduk semakin marah`, kos: Math.round(a.kos * 1.3 / 100) * 100 }));
   if (S.exco && typeof portfolioSaya === "function") { const p = portfolioSaya(); if (p) L.push({ k: "Pentadbiran", t: `Isu portfolio ${p}: rakyat persoal prestasi jabatan`, kos: 6000 }); }
   if (Math.random() < 0.3) L.push({ k: "Pembangunan", t: `Projek ${pick(["dewan orang ramai", "jalan raya", "sistem perparitan", "padang bola", "gerai penjaja", "klinik desa"])} di ${pick(DM).nama} lewat siap`, kos: 8000 });
   return L;

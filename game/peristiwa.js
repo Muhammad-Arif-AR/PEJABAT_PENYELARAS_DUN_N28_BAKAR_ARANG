@@ -157,7 +157,7 @@ function kadPeristiwa() {
 function amaranAwal() {
   const A = [];
   const lemah = DM.map((d, i) => ({ d, v: sok(i) })).filter((x) => x.v < 35);
-  if (lemah.length) A.push(`📉 ${lemah.length} DM di bawah 35%: ${lemah.slice(0, 3).map((x) => x.d.nama).join(", ")}${lemah.length > 3 ? "…" : ""}`);
+  if (lemah.length) A.push(`📉 ${lemah.length} DM di bawah 35%: ${lemah.map((x) => x.d.nama).join(", ")}`);
   if (S.wang < 20000) A.push(`💸 Wang peribadi rendah (${RM(S.wang)}).`);
   if (S.integ < 35) A.push(`⚖️ Integriti rendah (${S.integ.toFixed(0)}): risiko siasatan & teguran istana.`);
   if ((S.sprm || 0) > 30) A.push("🔎 Perhatian SPRM tinggi.");
