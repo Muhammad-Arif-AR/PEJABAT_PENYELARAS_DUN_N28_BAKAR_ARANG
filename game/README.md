@@ -59,6 +59,9 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `dewan2.js`: usul persendirian, walk-out, bahas keras & Speaker, disiplin whip; hubungan Istana & perkenan bubar; rangkaian 12 kenalan
 - `sosial.js`: media sosial (pengikut, trending, cybertrooper, influencer), mod senario, mod mampat, darjah negeri lain
 - `tambahan2.js`: +27 aktiviti (cari dana, ADUN, MP), simpanan ringkas
+- `peristiwa.js`: peristiwa pilihan rawak (sogokan, gaffe, deepfake, saman, bencana, perayaan), amaran awal, hari ini dalam karier
+- `staf.js`: 16 staf ikut jawatan, kesetiaan staf, penjawat awam & JKKK
+- `kerajaan2.js`: subtab Tadbir (kestabilan & SD, undi tidak percaya, KPI & rombakan, Speaker, Ketua Pembangkang, Audit Negara, MoU, dasar negeri, subsidi, pindaan perlembagaan, dasar kementerian, agama)
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia

@@ -792,6 +792,60 @@ Fail `tambahan2.js`.
 
 ---
 
+### 6.4.10.16 Fasa 13: Peristiwa Rawak, Amaran Awal & "Hari Ini dalam Karier" (✅ disahkan, Dis 2026)
+
+Fail `peristiwa.js`.
+
+- **Peristiwa pilihan (tidak menyekat minggu):** 10 templat, iaitu tawaran sogokan, gaffe, deepfake, dokumen bocor, disaman, jemputan majlis, dilema etika, bencana, perayaan ikut bulan dan PRK kawasan lain.
+  - Paling banyak 2 aktif serentak. Tempoh jawapan 2 minggu; jika lalai, kesan buruk dikenakan.
+  - Pilihan rahsia boleh terdedah kemudian.
+  - Saman diputuskan di mahkamah selepas beberapa minggu.
+- **Amaran awal (74):** Wang rendah, sokongan merosot, integriti rendah, pilihan raya dekat dan perkara seumpamanya dipaparkan di tab Utama.
+- **Hari ini dalam karier (108):** Imbasan peristiwa pada minggu yang sama dalam tahun-tahun lepas.
+
+---
+
+### 6.4.10.17 Fasa 14: Staf Ikut Jawatan, Kesetiaan & Penjawat Awam (✅ disahkan, Dis 2026)
+
+Fail `staf.js`.
+
+- **16 jawatan staf baharu (67):**
+  - ADUN/MP: penyelaras Pusat Khidmat, kebajikan, penerangan, penyelaras DM.
+  - Exco/Menteri: tugas khas, penasihat dasar, perhubungan agensi.
+  - MB: Ketua Staf, ekonomi, agama, komunikasi strategik.
+  - PM/TPM: KSU Politik, kewangan, keselamatan, jurucakap, penulis ucapan.
+  - Hanya jawatan yang layak dipaparkan.
+- **Kesetiaan staf:**
+  - Merosot jika gaji di bawah nilai kecekapan. Naik gaji 10% dan kursus (RM3,000) memulihkannya.
+  - Kesetiaan rendah boleh menyebabkan staf membocorkan maklumat, meletak jawatan atau menyertai kem seteru.
+- **Penjawat awam (97):** Kerajaan bertukar → kerjasama jatuh ke 30 dan pulih perlahan. Kerjasama rendah menaikkan kos aduan.
+- **JKKK (98):** Dilantik pihak kerajaan negeri. Jika pihak kita → jentera akar umbi; jika lawan → sokongan terhakis perlahan.
+
+---
+
+### 6.4.10.18 Fasa 15: Tadbir Urus Kerajaan (✅ disahkan, Dis 2026)
+
+Fail `kerajaan2.js`. Subtab baharu Kerajaan → **⚖️ Tadbir**.
+
+- **Kestabilan & undi tidak percaya (59):**
+  - Indeks kestabilan bergantung pada peratus kerusi, hubungan gabungan, kos sara hidup dan MoU.
+  - Pembangkang mengumpul akuan berkanun (SD) (akta anti lompat parti), lalu membawa usul undi tidak percaya. Jika lulus → pilihan raya mengejut.
+  - Kerajaan pemain yang terlalu tidak stabil boleh ditumbangkan.
+- **Barisan Exco/Kabinet & KPI (60, 87):**
+  - PM/MB pemain mempunyai 10–12 ahli NPC dengan KPI suku tahunan dan kesetiaan; boleh ganti seorang atau buat rombakan besar.
+  - Exco/Menteri pemain dinilai KPI sendiri.
+- **Speaker (93):** Tawaran tahunan kepada wakil penyokong kerajaan. Keputusan berkecuali berbanding memihak; elaun bulanan.
+- **Ketua Pembangkang (95):** Memerlukan pengaruh ≥45. Kabinet bayangan 6 portfolio boleh membidas kementerian.
+- **Laporan Ketua Audit Negara (96):** Diterbitkan setiap Oktober dengan dapatan ikut kementerian. Portfolio pemain yang terlibat menjejaskan integriti; dapatan boleh dibangkitkan atau didesak siasatan.
+- **MoU kestabilan (101):** Kestabilan +20. Pembangkang mendapat peruntukan sama rata.
+- **Dasar negeri (112):** 8 dasar MB/Exco; kos ditolak daripada rizab negeri setiap minggu.
+- **Subsidi (115):** Indeks kos sara hidup; PM/Menteri Kewangan mengubah subsidi minyak/elektrik/barang (hutang negara berubah).
+- **Pindaan perlembagaan (169):** PM membentangkan pindaan (perlu 2/3; sesetengahnya perlu Majlis Raja-Raja). MP mengundi pindaan kerajaan (whip).
+- **Dasar kementerian (173):** Satu dasar setiap suku tahun ikut portfolio; menaikkan KPI.
+- **Hal ehwal agama negeri (174):** Zakat, masjid, sekolah agama, wakaf, Majlis Agama dan rumah ibadat bukan Islam.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
