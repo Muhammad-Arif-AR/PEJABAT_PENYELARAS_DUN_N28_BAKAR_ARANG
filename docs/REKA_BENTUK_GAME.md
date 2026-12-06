@@ -926,6 +926,25 @@ Fail `meta.js`. Perkara 72 (slot simpanan, eksport dan import) sudah wujud dalam
 
 ---
 
+### 6.4.10.22 Fasa 19: Penyempurnaan Rancangan (✅ disahkan, Dis 2026)
+
+Fail `penyempurnaan.js`.
+
+- **Ucapan interaktif (69):**
+  - Kawasan → Masyarakat. Khalayak setiap minggu: warga emas, belia, penduduk kampung atau pekerja bandar, di DM tertentu dengan komposisi kaum.
+  - 6 nada: emosi, fakta, agama, santai, serang lawan, visi. Nada yang kena menaikkan sokongan DM dan lapisan pengundi; nada yang salah menjejaskannya.
+- **Strategi tarikh bubar (78):** Kad dalam penggal yang dikawal pemain (PM/MB). Analisis meliputi musim tengkujuh, ekonomi, tinjauan, kestabilan, kos sara hidup, musim perayaan dan usia penggal, diikuti cadangan penasihat.
+- **PAC (94):**
+  - Kerajaan → Tadbir. Pemain boleh menyertai sebagai ahli atau menjadi pengerusi (konvensyen: pembangkang).
+  - Siasatan projek: panggil saksi untuk mengumpul bukti. Laporan dibentangkan sebagai berita; dapatan serius menjejaskan kestabilan kerajaan.
+- **Jadual mingguan (123):** Pilihan dalam Tetapan (mati secara lalai). Slot masa terhad: 10, ditambah dengan stamina dan pengurusan masa, dikurangkan jika tekanan tinggi. Setiap tindakan mengambil satu slot.
+- **Umur & kesihatan (176):**
+  - Umur bertambah setiap tahun. Kesihatan merosot selepas 55 tahun.
+  - Risiko sakit (cuti hospital, sokongan menyusut).
+  - Usia ≥70 dengan kesihatan sangat rendah boleh membawa kematian; permainan tamat dengan skor legasi dan pewaris.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

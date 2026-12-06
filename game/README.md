@@ -64,6 +64,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `antarabangsa.js`: subtab Antarabangsa (20 negara, hubungan peribadi, lawatan, perjanjian berperingkat, krisis pintar, organisasi, indeks, ringgit & FDI)
 - `masyarakat.js`: subtab Masyarakat (NGO, himpunan, media, imej, sukarelawan, penderma, petunjuk kawasan, lawan setiap DM, isu antara negeri, persempadanan, laporan PR, kad laporan) & Ahli & Aset parti
 - `meta.js`: latar belakang watak, profil & avatar, penasihat strategi, cabaran mingguan, anak didik, Presiden parti, parti saudara, yayasan, rekod terbaik, statistik karier (PNG), ensiklopedia, bahasa Inggeris, bunyi & muzik, aksesibiliti, mod 2 pemain
+- `penyempurnaan.js`: ucapan interaktif, strategi tarikh bubar, PAC, jadual mingguan (slot masa), umur & kesihatan watak
 - `kerajaan2.js`: subtab Tadbir (kestabilan & SD, undi tidak percaya, KPI & rombakan, Speaker, Ketua Pembangkang, Audit Negara, MoU, dasar negeri, subsidi, pindaan perlembagaan, dasar kementerian, agama)
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
