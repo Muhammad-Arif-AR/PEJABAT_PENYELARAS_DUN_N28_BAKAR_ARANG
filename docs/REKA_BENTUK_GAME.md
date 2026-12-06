@@ -1037,6 +1037,12 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Jika pemain bertanding **dua kerusi** (ada kerusi kedua), had digabungkan menjadi **RM1,000,000**.
 - Belanja melebihi had masih boleh dilaporkan lawan (50% peluang, integriti −2).
 
+### 6.4.10.34 Mesyuarat Gabungan Terbatal Selepas Keluar/Ditendang
+
+- Jika parti pemain bukan lagi komponen gabungan (ditendang, keluar, rakan komponen lain keluar sehingga tinggal seorang, atau gabungan bubar), Mesyuarat Majlis Presiden yang belum selesai **dibatalkan secara automatik**.
+- Mesyuarat itu tidak lagi muncul sebagai "perkara penting" dan tidak menyekat minggu seterusnya.
+- Mesyuarat kini merekod gabungan asalnya (`g`); jika pemain berpindah ke gabungan lain, mesyuarat gabungan lama juga dibatalkan.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

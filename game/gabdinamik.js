@@ -229,7 +229,7 @@ function autoMesyGab() {
 function mulaMesyGab(khas) {
   const g = gab(), t = tarikh();
   const lepas = S.mesyGab?.a; let a; do { a = rint(0, AGENDA_GAB.length - 1); } while (a === lepas);
-  S.mesyGab = { kunci: `${t.tahun}-${t.bulan}`, a, usul: [], siap: false, agendaSiap: false, khas };
+  S.mesyGab = { kunci: `${t.tahun}-${t.bulan}`, g, a, usul: [], siap: false, agendaSiap: false, khas };
   (S.usulGabTunggu || []).forEach((u) => S.mesyGab.usul.push(u)); S.usulGabTunggu = [];
   // Usul daripada parti komponen lain (AI)
   const lain = ahliBlok(g).filter((c) => c !== S.parti);
@@ -254,10 +254,18 @@ function pilihAgendaGab(n) {
   log(`🤝 Mesyuarat ${gab()}: "${agM(M, AGENDA_GAB).t}" → ${p.t} (hubungan gabungan ${p.hub > 0 ? "+" : ""}${p.hub || 0}).`);
   semakSiapGab(); simpan(); render();
 }
+// Mesyuarat gabungan terbatal jika parti pemain sudah tiada dalam gabungan itu (ditendang/keluar/gabungan bubar)
+function bersihMesyGab() {
+  const M = S?.mesyGab; if (!M) return false;
+  const g = gab(), sah = g !== "BEBAS" && ahliBlok(g).length >= 2 && (!M.g || M.g === g);
+  if (sah) return false;
+  if (!M.siap) log(`🤝 Mesyuarat Majlis Presiden ${M.g || "gabungan"} dibatalkan bagi ${parti().id}: parti anda bukan lagi komponen gabungan itu.`);
+  S.mesyGab = null; return true;
+}
 function semakSiapGab() { const M = S.mesyGab; if (M && M.agendaSiap && M.usul.every((u) => u.hasil)) M.siap = true; }
 
 function kadGabDinamik() {
-  const g = gab();
+  bersihMesyGab(); const g = gab();
   let h = `<section class="kad"><h3>🔀 Keahlian Gabungan</h3>`;
   if (g === "BEBAS" || ahliBlok(g).length < 2) {
     h += `<p>${esc(parti().id)} kini <b>tidak menyertai mana-mana gabungan</b>.</p>`;

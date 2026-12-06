@@ -120,6 +120,7 @@ function perkaraPenting() {
     if (templat() && S.minggu >= S.pemilihan - 4 && S.calonJawatan === undefined) L.push({ t: `🗳️ Pemilihan parti (${tarikh(S.pemilihan).teks}): hantar borang pencalonan (atau pilih tidak bertanding)`, go: pergi("parti", "pemilihan") });
     if (S.tawaran?.length) L.push({ t: `📩 ${S.tawaran.length} tawaran lantikan parti menunggu jawapan`, go: pergi("parti", "lantikan") });
   }
+  if (typeof bersihMesyGab === "function") bersihMesyGab();
   if (S.mesyGab && !S.mesyGab.siap) L.push({ t: `🤝 Mesyuarat Majlis Presiden ${gab()}: putuskan agenda${S.mesyGab.usul.some((u) => !u.hasil) ? " & undi usul" : ""}`, go: pergi("parti", "gabungan") });
   if (typeof adaRundingSaya === "function" && adaRundingSaya().length) L.push({ t: "🏛️ Rundingan pembentukan kerajaan menunggu keputusan anda", go: pergi("kerajaan") });
   return L;
