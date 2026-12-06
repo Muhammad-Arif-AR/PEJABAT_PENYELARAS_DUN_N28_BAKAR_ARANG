@@ -740,6 +740,29 @@ Fail `kempen.js` (tab PRN).
 
 ---
 
+### 6.4.10.13 Fasa 10: Dewan Interaktif, Istana & Kenalan (✅ disahkan, Dis 2026)
+
+Fail `dewan2.js`.
+
+- **Dewan (49):** Butang baharu dalam kad sidang bagi ahli dewan.
+  - 📝 Usul persendirian: setiap 13 minggu; peluang diterima Speaker bergantung pada Rundingan, Undang-undang dan sama ada pemain di pihak kerajaan.
+  - 🔥 Bahas keras: tular naik, tetapi ada peluang 30% (dikurangkan oleh kemahiran Protokol) diarah keluar oleh Speaker dan digantung 2 minggu.
+  - 🚶 Walk-out: pembangkang sahaja.
+  - Disiplin whip: langgar kali ke-2 menerima surat amaran; kali ke-3 keahlian digantung 6 bulan (pengaruh −8, berita).
+- **Istana (50):** Kad Istana Sultan/Raja/TYT negeri pemain dalam tab Kerajaan, dengan hubungan 0–100.
+  - Menghadap: setiap 13 minggu, khusus untuk wakil rakyat.
+  - Majlis hari keputeraan: pada bulan sambutan (RM3,000).
+  - Titah teguran: berlaku jika integriti rendah atau siasatan SPRM tinggi.
+  - Titah pujian: untuk Exco/MB yang rapat dengan istana.
+  - Pembubaran kini memerlukan perkenan istana (peluang 55% + hubungan/2); jika tidak diperkenan, perlu tunggu 8 minggu.
+- **Kenalan (51):** 12 tokoh rekaan, dua bagi setiap peranan: usahawan, ketua kampung, imam, NGO, wartawan dan pegawai daerah.
+  - Hubungan merosot 0.4 seminggu; ziarah (RM500) menaikkannya.
+  - Pada hubungan 50+, tokoh boleh membantu (setiap 8 minggu): derma, sokongan DM, sokongan seluruh kawasan, integriti, liputan media, atau menyelesaikan satu aduan.
+  - Jika diabaikan, tokoh akan merungut dan sokongan turun.
+  - Terletak dalam subtab Saya → Kehidupan → Kenalan.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
