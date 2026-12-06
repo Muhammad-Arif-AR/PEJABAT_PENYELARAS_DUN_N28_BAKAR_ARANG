@@ -724,7 +724,7 @@ Fail `kehidupan.js`. Tab baharu **Saya → 🧑 Kehidupan** dengan dua subtab: P
 Fail `kempen.js` (tab PRN).
 
 - **Kempen (46).** Bahagian Kempen Saya muncul semasa tempoh kempen bila pemain menjadi calon.
-  - Had belanja SPR: DUN RM100k, Parlimen RM200k.
+  - Had belanja SPR: DUN RM300k, Parlimen RM500k; bertanding dua kerusi RM1 juta.
   - Aktiviti kempen: poster & bendera (kesan semakin berkurang), ceramah perdana tokoh jemputan (maksimum 3), kenderaan kempen, bas balik mengundi, kempen TikTok untuk belia, urusan undi pos, dan ziarah warga emas.
   - Bilik gerakan boleh dibuka di setiap DM (RM3,500 setiap satu).
   - Belanja melebihi had boleh dilaporkan lawan; poster di kawasan larangan juga boleh dilaporkan. Kedua-duanya menjejaskan integriti.
@@ -1030,6 +1030,12 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Had kesan kempen setiap DM (60) kini juga mengehadkan sumbangannya kepada ramalan kerusi. Menekan DM yang sudah di had tidak menambah apa-apa, dan log memaklumkan supaya memilih DM lain.
 - **DM sendiri**: had atas bonus kini cukup untuk mencapai 100% (bawah kekal −65), dikenakan serta-merta. DM berasas rendah tidak lagi tersekat pada asas+65 (cth. 85%), dan tiada lonjakan yang jatuh pada hujung minggu. Log menunjukkan kenaikan sebenar, atau "sudah di tahap maksimum" pada 100%.
 - Susutan bulanan ~4% (rakyat cepat lupa) kekal seperti reka bentuk asal.
+
+### 6.4.10.33 Had Belanja SPR Dinaikkan
+
+- Had belanja kempen SPR kini **RM300,000** bagi kerusi DUN dan **RM500,000** bagi kerusi Parlimen (dahulu RM100k / RM200k).
+- Jika pemain bertanding **dua kerusi** (ada kerusi kedua), had digabungkan menjadi **RM1,000,000**.
+- Belanja melebihi had masih boleh dilaporkan lawan (50% peluang, integriti −2).
 
 ## 7. Bantuan Musim & Sumber Dana
 

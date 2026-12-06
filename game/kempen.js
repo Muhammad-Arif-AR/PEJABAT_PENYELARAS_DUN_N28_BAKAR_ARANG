@@ -6,7 +6,8 @@
 // 48. Pengundi berlapis: Undi 18, pengundi luar, undi pos, warga emas; keutamaan isu & kadar keluar berbeza.
 // State: S.kempen { prn, belanja, bilik[], salah, n{} }, S.tinjauanAwam[], S.lapis{}, S.petisyen
 // ============================================================
-const HAD_BELANJA = () => (jenisKerusi() === "parlimen" ? 200000 : 100000);
+// Had belanja SPR: DUN RM300k, Parlimen RM500k; bertanding dua kerusi (DUN + Parlimen / dua kerusi) RM1 juta.
+const HAD_BELANJA = () => (typeof tanding === "function" && S?.tanding?.kedua ? 1000000 : jenisKerusi() === "parlimen" ? 500000 : 300000);
 const BADAN_TINJAUAN = ["Pusat Kajian Suara Rakyat", "Institut Pendapat Awam Nusantara", "Kajian Data Merdeka", "Barometer Politik Semenanjung", "Unit Analisis Pengundi Borneo"];
 const LAPIS = {
   belia: { nama: "🧑‍🎓 Undi 18 & belia", syer: 0.18, keluar: 0.55, isu: "pekerjaan, kos sara hidup, media sosial" },

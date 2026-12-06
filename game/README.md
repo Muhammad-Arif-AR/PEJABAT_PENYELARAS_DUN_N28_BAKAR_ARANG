@@ -55,7 +55,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `sistem.js`: misi, sasaran kerjaya & pencapaian, tutorial, langkau 4 minggu + auto-urus, perbelanjaan wajib, tahap kesukaran, graf sejarah
 - `projek.js`: 570 jenis projek pembangunan ikut jawatan, mohon dana Negeri/Pusat/PDT, projek mega berperingkat, risiko, susun semula, semakan bila kerajaan bertukar, indeks ekonomi
 - `kehidupan.js`: umur, kesihatan & tekanan, pasangan & anak, persaraan & pewaris; 3 seteru politik dengan memori; debat calon PRN
-- `kempen.js`: kempen PRN (had belanja SPR, ceramah perdana, bilik gerakan, petisyen), tinjauan pendapat, pengundi berlapis
+- `kempen.js`: kempen PRN (had belanja SPR DUN RM300k / Parlimen RM500k / dua kerusi RM1 juta, ceramah perdana, bilik gerakan, petisyen), tinjauan pendapat, pengundi berlapis
 - `dewan2.js`: usul persendirian, walk-out, bahas keras & Speaker, disiplin whip; hubungan Istana & perkenan bubar; rangkaian 12 kenalan
 - `sosial.js`: media sosial (pengikut, trending, cybertrooper, influencer), mod senario, mod mampat, darjah negeri lain
 - `tambahan2.js`: +27 aktiviti (cari dana, ADUN, MP), simpanan ringkas
