@@ -694,6 +694,31 @@ Jumlah 570 jenis.
 
 ---
 
+### 6.4.10.11 Fasa 8: Kehidupan, Seteru & Debat (✅ disahkan, Dis 2026)
+
+Fail `kehidupan.js`. Tab baharu **Saya → 🧑 Kehidupan** dengan dua subtab: Peribadi & Keluarga, dan Seteru.
+
+- **Diri & keluarga (41):**
+  - Umur naik setiap tahun baharu.
+  - Kesihatan dan tekanan berubah setiap minggu; jawatan besar menambah tekanan, dan kemahiran Stamina mengurangkannya.
+  - Aktiviti: rehat, senaman, pemeriksaan, bercuti, makan malam keluarga, pasangan turun padang, dan libatkan anak dalam sayap pemuda.
+  - Keluarga: pasangan dan anak dijana ikut umur; pemain bujang boleh cari jodoh dan berkahwin (RM30,000); anak boleh lahir.
+  - Risiko: hubungan keluarga merosot; anak dewasa yang renggang boleh mencetuskan skandal, dan rumah tangga boleh retak.
+  - Kesihatan terlalu rendah boleh menyebabkan pemain dimasukkan ke hospital.
+  - Pewaris (anak berumur 21 tahun ke atas) dan persaraan bermula umur 60, dengan skor legasi; permainan tamat selepas bersara.
+- **Seteru politik (42):** 3 tokoh rekaan: seorang pesaing dalam parti dan dua dari gabungan lawan utama.
+  - Setiap seteru ada kekuatan, hubungan (−100 hingga 100) dan memori 8 peristiwa terakhir.
+  - Seteru yang bermusuh mengkritik di media, menyebar khabar angin, dan (bagi pesaing dalam parti) melobi perwakilan menentang pemain.
+  - Seteru yang menjadi kawan akan memuji pemain.
+  - Tindakan pemain: berdamai, puji, serang balas, siasat (ikut kemahiran Risikan), dan bekerjasama (hanya jika sudah Kawan).
+- **Debat calon (43):** Sekali setiap pilihan raya semasa tempoh kempen, dalam tab PRN.
+  - 3 pusingan, setiap satu dengan topik setempat. Pemain memilih gaya fakta, emosi atau serang.
+  - Setiap gaya mematahkan satu gaya lain (fakta > emosi > serang > fakta).
+  - Kekuatan bergantung pada kemahiran pemain dan kekuatan lawan.
+  - Menang 2 pusingan atau lebih: sokongan dan tular naik, serta berita.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
