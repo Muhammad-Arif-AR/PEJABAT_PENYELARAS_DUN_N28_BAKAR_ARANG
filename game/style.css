@@ -611,3 +611,7 @@ body.gelap .ps-struktur li.induk b { color: #c9a3ff; }
 .papan li.saya { background: #d4a0171f; }
 .papan li .gred { width: 32px; height: 32px; font-size: 16px; }
 .papan li small { display: block; color: var(--sub); font-size: 12px; }
+.aset-i { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: space-between; align-items: flex-end; padding: 8px 0; border-top: 1px solid var(--garis); }
+.aset-i > div:first-child { flex: 1 1 220px; }
+.aset-i p { margin: 2px 0 0; }
+.aset-i .baris { flex: none; flex-wrap: nowrap; margin-left: auto; }

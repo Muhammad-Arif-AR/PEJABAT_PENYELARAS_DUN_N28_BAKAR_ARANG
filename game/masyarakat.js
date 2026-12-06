@@ -309,12 +309,79 @@ function kadKadLaporan() {
 }
 
 // ---------- 129, 130, 181: Ahli parti, aset & perpecahan ----------
-const ASET_PARTI = { hq: { nama: "🏢 Pejabat perhubungan kawasan", kos: 60000, sel: 1500 }, latihan: { nama: "🏫 Pusat latihan jentera", kos: 90000, sel: 2000 }, kenderaan: { nama: "🚐 Kenderaan kempen", kos: 40000, sel: 800 } };
+// Aset parti di kawasan (maksimum tahap 3 setiap satu). Kesan setiap tahap:
+// jen: bonus jentera semasa mengundi · sok/peng/vir/puas/ahli: kesan bulanan · hasil: pendapatan bulanan ke tabung parti
+const KAT_ASET = { bangunan: "🏢 Bangunan & premis", jentera: "🚩 Jentera & logistik", media: "📡 Media & teknologi", komuniti: "🤝 Khidmat komuniti", niaga: "💰 Menjana pendapatan" };
+const ASET_PARTI = {
+  hq: { kat: "bangunan", nama: "🏢 Pejabat perhubungan kawasan", kos: 60000, sel: 1500, jen: 0.3, puas: 0.5, teks: "Pusat operasi parti; ahli lebih berpuas hati" },
+  markas: { kat: "bangunan", nama: "🏠 Markas cawangan", kos: 35000, sel: 900, jen: 0.3, puas: 1, teks: "Tempat mesyuarat cawangan; kepuasan ahli naik" },
+  bilikGerakan: { kat: "bangunan", nama: "🗳️ Bilik gerakan pilihan raya", kos: 50000, sel: 1200, jen: 0.6, teks: "Pusat kawalan kempen; bonus jentera besar" },
+  asrama: { kat: "bangunan", nama: "🛏️ Rumah transit petugas", kos: 80000, sel: 1500, jen: 0.3, puas: 0.5, teks: "Petugas dari luar boleh bermalam semasa kempen" },
+  balai: { kat: "bangunan", nama: "🏚️ Balai raya komuniti parti", kos: 60000, sel: 1000, sok: 0.02, puas: 0.5, teks: "Tempat kenduri & aktiviti penduduk" },
+  latihan: { kat: "jentera", nama: "🏫 Pusat latihan jentera", kos: 90000, sel: 2000, jen: 0.2, teks: "Jentera +1 setiap tahap (maks 10)" },
+  kenderaan: { kat: "jentera", nama: "🚐 Kenderaan kempen", kos: 40000, sel: 800, jen: 0.5, teks: "Bawa pengundi & petugas" },
+  bas: { kat: "jentera", nama: "🚌 Bas parti", kos: 200000, sel: 2500, jen: 0.6, puas: 0.3, teks: "Angkut ahli ke himpunan & pengundi luar kawasan pulang mengundi" },
+  bot: { kat: "jentera", nama: "🚤 Bot jentera", kos: 60000, sel: 900, jen: 0.4, teks: "Capai kampung pesisir, pulau & pedalaman" },
+  motosikal: { kat: "jentera", nama: "🏍️ Skuad motosikal petugas", kos: 25000, sel: 500, jen: 0.3, teks: "Edar risalah & cari pengundi dengan pantas" },
+  pentas: { kat: "jentera", nama: "🎤 Pentas & sistem siaraya ceramah", kos: 25000, sel: 400, peng: 0.15, teks: "Ceramah lebih meriah; pengaruh naik" },
+  khemah: { kat: "jentera", nama: "⛺ Set khemah, kerusi & PA", kos: 20000, sel: 300, sok: 0.01, hasil: 1500, teks: "Dipinjam untuk kenduri penduduk; disewa kepada umum" },
+  studio: { kat: "media", nama: "🎥 Studio media & podcast", kos: 70000, sel: 1500, vir: 0.3, teks: "Kandungan video & podcast mingguan; tular naik" },
+  skrin: { kat: "media", nama: "📺 Lori skrin LED bergerak", kos: 120000, sel: 2000, vir: 0.2, jen: 0.3, teks: "Tayang video kempen dari kampung ke kampung" },
+  dron: { kat: "media", nama: "🛸 Dron rakaman udara", kos: 15000, sel: 200, vir: 0.1, teks: "Rakaman himpunan & program dari udara" },
+  pusatData: { kat: "media", nama: "💻 Pusat data & sistem pengundi", kos: 90000, sel: 1800, jen: 0.4, teks: "Kenal pasti pengundi atas pagar dengan tepat" },
+  panggilan: { kat: "media", nama: "☎️ Pusat panggilan pengundi", kos: 40000, sel: 1000, jen: 0.4, teks: "Hubungi pengundi & ingatkan hari mengundi" },
+  radio: { kat: "media", nama: "📻 Stesen radio komuniti dalam talian", kos: 55000, sel: 900, vir: 0.15, peng: 0.1, teks: "Siaran berita & ceramah setiap hari" },
+  pusatKhidmat: { kat: "komuniti", nama: "🤝 Pusat khidmat & aduan rakyat", kos: 45000, sel: 1200, sok: 0.03, teks: "Rakyat datang terus untuk mengadu & minta bantuan" },
+  ambulans: { kat: "komuniti", nama: "🚑 Van jenazah & ambulans komuniti", kos: 110000, sel: 1500, sok: 0.04, teks: "Khidmat percuma; sangat dihargai penduduk" },
+  lori: { kat: "komuniti", nama: "🚚 Lori bantuan bencana", kos: 90000, sel: 1200, sok: 0.02, teks: "Hantar bantuan semasa banjir & bencana" },
+  gudang: { kat: "komuniti", nama: "📦 Gudang bekalan bantuan", kos: 70000, sel: 1000, sok: 0.02, teks: "Simpan bakul makanan & barang keperluan" },
+  klinik: { kat: "komuniti", nama: "🩺 Klinik komuniti parti", kos: 180000, sel: 3000, sok: 0.05, teks: "Rawatan asas percuma atau murah" },
+  tuisyen: { kat: "komuniti", nama: "📚 Pusat tuisyen percuma", kos: 50000, sel: 1500, sok: 0.03, ahli: 3, teks: "Disukai keluarga muda; ibu bapa mendaftar ahli" },
+  gelanggang: { kat: "komuniti", nama: "⚽ Gelanggang futsal & belia", kos: 85000, sel: 1200, sok: 0.02, ahli: 5, teks: "Tarik belia; ahli baharu setiap bulan" },
+  dewan: { kat: "niaga", nama: "🏛️ Dewan serba guna parti", kos: 150000, sel: 2500, sok: 0.01, hasil: 5000, teks: "Disewa untuk majlis perkahwinan & seminar" },
+  kafe: { kat: "niaga", nama: "☕ Warung / kafe komuniti", kos: 30000, sel: 700, sok: 0.01, hasil: 2200, teks: "Tempat lepak penyokong; untung kecil" },
+  taska: { kat: "niaga", nama: "🧸 Taska & tadika komuniti", kos: 100000, sel: 2500, sok: 0.03, hasil: 3500, teks: "Yuran rendah; ibu bapa bekerja berterima kasih" },
+  kedai: { kat: "niaga", nama: "🏪 Kedai cenderamata & barangan parti", kos: 25000, sel: 400, peng: 0.05, hasil: 1500, teks: "Jual baju, bendera & cenderamata parti" },
+};
+const tahapAset = (id) => masy().aset[id] || 0;
 function binaAset(id) {
-  const M = masy(), A = ASET_PARTI[id]; if (M.aset[id] >= 3) return toast("Sudah maksimum.");
-  if (!bayar(A.kos, "sendiri")) return render();
-  M.aset[id]++; if (id === "latihan" && S.jentera < 10) S.jentera++;
+  const M = masy(), A = ASET_PARTI[id]; if (!A) return; if (tahapAset(id) >= 3) return toast("Sudah maksimum.");
+  if (!bayar(A.kos, $("#src-aset")?.value || "sendiri")) return render();
+  M.aset[id] = tahapAset(id) + 1; if (id === "latihan" && S.jentera < 10) S.jentera++;
   log(`${A.nama} tahap ${M.aset[id]} siap; kos penyelenggaraan ${RM(A.sel)} sebulan.`, "baik"); simpan(); render();
+}
+function jualAset(id) {
+  const M = masy(), A = ASET_PARTI[id]; if (!A || !tahapAset(id)) return;
+  sahkan(`Jual ${A.nama}?`, `Satu tahap dijual pada ${RM(Math.round(A.kos * 0.5))} (50% kos). Hasil masuk ke wang anda.`, () => {
+    M.aset[id] = tahapAset(id) - 1; const h = Math.round(A.kos * 0.5); S.wang += h; catatAkaun?.("masuk", h, `Jualan ${A.nama}`, "sendiri");
+    log(`${A.nama} dijual (kini tahap ${M.aset[id]}).`); simpan(); render();
+  }, "Ya, jual");
+}
+function bonusJenteraAset() { const M = masy(); return Object.entries(ASET_PARTI).reduce((a, [id, A]) => a + (A.jen || 0) * (M.aset[id] || 0), 0); }
+function asetBulanan() {
+  const M = masy(); let sel = 0, hasil = 0, sok = 0, peng = 0, vir = 0, puas = 0, ahli = 0;
+  Object.entries(ASET_PARTI).forEach(([id, A]) => { const n = M.aset[id] || 0; if (!n) return; sel += n * A.sel; hasil += n * (A.hasil || 0); sok += n * (A.sok || 0); peng += n * (A.peng || 0); vir += n * (A.vir || 0); puas += n * (A.puas || 0); ahli += n * (A.ahli || 0); });
+  if (sel) { S.wang -= sel; catatAkaun?.("keluar", sel, "Selenggara aset parti", "sendiri"); }
+  if (hasil) { const h = Math.round(hasil * rnd(0.8, 1.2)); if (adaTabungParti()) masukDana(h, "pendapatan aset parti", true); else { S.wang += h; catatAkaun?.("masuk", h, "Pendapatan aset parti", "sendiri"); } }
+  if (sok) kesanSemua(sok); if (peng) tambahPengaruh(peng); if (vir) _vir(vir);
+  if (puas) M.ahliPuas = clamp(M.ahliPuas + puas, 0, 100);
+  if (ahli) ahliBaru(Math.round(ahli * rnd(0.6, 1.4)));
+}
+function teksKesanAset(A) {
+  const L = [];
+  if (A.jen) L.push(`jentera +${A.jen}`); if (A.sok) L.push(`sokongan +${A.sok}/bln`); if (A.peng) L.push(`pengaruh +${A.peng}/bln`);
+  if (A.vir) L.push(`tular +${A.vir}/bln`); if (A.puas) L.push(`kepuasan ahli +${A.puas}/bln`); if (A.ahli) L.push(`~${A.ahli} ahli baharu/bln`); if (A.hasil) L.push(`pendapatan ~${RM(A.hasil)}/bln`);
+  return L.join(" · ");
+}
+function kadAsetParti() {
+  const M = masy(), jum = Object.keys(ASET_PARTI).reduce((a, id) => a + (M.aset[id] || 0), 0);
+  const sel = Object.entries(ASET_PARTI).reduce((a, [id, A]) => a + (M.aset[id] || 0) * A.sel, 0), hasil = Object.entries(ASET_PARTI).reduce((a, [id, A]) => a + (M.aset[id] || 0) * (A.hasil || 0), 0);
+  return `<section class="kad"><h3>🏗️ Aset Parti di Kawasan</h3>
+    <p class="kecil">${jum} tahap aset dimiliki · selenggara ${RM(sel)}/bulan${hasil ? ` · pendapatan ~${RM(hasil)}/bulan` : ""} · bonus jentera semasa mengundi +${Math.min(4, bonusJenteraAset()).toFixed(1)} (maks 4). Setiap aset hingga tahap 3; kesan ditunjukkan bagi setiap tahap.</p>
+    <div class="baris">Bayar guna: ${pilihSumber("src-aset")}</div>
+    ${Object.entries(KAT_ASET).map(([k, nk]) => { const L = Object.entries(ASET_PARTI).filter(([, A]) => A.kat === k); const ada = L.reduce((a, [id]) => a + (M.aset[id] || 0), 0);
+      return `<details class="lipat"${k === "bangunan" ? " open" : ""}><summary>${nk} (${ada}) ▾</summary>${L.map(([id, A]) => { const n = M.aset[id] || 0;
+        return `<div class="aset-i"><div><b>${A.nama}</b> <span class="kecil">· tahap ${n}/3</span><p class="kecil">${esc(A.teks)}. ${teksKesanAset(A)} · selenggara ${RM(A.sel)}/bln</p></div><div class="baris">${n ? `<button class="kecil kedua" onclick="jualAset('${id}')">Jual</button>` : ""}<button class="kecil" onclick="binaAset('${id}')" ${n >= 3 ? "disabled" : ""}>${n >= 3 ? "Maks" : `${n ? "Naik taraf" : "Bina"} (${RM(A.kos)})`}</button></div></div>`; }).join("")}</details>`; }).join("")}</section>`;
 }
 function kajiKepuasanAhli() {
   const M = masy(); if (sejukLagi("kajiAhli", 13)) return render();
@@ -344,7 +411,7 @@ function vAhliAset() {
     <p class="kecil">Ahli tidak puas hati → keluar parti atau enggan bekerja semasa kempen; kepuasan sangat rendah boleh mencetus perpecahan parti.${M.isuAhli ? ` Rungutan terkini: <b>${esc(M.isuAhli)}</b>.` : ""}</p>
     <div class="baris"><button class="kecil" onclick="kajiKepuasanAhli()" ${bakiCd("kajiAhli", 13) ? "disabled" : ""}>Kaji selidik (RM3,000)</button><button class="kecil kedua" onclick="tanganiAhli()" ${bakiCd("tanganiAhli", 8) ? "disabled" : ""}>Tangani rungutan (RM8,000)</button></div>
     ${M.pecah ? `<p class="kecil">💔 Parti serpihan ${esc(M.pecah.nama)} ditubuhkan ${tarikh(M.pecah.w).teks}${M.pecah.pilih ? ` · pendirian anda: ${M.pecah.pilih}` : ""}.</p>` : ""}</section>
-    <section class="kad"><h3>🏗️ Aset Parti di Kawasan</h3>${Object.entries(ASET_PARTI).map(([id, A]) => `<div class="baris-s"><span>${A.nama} <span class="kecil">· tahap ${M.aset[id]}/3 · selenggara ${RM(A.sel)}/bulan</span></span><button class="kecil kedua" onclick="binaAset('${id}')" ${M.aset[id] >= 3 ? "disabled" : ""}>Bina (${RM(A.kos)})</button></div>`).join("")}<p class="kecil">Aset menambah bonus jentera semasa kempen.</p></section>`;
+    ${kadAsetParti()}`;
 }
 
 // ---------- Mingguan ----------
@@ -362,7 +429,7 @@ function masyMingguan() {
   const V = M.sukarelawan; V.sem = clamp(V.sem - 0.3, 0, 100);
   if (V.n && typeof fasaPRN === "function" && fasaPRN() === "kempen") { const b = Math.min(V.n, 300) / 300 * (V.latih + V.sem) / 200 * 0.15; S.bonus = S.bonus.map((x) => x + b); }
   // aset & kepuasan ahli
-  if (bulanBaru) { const sel = Object.entries(ASET_PARTI).reduce((a, [id, A]) => a + M.aset[id] * A.sel, 0); if (sel) { S.wang -= sel; catatAkaun?.("keluar", sel, "Selenggara aset parti", "sendiri"); } }
+  if (bulanBaru) asetBulanan();
   M.ahliPuas = clamp(M.ahliPuas + (55 - M.ahliPuas) * 0.01 - (S.integ < 40 ? 0.1 : 0) + rnd(-0.3, 0.3), 0, 100);
   if (M.ahliPuas < 35 && Math.random() < 0.05) { S.ahli = Math.round(S.ahli * 0.98); log("📉 Beberapa ahli cawangan keluar parti kerana tidak puas hati.", "buruk"); }
   perpecahanRawak();
@@ -400,7 +467,7 @@ function vMasyarakat() {
   // bonus jentera aset parti semasa mengundi
   const _hm = hariMengundi;
   hariMengundi = function () {
-    const M = S && masy(), tambah = M ? Math.min(3, M.aset.hq * 0.3 + M.aset.kenderaan * 0.5 + M.aset.latihan * 0.2 - (M.ahliPuas < 35 ? 1 : 0)) : 0;
+    const M = S && masy(), tambah = M ? Math.min(4, bonusJenteraAset()) - (M.ahliPuas < 35 ? 1 : 0) : 0;
     if (!tambah) return _hm.apply(this, arguments);
     const asal = S.jentera; S.jentera = asal + tambah;
     try { return _hm.apply(this, arguments); } finally { S.jentera = asal; }

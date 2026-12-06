@@ -1013,6 +1013,17 @@ Fail `penyempurnaan.js`.
 - Isu automatik (isu pintar) kini ada **tindakan utama khusus** ikut isu (harga naik → agih bantuan barang keperluan; jeti usang → baiki jeti; pecah rumah → CCTV & rondaan; wakil baharu → jelajah kenal wakil, dan lain-lain) menggantikan "Turun padang & selesaikan segera" untuk semua isu.
 - Fail: `game/berita.js` (`kunciRespon`), `game/isupintar.js` (`TINDAKAN_ISU`).
 
+### 6.4.10.31 Aset Parti di Kawasan (29 aset)
+
+Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibayar dengan duit sendiri atau tabung parti, dan boleh dijual semula pada 50% kos. Kesan dikira bagi setiap tahap:
+- **🏢 Bangunan & premis**: pejabat perhubungan, markas cawangan, bilik gerakan pilihan raya, rumah transit petugas, balai raya komuniti.
+- **🚩 Jentera & logistik**: pusat latihan jentera, kenderaan kempen, bas parti, bot jentera, skuad motosikal, pentas & siaraya ceramah, set khemah & PA.
+- **📡 Media & teknologi**: studio media & podcast, lori skrin LED, dron, pusat data pengundi, pusat panggilan, radio komuniti dalam talian.
+- **🤝 Khidmat komuniti**: pusat khidmat & aduan, van jenazah & ambulans, lori bantuan bencana, gudang bekalan, klinik komuniti, pusat tuisyen percuma, gelanggang futsal.
+- **💰 Menjana pendapatan**: dewan serba guna, warung/kafe, taska & tadika, kedai cenderamata. Pendapatan masuk ke tabung parti, atau ke wang sendiri jika tiada tabung.
+- Kesan: bonus jentera semasa mengundi (jumlah maksimum +4), dan kesan bulanan pada sokongan, pengaruh, tular, kepuasan ahli dan ahli baharu. Kos selenggara dibayar setiap bulan.
+- Fail: `game/masyarakat.js` (`ASET_PARTI`, `asetBulanan`, `kadAsetParti`).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
