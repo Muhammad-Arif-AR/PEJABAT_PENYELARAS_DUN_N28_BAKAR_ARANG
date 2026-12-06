@@ -846,6 +846,60 @@ Fail `kerajaan2.js`. Subtab baharu Kerajaan → **⚖️ Tadbir**.
 
 ---
 
+### 6.4.10.19 Fasa 16: Hubungan Antarabangsa (✅ disahkan, Dis 2026)
+
+Fail `antarabangsa.js`. Subtab baharu Kerajaan → **🌏 Antarabangsa**. Nama negara dan organisasi adalah sebenar; semua pemimpin, diplomat, syarikat dan peristiwa adalah rekaan.
+
+- **Meter hubungan (137, 138, 154, 155):**
+  - 20 negara dalam 7 blok, dengan nilai dagangan dan pemimpin NPC rekaan.
+  - Dasar kuasa besar: berkecuali atau memihak.
+- **Hubungan antarabangsa peribadi (139+, 163, 184, 186, 209):** Resepsi kedutaan, forum, kepimpinan muda, parti saudara, temu bual media antarabangsa dan IPU/AIPA (MP). Ahli biasa dan pembangkang juga boleh membuat lawatan kerja jika meter peribadi ≥30.
+- **Lawatan (139, 143):** Lawatan rasmi (Menteri/PM) atau lawatan pelaburan negeri (MB) membawa FDI. Pemain juga boleh menerima lawatan.
+- **Perjanjian berperingkat (140, 183, 189, 195, 203, 206):**
+  - 10 jenis: FTA, pelaburan, tenaga, makanan, pendidikan, pertahanan, cukai, visa, pekerja dan air.
+  - Minigame 3 pusingan: tawaran tinggi, tolak ansur atau garis merah. Pihak lawan mempunyai garis merah tersembunyi.
+- **Krisis pintar (144–147, 149, 160, 164–166, 190–192, 199–201, 211):**
+  - 18 templat; negara dipilih ikut tag dan meter hubungan yang rendah.
+  - Kerajaan memilih diplomasi atau tegas; pemain lain memilih pendirian awam. Krisis yang dibiarkan menjejaskan kerajaan.
+- **Organisasi (141, 153, 193, 194):** Sidang Kemuncak ASEAN (tuan rumah ikut giliran), misi pengaman PBB, kuota haji OIC, dan pencalonan diri ke PBB/ASEAN/OIC/Komanwel/APEC/WTO.
+- **Duta (142), bandar kembar dan projek rentas sempadan (143, 187, 188, 213).**
+- **Inisiatif (150, 158, 159, 167, 168, 197, 207, 208):** Bantuan kemanusiaan, temasya sukan, kuasa lembut, pameran, angkasa, hab halal, pusat data dan biasiswa.
+- **Indeks dan ekonomi (161, 162, 149, 196):** Daya saing, persepsi integriti, kebebasan media, kemudahan berniaga, penarafan, ringgit, FDI dan pasport.
+- **Peristiwa peribadi (185, 212):** Lobi kedutaan dan salah guna pasport diplomatik.
+- **Laporan tahunan hubungan luar (198):** Diterbitkan setiap Disember.
+
+---
+
+### 6.4.10.20 Fasa 17: Masyarakat, Kawasan & Parti (✅ disahkan, Dis 2026)
+
+Fail `masyarakat.js`. Subtab baharu Kawasan → **🏘️ Masyarakat** dan Parti → **🏢 Ahli & Aset**.
+
+- **NGO, kesatuan dan kumpulan pendesak (81, 83):**
+  - 10 kumpulan dengan tuntutan masing-masing. Hubungan tinggi memberi undi blok.
+  - Hubungan rendah mencetuskan himpunan atau mogok; pemain boleh menyertai, merunding atau mengabaikannya.
+- **Himpunan (82):** Pemain boleh menganjurkan himpunan sendiri (risiko ricuh).
+- **Hubungan media per outlet rekaan (84):** Temu bual eksklusif atau iklan; liputan mingguan.
+- **Imej dan perisikan (86, 88):**
+  - Gaya (marhaen/teknokrat/agamawan/pejuang/usahawan) mempengaruhi lapisan pengundi; slogan dan warna kempen.
+  - Orang dalam kem lawan memberi bonus, tetapi skandal jika terbongkar.
+- **Program komuniti (89, 99, 118, 128):** Hari sukan, gotong-royong, ihya Ramadan, majlis perpaduan, politik kampus (pelapis) dan daftar pemilih.
+- **Sukarelawan kempen (179):** Rekrut dan latih; semangat. Bonus semasa kempen.
+- **Penderma (100):** Tawaran derma dengan risiko konflik kepentingan; rekod derma.
+- **Petunjuk kawasan pintar (102–105, 116, 117, 131–133):**
+  - Jenayah, internet, pengangguran, pelancongan, pendidikan, kesihatan, ekonomi gelap, urbanisasi, harga komoditi dan musim.
+  - Tindakan: rondaan/CCTV, menara telco, tarik pelabur, anti along, festival, klinik dan sekolah.
+- **Perbandingan lawan setiap DM dan sejarah kawasan (134, 180):** Anggaran majoriti setiap DM, kubu tradisi dan tokoh tempatan.
+- **Isu antara negeri pintar (62).**
+- **Persempadanan semula SPR (76):** Pemain boleh mengemukakan bantahan.
+- **Laporan selepas pilihan raya (135):** Keputusan setiap DM, keluar mengundi dan cadangan.
+- **Kad laporan wakil rakyat tahunan (175).**
+- **Parti (129, 130, 181):**
+  - Kaji selidik dan kepuasan ahli.
+  - Aset parti (pejabat, pusat latihan, kenderaan) memberi bonus jentera pada hari mengundi.
+  - Perpecahan parti: kekal, pendamai atau ikut serpihan.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
