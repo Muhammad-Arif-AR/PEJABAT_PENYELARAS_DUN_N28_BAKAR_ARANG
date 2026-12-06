@@ -986,6 +986,27 @@ Fail `penyempurnaan.js`.
 - **Mod gelap** kini merangkumi halaman pendaftaran (kertas undi gelap).
 - Fail: `game/kemudahan.js`.
 
+### 6.4.10.27 Muat Turun Fail & Kad Kongsi
+
+- Eksport simpanan, gambar statistik karier dan kad baharu menggunakan kebenaran **muat turun** artifak (`downloads`). Di luar artifak, game menggunakan muat turun pelayar biasa.
+- **Kad keputusan pilihan raya** (tab PRN/PRU → 🖼️ Simpan kad keputusan): gambar 1080×1080 dengan keputusan terakhir (menang/kalah, undi, majoriti).
+- **Kad warisan**: gambar skor warisan dan gred.
+- Fail: `game/kemudahan.js`.
+
+### 6.4.10.28 Panduan Bertugas & Ciri Diperkenal Berperingkat
+
+- Panduan permulaan kini terdiri daripada 6 **tugasan sebenar** yang disemak automatik: buka Kawasan, jalankan aktiviti DM, selesaikan aduan, lawati Parti, baca Berita, tekan Minggu Seterusnya. Setiap tugasan ada butang "Pergi ke sana" dan memberi +0.5 pengaruh; tamat panduan memberi RM5,000 dan +2 pengaruh.
+- **Ciri baharu** diperkenalkan satu demi satu (minggu 2, 4, 6, 8, 12, 16, dan apabila menjadi wakil rakyat) melalui kad "🔓 Ciri baharu untuk dicuba". Tiada ciri dikunci; ia hanya diperkenalkan. Hanya untuk permainan baharu.
+
+### 6.4.10.29 Cabaran Senario, Skor Warisan & Papan Pendahulu
+
+- **Cabaran berobjektif** (dipilih dalam "Cara bermula"): Rampas kerusi (5 tahun, RM100k), Politik bersih (Exco/MB/Menteri dalam 8 tahun, integriti ≥70), Dari bawah (RM1 juta + pengaruh 50 dalam 4 tahun, mula RM20k), Pulihkan kubu (sokongan purata 55% dalam setahun selepas semua DM −12). Kad kemajuan di Utama; berjaya: RM50,000 + 5 pengaruh.
+- **Skor warisan** (Saya → Kerjaya+): pecahan mata bagi jawatan tertinggi pernah disandang (kekal walaupun hilang jawatan), rekod pilihan raya, pengaruh, integriti, projek siap, pencapaian, tempoh berkhidmat dan cabaran. Gred S/A/B/C/D dengan gelaran. Skor ini juga digunakan semasa bersara/meninggal dunia.
+- **10 pencapaian baharu** (menang 3 pilihan raya, majoriti 5,000, menang tipis, bangkit selepas kalah, 5 dan 10 tahun, 10,000 ahli, panduan selesai, cabaran berjaya, warisan gred A).
+- **Papan pendahulu**: 20 skor warisan tertinggi semua pemain (db kongsi `papan/<id>`; semua yang log masuk boleh baca, setiap akaun menulis entrinya sendiri). Hanya nama watak, parti, kerusi dan skor dihantar. Akaun lihat sahaja boleh melihat tetapi tidak menghantar.
+- Prestasi: semua data DM dikekalkan (tekan Parlimen → semua DM; Jelajah 1 Malaysia → semua DM). Bundle artifak boleh dimampatkan dengan `ESBUILD=... ./bina-artifak.sh`.
+- Fail: `game/lanjutan.js`.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

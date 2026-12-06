@@ -584,3 +584,30 @@ body.gelap .semak-baris { border-color: #34445c; }
 body.gelap .daftar-amaran { background: #33290f; color: #f3e3b0; }
 body.gelap .pautan { color: #9cc6ff; } body.gelap .pautan.terang { color: var(--aksen); }
 body.gelap .ps-struktur li.induk b { color: #c9a3ff; }
+
+/* ---------- Lanjutan: panduan bertugas, ciri baharu, cabaran, warisan ---------- */
+.tugas-panduan { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 3px; font-size: 13px; }
+.tugas-panduan li { color: var(--sub); padding: 3px 6px; border-radius: 6px; }
+.tugas-panduan li.siap { color: #1a7f52; }
+.tugas-panduan li.kini { color: var(--teks); font-weight: 600; background: #3f6ad81a; }
+.kenal-ciri .kenal-i { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--garis); }
+.kenal-ciri .kenal-i:first-of-type { border-top: 0; }
+.kenal-ciri .kenal-i p { margin: 2px 0 0; }
+.kenal-ciri .kenal-i .baris { flex: none; flex-wrap: nowrap; }
+.cabaran { border-left: 4px solid #d4a017; }
+.bar-cabaran { height: 8px; border-radius: 4px; background: var(--garis); overflow: hidden; margin-top: 6px; }
+.bar-cabaran i { display: block; height: 100%; background: #d4a017; border-radius: 4px; }
+.warisan-kepala { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.warisan-kepala > div { display: flex; flex-direction: column; }
+.warisan-kepala b { font-size: 22px; }
+.gred { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 800 28px/1 system-ui, sans-serif; background: #d4a017; color: #0e2a47; flex: none; }
+.gred-S { background: #0e2a47; color: #f5c518; box-shadow: 0 0 0 3px #f5c518 inset; }
+.gred-C, .gred-D { background: var(--garis); color: var(--teks); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+:focus-visible { outline: 3px solid #3f6ad8; outline-offset: 2px; }
+.papan { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; counter-reset: p; }
+.papan li { display: grid; grid-template-columns: 22px 36px 1fr auto; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; counter-increment: p; }
+.papan li::before { content: counter(p); color: var(--sub); font-weight: 700; text-align: right; }
+.papan li.saya { background: #d4a0171f; }
+.papan li .gred { width: 32px; height: 32px; font-size: 16px; }
+.papan li small { display: block; color: var(--sub); font-size: 12px; }

@@ -94,3 +94,79 @@ function kadKegemaran() {
     return h.includes(tanda) ? h.replace(tanda, kadKegemaran() + tanda) : h + kadKegemaran();
   };
 }
+
+// ---------- Muat turun fail (artifak: capability downloads; pelayar biasa: pautan muat turun) ----------
+async function simpanFail(nama, data) {
+  let dl = null;
+  try { dl = window.claude && typeof window.claude.use === "function" ? await window.claude.use("downloads") : null; } catch (e) { dl = null; }
+  if (dl) {
+    try { await dl.save({ filename: nama, data }); toast("⬇️ Fail disimpan."); return true; }
+    catch (e) {
+      const c = e?.code;
+      if (c === "declined") return false;
+      if (c === "host_unavailable") { toast("Aplikasi ini tidak boleh menyimpan fail. Buka game dalam pelayar atau komputer."); return false; }
+      if (c === "rate_limited") { toast("Tunggu sebentar, kemudian cuba lagi."); return false; }
+      // lain-lain: cuba cara pelayar biasa
+    }
+  }
+  try {
+    const blob = data instanceof Blob ? data : new Blob([data]);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nama;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("⬇️ Fail dimuat turun."); return true;
+  } catch (e) { toast("❌ Fail tidak dapat disimpan di sini."); return false; }
+}
+const kanvasKeBlob = (c) => new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
+eksportSimpanan = function () {
+  simpan(true);
+  simpanFail(namaFail(), new Blob([JSON.stringify(S)], { type: "application/json" }));
+};
+if (typeof muatTurunStat === "function") {
+  muatTurunStat = async function () {
+    const L = statKarier(), c = document.createElement("canvas"); c.width = 720; c.height = 120 + L.length * 44;
+    const g = c.getContext("2d"); g.fillStyle = "#0e2a47"; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = "#f5c518"; g.font = "bold 30px sans-serif"; g.fillText("Kerusi: Jalan ke Putrajaya", 30, 50);
+    g.fillStyle = "#fff"; g.font = "22px sans-serif"; g.fillText(`${metaS().avatar} ${namaPenuh()} · ${kerusiLabel()}`, 30, 88);
+    L.forEach(([k, v], i) => { g.fillStyle = "#9fb3c8"; g.font = "20px sans-serif"; g.fillText(k, 30, 140 + i * 44); g.fillStyle = "#fff"; g.font = "bold 20px sans-serif"; g.fillText(String(v), 330, 140 + i * 44); });
+    simpanFail(`statistik-karier_${(S.nama || "watak").replace(/[^a-z0-9]+/gi, "-")}.png`, await kanvasKeBlob(c));
+  };
+}
+
+// ---------- Kad keputusan pilihan raya (gambar untuk dikongsi) ----------
+async function kadKeputusanGambar(i) {
+  const r = (S.rekodPRN || [])[i ?? (S.rekodPRN.length - 1)]; if (!r) return;
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+  const g = c.getContext("2d"), warna = (typeof WARNA_GAB === "object" && WARNA_GAB[gab()]) || "#d4a017";
+  g.fillStyle = "#0e2a47"; g.fillRect(0, 0, 1080, 1080);
+  g.fillStyle = warna; g.fillRect(0, 0, 1080, 18); g.fillRect(0, 1062, 1080, 18);
+  // kotak undi + pangkah
+  g.strokeStyle = "#fff"; g.lineWidth = 8; g.strokeRect(80, 110, 110, 110);
+  if (r.menang) { g.strokeStyle = "#f5c518"; g.lineWidth = 14; g.lineCap = "round"; g.beginPath(); g.moveTo(100, 130); g.lineTo(170, 200); g.moveTo(170, 130); g.lineTo(100, 200); g.stroke(); }
+  g.fillStyle = "#f5c518"; g.font = "bold 40px sans-serif"; g.fillText("KERUSI: JALAN KE PUTRAJAYA", 230, 150);
+  g.fillStyle = "#9fb3c8"; g.font = "32px sans-serif"; g.fillText(`${r.pr || "Pilihan raya"} ${r.tahun}`, 230, 200);
+  g.fillStyle = "#fff"; g.font = "bold 86px sans-serif";
+  g.fillText(r.calon ? (r.menang ? "MENANG" : "KALAH") : "KEPUTUSAN", 80, 380);
+  g.font = "bold 46px sans-serif"; g.fillText(namaPenuh().slice(0, 34), 80, 470);
+  g.fillStyle = "#c9d4e3"; g.font = "38px sans-serif"; g.fillText(`${adaParti() ? parti().id : "Bebas"} · ${kerusiLabel()}`.slice(0, 44), 80, 530);
+  g.fillText(S.kerusi.nnama, 80, 580);
+  if (r.calon && r.tk != null) {
+    const jum = (r.tk + r.tl) || 1, lebar = 920;
+    g.fillStyle = "#24476e"; g.fillRect(80, 680, lebar, 56);
+    g.fillStyle = warna; g.fillRect(80, 680, lebar * r.tk / jum, 56);
+    g.fillStyle = "#fff"; g.font = "bold 40px sans-serif";
+    g.fillText(`${r.tk.toLocaleString()} undi`, 80, 800);
+    g.fillStyle = "#9fb3c8"; g.font = "36px sans-serif";
+    const t = `Lawan ${r.tl.toLocaleString()}`; g.fillText(t, 1000 - g.measureText(t).width, 800);
+    g.fillStyle = "#f5c518"; g.font = "bold 44px sans-serif";
+    g.fillText(`Majoriti ${Math.abs(r.tk - r.tl).toLocaleString()}`, 80, 880);
+  }
+  g.fillStyle = "#6f86a3"; g.font = "28px sans-serif"; g.fillText("Permainan simulasi politik. Watak & keputusan adalah rekaan.", 80, 1010);
+  simpanFail(`keputusan-${(r.pr || "pr").replace(/[^a-z0-9]+/gi, "-")}-${r.tahun}.png`, await kanvasKeBlob(c));
+}
+if (typeof vPRN === "function") {
+  const _vp = vPRN;
+  vPRN = function () {
+    const h = _vp.apply(this, arguments);
+    return S.rekodPRN?.length ? h + `<section class="kad"><h3>🖼️ Kongsi keputusan</h3><p class="kecil">Simpan kad keputusan pilihan raya terakhir anda sebagai gambar untuk dikongsi.</p><button onclick="kadKeputusanGambar()">🖼️ Simpan kad keputusan</button></section>` : h;
+  };
+}

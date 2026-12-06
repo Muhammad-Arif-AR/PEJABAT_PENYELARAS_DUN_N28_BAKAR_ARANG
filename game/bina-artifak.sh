@@ -9,6 +9,12 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 SKRIP=$(grep -o 'src="[^"]*\.js"' index.html | sed 's/src="//;s/"$//' | grep -v '^boot\.js$')
 : > "$OUT/game.bundle.js"
 for f in $SKRIP; do printf '// ===== %s =====\n' "$f" >> "$OUT/game.bundle.js"; cat "$f" >> "$OUT/game.bundle.js"; printf '\n;\n' >> "$OUT/game.bundle.js"; done
+# Pilihan: mampatkan bundle (buang ruang kosong & ringkaskan sintaks; nama fungsi global dikekalkan
+# kerana butang memanggilnya melalui onclick). Tetapkan ESBUILD=/laluan/esbuild untuk mengaktifkan.
+if [ -n "${ESBUILD:-}" ] && [ -x "$ESBUILD" ]; then
+  "$ESBUILD" "$OUT/game.bundle.js" --minify-whitespace --minify-syntax --charset=utf8 --log-level=warning --outfile="$OUT/game.min.js"
+  mv "$OUT/game.min.js" "$OUT/game.bundle.js"
+fi
 cp boot.js style.css "$OUT/"
 cp -r data "$OUT/" && rm -f "$OUT/data/index.js"  # data/dm/*.js dimuat ikut negeri; index.js sudah dalam bundle
 # index.html: buang semua <script> kecuali boot.js, tambah bundle
