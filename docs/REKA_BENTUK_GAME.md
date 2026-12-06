@@ -968,6 +968,24 @@ Fail `penyempurnaan.js`.
 - Halaman pendaftaran: parti disusun ikut gabungan, kemudian "Tanpa gabungan" ikut wilayah (nasional & Semenanjung, Sarawak, Sabah), dengan kotak carian nama/singkatan parti.
 - Data: `PARTI_SPR`, `PARTI_SPR_NYATA`, `NAMA_SPR` dalam `game/semasa.js`.
 
+### 6.4.10.25 Simpanan Awan Ikut Akaun Claude
+
+- Menu → Simpanan → **☁️ Simpanan awan**: simpan dan muat permainan pada akaun Claude pemain. Disimpan di ruang peribadi `data/users/<id>/`; hanya pemain itu boleh membacanya, pemilik game pun tidak.
+- Auto-simpan ke awan selepas simpanan tempatan (paling kerap sekali seminit) dan bila tab disembunyikan.
+- Halaman pendaftaran memaparkan **"Sambung permainan dari awan"** jika ada simpanan di awan (cth. di peranti lain).
+- Teknikal: JSON simpanan dimampatkan (gzip + base64) dan dipecah kepada dokumen ≤200 KB (had 256 KB setiap dokumen). Dokumen meta ditulis terakhir dengan token; muat hanya jika semua cebisan sepadan.
+- Had: perlu log masuk claude.ai. Pelawat luar organisasi melalui pautan awam hanya ada akses lihat dan tidak boleh menulis, jadi mereka kekal dengan simpanan dalam peranti. Pemilik dan Contributor boleh menyimpan ke awan.
+- Versi simpanan (`S._versi`, kini 2) untuk penukaran automatik simpanan lama apabila struktur data berubah.
+- Fail: `game/awan.js`.
+
+### 6.4.10.26 Kemudahan Antara Muka
+
+- **Log**: kotak carian dan penapis jenis (Semua, Penting, Baik, Buruk).
+- **Berita**: kotak carian tajuk dan isi.
+- **⭐ Kegemaran**: butang ☆ di hujung setiap baris subtab menyemat halaman itu ke kad Kegemaran di Utama (maksimum 8, kekal antara permainan).
+- **Mod gelap** kini merangkumi halaman pendaftaran (kertas undi gelap).
+- Fail: `game/kemudahan.js`.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

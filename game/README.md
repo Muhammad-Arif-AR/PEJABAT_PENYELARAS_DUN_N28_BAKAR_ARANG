@@ -66,6 +66,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `meta.js`: latar belakang watak, profil & avatar, penasihat strategi, cabaran mingguan, anak didik, Presiden parti, parti saudara, yayasan, rekod terbaik, statistik karier (PNG), ensiklopedia, bahasa Inggeris, bunyi & muzik, aksesibiliti, mod 2 pemain
 - `penyempurnaan.js`: ucapan interaktif, strategi tarikh bubar, PAC, jadual mingguan (slot masa), umur & kesihatan watak
 - `semasa.js` (tambahan): senarai penuh 66 parti berdaftar SPR (`PARTI_SPR`)
+- `awan.js`: simpanan awan ikut akaun Claude (capability db + user), versi simpanan
+- `kemudahan.js`: carian log & berita, kegemaran (☆), mod gelap halaman pendaftaran
 - `daftar.js`: halaman pendaftaran baharu — borang pencalonan gaya kertas undi 4 langkah (Kawasan, Watak, Parti, Semak), tiada pilihan diisi awal; boleh tubuh parti sendiri dengan templat sedia ada atau tanpa templat
 - `kerajaan2.js`: subtab Tadbir (kestabilan & SD, undi tidak percaya, KPI & rombakan, Speaker, Ketua Pembangkang, Audit Negara, MoU, dasar negeri, subsidi, pindaan perlembagaan, dasar kementerian, agama)
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)

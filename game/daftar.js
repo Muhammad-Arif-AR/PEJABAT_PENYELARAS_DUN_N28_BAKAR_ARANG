@@ -86,7 +86,7 @@ function langkahKawasan() {
   const { n, p, d } = kerusiDaftar();
   let h = `<h2 class="daftar-h">Di mana anda mahu bertanding?</h2>
     <p class="daftar-nota">Cari terus nama kerusi, atau pilih negeri dahulu.</p>
-    <div class="daftar-cari"><input id="daftar-cari" type="search" placeholder="Cari nama DUN atau Parlimen" value="${esc(DAFTAR.cari)}" oninput="cariKawasanDaftar(this.value)" autocomplete="off"><button type="button" class="kedua" onclick="kawasanRawak()">🎲 Rawak</button></div>
+    <div class="daftar-cari"><input id="daftar-cari" type="search" placeholder="Cari DUN atau Parlimen" value="${esc(DAFTAR.cari)}" oninput="cariKawasanDaftar(this.value)" autocomplete="off"><button type="button" class="kedua" onclick="kawasanRawak()">🎲 Rawak</button></div>
     <div id="daftar-hasil-cari">${senaraiCari(DAFTAR.cari)}</div>
     <div class="daftar-kumpulan"><div class="daftar-label">Negeri</div><div class="grid-undi">${MALAYSIA.map((x) => pilihanUndi(n?.id === x.id, `setDaftar('nid','${x.id}')`, `<b>${esc(x.nama)}</b>`, x.nama)).join("")}</div></div>`;
   if (n) h += `<div class="daftar-kumpulan"><div class="daftar-label">Kerusi Parlimen di ${esc(n.nama)}</div><div class="senarai-undi">${n.parlimen.map((x) => pilihanUndi(p?.kod === x.kod, `setDaftar('pkod','${x.kod}')`, `<b>${esc(x.nama)}</b><span>${esc(x.kod)}${x.dun.length ? ` · ${x.dun.length} DUN` : ""}</span>`, `${x.kod} ${x.nama}`)).join("")}</div></div>`;

@@ -527,7 +527,6 @@ body.besar-btn button.kecil { min-height: 40px; font-size: 1em; }
 button.emas { background: var(--aksen); color: #1b2433; font-weight: 800; padding: 11px 18px; font-size: 15px; margin: 0; }
 button.besar-mula { padding: 13px 26px; font-size: 17px; }
 .daftar-kaki .kedua { margin: 0; }
-body.gelap .kertas-undi, body.gelap .daftar-kaki { background: #f4f5f2; }
 /* Tubuh parti sendiri (pendaftaran) */
 .senarai-undi.tanpa-had { max-height: none; overflow: visible; }
 .borang-ps { margin-top: 4px; padding: 4px 12px 14px; border-left: 4px solid var(--dakwat); background: #faf7fc; }
@@ -555,3 +554,33 @@ body.gelap .kertas-undi, body.gelap .daftar-kaki { background: #f4f5f2; }
 .ps-lencana { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
 .semak-baris small { font-size: 12px; font-weight: 400; color: #6b7686; }
 .daftar [hidden] { display: none !important; }
+/* Simpanan awan: banner sambung di halaman pendaftaran */
+.awan-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 14px; background: rgba(255,255,255,.08); border: 1.5px solid rgba(212,160,23,.6); border-radius: 10px; }
+.awan-banner b { display: block; color: #fff; font-size: 14px; }
+.awan-banner span { display: block; font-size: 12px; color: #c9d4e3; margin-top: 2px; }
+.awan-banner button { flex: none; }
+/* Kegemaran & carian */
+nav.subnav button.pin { position: sticky; right: 0; flex: none; margin-left: auto; background: var(--kad); color: #b8860b; font-size: 17px; padding: 5px 10px; box-shadow: -8px 0 8px -4px var(--kad); }
+nav.subnav button.pin.dipin { color: #d4a017; }
+body.gelap nav.subnav button.pin { background: var(--kad); color: #f3d27a; }
+input.cari-kecil { width: 100%; margin: 4px 0 8px; }
+.kegemaran .pin-i { display: inline-flex; align-items: stretch; }
+.kegemaran .pin-i button:first-child { border-radius: 10px 0 0 10px; }
+.kegemaran .pin-i .pin-x { flex: none; width: 34px; padding: 0; border-radius: 0 10px 10px 0; font-size: 12px; color: #8a96a8; }
+.kegemaran .pintas { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Mod gelap: halaman pendaftaran (kertas undi gelap) */
+body.gelap .daftar { --kertas: #1b2433; --garis-undi: #8fa3bf; --dakwat: #c9a3ff; }
+body.gelap .kertas-undi, body.gelap .daftar-kaki { background: var(--kertas); }
+body.gelap .kertas-undi { background-image: none; }
+body.gelap .baris-undi, body.gelap .hasil-cari, body.gelap .kotak-undi, body.gelap .ps-pratonton { background: #222d3f; color: var(--teks); }
+body.gelap .baris-undi:hover { background: #2a374c; }
+body.gelap .baris-undi.dipilih { background: #2f2843; }
+body.gelap .isi-undi b, body.gelap .daftar-label, body.gelap .semak-baris b, body.gelap .ps-kad-isi b, body.gelap .ps-struktur b { color: #e6ebf2; }
+body.gelap .daftar-h, body.gelap .kemajuan li.kini button, body.gelap .hasil-cari b { color: #fff; }
+body.gelap .isi-undi span, body.gelap .daftar-nota, body.gelap .semak-baris span, body.gelap .kemajuan button, body.gelap .ps-kad-isi span, body.gelap .ps-struktur span { color: #a9b6c8; }
+body.gelap .daftar input, body.gelap .daftar select { background: #222d3f; color: var(--teks); border-color: #3a4a62; }
+body.gelap .borang-ps { background: #211c2e; }
+body.gelap .semak-baris { border-color: #34445c; }
+body.gelap .daftar-amaran { background: #33290f; color: #f3e3b0; }
+body.gelap .pautan { color: #9cc6ff; } body.gelap .pautan.terang { color: var(--aksen); }
+body.gelap .ps-struktur li.induk b { color: #c9a3ff; }
