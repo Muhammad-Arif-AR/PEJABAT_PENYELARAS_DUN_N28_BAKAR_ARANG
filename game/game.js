@@ -205,7 +205,7 @@ function lawanUtama(g = gab()) {
 }
 // Had bonus sokongan DM: bawah -65; atas cukup untuk mencapai 100% (tiada simpanan tersembunyi yang
 // melonjak lalu jatuh, dan DM berasas rendah tetap boleh naik hingga 100%).
-function hadBonus(b, i) { return clamp(b, -65, Math.max(0, 100 - base(DM[i]))); }
+function hadBonus(b, i) { return DM[i] ? clamp(b, -65, Math.max(0, 100 - base(DM[i]))) : clamp(b || 0, -65, 65); }
 function sok(i) { return clamp(base(DM[i]) + hadBonus(S.bonus[i], i), 2, 100); }
 function sokPurata() {
   let t = 0, p = 0;
