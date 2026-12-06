@@ -900,6 +900,32 @@ Fail `masyarakat.js`. Subtab baharu Kawasan → **🏘️ Masyarakat** dan Parti
 
 ---
 
+### 6.4.10.21 Fasa 18: Meta & Pengalaman Pemain (✅ disahkan, Dis 2026)
+
+Fail `meta.js`. Perkara 72 (slot simpanan, eksport dan import) sudah wujud dalam `menu.js`.
+
+- **Latar belakang watak (106):** Dipilih di skrin mula. Pilihan: guru, peguam, usahawan, ustaz/ustazah, doktor, aktivis atau anak ahli politik. Setiap latar memberi bonus kemahiran, wang, integriti atau pengaruh.
+- **Subtab Saya → 🧭 Kerjaya+:**
+  - **Profil & avatar (107):** Avatar emoji, pakaian dan bio.
+  - **Statistik karier (73):** Boleh dimuat turun sebagai gambar PNG untuk dikongsi.
+  - **Hubungan dengan Presiden parti NPC (127):** Kunjungi, pertahankan atau kritik terbuka. Hubungan ini mempengaruhi pengaruh bulanan.
+  - **Anak didik (111):** Paling banyak 3 orang. Mereka dilatih dan dicadangkan sebagai calon; menang bermakna setia, kalah menjejaskan reputasi.
+  - **Parti saudara antarabangsa (136):** Parti rekaan; latihan bersama memberi XP kemahiran.
+  - **Yayasan peribadi (178):** Biasiswa dan bantuan, dengan audit tahunan setiap Jun.
+  - **Rekod terbaik (182):** Merangkumi semua simpanan dalam pelayar.
+  - **Mod 2 pemain bergilir (121):** Giliran bertukar setiap minggu.
+  - **Memoir (126):** Dipaparkan selepas bersara.
+- **Tab Utama:**
+  - **Penasihat strategi (109):** 3 cadangan pintar setiap minggu; boleh disembunyikan.
+  - **Cabaran mingguan (110):** Memberi ganjaran pengaruh, wang atau XP.
+- **Menu → Tetapan:**
+  - **Bahasa antara muka (90):** BM atau English. Tab, menu dan tajuk utama diterjemah.
+  - **Kesan bunyi dan muzik latar (91):** Menggunakan WebAudio; mati secara lalai.
+  - **Aksesibiliti (122):** Kontras tinggi, butang lebih besar, dan notifikasi `aria-live`.
+- **Menu → Info: Ensiklopedia istilah (92).** 34 istilah, boleh dicari.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

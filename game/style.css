@@ -441,3 +441,10 @@ body.mampat .dana-grid { gap: 4px; margin: 5px 0; grid-template-columns: repeat(
 body.mampat .dana-grid button { padding: 7px 8px; }
 body.mampat .harta-ring { gap: 4px; }
 body.mampat p { margin: 4px 0; }
+
+/* Fasa 18: aksesibiliti */
+body.kontras { --teks: #000; filter: contrast(1.15); }
+body.kontras .kecil { color: #222 !important; }
+body.kontras button { outline: 2px solid currentColor; outline-offset: -2px; }
+body.besar-btn button { min-height: 44px; font-size: 1.05em; padding: 10px 14px; }
+body.besar-btn button.kecil { min-height: 40px; font-size: 1em; }
