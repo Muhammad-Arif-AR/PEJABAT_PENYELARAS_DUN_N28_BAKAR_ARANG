@@ -236,6 +236,9 @@ Object.assign(RESPON_BERITA, {
   skandalKita: [["telus", "🔎 Sokong siasatan telus", { integ: 0.8, peng: -0.1 }, "undang"], ["pertahan", "🛡️ Pertahan rakan parti", { peng: 0.4, integ: -0.5 }, "pidato", 0.5], ["jarak", "↔️ Jarakkan diri", { integ: 0.3 }, "krisis"]],
   bencanaAmaran: [["amaran", "📢 Sebar amaran & nasihat keselamatan", { sok: 0.04, viral: 0.5 }, "media"], ["siaga", "🧰 Gerakkan jentera bersiap siaga (RM2,000)", { kos: 2000, sok: 0.08 }, "kepimpinan"], ["desak", "🏛️ Desak agensi ambil langkah pencegahan", { peng: 0.3 }, "analisisDasar"]],
   antarabangsaBaik: [["alu", "👏 Alu-alukan perkembangan ini", { peng: 0.3 }, "antarabangsa"], ["peluang", "💼 Ulas peluang untuk rakyat & usahawan", { peng: 0.3, sok: 0.02 }, "ekonomi"], ["dasar", "🌐 Ulas dasar luar negara", { peng: 0.4 }, "antarabangsa"]],
+  kritikSPR: [["akaun", "📑 Serah akaun belanja kempen kepada SPR", { integ: 0.8, peng: 0.2 }, "undang"], ["nafi", "🗣️ Nafi & perincikan perbelanjaan", { viral: 0.5, peng: 0.2 }, "media", 0.5], ["saman", "⚖️ Ancam saman fitnah (RM5,000)", { kos: 5000, peng: 0.4, viral: -0.3 }, "undang", 0.6]],
+  // Susulan: lawan mempertikai respons awal — pilihan berbeza daripada respons asal
+  susulKritik: [["bukti", "📑 Bentang bukti & dokumen sokongan", { integ: 0.4, peng: 0.3 }, "analisisDasar"], ["lapangan", "🎥 Bawa media lihat sendiri di lapangan (RM2,000)", { kos: 2000, sok: 0.06, viral: 0.5 }, "media"], ["tutup", "🤐 Tutup isu: tidak layan lagi", { integ: 0.2 }, "emosi"]],
   antarabangsaRakyat: [["prihatin", "🙏 Nyatakan keprihatinan & doa", { sok: 0.03 }, "pidato"], ["bantu", "📞 Bantu keluarga di kawasan hubungi Wisma Putra", { sok: 0.06, peng: 0.2 }, "kebajikan"], ["desak", "🏛️ Desak kerajaan percepat bantuan", { viral: 0.6, peng: 0.2 }, "media", 0.4]],
 });
 // Tentukan set respons ikut isi berita (templat asal digunakan jika ada supaya pihak {parti}/{lawan} jelas)
@@ -244,8 +247,8 @@ function kunciRespon(b) {
   if (b.rk && RESPON_BERITA[b.rk]) return b.rk;
   const t = (b.tpl != null && TB[b.tpl] ? TB[b.tpl][2] : b.tajuk) || "", j = b.jenis;
   let k = j;
-  if (j === "puji") k = /disebut|usul|tumpuan nasional|puji kerjasama|dipuji|terima kasih/.test(t) && !/{dm}|{kawasan}/.test(t) ? "pujiPimpin" : "puji";
-  else if (j === "kritik") k = /berdebat|cabar/.test(t) ? "kritikDebat" : /sumber dalaman|tidak senang|{komp}|sindir/.test(t) ? "kritikDalam"
+  if (j === "puji") k = (/disebut|usul|tumpuan nasional|puji kerjasama|dipuji|terima kasih/.test(t) || (b.tpl == null && b.sek !== "kawasan")) && !/{dm}|{kawasan}/.test(t) ? "pujiPimpin" : "puji";
+  else if (j === "kritik") k = /had belanja|SPR/.test(t) ? "kritikSPR" : /berdebat|cabar/.test(t) ? "kritikDebat" : /sumber dalaman|tidak senang|{komp}|sindir/.test(t) ? "kritikDalam"
     : /longkang|jalan berlubang|banjir|lampu jalan|sampah|bekalan air|lambat|jarang turun|tidak diendahkan|kecewa dengan janji|tidak puas hati|lampu jalan|tidak dibaiki|terputus/i.test(t) ? "kritikKhidmat" : /persoal prestasi|dikecam|dakwa peruntukan/i.test(t) ? "kritikPolitik" : "kritik";
   else if (j === "isu") k = RX_BAIK.test(t) && !/bantah|desak|dakwa|kontroversi|tertangguh|terhimpit|kekurangan|dedah|kecurian/.test(t) ? "isuBaik" : /gubal|had laju|disasarkan|tumpuan kepada|kaji semula|ubah landskap|bahasa kebangsaan|putuskan|bahas|pakar gesa/i.test(t) ? "isuDasar" : "isu";
   else if (j === "ekonomi") k = /jatuh|melemah|naik|terjejas|bimbang|dikritik|desak|berubah/.test(t) && !/mengukuh|melonjak di pasaran dunia/.test(t) ? "ekonomiBuruk" : RX_BAIK.test(t) || /melonjak|rekod/.test(t) ? "ekonomiBaik" : "ekonomi";
@@ -272,6 +275,12 @@ function isiTemplat(t) {
 function mediaUntuk(sek) { return pick(MEDIA_REKAAN[sek] || MEDIA_REKAAN[sek === "nasional" ? "umum" : "umum"]); }
 function beritaBaru(o) {
   S.berita ??= [];
+  // Jenis daripada modul lain: "baik"/"buruk" dipeta ke jenis berita sebenar
+  if (o.jenis === "baik") o = { ...o, jenis: o.pemain ? "puji" : "isu" };
+  else if (o.jenis === "buruk") o = { ...o, jenis: o.pemain ? "kritik" : o.sek === "politik" ? "politik" : "isu" };
+  // Elak berita sama berulang (cth. laporan had belanja setiap kali berbelanja)
+  const sama = S.berita.find((x) => x.tajuk === o.tajuk && S.minggu - x.w < 3);
+  if (sama) return sama;
   const b = { id: (S.nextId = (S.nextId || 1) + 1), w: S.minggu, tahap: 1, resp: null, tamat: S.minggu + 2, media: mediaUntuk(o.sek), ...o };
   if (o.kesan) terapKesanBerita(o.kesan, 1);
   S.berita.unshift(b); return b;
@@ -320,7 +329,7 @@ function beritaMingguan() {
   S.berita.forEach((b) => {
     if (!b.resp && S.minggu > b.tamat) {
       b.resp = "diam";
-      if (b.pemain) { terapKesanBerita(DIAM_BERITA[b.jenis] || DIAM_BERITA.default, 1); log(`🗞️ Anda tidak memberi respons kepada berita "${b.tajuk.slice(0, 60)}…".`); }
+      if (b.pemain) { terapKesanBerita(DIAM_BERITA[b.jenis] || DIAM_BERITA.default, b.induk ? 0.5 : 1); log(`🗞️ Anda tidak memberi respons kepada berita "${b.tajuk.slice(0, 60)}…".`); }
     }
   });
   const sasar = rint(4, 8), ev = beritaPeristiwa().slice(0, Math.ceil(sasar / 2) + 1), baru = [...ev];
@@ -350,13 +359,30 @@ function responBerita(id, pil) {
   xp(skill, 4);
   b.resp = kod; b.respNama = nama; b.ok = ok;
   log(`🗞️ Respons kepada "${b.tajuk.slice(0, 60)}…": ${nama}${ok ? "" : " — memakan diri"}.`, ok ? "baik" : "buruk");
-  // Berita susulan (2–3 peringkat)
-  if (b.tahap < 3 && Math.random() < (b.pemain ? 0.55 : 0.35)) {
-    const puji = ok && Math.random() < 0.65;
-    beritaBaru({ sek: b.sek, jenis: puji ? "puji" : "kritik", pemain: true, tahap: b.tahap + 1, induk: b.id,
-      tajuk: puji ? `Susulan: respons ${namaPenuh()} terhadap isu "${b.tajuk.slice(0, 50)}…" dipuji` : `Susulan: ${lawanUtama()} pertikai respons ${namaPenuh()} tentang "${b.tajuk.slice(0, 50)}…"` });
-  }
+  beritaSusulan(b, ok, nama);
   simpan(); render();
+}
+
+// Berita susulan: merujuk berita ASAL (bukan tajuk susulan bersarang) dan respons yang dipilih.
+// - Respons diterima baik → laporan maklum balas positif (tiada respons diperlukan; kesan kecil terus).
+// - Lawan mempertikai → hanya bagi berita kritik/isu, atau jika respons memakan diri; pilihan respons berbeza.
+function beritaSusulan(b, ok, nama) {
+  if (b.tahap >= 3 || b.susulPuji) return;
+  const akar = b.akar || b.tajuk, pendek = akar.length > 60 ? akar.slice(0, 58).replace(/\s+\S*$/, "") + "…" : akar;
+  const asalBaik = ["puji"].includes(b.jenisAkar || b.jenis);
+  const pertikai = !ok || (!asalBaik && Math.random() < 0.35);
+  if (Math.random() > (pertikai ? 0.6 : b.pemain ? 0.4 : 0.25)) return;
+  const asas = { sek: b.sek, pemain: true, tahap: b.tahap + 1, induk: b.id, akar, jenisAkar: b.jenisAkar || b.jenis };
+  const tindak = nama.replace(/^[^\p{L}]+/u, "").replace(/\s*\(RM[^)]*\)/, "").toLowerCase();
+  if (pertikai) {
+    beritaBaru({ ...asas, jenis: "kritik", rk: "susulKritik", tamat: S.minggu + 1,
+      tajuk: asalBaik ? `${lawanUtama()} sindir ${namaPenuh()}: "${pendek}" sekadar gimik politik` : !ok ? `Langkah ${namaPenuh()} (${tindak}) berhubung "${pendek}" dikritik hebat` : `${lawanUtama()} pertikai penjelasan ${namaPenuh()} tentang "${pendek}"` });
+  } else {
+    const k = asalBaik ? { peng: 0.2 } : { peng: 0.2, sok: 0.03 };
+    const s2 = beritaBaru({ ...asas, jenis: "puji", susulPuji: true, kesan: k,
+      tajuk: asalBaik ? `Penganalisis: ${namaPenuh()} wajar dipuji selepas "${pendek}"` : `Rakyat sambut baik langkah ${namaPenuh()} (${tindak}) berhubung "${pendek}"` });
+    if (s2 && !s2.resp) { s2.resp = "tiada"; s2.respNama = "Maklum balas positif — tiada respons diperlukan"; }
+  }
 }
 
 // ---------- Paparan ----------
@@ -366,7 +392,7 @@ function kadBerita(b, buka) {
   return `<div class="berita ${b.pemain ? "saya" : ""} ${b.utama ? "utama" : ""}">
     <div class="kecil">${b.pemain ? "⭐ " : ""}${esc(SEKSYEN_BERITA[b.sek] || b.sek)} · ${esc(b.media)} · ${tarikh(b.w).teks}</div>
     <b>${susul}${esc(b.tajuk)}</b>
-    ${b.resp ? `<p class="kecil ${b.ok === false ? "merah" : b.resp === "diam" ? "" : "hijau"}">${b.resp === "diam" ? "🙊 Tiada respons" : `✅ ${esc(b.respNama || b.resp)}${b.ok === false ? " (memakan diri)" : ""}`}</p>`
+    ${b.resp ? `<p class="kecil ${b.ok === false ? "merah" : b.resp === "diam" ? "" : "hijau"}">${b.resp === "diam" ? "🙊 Tiada respons" : b.resp === "tiada" ? `ℹ️ ${esc(b.respNama)}` : `✅ ${esc(b.respNama || b.resp)}${b.ok === false ? " (memakan diri)" : ""}`}</p>`
       : aktif ? `<details ${buka || b.pemain ? "open" : ""}><summary class="kecil">💬 Respons${b.pemain ? ` (sebelum ${tarikh(b.tamat).teks}; diam dikira)` : " (pilihan)"}</summary><div class="dana-grid">${R.map(([k, n, ks]) => `<button onclick="responBerita(${b.id},'${k}')">${n}<br><span class="kecil">${esc(teksKesanB(ks))}</span></button>`).join("")}</div></details>` : `<p class="kecil">⌛ Tempoh respons tamat</p>`}
   </div>`;
 }

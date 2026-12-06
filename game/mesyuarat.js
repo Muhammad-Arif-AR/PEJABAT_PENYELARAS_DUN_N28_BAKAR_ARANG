@@ -17,14 +17,16 @@ function terapKesan(k, ganda = 1) {
 function teksKesan(k) {
   if (!k) return "";
   const b = [];
-  const tanda = (v) => (v > 0 ? "+" : "") + (Math.abs(v) < 1 && v !== 0 && Math.abs(v) > 0 ? Math.round(v * 100) + "%" : v);
+  // Nilai mata (pengaruh, viral, integriti, jentera) dipapar sebagai nombor; "ahli" < 1 ialah peratus keahlian;
+  // sokongan kaum ialah mata peratus sokongan.
+  const nom = (v) => +(+v).toFixed(2), tanda = (v) => (v > 0 ? "+" : "") + nom(v);
   if (k.pengaruh) b.push("pengaruh " + tanda(k.pengaruh));
   if (k.jentera) b.push("jentera " + tanda(k.jentera));
-  if (k.ahli) b.push("ahli " + tanda(k.ahli));
+  if (k.ahli) b.push("ahli " + (Math.abs(k.ahli) < 1 ? (k.ahli > 0 ? "+" : "") + Math.round(k.ahli * 100) + "%" : tanda(k.ahli)));
   if (k.tabung) b.push("tabung " + (k.tabung > 0 ? "+" : "−") + RM(Math.abs(k.tabung)));
   if (k.integ) b.push("integriti " + tanda(k.integ));
   if (k.viral) b.push("viral " + tanda(k.viral));
-  if (k.kaum) b.push("sokongan " + Object.entries(k.kaum).map(([x, v]) => `${x} ${tanda(v)}`).join(", "));
+  if (k.kaum) { const v = Object.values(k.kaum); b.push(v.length === 4 && v.every((x) => x === v[0]) ? `sokongan semua kaum ${tanda(v[0])}%` : "sokongan " + Object.entries(k.kaum).map(([x, v]) => `${x} ${tanda(v)}%`).join(", ")); }
   return b.join(" · ");
 }
 

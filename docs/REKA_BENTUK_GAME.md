@@ -1051,6 +1051,18 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Simpanan lama dimigrasi sekali secara automatik (log "🪑 … kerusi dikemas kini").
 - Pembentukan kerajaan & majoriti menggunakan kiraan kerusi baharu ini.
 
+### 6.4.10.36 Berita Susulan & Respons Lebih Tepat
+
+- **Susulan tidak lagi bersarang**: tajuk susulan sentiasa merujuk berita ASAL (`akar`), bukan tajuk susulan sebelumnya ("Susulan: respons … terhadap 'Susulan: …'" dibuang).
+- **Susulan positif** (respons diterima baik) kini hanya laporan maklum balas: kesan kecil terus (pengaruh +0.2, sokongan +0.03 bagi isu/kritik), **tiada respons diperlukan** dan tidak masuk senarai perkara penting.
+- **Susulan negatif** hanya berlaku jika respons memakan diri, atau (35%) bagi berita kritik/isu. Berita pujian tidak lagi "dipertikai"; lawan hanya boleh menyindir jika respons memakan diri. Tajuk menyebut langkah yang dipilih.
+  - Pilihan respons susulan berbeza (`susulKritik`): bentang bukti & dokumen, bawa media ke lapangan (RM2,000), tutup isu. Tempoh respons 1 minggu; diam separuh penalti.
+- **Berita berulang** (tajuk sama dalam 3 minggu, cth. laporan had belanja SPR setiap kali berbelanja) tidak dijana lagi.
+- Jenis berita "baik"/"buruk" daripada modul lain dipeta ke jenis sebenar (puji/kritik/isu); cth. "Lawatan ke Singapura kukuhkan hubungan" kini menggunakan respons pujian (rendah diri, kreditkan pasukan, kongsi) dan bukan "kritik pihak bertanggungjawab".
+- Set respons baharu `kritikSPR` bagi dakwaan langgar had belanja: serah akaun kepada SPR, nafi & perincikan, ancam saman fitnah.
+- Agenda mesyuarat gabungan "Laporan media" tidak lagi mengambil berita susulan dan memotong tajuk dengan kemas.
+- Paparan kesan mesyuarat: pengaruh/viral/integriti dipapar sebagai mata (cth. "pengaruh +0.3"), bukan "+30%"; sokongan kaum sama rata dipapar "sokongan semua kaum +0.15%".
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
