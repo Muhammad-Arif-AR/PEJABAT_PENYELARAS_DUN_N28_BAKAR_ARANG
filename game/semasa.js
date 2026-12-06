@@ -31,8 +31,9 @@ PARTI_TEMPATAN.forEach((p) => {
 // Semua parti dalam rekod SPR dimasukkan ke dalam senarai parti. Yang belum ada bermula sebagai parti solo
 // (tanpa gabungan). Kekuatan dan warna ialah ANGGARAN game; pemimpin dan peristiwa tetap rekaan.
 // Singkatan bagi parti yang tiada singkatan rasmi dalam rekod: MMSP, PKAN, RUMPUN, WAWASAN, PPRKS.
+// Parti Rakyat India Malaysia kekal dengan singkatan MIPP.
 // PPRS Sabah diberi singkatan PPRSB supaya tidak bertembung dengan PPRS Sarawak.
-const PARTI_SPR_NYATA = ["MUDA", "PEJUANG", "PUTRA", "BERJASA", "PSM", "PRM", "KIMMA", "MAP", "PBM"]; // data dari PARTI_NYATA
+const PARTI_SPR_NYATA = ["MUDA", "PEJUANG", "PUTRA", "BERJASA", "PSM", "PRM", "KIMMA", "MAP", "PBM", "MIPP"]; // data dari PARTI_NYATA
 const PARTI_SPR = [
   // Nasional
   { id: "IKATAN", nama: "Parti Ikatan Bangsa Malaysia", warna: "#00838f", kaum: "campur", kuat: 0.3 },
@@ -44,7 +45,6 @@ const PARTI_SPR = [
   { id: "PPM", nama: "Parti Punjabi Malaysia", warna: "#ff6f00", kaum: "india", kuat: 0.2 },
   { id: "MCC", nama: "Malaysian Ceylonese Congress", warna: "#3949ab", kaum: "india", kuat: 0.2 },
   { id: "IMAN", nama: "Parti Perikatan India Muslim Nasional", warna: "#2e7d32", kaum: "india", kuat: 0.3 },
-  { id: "PRIM", nama: "Parti Rakyat India Malaysia", warna: "#4a148c", kaum: "india", kuat: 0.6 },
   { id: "PUR", nama: "Parti Utama Rakyat", warna: "#00695c", kaum: "campur", kuat: 0.3 },
   { id: "PR", nama: "Parti Perjuangan Rakyat", warna: "#b71c1c", kaum: "melayu", kuat: 0.3 },
   { id: "ASLI", nama: "Parti Orang Asli Malaysia", warna: "#6d4c41", kaum: "lain", kuat: 0.2 },
@@ -74,8 +74,6 @@ const NAMA_SPR = {
   KIMMA: "Kongres Indian Muslim Malaysia", BERJASA: "Barisan Jamaah Islamiah Se-Malaysia",
 };
 {
-  // PRIM ialah parti yang sama dengan "MIPP" dalam senarai parti muncul rawak: buang pendua
-  const iM = PARTI_NYATA.findIndex((x) => x.id === "MIPP"); if (iM >= 0) PARTI_NYATA.splice(iM, 1);
   const tambah = (p) => {
     if (!PARTI.some((x) => x.id === p.id)) PARTI.push({ id: p.id, nama: NAMA_SPR[p.id] || p.nama, gab: p.id, warna: p.warna, templat: "UMUM", tempatan: p.negeri || null, spr: true });
     KEKUATAN_PARTI[p.id] ??= { kerusi: Math.round(p.kuat), kaum: p.kaum };
