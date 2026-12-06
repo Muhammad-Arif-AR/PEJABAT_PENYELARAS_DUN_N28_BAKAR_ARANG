@@ -1028,7 +1028,7 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 
 - **DM luar (Jelajah)**: sokongan DM = ramalan kerusi tanpa kesan kempen + pelarasan kaum DM + kesan kempen di DM itu sahaja. Dahulu purata kempen kerusi ditolak, jadi DM nampak turun apabila DM lain dikempen, sedangkan ramalan kerusi naik.
 - Had kesan kempen setiap DM (60) kini juga mengehadkan sumbangannya kepada ramalan kerusi. Menekan DM yang sudah di had tidak menambah apa-apa, dan log memaklumkan supaya memilih DM lain.
-- **DM sendiri**: bonus dihadkan ±65 serta-merta (sama dengan had mingguan), jadi tiada lonjakan yang kemudian jatuh pada hujung minggu. Log menunjukkan kenaikan sebenar.
+- **DM sendiri**: had atas bonus kini cukup untuk mencapai 100% (bawah kekal −65), dikenakan serta-merta. DM berasas rendah tidak lagi tersekat pada asas+65 (cth. 85%), dan tiada lonjakan yang jatuh pada hujung minggu. Log menunjukkan kenaikan sebenar, atau "sudah di tahap maksimum" pada 100%.
 - Susutan bulanan ~4% (rakyat cepat lupa) kekal seperti reka bentuk asal.
 
 ## 7. Bantuan Musim & Sumber Dana

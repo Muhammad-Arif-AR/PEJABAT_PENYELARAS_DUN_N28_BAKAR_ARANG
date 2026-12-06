@@ -206,7 +206,7 @@ function langkau4() {
     // Sara hidup ditolak selepas gaji; susut tambahan ikut kesukaran
     perbelanjaanWajib(t.bulan !== t0.bulan, t.tahun !== t0.tahun);
     const g = kesukaran().susut;
-    if (t.bulan !== t0.bulan && g !== 1) S.bonus = S.bonus.map((b) => clamp(b * (1 - 0.04 * (g - 1)), -65, 65));
+    if (t.bulan !== t0.bulan && g !== 1) S.bonus = S.bonus.map((b, i) => hadBonus(b * (1 - 0.04 * (g - 1)), i));
     semakMisi(); semakPencapaian(); rekodSejarah();
     // Peristiwa minggu lepas untuk kad ringkasan
     const baru = S.log.slice(0, Math.max(0, S.log.length - log0));

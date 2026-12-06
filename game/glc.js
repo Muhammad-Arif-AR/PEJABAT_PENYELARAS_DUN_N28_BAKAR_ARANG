@@ -159,7 +159,7 @@ function urusGLC(id, sid) {
   if (s.risiko && Math.random() < s.risiko * (1 - (lvl("ekonomi") - 1) * 0.05) * (1 - (lvl("antarabangsa") - 1) * 0.05)) { ubah = -Math.abs(s.prestasi) * 0.6; gagal = true; }
   if (s.lambat) g.rnd = (g.rnd || 0) + s.lambat * mahir;
   if (s.dana) { S.glc.dana += s.dana; catatAkaun?.("masuk", s.dana, `Jualan aset ${g.nama}`, "glc"); }
-  if (s.kawasan) S.bonus = S.bonus.map((b) => clamp(b + s.kawasan * (0.6 + Math.random() * 0.8), -65, 65));
+  if (s.kawasan) S.bonus = S.bonus.map((b, i) => hadBonus(b + s.kawasan * (0.6 + Math.random() * 0.8), i));
   g.prestasi = clamp(+(g.prestasi + ubah).toFixed(3), 0.4, 2);
   if (s.integ) S.integ = clamp(S.integ + s.integ, 0, 100);
   if (s.sprm) S.sprm += s.sprm;

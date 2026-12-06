@@ -203,7 +203,10 @@ function lawanUtama(g = gab()) {
   const calon = Object.entries(h).filter(([b]) => b !== g && !(pakatan && b === RAKAN[g]) && b !== "LAIN").sort((a, b) => b[1] - a[1]);
   return calon[0]?.[0] || (g === "PN" ? "PH" : "PN");
 }
-function sok(i) { return clamp(base(DM[i]) + clamp(S.bonus[i], -65, 65), 2, 100); } // had bonus sama dengan had mingguan: tiada lonjakan yang kemudian jatuh
+// Had bonus sokongan DM: bawah -65; atas cukup untuk mencapai 100% (tiada simpanan tersembunyi yang
+// melonjak lalu jatuh, dan DM berasas rendah tetap boleh naik hingga 100%).
+function hadBonus(b, i) { return clamp(b, -65, Math.max(0, 100 - base(DM[i]))); }
+function sok(i) { return clamp(base(DM[i]) + hadBonus(S.bonus[i], i), 2, 100); }
 function sokPurata() {
   let t = 0, p = 0;
   DM.forEach((d, i) => { t += d.pemilih * sok(i); p += d.pemilih; });
@@ -1226,8 +1229,8 @@ function mingguSeterusnya() {
   // Pertambahan / susutan ahli semula jadi; ahli baru membayar yuran pendaftaran
   { const n = Math.round(S.ahli * (1 + (sokPurata() - 45) / 20000)) - S.ahli; if (n > 0) ahliBaru(n); else S.ahli = Math.max(0, S.ahli + n); }
   // Sokongan merosot sekali sebulan ~4% (rakyat cepat lupa); DM kubu kuat (≥90%) susut lebih perlahan (2%)
-  if (t.bulan !== t0.bulan) S.bonus = S.bonus.map((b, i) => clamp(b * (sok(i) >= 90 ? 0.98 : 0.96), -65, 65));
-  else S.bonus = S.bonus.map((b) => clamp(b, -65, 65));
+  if (t.bulan !== t0.bulan) S.bonus = S.bonus.map((b, i) => hadBonus(hadBonus(b, i) * (sok(i) >= 90 ? 0.98 : 0.96), i));
+  else S.bonus = S.bonus.map((b, i) => hadBonus(b, i));
   S.viral *= 0.85;
   // Aduan
   const maklum = [];
