@@ -198,7 +198,7 @@ function kadRekod() {
 }
 function statKarier() {
   const M = metaS(), t = tarikh();
-  return [["Tempoh karier", `${S.minggu} minggu (hingga ${t.teks})`], ["Jawatan semasa", S.mb ? gelaranKetua?.() || "MB" : typeof kabinet === "function" && kabinet() ? kabinet().toUpperCase() : S.adun ? wakil() : "Ahli parti"], ["Sokongan purata", sokPurata().toFixed(1) + "%"], ["Wang", RM(S.wang)], ["Pengaruh parti", Math.round(S.pengaruh)], ["Integriti", Math.round(S.integ)], ["Kemahiran tertinggi", Object.entries(S.skill).sort((a, b) => b[1].lvl - a[1].lvl).slice(0, 3).map(([k, v]) => `${k} ${v.lvl}`).join(", ")], ["Cabaran dimenangi", M.cabaranMenang || 0], ["Anak didik menang", M.didik.filter((d) => d.status === "menang").length], ["Pencapaian", (S.capai || []).length]];
+  return [["Tempoh karier", `${S.minggu} minggu (hingga ${t.teks})`], ["Jawatan semasa", S.mb ? gelaranKetua?.() || "MB" : typeof kabinet === "function" && kabinet() ? kabinet().toUpperCase() : S.adun ? wakil() : "Ahli parti"], ["Sokongan purata", sokPurata().toFixed(1) + "%"], ["Wang", RM(S.wang)], ["Pengaruh parti", Math.round(S.pengaruh)], ["Integriti", Math.round(S.integ)], ["Kemahiran tertinggi", Object.entries(S.skill).sort((a, b) => b[1].lvl - a[1].lvl).slice(0, 3).map(([k, v]) => `${k} ${v.lvl}`).join(", ")], ["Cabaran dimenangi", M.cabaranMenang || 0], ["Anak didik menang", M.didik.filter((d) => d.status === "menang").length], ["Pencapaian", `${Object.keys(S.capai || {}).length}/${typeof PENCAPAIAN !== "undefined" ? PENCAPAIAN.length : "-"}`]];
 }
 function muatTurunStat() {
   const L = statKarier(), c = document.createElement("canvas"); c.width = 720; c.height = 120 + L.length * 44;
