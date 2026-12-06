@@ -1024,6 +1024,13 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Kesan: bonus jentera semasa mengundi (jumlah maksimum +4), dan kesan bulanan pada sokongan, pengaruh, tular, kepuasan ahli dan ahli baharu. Kos selenggara dibayar setiap bulan.
 - Fail: `game/masyarakat.js` (`ASET_PARTI`, `asetBulanan`, `kadAsetParti`).
 
+### 6.4.10.32 Pembetulan Sokongan DM vs Ramalan
+
+- **DM luar (Jelajah)**: sokongan DM = ramalan kerusi tanpa kesan kempen + pelarasan kaum DM + kesan kempen di DM itu sahaja. Dahulu purata kempen kerusi ditolak, jadi DM nampak turun apabila DM lain dikempen, sedangkan ramalan kerusi naik.
+- Had kesan kempen setiap DM (60) kini juga mengehadkan sumbangannya kepada ramalan kerusi. Menekan DM yang sudah di had tidak menambah apa-apa, dan log memaklumkan supaya memilih DM lain.
+- **DM sendiri**: bonus dihadkan ±65 serta-merta (sama dengan had mingguan), jadi tiada lonjakan yang kemudian jatuh pada hujung minggu. Log menunjukkan kenaikan sebenar.
+- Susutan bulanan ~4% (rakyat cepat lupa) kekal seperti reka bentuk asal.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

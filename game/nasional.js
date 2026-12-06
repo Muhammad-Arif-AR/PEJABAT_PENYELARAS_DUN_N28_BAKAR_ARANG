@@ -401,13 +401,23 @@ function dmKerusi(k) {
   });
 }
 const kunciDM = (k, d) => `${k.nid}|${k.pkod}|${k.dkod || "-"}|${d.kod}`;
+// Cache ramalan tanpa kempen bagi satu kitaran paparan (dikosongkan selepas tugasan semasa)
+let _cacheUT = null;
+function ramalTanpaKempen(k) {
+  if (!_cacheUT) { _cacheUT = new Map(); queueMicrotask(() => (_cacheUT = null)); }
+  let u = _cacheUT.get(k.key); if (!u) { u = ramalUndi(k, true); _cacheUT.set(k.key, u); }
+  return u;
+}
 function sokDMLuar(k, d, u) {
   const g = gab(); if (g === "BEBAS") return 5;
   // Selari dengan ramalan kerusi: guna ramalan penuh (termasuk kesan kempen), dan agihkan ikut DM
   // (DM yang lebih banyak dijelajah lebih tinggi daripada purata kerusi).
-  u ??= ramalUndi(k);
-  const N = nasional(), luarDM = N.luar[kunciDM(k, d)] || 0, purataLuar = N.luarK[k.key] || 0;
-  return clamp((u[pengundiBlok(u, g)] || 0) + (model(g, d.kaum) - model(g, k.kaum)) * 0.8 + (luarDM - purataLuar) * 0.5, 2, 100);
+  // Asas: ramalan kerusi TANPA kesan kempen, dilaraskan ikut kaum DM. Kemudian tambah kempen DM ini sahaja.
+  // (Dahulu purata kempen kerusi ditolak, menyebabkan DM nampak turun bila DM lain dikempen
+  //  atau bila DM yang sama ditekan berulang kali selepas mencapai had.)
+  const ut = ramalTanpaKempen(k), b = pengundiBlok(ut, g), asas = ut[b] || 0;
+  const N = nasional(), luarDM = N.luar[kunciDM(k, d)] || 0;
+  return clamp(asas + (model(g, d.kaum) - model(g, k.kaum)) * 0.8 + luarDM * (100 - asas) / 100, 2, 100);
 }
 // Kerusi jelajah: DUN dipilih, atau Parlimen jika tiada DUN
 function kerusiJelajah() {
@@ -445,9 +455,12 @@ const kerusiSemasaGab = (senarai) => { const m = kerusiSemasa(senarai).menang; r
 // Kesan satu aktiviti pada satu DM luar (dan kerusi DUN / Parlimen yang mengandunginya)
 function terapLuar(k, d, v) {
   const N = nasional(), kd = kunciDM(k, d);
-  N.luar[kd] = clamp((N.luar[kd] || 0) + v, -60, 60);
+  const lama = N.luar[kd] || 0; N.luar[kd] = clamp(lama + v, -60, 60);
+  v = N.luar[kd] - lama; // hanya kesan yang benar-benar masuk (DM yang sudah mencapai had tidak menambah ramalan kerusi)
+  if (!v) return 0;
   N.luarK[k.key] = (N.luarK[k.key] || 0) + v * (d.pemilih / (k.pemilih || 1));
   if (k.dkod) { const pk = `P|${k.nid}|${k.pkod}`, pp = semuaKerusi().byKey[pk]; N.luarK[pk] = (N.luarK[pk] || 0) + v * d.pemilih / (pp?.pemilih || k.pemilih * 4); }
+  return v;
 }
 // Program serentak bagi skop semasa (seluruh Malaysia / negeri / Parlimen / DUN)
 function kempenSkop(jenis) {
@@ -516,11 +529,11 @@ function kempenLuar(jenis, i, serentak) {
   const c = kali("luar" + jenis + kunciDM(k, d)) * (1 - 0.06 * (lvl("stamina") - 1));
   const A = AKSI_LUAR.find((x) => x.id === jenis);
   const v = (A.kuasa * naik(A.skill, A.k) * naik("stamina", 0.03) * tarikanJawatan()) / (1 + c);
-  terapLuar(k, d, v);
+  const dv = terapLuar(k, d, v);
   S.pengaruh = clamp(S.pengaruh + (serentak ? 0.08 : 0.25), 0, 100);
   xp(A.skill, serentak ? 3 : 8); xp("stamina", serentak ? 1 : 4); xp("rangkaian", serentak ? 1 : 3);
   if (serentak) return;
-  log(`${A.ikon} ${A.nama} di ${d.nama}, ${k.label} (${k.nnama}) untuk membantu ${gab()} (+${v.toFixed(1)}%).`);
+  log(dv > 0 ? `${A.ikon} ${A.nama} di ${d.nama}, ${k.label} (${k.nnama}) untuk membantu ${gab()} (+${(dv * (100 - (ramalTanpaKempen(k)[pengundiBlok(ramalTanpaKempen(k), gab())] || 0)) / 100).toFixed(1)}%).` : `${A.ikon} ${A.nama} di ${d.nama}: kesan kempen di DM ini sudah maksimum; pilih DM lain.`);
   simpan(); render();
 }
 

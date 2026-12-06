@@ -203,7 +203,7 @@ function lawanUtama(g = gab()) {
   const calon = Object.entries(h).filter(([b]) => b !== g && !(pakatan && b === RAKAN[g]) && b !== "LAIN").sort((a, b) => b[1] - a[1]);
   return calon[0]?.[0] || (g === "PN" ? "PH" : "PN");
 }
-function sok(i) { return clamp(base(DM[i]) + S.bonus[i], 2, 100); }
+function sok(i) { return clamp(base(DM[i]) + clamp(S.bonus[i], -65, 65), 2, 100); } // had bonus sama dengan had mingguan: tiada lonjakan yang kemudian jatuh
 function sokPurata() {
   let t = 0, p = 0;
   DM.forEach((d, i) => { t += d.pemilih * sok(i); p += d.pemilih; });
@@ -498,17 +498,19 @@ const AKSI_SAYA = [
 ];
 // Sumber dana aktiviti DM: panel DM (jika terbuka) atau Kawasan Saya
 const srcAkt = () => ($("#src-sheet") || $("#src-akt") || { value: "sendiri" }).value;
+// Kenaikan sebenar yang dipaparkan (DM yang sudah di had tidak naik lagi)
+function teksNaikSok(s0, i) { const d = sok(i) - s0; return d > 0.05 ? `+${d.toFixed(1)}%` : "sokongan DM ini sudah di tahap maksimum; pilih DM lain"; }
 function aktivitiDM(id, i, serentak) {
   const A = AKSI_DM.find((x) => x.id === id); if (!A) return;
   if (!serentak) { const src = srcAkt(); if (!bayar(A.kos, src)) return render(); }
   const c = kali(id + i) * (1 - 0.06 * (lvl("stamina") - 1));
   let v = (A.kuasa * naik(A.skill, A.k)) / (1 + c);
   if (S.calon && S.minggu >= S.prn - 8) v *= 1.3;
-  S.bonus[i] += v; xp(A.skill, serentak ? 4 : 10); xp("stamina", serentak ? 1 : 3);
+  const s0 = sok(i); S.bonus[i] += v; xp(A.skill, serentak ? 4 : 10); xp("stamina", serentak ? 1 : 3);
   if (id === "belia" && S.jentera < 10 && Math.random() < 0.08 * naik("belia", 0.1)) { S.jentera++; if (!serentak) log("🚩 Beberapa belia menawarkan diri sebagai petugas jentera (+1 jentera).", "baik"); }
   if (id === "dialog") S.viral = clamp(S.viral + (serentak ? 0.2 : 1), -50, 50);
   if (serentak) return;
-  log(`${A.ikon} ${A.nama} di ${DM[i].nama} (+${v.toFixed(1)}%).`);
+  log(`${A.ikon} ${A.nama} di ${DM[i].nama} (${teksNaikSok(s0, i)}).`);
   simpan(); render();
 }
 const kosSerentak = (kos, n) => Math.round((kos * n * DISKAUN_SERENTAK) / 100) * 100;
@@ -525,22 +527,22 @@ function ceramah(i, serentak) {
   const c = kali("ceramah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
   let v = 1.6 * (1 + 0.12 * (lvl("pidato") - 1)) / (1 + c);
   if (S.calon && S.minggu >= S.prn - 8) v *= 1.5;
-  S.bonus[i] += v; xp("pidato", 12); xp("stamina", 4);
+  const s0 = sok(i); S.bonus[i] += v; xp("pidato", 12); xp("stamina", 4);
   if (S.kutipan && gab() !== "BEBAS" || S.kutipan && S.presiden) {
     const k = Math.round(rnd(150, 600) * (sok(i) / 50) * (1 + 0.08 * (lvl("pidato") - 1)) / (1 + c));
     masukDana(k, "kutipan derma ceramah");
   }
   if (serentak) return;
-  log(`🎤 Ceramah di ${DM[i].nama} (+${v.toFixed(1)}%).`);
+  log(`🎤 Ceramah di ${DM[i].nama} (${teksNaikSok(s0, i)}).`);
   simpan(); render();
 }
 function ziarah(i, serentak) {
   if (!serentak) { const src = srcAkt(); if (!bayar(600, src)) return render(); }
   const c = kali("ziarah" + i) * (1 - 0.06 * (lvl("stamina") - 1));
   const v = 0.9 * (1 + 0.06 * (lvl("rangkaian") - 1)) * naik("kebajikan", 0.06) / (1 + c);
-  S.bonus[i] += v; xp("rangkaian", 6); xp("kebajikan", 6); xp("budaya", 3); xp("stamina", 3);
+  const s0 = sok(i); S.bonus[i] += v; xp("rangkaian", 6); xp("kebajikan", 6); xp("budaya", 3); xp("stamina", 3);
   if (serentak) return;
-  log(`🤝 Ziarah rumah ke rumah di ${DM[i].nama} (+${v.toFixed(1)}%).`);
+  log(`🤝 Ziarah rumah ke rumah di ${DM[i].nama} (${teksNaikSok(s0, i)}).`);
   simpan(); render();
 }
 function mediaSosial() {
