@@ -27,6 +27,65 @@ PARTI_TEMPATAN.forEach((p) => {
   KEKUATAN_PARTI[p.id] ??= { kerusi: Math.round(p.kuat), kaum: p.kaum };
 });
 
+// ---------- Parti berdaftar SPR (rekod simbol parti, kemas kini 28 November 2026) ----------
+// Semua parti dalam rekod SPR dimasukkan ke dalam senarai parti. Yang belum ada bermula sebagai parti solo
+// (tanpa gabungan). Kekuatan dan warna ialah ANGGARAN game; pemimpin dan peristiwa tetap rekaan.
+// Singkatan bagi parti yang tiada singkatan rasmi dalam rekod: MMSP, PKAN, RUMPUN, WAWASAN, PPRKS.
+// PPRS Sabah diberi singkatan PPRSB supaya tidak bertembung dengan PPRS Sarawak.
+const PARTI_SPR_NYATA = ["MUDA", "PEJUANG", "PUTRA", "BERJASA", "PSM", "PRM", "KIMMA", "MAP", "PBM"]; // data dari PARTI_NYATA
+const PARTI_SPR = [
+  // Nasional
+  { id: "IKATAN", nama: "Parti Ikatan Bangsa Malaysia", warna: "#00838f", kaum: "campur", kuat: 0.3 },
+  { id: "PCM", nama: "Parti Cinta Malaysia", warna: "#e91e63", kaum: "campur", kuat: 0.3 },
+  { id: "PAP", nama: "Parti Alternatif Rakyat", warna: "#5e35b1", kaum: "campur", kuat: 0.3 },
+  { id: "BERSAMA", nama: "Parti Bersama Malaysia", warna: "#ff7043", kaum: "campur", kuat: 0.3 },
+  { id: "MMSP", nama: "Parti Makkal Sakti Malaysia", warna: "#ffb300", kaum: "india", kuat: 0.4 },
+  { id: "AMIPF", nama: "Barisan Kemajuan India Se-Malaysia", warna: "#8d6e63", kaum: "india", kuat: 0.3 },
+  { id: "PPM", nama: "Parti Punjabi Malaysia", warna: "#ff6f00", kaum: "india", kuat: 0.2 },
+  { id: "MCC", nama: "Malaysian Ceylonese Congress", warna: "#3949ab", kaum: "india", kuat: 0.2 },
+  { id: "IMAN", nama: "Parti Perikatan India Muslim Nasional", warna: "#2e7d32", kaum: "india", kuat: 0.3 },
+  { id: "PRIM", nama: "Parti Rakyat India Malaysia", warna: "#4a148c", kaum: "india", kuat: 0.6 },
+  { id: "PUR", nama: "Parti Utama Rakyat", warna: "#00695c", kaum: "campur", kuat: 0.3 },
+  { id: "PR", nama: "Parti Perjuangan Rakyat", warna: "#b71c1c", kaum: "melayu", kuat: 0.3 },
+  { id: "ASLI", nama: "Parti Orang Asli Malaysia", warna: "#6d4c41", kaum: "lain", kuat: 0.2 },
+  // Sarawak
+  { id: "ASPIRASI", nama: "Parti Aspirasi Rakyat Sarawak", warna: "#1e88e5", kaum: "lain", negeri: "sarawak", kuat: 0.4 },
+  { id: "TERAS", nama: "Parti Tenaga Rakyat Sarawak", warna: "#f4511e", kaum: "lain", negeri: "sarawak", kuat: 0.3 },
+  { id: "SEDAR", nama: "Parti Sedar Rakyat Sarawak", warna: "#7cb342", kaum: "lain", negeri: "sarawak", kuat: 0.3 },
+  { id: "PEACE", nama: "People's Alliance for Justice of Peace", warna: "#26a69a", kaum: "campur", negeri: "sarawak", kuat: 0.2 },
+  { id: "PPRS", nama: "Parti Perikatan Rakyat Sarawak", warna: "#8e24aa", kaum: "lain", negeri: "sarawak", kuat: 0.3 },
+  // Sabah
+  { id: "PKS", nama: "Parti Kebangsaan Sabah", warna: "#3f51b5", kaum: "lain", negeri: "sabah", kuat: 0.3 },
+  { id: "SPP", nama: "Parti Damai Sabah", warna: "#43a047", kaum: "lain", negeri: "sabah", kuat: 0.3 },
+  { id: "PKAN", nama: "Parti Kerjasama Anak Negeri", warna: "#a1887f", kaum: "lain", negeri: "sabah", kuat: 0.3 },
+  { id: "PIS", nama: "Parti Impian Sabah", warna: "#ec407a", kaum: "lain", negeri: "sabah", kuat: 0.3 },
+  { id: "RUMPUN", nama: "Parti Rumpun Sabah", warna: "#795548", kaum: "lain", negeri: "sabah", kuat: 0.2 },
+  { id: "PPRSB", nama: "Parti Perpaduan Rakyat Sabah", warna: "#5c6bc0", kaum: "lain", negeri: "sabah", kuat: 0.3 },
+  { id: "SAPU", nama: "Parti Sejahtera Angkatan Perpaduan Sabah", warna: "#00acc1", kaum: "lain", negeri: "sabah", kuat: 0.3 },
+  { id: "GAS", nama: "Pertubuhan Parti Gemilang Anak Sabah", warna: "#f9a825", kaum: "lain", negeri: "sabah", kuat: 0.2 },
+  { id: "MUPP", nama: "Parti Bersatu Sasa Malaysia", warna: "#9e9d24", kaum: "campur", negeri: "sabah", kuat: 0.2 },
+  { id: "WAWASAN", nama: "Parti Wawasan Negara", warna: "#6a1b9a", kaum: "campur", negeri: "sabah", kuat: 0.2 },
+  { id: "PPRKS", nama: "Parti Perpaduan Rakyat Kebangsaan Sabah", warna: "#0277bd", kaum: "lain", negeri: "sabah", kuat: 0.2 },
+];
+// Nama rasmi mengikut rekod SPR
+const NAMA_SPR = {
+  PBB: "Parti Pesaka Bumiputera Bersatu Sarawak", PDP: "Parti Demokratik Progresif Sarawak", WARISAN: "Parti Warisan Sabah",
+  UPKO: "Pertubuhan Kinabalu Progresif Bersatu", PBDS: "Parti Bansa Dayak Sarawak", USNO: "Pertubuhan Kebangsaan Sabah Bersatu",
+  KIMMA: "Kongres Indian Muslim Malaysia", BERJASA: "Barisan Jamaah Islamiah Se-Malaysia",
+};
+{
+  // PRIM ialah parti yang sama dengan "MIPP" dalam senarai parti muncul rawak: buang pendua
+  const iM = PARTI_NYATA.findIndex((x) => x.id === "MIPP"); if (iM >= 0) PARTI_NYATA.splice(iM, 1);
+  const tambah = (p) => {
+    if (!PARTI.some((x) => x.id === p.id)) PARTI.push({ id: p.id, nama: NAMA_SPR[p.id] || p.nama, gab: p.id, warna: p.warna, templat: "UMUM", tempatan: p.negeri || null, spr: true });
+    KEKUATAN_PARTI[p.id] ??= { kerusi: Math.round(p.kuat), kaum: p.kaum };
+  };
+  PARTI_SPR_NYATA.forEach((id) => { const x = PARTI_NYATA.find((y) => y.id === id); if (x) tambah(x); });
+  PARTI_SPR.forEach(tambah);
+  PARTI.forEach((p) => { if (NAMA_SPR[p.id]) p.nama = NAMA_SPR[p.id]; });
+  PARTI_NYATA.forEach((x) => { if (NAMA_SPR[x.id]) x.nama = NAMA_SPR[x.id]; });
+}
+
 
 // ---------- Gabungan baharu ----------
 const NAMA_GB = { a: ["Gagasan", "Ikatan", "Barisan", "Pakatan", "Angkatan", "Kesatuan", "Muafakat"], b: ["Watan", "Bangsa", "Insan", "Nusantara", "Tanah Air", "Ummah Madani"], c: ["Maju", "Sejahtera", "Baharu", "Bersama", "Makmur", "Gemilang"] };

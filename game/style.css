@@ -554,3 +554,4 @@ body.gelap .kertas-undi, body.gelap .daftar-kaki { background: #f4f5f2; }
 .ps-kosong { margin: 10px 0 0; }
 .ps-lencana { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
 .semak-baris small { font-size: 12px; font-weight: 400; color: #6b7686; }
+.daftar [hidden] { display: none !important; }

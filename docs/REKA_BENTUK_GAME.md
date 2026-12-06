@@ -959,6 +959,15 @@ Fail `penyempurnaan.js`.
   - Pratonton carta jawatan dikemas kini secara langsung.
   - Permainan bermula dengan parti sudah didaftarkan RoS: anda Presiden pengasas, yuran RM8,000 ditolak, 30 ahli, tabung pusat RM5,000, bebas daripada gabungan (boleh mohon masuk gabungan dalam tab Parti). Struktur disimpan dalam `S.partiBaru.struktur` (templat `SENDIRI`).
 
+### 6.4.10.24 Senarai Parti Berdaftar SPR
+
+- Senarai parti kini merangkumi semua parti dan gabungan dalam rekod simbol parti berdaftar SPR (kemas kini 28 November 2026): **66 parti** (nasional, Sarawak, Sabah) dan 5 gabungan utama (BN, PH, PN, GPS, GRS).
+- Parti yang belum ada sebelum ini bermula sebagai parti **tanpa gabungan** dengan kekuatan kecil (anggaran game). Parti tanpa gabungan boleh membentuk atau menyertai gabungan baharu seperti sedia ada.
+- Nama rasmi dikemas kini ikut rekod SPR (cth. Parti Pesaka Bumiputera Bersatu Sarawak, Parti Warisan Sabah, Pertubuhan Kinabalu Progresif Bersatu).
+- Singkatan game bagi parti tanpa singkatan rasmi: MMSP (Makkal Sakti), PKAN (Kerjasama Anak Negeri), RUMPUN, WAWASAN, PPRKS. PPRS Sabah diberi singkatan **PPRSB** kerana PPRS digunakan oleh Parti Perikatan Rakyat Sarawak. Pendua PUR dalam senarai asal dimasukkan sekali sahaja; PRIM menggantikan MIPP (parti yang sama).
+- Halaman pendaftaran: parti disusun ikut gabungan, kemudian "Tanpa gabungan" ikut wilayah (nasional & Semenanjung, Sarawak, Sabah), dengan kotak carian nama/singkatan parti.
+- Data: `PARTI_SPR`, `PARTI_SPR_NYATA`, `NAMA_SPR` dalam `game/semasa.js`.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
