@@ -65,7 +65,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `masyarakat.js`: subtab Masyarakat (NGO, himpunan, media, imej, sukarelawan, penderma, petunjuk kawasan, lawan setiap DM, isu antara negeri, persempadanan, laporan PR, kad laporan) & Ahli & Aset parti
 - `meta.js`: latar belakang watak, profil & avatar, penasihat strategi, cabaran mingguan, anak didik, Presiden parti, parti saudara, yayasan, rekod terbaik, statistik karier (PNG), ensiklopedia, bahasa Inggeris, bunyi & muzik, aksesibiliti, mod 2 pemain
 - `penyempurnaan.js`: ucapan interaktif, strategi tarikh bubar, PAC, jadual mingguan (slot masa), umur & kesihatan watak
-- `daftar.js`: halaman pendaftaran baharu — borang pencalonan gaya kertas undi 4 langkah (Kawasan, Watak, Parti, Semak), tiada pilihan diisi awal
+- `daftar.js`: halaman pendaftaran baharu — borang pencalonan gaya kertas undi 4 langkah (Kawasan, Watak, Parti, Semak), tiada pilihan diisi awal; boleh tubuh parti sendiri dengan templat sedia ada atau tanpa templat
 - `kerajaan2.js`: subtab Tadbir (kestabilan & SD, undi tidak percaya, KPI & rombakan, Speaker, Ketua Pembangkang, Audit Negara, MoU, dasar negeri, subsidi, pindaan perlembagaan, dasar kementerian, agama)
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)

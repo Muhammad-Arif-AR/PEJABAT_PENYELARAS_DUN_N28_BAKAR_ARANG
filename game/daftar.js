@@ -6,7 +6,8 @@
 // - Carian kawasan, kawasan rawak, profil kerusi, label "kubu kuat / kerusi panas" ikut parti.
 // - Borang lama dikekalkan hanya untuk ujian automatik (window.MULA_UJIAN).
 // ============================================================
-const DAFTAR_ASAL = () => ({ langkah: 1, nid: null, pkod: null, dkod: null, cari: "", nama: "", jantina: null, umur: "", agama: null, latar: "", parti: null, senario: "biasa" });
+const PS_ASAL = () => ({ nama: "", sing: "", warna: null, ideologi: null, cara: null, templat: null, unit: null, gelaran: null, sayap: {} });
+const DAFTAR_ASAL = () => ({ langkah: 1, nid: null, pkod: null, dkod: null, cari: "", nama: "", jantina: null, umur: "", agama: null, latar: "", parti: null, senario: "biasa", ps: PS_ASAL() });
 let DAFTAR = DAFTAR_ASAL();
 const LANGKAH_DAFTAR = ["Kawasan", "Watak", "Parti", "Semak"];
 const tandaX = (on) => `<span class="kotak-undi${on ? " ditanda" : ""}" aria-hidden="true">${on ? `<svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19"/></svg>` : ""}</span>`;
@@ -20,7 +21,7 @@ function kerusiDaftar() {
 function langkahLengkap(i) {
   if (i === 1) return kerusiDaftar().siap;
   if (i === 2) { const u = +DAFTAR.umur; return DAFTAR.nama.trim().length >= 2 && DAFTAR.jantina && DAFTAR.agama && u >= 21 && u <= 80; }
-  if (i === 3) return !!DAFTAR.parti;
+  if (i === 3) return DAFTAR.parti === PS_ID ? !bakiPS() : !!DAFTAR.parti;
   return langkahLengkap(1) && langkahLengkap(2) && langkahLengkap(3);
 }
 function setDaftar(k, v, semula = true) {
@@ -38,7 +39,7 @@ function bakiDaftar() {
   const L = DAFTAR.langkah;
   if (L === 1) { const { n, p } = kerusiDaftar(); return !n ? "Pilih negeri" : !p ? "Pilih kerusi Parlimen" : !kerusiDaftar().siap ? "Pilih kerusi DUN" : ""; }
   if (L === 2) return DAFTAR.nama.trim().length < 2 ? "Isi nama watak" : !DAFTAR.jantina ? "Pilih jantina" : !(+DAFTAR.umur >= 21 && +DAFTAR.umur <= 80) ? "Isi umur 21–80" : !DAFTAR.agama ? "Pilih agama" : "";
-  if (L === 3) return DAFTAR.parti ? "" : "Pilih parti";
+  if (L === 3) return DAFTAR.parti === PS_ID ? bakiPS() : DAFTAR.parti ? "" : "Pilih parti";
   return "";
 }
 function kawasanRawak() {
@@ -107,13 +108,15 @@ function langkahParti() {
   const P = DAFTAR.parti && PARTI.find((x) => x.id === DAFTAR.parti);
   const gabs = [...new Set(PARTI.map((x) => x.gab))];
   return `<h2 class="daftar-h">Parti mana yang anda sertai?</h2>
-    <p class="daftar-nota">Label di sebelah parti menunjukkan prestasi gabungannya di kerusi pilihan anda pada pilihan raya lepas.</p>
+    <div class="daftar-kumpulan"><div class="daftar-label">Tubuh parti sendiri</div><div class="senarai-undi tanpa-had">${pilihanUndi(DAFTAR.parti === PS_ID, `setDaftar('parti','${PS_ID}')`, `<b>✨ Parti baharu</b><span>Anda Presiden pengasas. Guna templat sedia ada atau reka struktur sendiri.</span>`, "Tubuh parti baharu")}</div></div>
+    ${DAFTAR.parti === PS_ID ? borangPS() : ""}
+    <p class="daftar-nota">Atau sertai parti sedia ada. Label di sebelah parti menunjukkan prestasi gabungannya di kerusi pilihan anda pada pilihan raya lepas.</p>
     ${gabs.map((g) => `<div class="daftar-kumpulan"><div class="daftar-label">${esc(g)}</div><div class="senarai-undi">${PARTI.filter((x) => x.gab === g).map((x) => { const lb = labelKerusiParti(x.id); return pilihanUndi(DAFTAR.parti === x.id, `setDaftar('parti','${x.id}')`, `<b>${esc(x.id)}</b><span>${esc(x.nama)}</span>${lb ? `<em class="lb-${lb[0]}">${lb[1]}</em>` : ""}`, `${x.id} ${x.nama}`); }).join("")}</div></div>`).join("")}
     ${P && P.id === "PAS" && DAFTAR.agama === "bukan" ? `<p class="daftar-amaran">Ahli PAS mesti Melayu Islam. Anda akan menjadi ahli bersekutu, dan hanya layak dalam Dewan Himpunan Pendukung PAS (DHPP).</p>` : ""}
-    <p class="daftar-nota">Mahu tubuh parti sendiri? Mulakan sebagai ahli mana-mana parti, kemudian buka tab Parti → Parti Baru.</p>`;
+    `;
 }
 function langkahSemak() {
-  const { n, p, d } = kerusiDaftar(), P = PARTI.find((x) => x.id === DAFTAR.parti), lb = labelKerusiParti(DAFTAR.parti);
+  const { n, p, d } = kerusiDaftar(), sendiri = DAFTAR.parti === PS_ID, P = sendiri ? null : PARTI.find((x) => x.id === DAFTAR.parti), lb = sendiri ? null : labelKerusiParti(DAFTAR.parti);
   const L = typeof LATAR === "object" ? LATAR[DAFTAR.latar] : null;
   const baris = (t, v, i) => `<div class="semak-baris"><div><span>${t}</span><b>${v}</b></div><button type="button" class="pautan" onclick="keLangkah(${i})">Ubah</button></div>`;
   const sen = typeof SENARIO === "object" ? SENARIO : null;
@@ -121,17 +124,149 @@ function langkahSemak() {
     <div class="semak">
       ${baris("Kerusi", esc(d ? `${d.kod} ${d.nama} (${p.kod} ${p.nama}), ${n.nama}` : `${p.kod} ${p.nama}, ${n.nama}`), 1)}
       ${baris("Calon", `${esc(DAFTAR.nama.trim())}, ${DAFTAR.jantina === "P" ? "perempuan" : "lelaki"}, ${+DAFTAR.umur} tahun, ${DAFTAR.agama === "islam" ? "Islam" : "bukan Islam"}${L ? `, bekas ${esc(L.nama.replace(/^\S+\s/, "").toLowerCase())}` : ""}`, 2)}
-      ${baris("Parti", `${esc(P.id)}, ${esc(P.nama)} (${esc(P.gab)})${lb ? ` <em class="lb-${lb[0]}">${lb[1]}</em>` : ""}`, 3)}
+      ${sendiri ? baris("Parti baharu", `<i class="ps-lencana" style="background:${esc(DAFTAR.ps.warna)}"></i>${esc(singPS())}, ${esc(DAFTAR.ps.nama.trim())} (${esc(DAFTAR.ps.ideologi)}, bebas)<br><small>${esc(ringkasStrukturPS())}</small>`, 3) : baris("Parti", `${esc(P.id)}, ${esc(P.nama)} (${esc(P.gab)})${lb ? ` <em class="lb-${lb[0]}">${lb[1]}</em>` : ""}`, 3)}
     </div>
     ${sen ? `<div class="daftar-kumpulan"><label class="daftar-label" for="f-senario">Cara bermula</label><select id="f-senario" onchange="DAFTAR.senario=this.value;document.querySelector('#daftar-senario-teks').textContent=SENARIO[this.value].teks">${Object.entries(sen).map(([k, s]) => `<option value="${k}" ${DAFTAR.senario === k ? "selected" : ""}>${esc(s.nama)}</option>`).join("")}</select><p class="daftar-nota" id="daftar-senario-teks">${esc(sen[DAFTAR.senario]?.teks || "")}</p></div>` : ""}
+    ${sendiri ? `<p class="daftar-nota">Yuran pendaftaran RoS RM8,000 ditolak daripada wang permulaan. Parti bermula dengan 30 ahli; anda boleh memohon masuk gabungan dalam tab Parti.</p>` : ""}
     <input type="hidden" id="f-latar" value="${esc(DAFTAR.latar)}">
     <p class="daftar-nota">Nama negeri, kerusi, DM dan parti adalah sebenar (warta SPR). Semua watak NPC adalah rekaan.</p>`;
 }
 function mulaDaftar() {
   if (!langkahLengkap(4)) return;
   const { n, p, d } = kerusiDaftar();
-  gameBaru({ nid: n.id, pkod: p.kod, dkod: d?.kod || null, nama: DAFTAR.nama.trim(), jantina: DAFTAR.jantina, umur: DAFTAR.umur, agama: DAFTAR.agama, parti: DAFTAR.parti });
+  let parti = DAFTAR.parti;
+  if (parti === PS_ID) { PS_MULA = binaPartiSendiri(); parti = PS_MULA.id; }
+  gameBaru({ nid: n.id, pkod: p.kod, dkod: d?.kod || null, nama: DAFTAR.nama.trim(), jantina: DAFTAR.jantina, umur: DAFTAR.umur, agama: DAFTAR.agama, parti });
   DAFTAR = DAFTAR_ASAL();
+}
+// ---------- Tubuh parti sendiri semasa pendaftaran (dengan templat sedia ada atau tanpa templat) ----------
+const PS_ID = "__SENDIRI__";
+let PS_MULA = null; // parti yang akan dipasang oleh gameBaru
+const PS_WARNA = ["#6a1b9a", "#00897b", "#e65100", "#1565c0", "#c62828", "#2e7d32", "#f9a825", "#37474f"];
+const PS_IDEOLOGI = () => ["Islamik", "Nasionalis Melayu", "Multikaum", "Reformis", "Sosialis", `Kenegerian (${kerusiDaftar().n?.nama || "negeri"})`];
+const PS_UNIT = ["Bahagian", "Cabang", "Kawasan", "Divisyen", "Zon"];
+const PS_GELARAN = ["Ketua", "Pengerusi", "Yang Dipertua"];
+const PS_SAYAP = [
+  { id: "pemuda", nama: "Pemuda", syarat: "pemuda", teks: "Ahli berumur 40 tahun ke bawah" },
+  { id: "wanita", nama: "Wanita", syarat: "wanita", teks: "Ahli perempuan" },
+  { id: "puteri", nama: "Puteri", syarat: "puteri", teks: "Ahli perempuan berumur 35 tahun ke bawah" },
+  { id: "ulama", nama: "Dewan Ulama", syarat: "ulama", teks: "Ahli berkemahiran agama (tahap 4)" },
+  { id: "pendukung", nama: "Dewan Pendukung", syarat: "pendukung", teks: "Ahli bukan Islam" },
+];
+const PS_TEMPLAT = [["UMNO", "Struktur gaya UMNO"], ["PKR", "Struktur gaya PKR"], ["PAS", "Struktur gaya PAS"], ["UMUM", "Struktur umum"]];
+const singPS = () => (DAFTAR.ps.sing || "").trim().toUpperCase();
+function teksAtasWarna(hex) {
+  const h = (hex || "#888888").replace("#", ""), [r, g, b] = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6 ? "#1b2433" : "#fff";
+}
+function bakiPS() {
+  const ps = DAFTAR.ps, sing = singPS();
+  const larang = new Set(["BEBAS", "PN", "PH", "BN", "GPS", "GRS", "SENDIRI", ...PARTI.map((x) => x.id), ...(typeof PARTI_NYATA !== "undefined" ? PARTI_NYATA.map((x) => x.id) : [])]);
+  if (ps.nama.trim().length < 3) return "Isi nama parti";
+  if (PARTI.some((x) => x.nama.toLowerCase() === ps.nama.trim().toLowerCase())) return "Nama parti sudah digunakan";
+  if (!/^[A-Z0-9]{2,8}$/.test(sing)) return "Singkatan 2–8 huruf";
+  if (larang.has(sing)) return `Singkatan ${sing} sudah digunakan`;
+  if (!ps.warna) return "Pilih warna parti";
+  if (!ps.ideologi) return "Pilih ideologi";
+  if (!ps.cara) return "Pilih struktur parti";
+  if (ps.cara === "templat" && !ps.templat) return "Pilih templat";
+  if (ps.cara === "sendiri" && !ps.unit) return "Pilih nama unit";
+  if (ps.cara === "sendiri" && !ps.gelaran) return "Pilih gelaran ketua";
+  return "";
+}
+function setPS(k, v, semula = true) {
+  DAFTAR.ps[k] = v;
+  if (k === "cara") { DAFTAR.ps.templat = null; DAFTAR.ps.unit = null; DAFTAR.ps.gelaran = null; DAFTAR.ps.sayap = v === "sendiri" ? { pemuda: true, wanita: true } : {}; }
+  if (semula) return renderMula();
+  kemasButangDaftar();
+  const el = document.querySelector("#ps-pratonton"); if (el) el.innerHTML = pratontonPS();
+}
+function togolSayapPS(id) { DAFTAR.ps.sayap[id] = !DAFTAR.ps.sayap[id]; renderMula(); }
+function ringkasSayap(t, key) {
+  const re = new RegExp(`\\b${key}\\b`, "g");
+  return t.sayap.slice(1).map((x) => x.nama.replace(re, "").replace(t.unit, "").replace(/\s+/g, " ").trim()).join(", ");
+}
+function strukturPS() {
+  const ps = DAFTAR.ps, sing = singPS() || "PARTI";
+  if (ps.cara === "templat" && ps.templat && TEMPLAT[ps.templat]) {
+    const t = TEMPLAT[ps.templat], re = new RegExp(`\\b${ps.templat}\\b`, "g");
+    const sayap = t.sayap.map((x) => ({ ...x, nama: x.nama.replace(re, sing).replace(/\s+/g, " ").trim(), ketua: x.ketua.replace(re, sing) }));
+    if (!sayap[0].nama.includes(sing)) sayap[0].nama = `${sing} ${t.unit}`;
+    return { unit: t.unit, ketuaNegeri: t.ketuaNegeri, sayap };
+  }
+  if (ps.cara === "sendiri" && ps.unit && ps.gelaran) {
+    const u = ps.unit, sayap = [{ id: "induk", nama: `${sing} ${u}`, ketua: `${ps.gelaran} ${u}` }];
+    PS_SAYAP.forEach((x) => { if (ps.sayap[x.id]) sayap.push({ id: x.id, nama: `${x.nama} ${u}`, ketua: `Ketua ${x.nama} ${u}`, syarat: x.syarat }); });
+    return { unit: u, ketuaNegeri: `${ps.gelaran === "Yang Dipertua" ? "Pesuruhjaya" : "Pengerusi"} {parti} {negeri}`, sayap };
+  }
+  return null;
+}
+function ringkasStrukturPS() {
+  const ps = DAFTAR.ps, st = strukturPS(); if (!st) return "";
+  const asal = ps.cara === "templat" ? (PS_TEMPLAT.find((x) => x[0] === ps.templat)?.[1] || "Templat") : "Struktur reka sendiri";
+  return `${asal}: unit ${st.unit}, ${st.sayap.length - 1 ? `${st.sayap.length - 1} sayap` : "tiada sayap"}`;
+}
+function pratontonPS() {
+  const ps = DAFTAR.ps, st = strukturPS(), sing = singPS() || "???", w = ps.warna || "#8a96a8";
+  return `<div class="ps-kad"><div class="ps-logo" style="background:${esc(w)};color:${teksAtasWarna(w)}">${esc(sing)}</div><div class="ps-kad-isi"><b>${esc(ps.nama.trim() || "Nama parti")}</b><span>${esc(ps.ideologi || "Ideologi belum dipilih")} · bebas daripada gabungan</span><span>Anda: Presiden pengasas</span></div></div>
+    ${st ? `<ol class="ps-struktur">${st.sayap.map((x, i) => `<li class="${i ? "" : "induk"}"><b>${esc(x.nama)}</b><span>${esc(x.ketua)}</span></li>`).join("")}<li class="negeri"><b>Peringkat negeri</b><span>${esc(st.ketuaNegeri.replace("{parti}", sing).replace("{negeri}", kerusiDaftar().n?.nama || ""))}</span></li></ol>` : `<p class="daftar-nota ps-kosong">Pilih struktur untuk melihat carta jawatan parti anda.</p>`}`;
+}
+function borangPS() {
+  const ps = DAFTAR.ps, lain = ps.warna && !PS_WARNA.includes(ps.warna);
+  let h = `<div class="borang-ps">
+    <div class="daftar-kumpulan"><label class="daftar-label" for="ps-nama">Nama parti</label><input id="ps-nama" value="${esc(ps.nama)}" placeholder="cth. Parti Harapan Desa" maxlength="50" oninput="setPS('nama', this.value, false)" autocomplete="off"></div>
+    <div class="daftar-kumpulan"><label class="daftar-label" for="ps-sing">Singkatan <span>(2–8 huruf)</span></label><input id="ps-sing" class="ps-sing" value="${esc(ps.sing)}" placeholder="cth. PHD" maxlength="8" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');setPS('sing', this.value, false)" autocomplete="off" autocapitalize="characters"></div>
+    <div class="daftar-kumpulan"><div class="daftar-label">Warna parti</div><div class="ps-warna" role="radiogroup" aria-label="Warna parti">${PS_WARNA.map((w) => `<button type="button" class="ps-swatch${ps.warna === w ? " dipilih" : ""}" style="background:${w}" onclick="setPS('warna','${w}')" role="radio" aria-checked="${ps.warna === w}" aria-label="Warna ${w}"></button>`).join("")}<label class="ps-swatch ps-lain${lain ? " dipilih" : ""}" ${lain ? `style="background:${esc(ps.warna)}"` : ""} title="Warna lain"><input type="color" value="${esc(ps.warna || "#6a1b9a")}" onchange="setPS('warna', this.value)" aria-label="Pilih warna lain"><span aria-hidden="true">+</span></label></div></div>
+    <div class="daftar-kumpulan"><div class="daftar-label">Ideologi</div><div class="grid-undi dua">${PS_IDEOLOGI().map((t, i) => pilihanUndi(ps.ideologi === t, `setPS('ideologi', PS_IDEOLOGI()[${i}])`, `<b>${esc(t)}</b>`, t)).join("")}</div></div>
+    <div class="daftar-kumpulan"><div class="daftar-label">Struktur parti</div><div class="grid-undi dua">
+      ${pilihanUndi(ps.cara === "templat", `setPS('cara','templat')`, `<b>Guna templat</b><span>Ikut struktur parti yang sudah mapan</span>`, "Guna templat sedia ada")}
+      ${pilihanUndi(ps.cara === "sendiri", `setPS('cara','sendiri')`, `<b>Tanpa templat</b><span>Reka unit, gelaran dan sayap sendiri</span>`, "Tanpa templat")}
+    </div></div>`;
+  if (ps.cara === "templat") h += `<div class="daftar-kumpulan"><div class="daftar-label">Pilih templat</div><div class="senarai-undi tanpa-had">${PS_TEMPLAT.map(([k, t]) => { const T = TEMPLAT[k]; return pilihanUndi(ps.templat === k, `setPS('templat','${k}')`, `<b>${esc(t)}</b><span>Unit ${esc(T.unit)}. Sayap: ${esc(ringkasSayap(T, k))}</span>`, t); }).join("")}</div>
+    <p class="daftar-nota">Hanya struktur jawatan yang disalin. Nama ${["UMNO", "PKR", "PAS"].includes(ps.templat) ? esc(ps.templat) : "parti asal"} diganti dengan singkatan parti anda, dan peraturan khas parti asal tidak terpakai.</p></div>`;
+  if (ps.cara === "sendiri") h += `<div class="daftar-kumpulan"><div class="daftar-label">Nama unit di peringkat kawasan</div><div class="grid-undi">${PS_UNIT.map((u) => pilihanUndi(ps.unit === u, `setPS('unit','${u}')`, `<b>${u}</b>`, u)).join("")}</div></div>
+    <div class="daftar-kumpulan"><div class="daftar-label">Gelaran ketua unit</div><div class="grid-undi">${PS_GELARAN.map((g) => pilihanUndi(ps.gelaran === g, `setPS('gelaran','${g}')`, `<b>${g}</b>`, g)).join("")}</div></div>
+    <div class="daftar-kumpulan"><div class="daftar-label">Sayap parti <span>(tandakan yang mahu ditubuhkan)</span></div><div class="senarai-undi tanpa-had">${PS_SAYAP.map((x) => pilihanUndi(!!ps.sayap[x.id], `togolSayapPS('${x.id}')`, `<b>${esc(x.nama)}</b><span>${esc(x.teks)}</span>`, x.nama).replace('role="radio"', 'role="checkbox"')).join("")}</div></div>`;
+  h += `<div class="daftar-label">Pratonton</div><div class="ps-pratonton" id="ps-pratonton">${pratontonPS()}</div></div>`;
+  return h;
+}
+function binaPartiSendiri() {
+  const ps = DAFTAR.ps, st = strukturPS();
+  TEMPLAT.SENDIRI = st;
+  return { id: singPS(), nama: ps.nama.trim(), warna: ps.warna, ideologi: ps.ideologi, templat: "SENDIRI", struktur: st, asalTemplat: ps.cara === "templat" ? ps.templat : null,
+    gab: "BEBAS", lulus: true, siap: 0, ditubuhMula: true };
+}
+{
+  // parti() mengenali parti ciptaan sendiri sebaik sahaja gameBaru membina S
+  const _parti = parti;
+  parti = function () { if (S && !S.partiBaru && PS_MULA && S.parti === PS_MULA.id) S.partiBaru = PS_MULA; return _parti.apply(this, arguments); };
+  // struktur reka sendiri disimpan dalam S.partiBaru.struktur; daftarkan semula selepas muat simpanan
+  const _tpl = templat;
+  templat = function () { const st = S?.partiBaru?.lulus && S.partiBaru.struktur; if (st && TEMPLAT.SENDIRI !== st) TEMPLAT.SENDIRI = st; return _tpl.apply(this, arguments); };
+  const _gbPS = gameBaru;
+  gameBaru = async function (f) {
+    const ps = PS_MULA && f && f.parti === PS_MULA.id ? PS_MULA : null;
+    try {
+      const r = await _gbPS.apply(this, arguments);
+      if (ps && S && S.parti === ps.id && !S.presiden) {
+        S.presiden = true; S.pjPusat = { sayap: "induk", jaw: "ketua" };
+        S.tabung = { pusat: 5000 }; isiTabung(); S.tabung.pusat = 5000;
+        S.ahli = 30; S.ahliAwal = 30; S.wang = Math.max(0, S.wang - 8000); S.pengaruh = Math.max(S.pengaruh, 30);
+        log(`🏛️ ${ps.nama} (${ps.id}) telah didaftarkan oleh RoS (yuran RM8,000). Anda Presiden pengasas parti ${ps.ideologi} ini. Parti masih kecil dan bebas daripada gabungan: bina jentera atau mohon masuk gabungan dalam tab Parti.`, "penting");
+        simpan(); render();
+      }
+      return r;
+    } finally { PS_MULA = null; }
+  };
+  // Parti NPC baharu tidak boleh menggunakan singkatan parti pemain
+  if (typeof lahirPartiNPC === "function") {
+    const _lahir = lahirPartiNPC;
+    lahirPartiNPC = function () {
+      const pb = S?.partiBaru, tumpang = pb && !PARTI.some((x) => x.id === pb.id) ? { id: pb.id, nama: pb.nama, gab: "BEBAS", templat: "UMUM", tumpang: true } : null;
+      if (tumpang) PARTI.push(tumpang);
+      try { return _lahir.apply(this, arguments); } finally { if (tumpang) { const i = PARTI.indexOf(tumpang); if (i >= 0) PARTI.splice(i, 1); } }
+    };
+  }
 }
 function renderDaftar() {
   const L = DAFTAR.langkah, isi = [langkahKawasan, langkahWatak, langkahParti, langkahSemak][L - 1]();

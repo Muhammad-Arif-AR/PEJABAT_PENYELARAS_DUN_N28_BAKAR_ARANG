@@ -953,6 +953,11 @@ Fail `penyempurnaan.js`.
 - Langkah Parti: parti dikumpul ikut gabungan, dengan label kubu / panas / kubu lawan untuk kerusi yang dipilih.
 - Langkah Semak: ringkasan dengan butang "Ubah" bagi setiap bahagian dan pilihan cara bermula, kemudian "Mula ▶".
 - Fail: `game/daftar.js` (borang lama kekal untuk ujian automatik sahaja melalui `window.MULA_UJIAN`).
+- **Tubuh parti sendiri semasa pendaftaran** (langkah Parti → "Parti baharu"): isi nama, singkatan (2–8 huruf, tidak boleh sama dengan parti atau gabungan sedia ada), warna dan ideologi, kemudian pilih struktur:
+  - **Guna templat**: salin struktur jawatan gaya UMNO, PKR, PAS atau umum. Nama parti asal diganti dengan singkatan anda; peraturan khas parti asal (cth. syarat Presiden ulama PAS) tidak terpakai.
+  - **Tanpa templat**: reka sendiri nama unit (Bahagian, Cabang, Kawasan, Divisyen, Zon), gelaran ketua (Ketua, Pengerusi, Yang Dipertua) dan sayap (Pemuda, Wanita, Puteri, Dewan Ulama, Dewan Pendukung).
+  - Pratonton carta jawatan dikemas kini secara langsung.
+  - Permainan bermula dengan parti sudah didaftarkan RoS: anda Presiden pengasas, yuran RM8,000 ditolak, 30 ahli, tabung pusat RM5,000, bebas daripada gabungan (boleh mohon masuk gabungan dalam tab Parti). Struktur disimpan dalam `S.partiBaru.struktur` (templat `SENDIRI`).
 
 ## 7. Bantuan Musim & Sumber Dana
 

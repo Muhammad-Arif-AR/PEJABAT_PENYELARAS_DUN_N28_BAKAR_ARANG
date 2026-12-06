@@ -528,3 +528,29 @@ button.emas { background: var(--aksen); color: #1b2433; font-weight: 800; paddin
 button.besar-mula { padding: 13px 26px; font-size: 17px; }
 .daftar-kaki .kedua { margin: 0; }
 body.gelap .kertas-undi, body.gelap .daftar-kaki { background: #f4f5f2; }
+/* Tubuh parti sendiri (pendaftaran) */
+.senarai-undi.tanpa-had { max-height: none; overflow: visible; }
+.borang-ps { margin-top: 4px; padding: 4px 12px 14px; border-left: 4px solid var(--dakwat); background: #faf7fc; }
+.ps-sing { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.ps-warna { display: flex; flex-wrap: wrap; gap: 10px; }
+.ps-swatch { width: 40px; height: 40px; border-radius: 50%; margin: 0; padding: 0; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #9aa5b4; position: relative; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.ps-swatch.dipilih { box-shadow: 0 0 0 3px var(--garis-undi); }
+.ps-swatch:focus-visible, .ps-lain:focus-within { outline: 3px solid var(--aksen); outline-offset: 2px; }
+.ps-lain { background: conic-gradient(#c62828, #f9a825, #2e7d32, #1565c0, #6a1b9a, #c62828); }
+.ps-lain input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; }
+.ps-lain span { color: #fff; font-weight: 800; font-size: 20px; text-shadow: 0 1px 2px rgba(0,0,0,.5); pointer-events: none; }
+.ps-pratonton { background: #fff; border: 1.5px solid var(--garis-undi); padding: 12px; }
+.ps-kad { display: flex; align-items: center; gap: 12px; }
+.ps-logo { flex: none; min-width: 58px; height: 58px; padding: 0 8px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; letter-spacing: .04em; }
+.ps-kad-isi b { display: block; font-size: 16px; color: var(--garis-undi); }
+.ps-kad-isi span { display: block; font-size: 12px; color: #6b7686; }
+.ps-struktur { list-style: none; margin: 12px 0 0; padding: 0 0 0 14px; border-left: 2px solid #c9d1dc; }
+.ps-struktur li { position: relative; padding: 5px 0 5px 10px; }
+.ps-struktur li::before { content: ""; position: absolute; left: -14px; top: 15px; width: 18px; border-top: 2px solid #c9d1dc; }
+.ps-struktur b { display: block; font-size: 13px; color: var(--garis-undi); }
+.ps-struktur span { font-size: 12px; color: #6b7686; }
+.ps-struktur li.induk b { color: var(--dakwat); }
+.ps-struktur li.negeri { margin-top: 4px; border-top: 1px dashed #d5dbe4; }
+.ps-kosong { margin: 10px 0 0; }
+.ps-lencana { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+.semak-baris small { font-size: 12px; font-weight: 400; color: #6b7686; }
