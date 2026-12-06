@@ -719,6 +719,27 @@ Fail `kehidupan.js`. Tab baharu **Saya → 🧑 Kehidupan** dengan dua subtab: P
 
 ---
 
+### 6.4.10.12 Fasa 9: Kempen, Tinjauan & Pengundi Berlapis (✅ disahkan, Dis 2026)
+
+Fail `kempen.js` (tab PRN).
+
+- **Kempen (46).** Bahagian Kempen Saya muncul semasa tempoh kempen bila pemain menjadi calon.
+  - Had belanja SPR: DUN RM100k, Parlimen RM200k.
+  - Aktiviti kempen: poster & bendera (kesan semakin berkurang), ceramah perdana tokoh jemputan (maksimum 3), kenderaan kempen, bas balik mengundi, kempen TikTok untuk belia, urusan undi pos, dan ziarah warga emas.
+  - Bilik gerakan boleh dibuka di setiap DM (RM3,500 setiap satu).
+  - Belanja melebihi had boleh dilaporkan lawan; poster di kawasan larangan juga boleh dilaporkan. Kedua-duanya menjejaskan integriti.
+  - Kalah tipis (beza kurang 2%): pemain boleh memfailkan petisyen (RM60k). Mahkamah memutuskan dalam 12–20 minggu; jika berjaya, PRK diadakan dalam 8 minggu.
+- **Tinjauan (47).** Badan tinjauan rekaan menerbitkan tinjauan setiap 9–13 minggu, dengan margin ralat ±3–5% dan sisihan rawak.
+  - Pemilik syarikat tinjauan (parti atau peribadi) mendapat angka dalaman ±1.5%.
+  - Tinjauan direkod dalam log dan berita, dan dipaparkan dalam tab PRN.
+- **Pengundi berlapis (48).** Lima lapisan: Undi 18, pengundi luar, undi pos, warga emas dan pengundi tempatan lain.
+  - Setiap lapisan ada peratus pengundi, isu utama, sokongan relatif dan kadar keluar mengundi tersendiri.
+  - Aktiviti kempen mengubah sokongan dan kadar keluar setiap lapisan.
+  - Kesan bersih dimasukkan ke dalam sokongan setiap DM pada hari mengundi.
+  - Kesan kempen ke atas lapisan pudar separuh selepas pilihan raya.
+
+---
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
