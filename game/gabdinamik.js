@@ -188,9 +188,66 @@ function tanyaKeluar(g, desakan) {
     dlmKerajaan ? [["Keluar, kekal sokong kerajaan", () => { keluarSolo(true, "tidak sehaluan dengan dasar parti", true); simpan(); render(); }], ["Keluar & jadi pembangkang", () => { keluarSolo(true, "tidak sehaluan dengan dasar parti", false); simpan(); render(); }], ["Batal", null]]
       : [["Ya, keluar", () => { keluarSolo(true, "tidak sehaluan dengan dasar parti", false); simpan(); render(); }], ["Batal", null]]);
 }
+// ---------- Mandat runding gabungan ----------
+// Presiden DAN ahli jawatankuasa pusat parti layak berunding untuk menyertai / menubuhkan gabungan,
+// tetapi cadangan itu mesti dibawa ke Mesyuarat Pimpinan parti dahulu. Jika lulus, pemain diberi mandat
+// berunding selama 8 minggu. State: S.cadGab {jenis: "sertai"|"tubuh", g, w, oleh, hasil, lulus, luput}
+function jawRundingGab() {
+  if (!adaParti()) return null;
+  if (S.presiden) return "Presiden";
+  if (S.pjPusat) return namaJawatanPusat(S.pjPusat) || "Ahli Jawatankuasa Pusat";
+  if (S.lantik?.pusat) return "Ahli Jawatankuasa Pusat (lantikan)";
+  return null;
+}
+const layakRundingGab = () => !!jawRundingGab();
+const KOS_CADANG_GAB = 2000;
+function mandatGab(jenis, g) { const C = S.cadGab; return !!(C && C.lulus && C.jenis === jenis && (jenis === "tubuh" || C.g === g) && S.minggu <= C.luput); }
+const teksCadGab = (C) => (C.jenis === "tubuh" ? "berunding menubuhkan gabungan baharu" : `berunding menyertai ${C.g}`);
+const namaMesyPimpinan = () => `Mesyuarat Pimpinan Pusat ${parti().id}`;
+function cadangRundingGab(jenis, g) {
+  if (!layakRundingGab()) return toast("Hanya Presiden atau ahli jawatankuasa pusat parti boleh mencadangkan rundingan gabungan.");
+  const C = S.cadGab;
+  if (C && !C.hasil) return toast("Cadangan rundingan gabungan sedang menunggu keputusan mesyuarat pimpinan.");
+  if (C?.lulus && S.minggu <= C.luput) return toast(`Anda sudah ada mandat ${teksCadGab(C)} (sah hingga ${tarikh(C.luput).teks}).`);
+  if (!bayar(KOS_CADANG_GAB, "sendiri")) return render();
+  S.cadGab = { jenis, g: g || null, w: S.minggu, oleh: jawRundingGab() };
+  log(`📋 Anda (${S.cadGab.oleh}) mengemukakan cadangan ${teksCadGab(S.cadGab)} untuk dibincang dalam ${namaMesyPimpinan()} minggu depan.`, "penting");
+  modal("📋 Cadangan Dibawa ke Mesyuarat", `<p>Cadangan <b>${esc(teksCadGab(S.cadGab))}</b> akan dibentangkan dalam <b>${esc(namaMesyPimpinan())}</b> minggu depan.</p><p class="kecil">Jika diluluskan, anda diberi mandat berunding selama 8 minggu. Peluang lulus kini ~${Math.round(peluangCadGab() * 100)}%.</p>`);
+  simpan(); render();
+}
+function peluangCadGab() {
+  const C = S.cadGab || {};
+  if (S.presiden) return 0.9;
+  const sr = C.jenis === "sertai" && C.g ? (serasi(asalBlok(S.parti), C.g) - 0.4) * 0.4 : 0;
+  return clamp(0.25 + S.pengaruh * 0.004 + (lvl("rundingan") - 1) * 0.03 + (lvl("pidato") - 1) * 0.02 + (S.pjPusat?.sayap === "induk" ? 0.1 : 0) + sr, 0.1, 0.9);
+}
+function bentangCadGab() {
+  const C = S.cadGab; if (!C || C.hasil) return;
+  if (S.minggu <= C.w) return toast("Mesyuarat pimpinan bersidang minggu depan.");
+  const pel = peluangCadGab(), lulus = Math.random() < pel;
+  C.hasil = lulus ? "lulus" : "tolak"; C.lulus = lulus; C.luput = S.minggu + 8;
+  xp("rundingan", 6); xp("pidato", 4);
+  rekodMesy(namaMesyPimpinan(), `Cadangan ${teksCadGab(C)} (dibawa oleh ${C.oleh})`, lulus ? "Diluluskan: mandat berunding 8 minggu" : "Ditolak");
+  if (lulus) { tambahPengaruh(1); log(`✅ ${namaMesyPimpinan()} meluluskan cadangan ${teksCadGab(C)}. Anda diberi mandat berunding hingga ${tarikh(C.luput).teks}.`, "baik penting"); }
+  else { tambahPengaruh(-0.5); log(`❌ ${namaMesyPimpinan()} menolak cadangan ${teksCadGab(C)}.`, "buruk"); }
+  modal(lulus ? "✅ Mandat Diberi" : "❌ Cadangan Ditolak", lulus
+    ? `<p>Mesyuarat bersetuju. Anda kini boleh ${esc(teksCadGab(C))} (sah hingga ${tarikh(C.luput).teks}).</p><p class="kecil">Pergi ke tab Parti → Gabungan untuk memulakan rundingan.</p>`
+    : `<p>Majoriti pimpinan tidak bersetuju dengan cadangan ${esc(teksCadGab(C))}.</p><p class="kecil">Anda boleh mengemukakan semula kemudian.</p>`);
+  simpan(); render();
+}
+function kadCadGab() {
+  const C = S.cadGab; if (!C || !adaParti()) return "";
+  if (C.hasil && !(C.lulus && S.minggu <= C.luput)) return "";
+  if (!C.hasil) return `<div class="info-kerusi"><b>📋 ${esc(namaMesyPimpinan())}</b> <span class="lencana">${S.minggu > C.w ? "Perlu dibentang" : "Minggu depan"}</span><p>Cadangan: <b>${esc(teksCadGab(C))}</b> <span class="kecil">(dibawa oleh anda, ${esc(C.oleh)})</span></p>
+    <p class="kecil">Peluang diluluskan ~${Math.round(peluangCadGab() * 100)}% (pengaruh, kemahiran rundingan & pidato${C.jenis === "sertai" ? ", keserasian gabungan" : ""}).</p>
+    <button ${S.minggu > C.w ? "" : "disabled"} onclick="bentangCadGab()">🗳️ Bentang & undi dalam mesyuarat</button></div>`;
+  return `<div class="info-kerusi"><b>✅ Mandat berunding</b> <span class="lencana">sah hingga ${tarikh(C.luput).teks}</span><p class="kecil">Anda diberi mandat ${esc(teksCadGab(C))}.</p></div>`;
+}
+
 function mohonSertai(g) {
-  if (!S.presiden) return toast("Hanya Presiden parti boleh memohon menyertai gabungan.");
+  if (!mandatGab("sertai", g)) return cadangRundingGab("sertai", g);
   if (!bayar(5000, "sendiri")) return render();
+  S.cadGab = null;
   const pengundi = ahliBlok(g), sr = serasi(asalBlok(S.parti), g);
   const ya = pengundi.filter(() => Math.random() < clamp(sr * 0.7 + 0.1 + lvl("rundingan") * 0.02 + S.pengaruh * 0.002, 0.05, 0.92)).length;
   if (ya > pengundi.length / 2) {
@@ -305,7 +362,9 @@ function kadGabDinamik() {
   if (g === "BEBAS" || ahliBlok(g).length < 2) {
     h += `<p>${esc(parti().id)} kini <b>tidak menyertai mana-mana gabungan</b>.</p>`;
     if (!S.partiBaru?.lulus || parti() !== S.partiBaru) {
-      h += `<p class="kecil">Presiden boleh memohon menyertai gabungan; komponen gabungan itu mengundi (RM5,000).</p><div class="baris">${["PN", "PH", "BN", "GPS", "GRS", "WARISAN"].filter((x) => ahliBlok(x).length).map((x) => `<button class="kedua" ${S.presiden ? "" : "disabled"} onclick="mohonSertai('${x}')">${x} (${ahliBlok(x).join(", ")})</button>`).join("")}</div>`;
+      h += `<p class="kecil">Presiden atau ahli jawatankuasa pusat boleh mencadangkan rundingan menyertai gabungan. Cadangan dibawa ke ${esc(namaMesyPimpinan())} dahulu (RM${KOS_CADANG_GAB.toLocaleString("en")}); jika lulus, anda berunding dan komponen gabungan itu mengundi (RM5,000).</p>${kadCadGab()}
+        ${layakRundingGab() ? "" : `<p class="kecil merah">Anda perlu memegang jawatan dalam jawatankuasa pusat parti untuk mencadangkan rundingan.</p>`}
+        <div class="baris">${["PN", "PH", "BN", "GPS", "GRS", "WARISAN"].filter((x) => ahliBlok(x).length).map((x) => `<button class="kedua" ${layakRundingGab() ? "" : "disabled"} onclick="mohonSertai('${x}')">${mandatGab("sertai", x) ? "🤝 Runding sertai" : "📋 Cadang sertai"} ${x} (${ahliBlok(x).join(", ")})</button>`).join("")}</div>`;
     }
     return h + `</section>`;
   }

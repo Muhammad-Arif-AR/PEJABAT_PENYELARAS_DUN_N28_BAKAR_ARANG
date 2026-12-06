@@ -144,18 +144,19 @@ function kadGabBaru() {
   if (!S || !adaParti()) return "";
   const hidup = gabBaru().filter((g) => !g.bubar && ahliBlok(g.id).length >= 2);
   let h = `<section class="kad"><h3>🆕 Gabungan Baharu</h3>`;
-  h += hidup.length ? hidup.map((g) => `<div class="baris-s"><span><span class="tag" style="background:${g.warna}">${esc(g.id)}</span> <b>${esc(g.nama)}</b><br><span class="kecil">Ditubuhkan ${tarikh(g.lahir).teks} · komponen: ${esc(ahliBlok(g.id).join(", "))}</span></span>${soloPemain() && gab() !== g.id ? `<button class="kedua" ${S.presiden ? "" : "disabled"} onclick="mohonSertai('${g.id}')">Mohon sertai</button>` : ""}</div>`).join("") : `<p class="kecil">Belum ada gabungan baharu. Parti yang bergerak solo boleh bergabung membentuk gabungan baharu.</p>`;
+  h += hidup.length ? hidup.map((g) => `<div class="baris-s"><span><span class="tag" style="background:${g.warna}">${esc(g.id)}</span> <b>${esc(g.nama)}</b><br><span class="kecil">Ditubuhkan ${tarikh(g.lahir).teks} · komponen: ${esc(ahliBlok(g.id).join(", "))}</span></span>${soloPemain() && gab() !== g.id ? `<button class="kedua" ${layakRundingGab() ? "" : "disabled"} onclick="mohonSertai('${g.id}')">${mandatGab("sertai", g.id) ? "🤝 Runding sertai" : "📋 Cadang sertai"}</button>` : ""}</div>`).join("") : `<p class="kecil">Belum ada gabungan baharu. Parti yang bergerak solo boleh bergabung membentuk gabungan baharu.</p>`;
   if (soloPemain()) {
     const calon = soloNPC();
-    h += `<h4>Bentuk gabungan baharu (RM20,000)</h4><p class="kecil">${esc(parti().id)} kini bergerak solo. Sebagai Presiden, anda boleh mengajak parti solo lain membentuk gabungan baharu. Setiap parti yang diajak memutuskan sendiri; perlu sekurang-kurangnya satu rakan.</p>`;
+    h += `<h4>Bentuk gabungan baharu (RM20,000)</h4><p class="kecil">${esc(parti().id)} kini bergerak solo. Presiden atau ahli jawatankuasa pusat boleh mencadangkan rundingan menubuhkan gabungan baharu; cadangan dibawa ke ${esc(namaMesyPimpinan())} dahulu (RM${KOS_CADANG_GAB.toLocaleString("en")}). Jika lulus, anda boleh mengajak parti solo lain; setiap parti memutuskan sendiri dan perlu sekurang-kurangnya satu rakan.</p>${kadCadGab()}`;
     if (!calon.length) h += `<p class="kecil">Tiada parti solo lain buat masa ini.</p>`;
-    else h += `<div class="baris"><input id="gb-nama" placeholder="Nama gabungan (pilihan)"><input id="gb-id" placeholder="Singkatan (pilihan)" maxlength="5" style="width:110px"></div><div class="pilih-jaw">${calon.map((c) => `<label><input type="checkbox" class="gb-rakan" value="${c}"> ${esc(c)} <span class="kecil">(${esc(PARTI.find((p) => p.id === c)?.nama || c)} · peluang ~${Math.round(peluangRakan(c) * 100)}%)</span></label>`).join("")}</div><button ${S.presiden ? "" : "disabled"} onclick="bentukGabPemain()">🤝 Ajak & bentuk gabungan</button>${S.presiden ? "" : `<p class="kecil merah">Hanya Presiden parti boleh membentuk gabungan.</p>`}`;
+    else h += `<div class="baris"><input id="gb-nama" placeholder="Nama gabungan (pilihan)"><input id="gb-id" placeholder="Singkatan (pilihan)" maxlength="5" style="width:110px"></div><div class="pilih-jaw">${calon.map((c) => `<label><input type="checkbox" class="gb-rakan" value="${c}"> ${esc(c)} <span class="kecil">(${esc(PARTI.find((p) => p.id === c)?.nama || c)} · peluang ~${Math.round(peluangRakan(c) * 100)}%)</span></label>`).join("")}</div><button ${layakRundingGab() ? "" : "disabled"} onclick="bentukGabPemain()">${mandatGab("tubuh") ? "🤝 Ajak & bentuk gabungan" : "📋 Cadang rundingan tubuh gabungan"}</button>${layakRundingGab() ? "" : `<p class="kecil merah">Anda perlu memegang jawatan dalam jawatankuasa pusat parti untuk mencadangkan rundingan.</p>`}`;
   }
   return h + `</section>`;
 }
 function peluangRakan(c) { return clamp(0.3 + serasi(asalBlok(S.parti), asalBlok(c)) * 0.4 + lvl("rundingan") * 0.02 + S.pengaruh * 0.002, 0.05, 0.9); }
 function bentukGabPemain() {
-  if (!S.presiden || !soloPemain()) return;
+  if (!soloPemain()) return;
+  if (!mandatGab("tubuh")) return cadangRundingGab("tubuh");
   const dipilih = [...document.querySelectorAll(".gb-rakan:checked")].map((x) => x.value);
   if (!dipilih.length) return toast("Pilih sekurang-kurangnya satu parti.");
   let nama = $("#gb-nama")?.value.trim(), id = ($("#gb-id")?.value || "").trim().toUpperCase();
@@ -165,6 +166,7 @@ function bentukGabPemain() {
   const setuju = dipilih.filter((c) => Math.random() < peluangRakan(c)), tolak = dipilih.filter((c) => !setuju.includes(c));
   xp("rundingan", 12);
   if (!setuju.length) { log(`❌ Semua parti yang diajak (${dipilih.join(", ")}) menolak membentuk gabungan baharu.`, "buruk"); modal("❌ Gagal", `<p>Tiada parti bersetuju menyertai gabungan baharu anda.</p>`); simpan(); return render(); }
+  S.cadGab = null;
   bentukGab(S.parti, setuju, nama, id);
   S.gabKerusi = {}; S.hubGab = 65; tambahPengaruh(4);
   const J = juris(idJurisSaya()); if (J) S.kerajaan = [...J.kerajaan];

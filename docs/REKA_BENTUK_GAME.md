@@ -1068,6 +1068,15 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Tajuk berita, berita susulan, log respons, senarai perkara penting, agenda "Laporan media", notis aduan dan senarai DM lemah kini dipapar **penuh** tanpa dipotong ("…").
 - Nama pemain dan jawatan di header boleh berbalut ke baris kedua (tidak lagi dipotong).
 
+### 6.4.10.38 Mandat Runding Gabungan (Presiden & Ahli Jawatankuasa Pusat)
+
+- Rundingan **menyertai** gabungan atau **menubuhkan** gabungan baharu tidak lagi terhad kepada Presiden. Presiden, pemegang jawatan pusat (mana-mana sayap) dan ahli jawatankuasa pusat lantikan layak mencadangkan.
+- Setiap cadangan mesti **dibawa ke Mesyuarat Pimpinan Pusat parti dahulu** (RM2,000). Mesyuarat bersidang minggu berikutnya: pemain membentang & mengundi (tab Parti → Gabungan / Mesyuarat; turut masuk senarai perkara penting).
+  - Peluang lulus: Presiden 90%; lain-lain 25% + pengaruh×0.4% + kemahiran rundingan & pidato + 10% jika jawatan sayap induk + keserasian gabungan sasaran (10–90%).
+  - Lulus: mandat berunding 8 minggu (pengaruh +1). Ditolak: pengaruh −0.5; boleh cadang semula.
+- Dengan mandat, pemain berunding seperti biasa: menyertai (RM5,000; komponen gabungan mengundi) atau menubuhkan gabungan (RM20,000; setiap parti diajak memutuskan sendiri). Mandat digunakan sekali.
+- Butang menunjukkan "📋 Cadang …" sebelum ada mandat dan "🤝 Runding …" selepas mandat diberi. State: `S.cadGab`.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

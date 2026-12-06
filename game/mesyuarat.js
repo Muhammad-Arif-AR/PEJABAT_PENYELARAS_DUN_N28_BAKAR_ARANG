@@ -224,8 +224,9 @@ function kadRekodMesy() {
   return `<section class="kad"><h3>📜 Rekod Keputusan Mesyuarat</h3><p class="kecil">Keputusan 3 bulan terakhir. Mesyuarat yang tidak dihadiri ditanda ❌.</p>${Object.entries(kump).map(([b, L]) => `<details ${b === R[0].b ? "open" : ""}><summary><b>${esc(b)}</b> <span class="kecil">(${L.length} mesyuarat)</span></summary>${L.map((r) => `<div class="log-i ${r.hadir ? "" : "buruk"}">${r.hadir ? "✅" : "❌"} <b>${esc(r.nama)}</b><br><span class="kecil">${esc(r.agenda)} → ${r.hadir ? esc(r.kep) : "<i>tidak hadir</i>"}</span></div>`).join("")}</details>`).join("")}</section>`;
 }
 function kadMesyuaratSemua() {
-  const tunggu = (S.mesyuarat && adaParti() && !S.mesyuarat.siap ? 1 : 0) + (typeof mesy2Tertunggak === "function" ? mesy2Tertunggak().length : 0);
-  const kad = kadMesyuarat() + (typeof kadMesyuaratLain === "function" ? kadMesyuaratLain() : "");
+  const cg = typeof kadCadGab === "function" && S.cadGab && !S.cadGab.hasil ? `<section class="kad"><h3>🤝 Cadangan Rundingan Gabungan</h3>${kadCadGab()}</section>` : "";
+  const tunggu = (S.mesyuarat && adaParti() && !S.mesyuarat.siap ? 1 : 0) + (typeof mesy2Tertunggak === "function" ? mesy2Tertunggak().length : 0) + (cg ? 1 : 0);
+  const kad = cg + kadMesyuarat() + (typeof kadMesyuaratLain === "function" ? kadMesyuaratLain() : "");
   const t = tarikh(), dpn = new Date(t.tahun, t.bulan, 1);
   const siap = !tunggu && adaParti() ? `<section class="kad"><p class="hijau">✅ Semua mesyuarat bulan ini telah selesai.</p><p class="kecil">Mesyuarat seterusnya: awal ${BULAN[dpn.getMonth()]} ${dpn.getFullYear()}.</p></section>` : "";
   return siap + kad + kadAGM() + kadRekodMesy();
