@@ -448,3 +448,83 @@ body.kontras .kecil { color: #222 !important; }
 body.kontras button { outline: 2px solid currentColor; outline-offset: -2px; }
 body.besar-btn button { min-height: 44px; font-size: 1.05em; padding: 10px 14px; }
 body.besar-btn button.kecil { min-height: 40px; font-size: 1em; }
+
+/* ============ Halaman pendaftaran: Borang Pencalonan (gaya kertas undi) ============ */
+.daftar { --dakwat: #5a2d82; --kertas: #fdfdfb; --garis-undi: #1f2d44; min-height: 100vh; background: var(--utama); padding-bottom: 28px; }
+.daftar-hero { padding: 28px 18px 22px; color: #dbe3ee; text-align: left; }
+.daftar-hero .logo-penuh.gelap { padding: 0; background: none; justify-content: flex-start; }
+.daftar-hero p { font-size: 15px; line-height: 1.5; max-width: 36ch; margin: 14px 0 6px; color: #e7edf5; }
+.pautan { background: none; color: var(--utama); padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; margin: 0; }
+.pautan.terang { color: var(--aksen); }
+.kertas-undi { background: var(--kertas); margin: 0 10px; border-radius: 4px 4px 14px 14px; padding: 0 0 6px; box-shadow: 0 18px 40px rgba(0,0,0,.35); position: relative;
+  background-image: repeating-linear-gradient(90deg, transparent 0 7px, rgba(18,53,91,.05) 7px 8px); background-size: 100% 6px; background-repeat: no-repeat; }
+.kemajuan { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 14px 10px 10px; border-bottom: 2px solid var(--garis-undi); gap: 4px; }
+.kemajuan button { background: none; color: #6b7686; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; padding: 4px 0; margin: 0; font-size: 12px; font-weight: 600; }
+.kemajuan button:disabled { opacity: .45; }
+.kemajuan li.kini button { color: var(--utama); font-weight: 800; }
+.kemajuan li.kini .kotak-undi { border-color: var(--utama); box-shadow: 0 0 0 3px rgba(212,160,23,.45); }
+.langkah-isi { padding: 16px 14px 4px; }
+.daftar-h { font-size: 24px; line-height: 1.15; font-weight: 850; letter-spacing: -.02em; color: var(--utama); margin: 2px 0 6px; max-width: 18ch; }
+.daftar-nota { font-size: 13px; color: #5d6878; line-height: 1.45; margin: 4px 0 10px; }
+.daftar-amaran { font-size: 13px; background: #fff6dd; border-left: 4px solid var(--aksen); padding: 8px 10px; border-radius: 4px; }
+.daftar-kumpulan { margin: 14px 0; }
+.daftar-label { display: block; font-size: 13px; font-weight: 700; color: var(--garis-undi); margin-bottom: 6px; }
+.daftar-label span { font-weight: 400; color: #6b7686; }
+.daftar input, .daftar select { width: 100%; font-size: 16px; padding: 11px 12px; border: 2px solid #c9d1dc; border-radius: 8px; background: #fff; color: var(--teks); }
+.daftar input:focus, .daftar select:focus { outline: none; border-color: var(--utama); box-shadow: 0 0 0 3px rgba(18,53,91,.15); }
+.daftar-cari { display: flex; gap: 6px; }
+.daftar-cari button { flex: none; margin: 0; padding: 0 14px; }
+#daftar-hasil-cari { margin-top: 6px; }
+.hasil-cari { display: block; width: 100%; text-align: left; background: #fff; color: var(--teks); border: 1px solid #d5dbe4; border-radius: 8px; padding: 9px 12px; margin: 4px 0; }
+.hasil-cari b { display: block; color: var(--utama); } .hasil-cari span { font-size: 12px; color: #6b7686; }
+/* Baris kertas undi */
+.grid-undi { display: grid; grid-template-columns: 1fr 1fr; border-top: 1.5px solid var(--garis-undi); border-left: 1.5px solid var(--garis-undi); }
+.grid-undi.dua { grid-template-columns: 1fr 1fr; }
+.senarai-undi { border-top: 1.5px solid var(--garis-undi); border-left: 1.5px solid var(--garis-undi); max-height: 330px; overflow-y: auto; }
+.baris-undi { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 0; border-radius: 0; background: #fff; color: var(--teks); text-align: left; padding: 10px 10px 10px 12px; min-height: 52px;
+  border-right: 1.5px solid var(--garis-undi); border-bottom: 1.5px solid var(--garis-undi); }
+.baris-undi:hover { filter: none; background: #f4f6fa; }
+.baris-undi:focus-visible { outline: 3px solid var(--aksen); outline-offset: -3px; }
+.baris-undi.dipilih { background: #f6f1fa; }
+.isi-undi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.isi-undi b { font-size: 14px; color: var(--garis-undi); }
+.isi-undi span { font-size: 12px; color: #6b7686; }
+.isi-undi em { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; align-self: flex-start; margin-top: 3px; }
+.lb-kubu { background: #e2f4ea; color: #146c43; } .lb-panas { background: #fff0d6; color: #8a5a00; } .lb-lawan { background: #f1e9e9; color: #8a2b2b; }
+.semak em { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+.kotak-undi { flex: none; width: 30px; height: 30px; border: 2px solid var(--garis-undi); background: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.kotak-undi svg { width: 24px; height: 24px; }
+.kotak-undi path { fill: none; stroke: var(--dakwat); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 40; stroke-dashoffset: 0; animation: lukisX .32s ease-out; }
+@keyframes lukisX { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .kotak-undi path { animation: none; } }
+/* Profil kerusi */
+.profil-kerusi { margin: 16px 0 6px; padding: 14px; background: var(--utama); color: #e7edf5; border-radius: 10px; }
+.pk-tajuk { font-size: 19px; font-weight: 800; color: #fff; }
+.pk-sub { font-size: 12px; color: #b9c6d8; margin: 3px 0; }
+.pk-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 10px 0 6px; background: #2a4a72; }
+.pk-bar i { display: block; height: 100%; }
+.profil-kerusi .pk-bar i[style*="#12355b"] { background: #7fa6d6 !important; }
+.pk-legenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+.pk-legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+.profil-kerusi .pk-legenda i[style*="#12355b"] { background: #7fa6d6 !important; }
+.pk-undi { margin-top: 10px; }
+.pk-undi div { display: grid; grid-template-columns: 54px 1fr 42px; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; }
+.pk-undi b { display: block; height: 8px; background: var(--aksen); border-radius: 4px; }
+.pk-undi em { font-style: normal; text-align: right; color: #fff; }
+/* Umur */
+.daftar-umur { display: grid; grid-template-columns: 48px 1fr 48px; gap: 6px; }
+.daftar-umur button { margin: 0; font-size: 20px; padding: 0; }
+.daftar-umur input { text-align: center; }
+/* Semak */
+.semak { border-top: 1.5px solid var(--garis-undi); }
+.semak-baris { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 0; border-bottom: 1px solid #d5dbe4; }
+.semak-baris span { display: block; font-size: 12px; color: #6b7686; margin-bottom: 2px; }
+.semak-baris b { font-size: 14px; font-weight: 600; color: var(--garis-undi); line-height: 1.4; }
+/* Kaki */
+.daftar-kaki { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; background: var(--kertas); border-top: 2px solid var(--garis-undi); border-radius: 0 0 14px 14px; }
+.daftar-kanan { display: flex; align-items: center; gap: 10px; }
+.daftar-baki { font-size: 12px; color: #8a2b2b; text-align: right; }
+button.emas { background: var(--aksen); color: #1b2433; font-weight: 800; padding: 11px 18px; font-size: 15px; margin: 0; }
+button.besar-mula { padding: 13px 26px; font-size: 17px; }
+.daftar-kaki .kedua { margin: 0; }
+body.gelap .kertas-undi, body.gelap .daftar-kaki { background: #f4f5f2; }

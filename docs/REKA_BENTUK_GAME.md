@@ -945,6 +945,15 @@ Fail `penyempurnaan.js`.
 
 ---
 
+### 6.4.10.23 Halaman Pendaftaran Baharu (Borang Pencalonan)
+
+- Skrin mula kini berbentuk **borang pencalonan bergaya kertas undi**, 4 langkah: Kawasan → Watak → Parti → Semak.
+- **Tiada pilihan diisi awal**: negeri, kerusi, jantina, agama, umur dan parti kosong semasa pautan dibuka. Butang "Seterusnya" dikunci sehingga langkah lengkap.
+- Langkah Kawasan: carian terus nama DUN/Parlimen, butang Rawak, atau pilih negeri → Parlimen → DUN. Profil kerusi (komposisi kaum, keputusan lepas) dipaparkan.
+- Langkah Parti: parti dikumpul ikut gabungan, dengan label kubu / panas / kubu lawan untuk kerusi yang dipilih.
+- Langkah Semak: ringkasan dengan butang "Ubah" bagi setiap bahagian dan pilihan cara bermula, kemudian "Mula ▶".
+- Fail: `game/daftar.js` (borang lama kekal untuk ujian automatik sahaja melalui `window.MULA_UJIAN`).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
