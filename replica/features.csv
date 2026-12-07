@@ -5,7 +5,7 @@ Upload a video file from the computer (resumable),import,must,yes,no,large files
 Import from a direct video URL or cloud drive (Google Drive/Dropbox),import,must,yes,no,official APIs only
 Project settings before processing (language; clip length range; timeframe to process),import,must,yes,no,
 Aspect ratio choice 9:16 / 1:1 / 16:9,import,must,yes,no,
-Automatic transcription with word timestamps,processing,must,yes,no,Bahasa Melayu + Manglish accuracy is the angle
+Automatic transcription with word timestamps,processing,must,yes,no,"target WER: baku <=8%, santai <=12%, Manglish <=15%; see malay-accuracy.md"
 AI picks the best moments into short clips,processing,must,yes,no,LLM over transcript; original = ClipBasic
 Virality score per clip (0-99) with breakdown hook/flow/value/trend,processing,must,yes,no,own scoring; not their model
 Auto title + description + hashtags per clip,processing,must,yes,no,
@@ -40,3 +40,11 @@ Import by YouTube link,import,could,yes,skip,YouTube terms forbid downloading; a
 Their virality model and training data,processing,could,yes,skip,proprietary; build own scoring
 Their stock B-roll library,editor,could,yes,skip,licensed content
 Their caption template designs and brand,brand,could,yes,skip,design own presets
+Bahasa Melayu accuracy measured on own Malaysian test set (asr-eval/wer.py),processing,must,no,no,differentiator; see malay-accuracy.md
+Custom vocabulary per workspace (names; places; brands),processing,must,no,no,differentiator; see malay-accuracy.md
+LLM correction pass that fixes spelling and names only and keeps timestamps,processing,must,no,no,differentiator; see malay-accuracy.md
+Caption spelling choice: ejaan baku or ikut sebutan,editor,must,no,no,differentiator; see malay-accuracy.md
+Low-confidence words underlined in the editor,editor,should,no,no,differentiator; see malay-accuracy.md
+Per-segment language detection for BM-English code-switching,processing,should,no,no,differentiator; see malay-accuracy.md
+Learn from user caption corrections (opt-in),processing,should,no,no,differentiator; see malay-accuracy.md
+Own fine-tuned Malay ASR model,processing,could,no,no,differentiator; see malay-accuracy.md

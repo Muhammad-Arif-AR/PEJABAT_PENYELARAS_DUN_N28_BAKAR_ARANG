@@ -170,7 +170,7 @@ Relationships: User n-n Workspace (via membership), Workspace 1-n Project, Proje
 
 ## Feature matrix
 
-See `features.csv`. Must: 20, should: 10, could: 7, skip: 4.
+See `features.csv`. Must: 24, should: 13, could: 8, skip: 4. Bahasa Melayu accuracy is the differentiator: see `malay-accuracy.md`.
 
 ## Out of scope (cannot or should not be cloned)
 
