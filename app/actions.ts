@@ -28,6 +28,7 @@ export async function createProjectAction(_prev: CreateState, form: FormData): P
       sourceType,
       sourceUrl: sourceType === "url" ? String(form.get("sourceUrl") ?? "") : undefined,
       fileName: sourceType === "upload" ? String(form.get("fileName") ?? "") : undefined,
+      sourceKey: sourceType === "upload" ? String(form.get("sourceKey") ?? "") || undefined : undefined,
       durationMs, language,
       settings: { minClipSec, maxClipSec, aspectRatio: aspect, prompt: String(form.get("prompt") ?? "").slice(0, 500) },
     });

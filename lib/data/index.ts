@@ -1,3 +1,19 @@
-// The one import screens use. Swap "./fake.ts" for the Supabase layer in /replica-backend.
-export * from "./fake.ts";
+// The one import screens use. With Supabase keys set, the real layer is used;
+// without them the app runs in demo mode on the in-memory fake.
+import * as fake from "./fake.ts";
+import * as real from "./supabase.ts";
+import { supabaseOn } from "../env.ts";
+
+const impl: typeof fake = supabaseOn ? (real as unknown as typeof fake) : fake;
+
+export const getWorkspace = () => impl.getWorkspace();
+export const getCreditBalance = () => impl.getCreditBalance();
+export const listProjects = () => impl.listProjects();
+export const getProject = (id: string) => impl.getProject(id);
+export const createProject: typeof fake.createProject = (input) => impl.createProject(input);
+export const cancelProject = (id: string) => impl.cancelProject(id);
+export const listClips = (projectId: string) => impl.listClips(projectId);
+export const getClip = (projectId: string, clipId: string) => impl.getClip(projectId, clipId);
+export const getTranscript = (projectId: string) => impl.getTranscript(projectId);
+export const isDemo = impl.isDemo;
 export * from "./types.ts";

@@ -6,6 +6,7 @@ import { creditsFor, formatDuration } from "@/lib/credits";
 import { checkLink } from "@/lib/sources";
 import { Button, Panel } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { uploadFile } from "@/lib/uploader";
 
 type Source = "url" | "upload";
 
@@ -38,7 +39,7 @@ function probeDuration(src: string): Promise<number> {
   });
 }
 
-export function NewProjectForm({ initialLink, startWithUpload, balance }: { initialLink: string; startWithUpload: boolean; balance: number }) {
+export function NewProjectForm({ initialLink, startWithUpload, balance, uploads }: { initialLink: string; startWithUpload: boolean; balance: number; uploads: boolean }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createProjectAction, {});
   const [source, setSource] = useState<Source>(initialLink ? "url" : "upload");
   const [link, setLink] = useState(initialLink);
@@ -51,6 +52,10 @@ export function NewProjectForm({ initialLink, startWithUpload, balance }: { init
   const [aspect, setAspect] = useState<"9:16" | "1:1" | "16:9">("9:16");
   const [title, setTitle] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const [sourceKey, setSourceKey] = useState("");
+  const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => { if (startWithUpload) fileRef.current?.click(); }, [startWithUpload]);
 
@@ -75,6 +80,15 @@ export function NewProjectForm({ initialLink, startWithUpload, balance }: { init
     try { setDurationMs(await probeDuration(url)); } catch { setLinkError("Fail ini tidak dapat dibaca sebagai video."); }
     URL.revokeObjectURL(url);
     setProbing(false);
+    if (uploads) {
+      // start uploading straight away, while the user fills in the settings
+      abortRef.current?.abort();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      setSourceKey(""); setUploadError(null); setUploadPct(0);
+      try { setSourceKey(await uploadFile(f, setUploadPct, ctrl.signal)); }
+      catch { if (!ctrl.signal.aborted) { setUploadError("Muat naik gagal. Pilih fail sekali lagi untuk cuba semula."); setUploadPct(null); } }
+    }
   }
 
   const effectiveMs = durationMs ?? (Number(manualMin) > 0 ? Number(manualMin) * 60000 : null);
@@ -86,6 +100,7 @@ export function NewProjectForm({ initialLink, startWithUpload, balance }: { init
       <input type="hidden" name="sourceType" value={source} />
       <input type="hidden" name="durationMs" value={effectiveMs ?? ""} />
       <input type="hidden" name="fileName" value={fileName} />
+      <input type="hidden" name="sourceKey" value={sourceKey} />
 
       <Panel className="grid gap-4">
         <Segmented name="src" label="Sumber video" value={source} onChange={(v) => { setSource(v); setDurationMs(null); setLinkError(null); }}
@@ -95,7 +110,16 @@ export function NewProjectForm({ initialLink, startWithUpload, balance }: { init
             <label htmlFor="file" className="mb-1 block text-xs font-medium text-text-muted">Fail video</label>
             <input id="file" ref={fileRef} type="file" accept="video/*" onChange={(e) => onFile(e.target.files?.[0])}
               className="block w-full text-text-muted file:mr-3 file:h-10 file:rounded-md file:border file:border-border file:bg-surface-raised file:px-4 file:font-semibold file:text-text" />
-            <p className="mt-1 text-xs text-text-subtle">Dalam mod demo, fail tidak dimuat naik. Kami hanya baca tempohnya.</p>
+            {!uploads && <p className="mt-1 text-xs text-text-subtle">Dalam mod demo, fail tidak dimuat naik. Kami hanya baca tempohnya.</p>}
+            {uploadPct !== null && (
+              <div className="mt-3">
+                <div role="progressbar" aria-label="Muat naik" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadPct} className="h-2 overflow-hidden rounded-pill bg-surface-raised">
+                  <div className="h-full bg-accent transition-[width]" style={{ width: `${uploadPct}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-text-muted" aria-live="polite">{sourceKey ? "Muat naik selesai." : `Memuat naik ${uploadPct}%`}</p>
+              </div>
+            )}
+            {uploadError && <p role="alert" className="mt-1 text-danger">{uploadError}</p>}
           </div>
         ) : (
           <div>
@@ -155,7 +179,7 @@ export function NewProjectForm({ initialLink, startWithUpload, balance }: { init
         <p className="text-text-muted">
           {needed === null ? "Pilih video untuk lihat kos." : <>Projek ini guna <strong className={short ? "text-danger" : "text-text"}>{needed} kredit</strong> daripada baki {balance}.</>}
         </p>
-        <Button type="submit" size="lg" loading={pending} disabled={!effectiveMs || short || probing}>Jana klip</Button>
+        <Button type="submit" size="lg" loading={pending} disabled={!effectiveMs || short || probing || (uploads && source === "upload" && !sourceKey)}>Jana klip</Button>
       </div>
     </form>
   );

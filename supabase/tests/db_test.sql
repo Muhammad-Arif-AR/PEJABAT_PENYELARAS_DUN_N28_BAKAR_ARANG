@@ -1,0 +1,57 @@
+\set ON_ERROR_STOP 1
+-- grant service_role execute (Supabase does this for the service role via its own grants)
+grant execute on all functions in schema public to service_role;
+
+\i supabase/seed.sql
+\echo '--- sign-up trigger'
+select count(*) = 2 as two_profiles from profiles;
+select count(*) = 2 as two_workspaces from workspaces;
+select bool_and(credit_balance(id) = 60) as sixty_free_each from workspaces;
+
+\echo '--- credits as service role'
+set role service_role;
+insert into projects (id, workspace_id, created_by, source_type, source_key, status)
+  select '30000000-0000-4000-8000-000000000001', w.id, w.owner_id, 'upload', 'k', 'queued'
+  from workspaces w where w.owner_id = '00000000-0000-4000-8000-000000000001';
+select hold_credits(workspace_id, id, 25) from projects where id = '30000000-0000-4000-8000-000000000001';
+select credit_balance(workspace_id) = 35 as balance_35_after_hold from projects where id = '30000000-0000-4000-8000-000000000001';
+select capture_credits('30000000-0000-4000-8000-000000000001');
+select credits_used = 25 and credits_held = 0 as captured from projects where id = '30000000-0000-4000-8000-000000000001';
+insert into jobs (kind, project_id, status, attempts, locked_at)
+  values ('process_project', '30000000-0000-4000-8000-000000000001', 'running', 3, now() - interval '2 hours');
+select sweep_stuck_jobs() = 1 as swept_one;
+select status = 'failed' as stuck_job_failed from jobs;
+reset role;
+
+\echo '--- user one through RLS'
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+select count(*) = 1 as sees_own_workspace from workspaces;
+select my_credit_balance(id) = 35 as own_balance from workspaces;
+select count(*) = 1 as sees_own_project from projects;
+do $$ begin perform hold_credits(gen_random_uuid(), gen_random_uuid(), 1); raise exception 'FAIL hold_credits callable';
+  exception when insufficient_privilege then raise notice 'ok: hold_credits not callable by users'; end $$;
+do $$ begin perform grant_free_monthly(); raise exception 'FAIL grant_free_monthly callable';
+  exception when insufficient_privilege then raise notice 'ok: grant_free_monthly not callable by users'; end $$;
+do $$ begin insert into credit_grants (workspace_id, source, amount, remaining, expires_at)
+  select id, 'admin', 999, 999, now() + interval '1 year' from workspaces; raise exception 'FAIL user granted credits';
+  exception when insufficient_privilege then raise notice 'ok: users cannot grant themselves credits'; end $$;
+do $$ begin update projects set credits_used = 0; raise exception 'FAIL credits_used writable';
+  exception when insufficient_privilege then raise notice 'ok: credits_used not writable'; end $$;
+update workspaces set caption_spelling = 'sebutan';
+select caption_spelling = 'sebutan' as can_change_caption_setting from workspaces;
+
+\echo '--- user two sees nothing of user one'
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
+select count(*) = 0 as no_foreign_projects from projects;
+select my_credit_balance(w.id) = 0 as no_foreign_balance from workspaces w where false
+  union all select my_credit_balance('00000000-0000-0000-0000-000000000000') = 0;
+select count(*) = 1 as only_own_workspace from workspaces;
+select count(*) = 0 as no_jobs_visible from jobs;
+reset role;
+
+\echo '--- free monthly grant is idempotent within a month'
+select grant_free_monthly() = 0 as nothing_due_yet;
+update credit_grants set created_at = now() - interval '32 days' where source = 'free_monthly';
+select grant_free_monthly() = 2 as both_due_after_a_month;
+select grant_free_monthly() = 0 as not_twice;

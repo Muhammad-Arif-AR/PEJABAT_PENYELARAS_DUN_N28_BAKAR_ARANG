@@ -68,6 +68,7 @@ export interface NewProjectInput {
   sourceType: "upload" | "url";
   sourceUrl?: string;
   fileName?: string;
+  sourceKey?: string;      // R2 object key after a real upload
   durationMs: number;
   language: Language;
   settings: ProjectSettings;
