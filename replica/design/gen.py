@@ -29,27 +29,28 @@ for k, v in t["layout"].items():
 css.append("}")
 (here / "tokens.css").write_text("\n".join(css) + "\n")
 
-preset = {
-    "theme": {
-        "colors": {k: f"var(--color-{k})" for k in t["color"]} | {"transparent": "transparent", "current": "currentColor"},
-        "fontFamily": {k: [f"var(--font-{k})"] for k in t["font"]},
-        "fontSize": {k: [f"var(--text-{k})", {"lineHeight": f"var(--leading-{k})", "fontWeight": f"var(--weight-{k})"}] for k in t["type"]},
-        "spacing": {str(i): f"var(--space-{i})" for i in range(len(t["space"]))} | {"px": "1px"},
-        "borderRadius": {k: f"var(--radius-{k})" for k in t["radius"]} | {"none": "0"},
-        "boxShadow": {k: f"var(--shadow-{k})" for k in t["shadow"]} | {"none": "none"},
-        "screens": {k: f"{v}px" for k, v in t["layout"]["breakpoints"].items()},
-        "extend": {
-            "transitionDuration": {k: f"var(--motion-{k})" for k in ("fast", "base", "slow")},
-            "transitionTimingFunction": {"brand": "var(--motion-ease)"},
-            "width": {"sidebar": "var(--layout-sidebar)", "editor-panel": "var(--layout-editor-panel)"},
-            "height": {"header": "var(--layout-header)"},
-            "maxWidth": {"content": "var(--layout-content-max)"},
-        },
-    }
-}
-(here / "tailwind.preset.js").write_text(
-    "// Generated from tokens.json by gen.py. Use: presets: [require('./replica/design/tailwind.preset.js')]\n"
-    "// Spacing uses the token scale: p-4 = 16px (index 4), not Tailwind's default 4 * 4px.\n"
-    "module.exports = " + json.dumps(preset, indent=2) + ";\n"
-)
-print("wrote tokens.css and tailwind.preset.js")
+# Tailwind v4: a CSS @theme block. Defaults are cleared so only tokens exist as utilities
+# (bg-surface, text-text-muted, rounded-md, shadow-card, text-sm). Spacing is a 4px base:
+# p-1 = 4px, p-4 = 16px, p-6 = 24px, matching the space scale in tokens.json.
+th = ["/* Generated from tokens.json by gen.py. Do not edit by hand. Import after tailwindcss. */", "@theme {",
+      "  --color-*: initial;", "  --font-*: initial;", "  --text-*: initial;", "  --radius-*: initial;", "  --shadow-*: initial;",
+      "  --spacing: 4px;"]
+for k, v in t["color"].items():
+    th.append(f"  --color-{k}: {v};")
+th += ["  --color-transparent: transparent;", "  --color-white: #ffffff;", "  --color-black: #000000;"]
+for k, v in t["font"].items():
+    th.append(f"  --font-{k}: {v};")
+for k, v in t["type"].items():
+    th.append(f"  --text-{k}: {v['size']}px;")
+    th.append(f"  --text-{k}--line-height: {v['line']}px;")
+    th.append(f"  --text-{k}--font-weight: {v['weight']};")
+for k, v in t["radius"].items():
+    th.append(f"  --radius-{k}: {v}px;")
+for k, v in t["shadow"].items():
+    th.append(f"  --shadow-{k}: {v};")
+for k, v in t["layout"]["breakpoints"].items():
+    th.append(f"  --breakpoint-{k}: {v}px;")
+th.append("  --ease-brand: " + t["motion"]["ease"] + ";")
+th.append("}")
+(here / "theme.css").write_text("\n".join(th) + "\n")
+print("wrote tokens.css and theme.css")

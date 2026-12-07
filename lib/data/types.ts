@@ -1,0 +1,82 @@
+// Shapes mirror replica/schema.sql (camelCase). The fake and the real data layer both return these.
+
+export type Plan = "free" | "starter" | "pro" | "business";
+export type Language = "auto" | "ms" | "en" | "ms-en";
+export type AspectRatio = "9:16" | "1:1" | "16:9";
+export type ProjectStatus =
+  | "uploading" | "queued" | "transcribing" | "correcting" | "clipping" | "rendering" | "done" | "failed" | "canceled";
+
+export interface Workspace {
+  id: string;
+  name: string;
+  plan: Plan;
+  captionSpelling: "baku" | "sebutan";
+}
+
+export interface ProjectSettings {
+  minClipSec: number;
+  maxClipSec: number;
+  aspectRatio: AspectRatio;
+  prompt: string;
+}
+
+export interface Project {
+  id: string;
+  workspaceId: string;
+  title: string;
+  sourceType: "upload" | "url";
+  sourceUrl: string | null;
+  fileName: string | null;
+  durationMs: number;
+  language: Language;
+  settings: ProjectSettings;
+  status: ProjectStatus;
+  progress: number;
+  error: string | null;
+  creditsHeld: number;
+  creditsUsed: number;
+  createdAt: string;
+}
+
+export interface Word {
+  i: number;       // stable index: edits and captions refer to it
+  w: string;
+  s: number;       // start, ms
+  e: number;       // end, ms
+  conf: number;    // 0..1
+  lang: "ms" | "en";
+}
+
+export interface ScoreBreakdown { hook: number; flow: number; value: number; trend: number }
+
+export interface Clip {
+  id: string;
+  projectId: string;
+  rank: number;
+  startMs: number;
+  endMs: number;
+  title: string;
+  description: string;
+  hashtags: string[];
+  score: number;
+  scoreBreakdown: ScoreBreakdown;
+  aspectRatio: AspectRatio;
+}
+
+export interface NewProjectInput {
+  title: string;
+  sourceType: "upload" | "url";
+  sourceUrl?: string;
+  fileName?: string;
+  durationMs: number;
+  language: Language;
+  settings: ProjectSettings;
+}
+
+export class InsufficientCreditsError extends Error {
+  constructor(public needed: number, public balance: number) {
+    super(`Perlu ${needed} kredit, baki ${balance}`);
+  }
+}
+
+export class SourceRejectedError extends Error {}
