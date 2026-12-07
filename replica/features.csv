@@ -1,0 +1,42 @@
+feature,area,priority,original,clone,notes
+Sign up with email or Google,onboarding,must,yes,no,
+Free plan with monthly processing minutes,billing,must,yes,no,original: 60 min/month + watermark
+Upload a video file from the computer (resumable),import,must,yes,no,large files; resumable upload to object storage
+Import from a direct video URL or cloud drive (Google Drive/Dropbox),import,must,yes,no,official APIs only
+Project settings before processing (language; clip length range; timeframe to process),import,must,yes,no,
+Aspect ratio choice 9:16 / 1:1 / 16:9,import,must,yes,no,
+Automatic transcription with word timestamps,processing,must,yes,no,Bahasa Melayu + Manglish accuracy is the angle
+AI picks the best moments into short clips,processing,must,yes,no,LLM over transcript; original = ClipBasic
+Virality score per clip (0-99) with breakdown hook/flow/value/trend,processing,must,yes,no,own scoring; not their model
+Auto title + description + hashtags per clip,processing,must,yes,no,
+Processing status with progress and email when done,processing,must,yes,no,
+Clips gallery sorted by score with preview player,clips,must,yes,no,
+Animated captions with style presets,editor,must,yes,no,burned-in at render
+Edit caption words and timing,editor,must,yes,no,
+Auto reframe that follows the speaker,editor,must,yes,no,face/speaker tracking
+Manual crop correction per scene,editor,must,yes,no,
+Trim clip start and end (text-based: delete words),editor,must,yes,no,
+Render and download MP4 (1080p),export,must,yes,no,
+Credits deducted per minute of source video,billing,must,yes,no,original: 1 credit = 1 min; round down; min 1
+Paid plans with Stripe and credit top-ups,billing,must,yes,no,
+Watermark on free exports,billing,should,yes,no,
+Prompt / keywords to steer which moments get clipped,processing,should,yes,no,original: ClipAnything prompt
+Genre hint (podcast; talk; vlog; sports...),processing,should,yes,no,
+Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes,no,original gates count by plan
+Multiple aspect ratio exports of one clip,export,should,yes,no,Pro feature in original
+Export as XML for Premiere / DaVinci Resolve,export,should,yes,no,
+Emoji and keyword highlight in captions,editor,should,yes,no,
+Captions in 20+ languages / translation,editor,should,yes,no,
+Share a project by public link,sharing,should,yes,no,
+Export download link expires (free plan),export,should,yes,no,original: 3 days
+Multimodal clipping for videos with little speech,processing,could,yes,no,original: ClipAnything; hard
+Timeline editor (layers; text; overlays),editor,could,yes,no,out of core slice
+AI B-roll insertion,editor,could,yes,no,needs licensed or generated footage
+Team seats and shared workspace,team,could,yes,no,
+Collections of clips,clips,could,yes,no,
+Schedule and publish to TikTok / YouTube / Instagram,publishing,could,yes,no,out of core slice; official APIs + app review
+Public API for developers,api,could,yes,no,
+Import by YouTube link,import,could,yes,skip,YouTube terms forbid downloading; allow only for creators via their own channel through official YouTube API or own file upload
+Their virality model and training data,processing,could,yes,skip,proprietary; build own scoring
+Their stock B-roll library,editor,could,yes,skip,licensed content
+Their caption template designs and brand,brand,could,yes,skip,design own presets
