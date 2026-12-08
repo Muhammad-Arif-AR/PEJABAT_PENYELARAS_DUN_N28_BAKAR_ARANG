@@ -17,7 +17,7 @@ Nothing has been deployed.
 | --- | --- |
 | e2e suite (`npx playwright test`) | ✅ 25/25. Also `npm test` 16/16, `test:db` passed, `test:worker` 36/36 |
 | No open S1 or S2 bugs | ✅ 0 open (`bugs.md`: 3 found and fixed) |
-| Parity: all must-haves done | ❌ **6 of 20**, feature score 51.7 (`parity.md`). About 10 more become "yes" once the services are connected and checked (estimate: 61.5). Still need code: per-scene crop, caption timing edit, Drive/Dropbox import. |
+| Parity: all must-haves done | ❌ **6 of 20**, feature score 55.2 (`parity.md`). About 10 more become "yes" once the services are connected and checked (estimate: 65.0). Still need code: per-scene crop, caption timing edit, Drive/Dropbox import. |
 | Rebrand sweep clean (`sweep.py` exit 0) | ✅ clean |
 | Store listing (`listing.py`) | ✅ 0 errors (web launch first; no mobile build) |
 | Production build | ✅ `next build` passes (run by the e2e web server) |

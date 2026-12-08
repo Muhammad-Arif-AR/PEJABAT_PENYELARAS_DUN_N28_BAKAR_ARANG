@@ -66,3 +66,28 @@ select grant_free_monthly() = 0 as nothing_due_yet;
 update credit_grants set created_at = now() - interval '32 days' where source = 'free_monthly';
 select grant_free_monthly() = 2 as both_due_after_a_month;
 select grant_free_monthly() = 0 as not_twice;
+
+\echo '--- export download window by plan'
+select export_keep_days('free') = 7 and export_keep_days('starter') = 30
+   and export_keep_days('pro') = 90 and export_keep_days('business') = 90
+   and export_keep_days(null) = 7 as keep_days_by_plan;
+-- the statement worker/klip_worker/db.py export_status() runs, with its parameters filled in
+update workspaces set plan = 'pro' where owner_id = '00000000-0000-4000-8000-000000000001';
+insert into exports (id, clip_id, workspace_id, format, aspect_ratio, watermark, edits_hash)
+  select '50000000-0000-4000-8000-000000000001', id, workspace_id, 'mp4', '9:16', false, 'h'
+  from clips where id = '40000000-0000-4000-8000-000000000001';
+update exports e set status = 'ready', file_key = coalesce('exports/x.mp4', e.file_key), error = null,
+  expires_at = case when 'ready' = 'ready' then now() + make_interval(days => export_keep_days(w.plan)) else e.expires_at end
+  from workspaces w where w.id = e.workspace_id and e.id = '50000000-0000-4000-8000-000000000001' returning e.id;
+select expires_at::date = (now() + interval '90 days')::date and file_key = 'exports/x.mp4' as pro_export_kept_90_days
+  from exports where id = '50000000-0000-4000-8000-000000000001';
+
+\echo '--- plan ends: projects stay readable and editable on free'
+update workspaces set plan = 'free' where owner_id = '00000000-0000-4000-8000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+select count(*) = 1 as own_project_readable_on_free from projects where id = '30000000-0000-4000-8000-000000000001';
+select count(*) = 1 as own_clip_readable_on_free from clips where id = '40000000-0000-4000-8000-000000000001';
+update clips set start_ms = 1000 where id = '40000000-0000-4000-8000-000000000001' returning id is not null as own_clip_editable_on_free;
+select count(*) = 1 as own_export_row_readable_on_free from exports where id = '50000000-0000-4000-8000-000000000001';
+reset role;

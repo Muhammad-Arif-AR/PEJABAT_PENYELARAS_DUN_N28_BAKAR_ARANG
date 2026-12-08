@@ -1,4 +1,5 @@
 "use client";
+import { GENRES } from "@/lib/genre";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createProjectAction, type CreateState } from "@/app/actions";
@@ -168,6 +169,13 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
             <label htmlFor="maxClipSec" className="mb-1 block text-xs font-medium text-text-muted">Klip paling panjang (saat)</label>
             <input id="maxClipSec" name="maxClipSec" type="number" min={10} max={180} defaultValue={90} className="h-10 w-28 rounded-md border border-border-input bg-bg px-3" />
           </div>
+        </div>
+        <div>
+          <label htmlFor="genre" className="mb-1 block text-xs font-medium text-text-muted">Jenis video</label>
+          <select id="genre" name="genre" defaultValue="auto" className="h-10 rounded-md border border-border-input bg-bg px-3">
+            {GENRES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          </select>
+          <p className="mt-1 text-xs text-text-muted">Membantu AI memilih detik yang sesuai dengan jenis kandungan.</p>
         </div>
         <div>
           <label htmlFor="prompt" className="mb-1 block text-xs font-medium text-text-muted">Apa yang perlu dicari? (pilihan)</label>

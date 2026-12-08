@@ -154,8 +154,9 @@ class Db:
 
     def export_status(self, export_id: str, status: str, *, file_key: str | None = None, error: str | None = None) -> None:
         self._one(
-            "update exports set status = %s, file_key = coalesce(%s, file_key), error = %s, "
-            "expires_at = case when %s = 'ready' then now() + interval '7 days' else expires_at end "
-            "where id = %s returning id",
+            "update exports e set status = %s, file_key = coalesce(%s, e.file_key), error = %s, "
+            "expires_at = case when %s = 'ready' then now() + make_interval(days => export_keep_days(w.plan)) "
+            "else e.expires_at end "
+            "from workspaces w where w.id = e.workspace_id and e.id = %s returning e.id",
             status, file_key, error, status, export_id,
         )

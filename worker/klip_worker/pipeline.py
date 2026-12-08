@@ -141,7 +141,8 @@ def process_project(job: dict, d: Deps) -> None:
         min_sec, max_sec = int(settings.get("min_clip_sec", 15)), int(settings.get("max_clip_sec", 90))
         if d.llm is not None:
             picks = pick_clips(sents, d.llm, min_sec=min_sec, max_sec=max_sec,
-                               prompt=settings.get("prompt", ""), title=p["title"])
+                               prompt=settings.get("prompt", ""), title=p["title"],
+                               genre=str(settings.get("genre") or "auto"))
         else:
             picks = pick_plain(sents, min_sec=min_sec, max_sec=max_sec)
         if not picks:

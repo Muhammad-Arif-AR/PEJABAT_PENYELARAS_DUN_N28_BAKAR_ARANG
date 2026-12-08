@@ -21,14 +21,14 @@ Credits deducted per minute of source video,billing,must,yes,yes,"original: 1 cr
 Paid plans with Stripe and credit top-ups,billing,must,yes,partial,"checkout, portal, idempotent webhook, MYR + FPX top-ups built and unit-tested; needs Stripe keys"
 Watermark on free exports,billing,should,yes,partial,burned in on free-plan exports
 Prompt / keywords to steer which moments get clipped,processing,should,yes,yes,S04 'Apa yang perlu dicari?' goes to the clip picker prompt
-Genre hint (podcast; talk; vlog; sports...),processing,should,yes,no,
+Genre hint (podcast; talk; vlog; sports...),processing,should,yes,yes,"S04 ""Jenis video"" (6 choices incl. auto); each adds a line of guidance to the clip-picking prompt (worker pick.GENRES mirrors lib/genre.ts)"
 Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes,no,original gates count by plan
 Multiple aspect ratio exports of one clip,export,should,yes,no,Pro feature in original
 Export as XML for Premiere / DaVinci Resolve,export,should,yes,no,
 Emoji and keyword highlight in captions,editor,should,yes,no,
 Captions in 20+ languages / translation,editor,should,yes,no,
 Share a project by public link,sharing,should,yes,yes,"project page toggle gives an unguessable /s/<slug> link; read-only gallery without source link, file name or credits; noindex; stop sharing kills the link"
-Export download link expires (free plan),export,should,yes,partial,every export expires after 7 days; per-plan rule not yet
+Export download link expires (free plan),export,should,yes,yes,"export_keep_days(plan): free 7, starter 30, pro/business 90 days; shown in pricing; after expiry a re-render costs no credits"
 Multimodal clipping for videos with little speech,processing,could,yes,no,original: ClipAnything; hard
 Timeline editor (layers; text; overlays),editor,could,yes,no,out of core slice
 AI B-roll insertion,editor,could,yes,no,needs licensed or generated footage
@@ -48,4 +48,4 @@ Low-confidence words underlined in the editor,editor,should,no,yes,"S08 dotted u
 Per-segment language detection for BM-English code-switching,processing,should,no,partial,word-list heuristic tags common English words; replace with the engine's own tags after the bake-off
 Learn from user caption corrections (opt-in),processing,should,no,partial,opt-in setting; corrections stored in caption_corrections; not yet fed back into vocabulary or ASR
 Own fine-tuned Malay ASR model,processing,could,no,no,differentiator; see malay-accuracy.md
-Projects stay readable after a plan ends (read-only; SRT export),billing,should,no,no,from fixes.md (search lead; verify with reviews)
+Projects stay readable after a plan ends (read-only; SRT export),billing,should,no,yes,a cancelled plan drops to free (webhook test); RLS has no plan check; db test reads + edits project/clip/export on free; SRT costs no credits; stated in pricing

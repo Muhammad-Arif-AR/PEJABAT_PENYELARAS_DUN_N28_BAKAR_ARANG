@@ -5,7 +5,7 @@ from conftest import FakeLlm, make_words
 
 from klip_worker.captions import build_ass, lines, to_srt
 from klip_worker.correct import correct_words
-from klip_worker.pick import Pick, _best, _windows, pick_clips, pick_plain, target_count
+from klip_worker.pick import GENRES, Pick, _best, _windows, genre_line, pick_clips, pick_plain, target_count
 from klip_worker.spelling import caption_word
 from klip_worker.vocab import apply_vocabulary
 from klip_worker.words import MAX_SENTENCE_WORDS, sentences
@@ -207,3 +207,14 @@ def test_caption_presets_change_the_look():
     assert len(_events(besar)) == len(ws)                              # one word at a time
     assert "KENAPA" in besar
     assert build_ass(ws, preset="tiada-ini", **common) == kunyit       # unknown falls back
+
+
+def test_genre_hint_reaches_the_prompt():
+    ss = sentences(make_words())
+    llm = FakeLlm()
+    pick_clips(ss, llm, min_sec=10, max_sec=60, genre="podcast")
+    assert GENRES["podcast"] in llm.calls[0][1]
+    llm2 = FakeLlm()
+    pick_clips(ss, llm2, min_sec=10, max_sec=60, genre="nonsense")
+    assert "Video type: (not given)" in llm2.calls[0][1]
+    assert genre_line("auto") == "Video type: (not given)"

@@ -92,6 +92,21 @@ SCHEMA = {
 }
 
 
+# Genre hint from the new-project form. Keys mirror lib/genre.ts; "auto" adds nothing.
+GENRES = {
+    "ceramah": "A talk or speech to an audience. Prefer complete points, strong statements, stories and calls to action; avoid greetings and thank-yous.",
+    "podcast": "A podcast or interview. Prefer a full question-and-answer exchange, surprising opinions and personal stories; keep both speakers' turns intact.",
+    "tutorial": "A tutorial or lesson. Prefer one self-contained tip or step that makes sense without the rest; avoid clips that refer back to earlier steps.",
+    "berita": "News or a briefing. Prefer the key facts: what changes, for whom, when and where; avoid procedural openings.",
+    "vlog": "A vlog. Prefer funny, emotional or surprising moments and reactions with a clear setup and payoff.",
+}
+
+
+def genre_line(genre: str) -> str:
+    g = GENRES.get(genre)
+    return f"Video type: {g}" if g else "Video type: (not given)"
+
+
 def _fmt(sents: list[Sentence]) -> str:
     return "\n".join(f"[{x.n}] ({x.s / 1000:.1f}-{x.e / 1000:.1f}) {x.text}" for x in sents)
 
@@ -138,6 +153,7 @@ def _clamp(v) -> int:
 
 def pick_clips(
     sents: list[Sentence], llm: Llm, *, min_sec: int, max_sec: int, prompt: str = "", title: str = "",
+    genre: str = "auto",
 ) -> list[Pick]:
     if not sents:
         return []
@@ -152,6 +168,7 @@ def pick_clips(
         user = "\n".join([
             f"Video title: {title or '(none)'}",
             f"Clip length: {min_sec}-{max_sec} seconds.",
+            genre_line(genre),
             f"Creator's request: {prompt}" if prompt else "Creator's request: (none, pick the best moments)",
             f"Return up to {per_window} clips.",
             "",

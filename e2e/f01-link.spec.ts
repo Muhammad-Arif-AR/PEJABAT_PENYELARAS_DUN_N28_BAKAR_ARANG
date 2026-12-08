@@ -23,6 +23,20 @@ test.describe("F01 first clips from a link", () => {
     check();
   });
 
+  test("F01-H3 genre hint: six choices, auto by default, project starts", async ({ page }) => {
+    const check = guard(page, PROBE);
+    await page.goto("/projek/baharu?pautan=" + encodeURIComponent("https://contoh.test/genre.mp4"));
+    const genre = page.getByLabel("Jenis video");
+    await expect(genre).toHaveValue("auto");
+    await expect(genre.locator("option")).toHaveCount(6);
+    await genre.selectOption({ label: "Podcast / temu bual" });
+    await page.getByLabel("Tempoh video (minit)").fill("1");
+    await page.getByLabel("Tajuk projek").fill("Ujian genre " + uniq());
+    await page.getByRole("button", { name: "Jana klip" }).click();
+    await expect(page).toHaveURL(/\/projek\/p-/);
+    check();
+  });
+
   test("F01-H2 process only part of the video: charged for that part", async ({ page }) => {
     const check = guard(page, PROBE);
     await page.goto("/projek");

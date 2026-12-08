@@ -31,3 +31,13 @@ test("captions: split on sentence end and max words, timed from clip start", () 
   assert.ok(lines.every((l) => l.text.split(" ").length <= 5));
   assert.match(toSrt(lines), /^1\n00:00:00,000 --> 00:00:01,450\nSaya nak cakap satu perkara\.\n/);
 });
+
+test("EXPORT_KEEP_DAYS matches export_keep_days() in the migration", async () => {
+  const { EXPORT_KEEP_DAYS } = await import("./billing.ts");
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/migrations/20261208000004_export_keep_days.sql", import.meta.url), "utf8");
+  for (const [plan, days] of Object.entries(EXPORT_KEEP_DAYS)) {
+    if (plan === "free") assert.match(sql, new RegExp(`else ${days} end`));
+    else assert.match(sql, new RegExp(`'${plan}' then ${days}\\b`));
+  }
+});

@@ -26,6 +26,7 @@ This plan covers the flows F01–F07 from `recon.md`.
 | --- | --- | --- |
 | F01-H1 | Paste a link, enter the duration and title, then Jana klip. Credits are held, the stages show, the gallery appears and the credits are used. Axe scans 3 screens. | ✅ |
 | F01-H2 | Process only part of the video: an invalid range is refused; a 10–15 minute range costs 5 credits. | ✅ (and `test:worker`: only the range is transcribed and charged) |
+| F01-H3 | Genre hint: 6 choices, "auto" by default; the choice is saved, and the worker adds its guidance line to the prompt. | ✅ e2e, plus `npm test` (genre) and `test:worker` |
 | F01-E1 | A YouTube link is refused before anything is spent. | ✅ |
 | F01-E2 | Not enough credits: the message says how many are missing, there is a "Tambah kredit" link, and the button is off. | ✅ (BUG-001) |
 | F01-E3 | Cancel during processing returns the credits. | ✅ |
@@ -69,7 +70,8 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F04-E1 | The export button is off until a clip is selected. | ✅ |
 | F04-E2 | The SRT follows the workspace spelling setting (baku). | ✅ (BUG-003) |
 | F04-N1 | The export API refuses bad input and demo MP4; an unknown export gives 404. | ✅ |
-| F04-H2 | MP4 export renders on the worker, the download link works, and it expires after 7 days. | 🟦 `test:worker` and ✋ needs R2 and Modal |
+| F04-H2 | MP4 export renders on the worker and the download link works. | 🟦 `test:worker` and ✋ needs R2 and Modal |
+| F04-E3 | The file is kept for as long as the plan allows (free 7, Starter 30, Pro 90 days), and the pricing shows it. | ✅ `test:db` (worker's statement) and `npm test` (mirror) |
 
 ## F05 Brand template, vocabulary and caption spelling
 
@@ -87,6 +89,7 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F06-H1 | The billing page shows the plan and the balance in minutes. Axe scan. | ✅ |
 | F06-N1 | The checkout API refuses when Stripe is not configured or the user is not signed in. | ✅ |
 | F06-H2 | Pay with test card 4242 4242 4242 4242: the webhook adds credits once, even when Stripe retries it. | 🟦 `npm test` (stripe-webhook) and ✋ needs Stripe test mode |
+| F06-E1 | The plan ends (subscription deleted): the workspace drops to free, and its projects, clips and exports stay readable and editable. | ✅ `npm test` (stripe-webhook) and `test:db` |
 | F06-N2 | Card declined with 4000 0000 0000 0002: no credits, and a clear message. | ✋ needs Stripe test mode |
 
 ## F07 Share a project

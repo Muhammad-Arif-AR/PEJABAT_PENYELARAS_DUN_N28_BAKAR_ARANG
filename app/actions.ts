@@ -6,6 +6,7 @@ import {
   type AspectRatio, type Language,
 } from "@/lib/data";
 import { checkRange } from "@/lib/range";
+import { toGenre } from "@/lib/genre";
 
 export type CreateState = { error?: string; needUpgrade?: boolean };
 
@@ -35,7 +36,7 @@ export async function createProjectAction(_prev: CreateState, form: FormData): P
       fileName: sourceType === "upload" ? String(form.get("fileName") ?? "") : undefined,
       sourceKey: sourceType === "upload" ? String(form.get("sourceKey") ?? "") || undefined : undefined,
       durationMs, language,
-      settings: { minClipSec, maxClipSec, aspectRatio: aspect, prompt: String(form.get("prompt") ?? "").slice(0, 500), range: range.range },
+      settings: { minClipSec, maxClipSec, aspectRatio: aspect, prompt: String(form.get("prompt") ?? "").slice(0, 500), genre: toGenre(form.get("genre")), range: range.range },
     });
     id = p.id;
   } catch (e) {

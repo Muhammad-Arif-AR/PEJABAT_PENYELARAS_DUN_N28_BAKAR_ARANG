@@ -1,3 +1,4 @@
+import type { Genre } from "../genre.ts";
 // Shapes mirror replica/schema.sql (camelCase). The fake and the real data layer both return these.
 
 export type Plan = "free" | "starter" | "pro" | "business";
@@ -37,6 +38,7 @@ export interface ProjectSettings {
   maxClipSec: number;
   aspectRatio: AspectRatio;
   prompt: string;
+  genre?: Genre;                                    // hint for clip picking (lib/genre.ts)
   range?: { startMs: number; endMs: number } | null;  // process only this part (lib/range.ts)
 }
 

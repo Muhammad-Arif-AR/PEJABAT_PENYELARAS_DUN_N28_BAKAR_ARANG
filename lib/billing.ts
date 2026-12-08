@@ -11,6 +11,10 @@ export const TOPUP_CREDITS = 100;
 // Monthly credits expire after 60 days, yearly after 12 months, top-ups after 12 months.
 export const EXPIRY_DAYS = { month: 60, year: 365, topup: 365 } as const;
 
+// Days a rendered export stays downloadable. Mirror of export_keep_days() in
+// supabase/migrations/20261208000004_export_keep_days.sql.
+export const EXPORT_KEEP_DAYS = { free: 7, starter: 30, pro: 90, business: 90 } as const;
+
 export function priceIds(env: Record<string, string | undefined> = process.env) {
   return {
     starter_month: env.STRIPE_PRICE_STARTER_MONTH,
