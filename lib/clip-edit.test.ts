@@ -9,7 +9,7 @@ test("cuts on word boundaries and keeps only real overrides inside the clip", ()
   const r = checkClipEdit(words, { startIndex: 2, endIndex: 20, overrides: { "3": " Bakar  Arang ", "4": "kata4", "30": "luar", x: "y" } });
   assert.ok(r.ok);
   if (!r.ok) return;
-  assert.deepEqual(r.edit, { startMs: 1000, endMs: 10400, captionOverrides: { "3": "Bakar Arang" }, cropX: null });
+  assert.deepEqual(r.edit, { startMs: 1000, endMs: 10400, captionOverrides: { "3": "Bakar Arang" }, cropX: null, preset: "kunyit" });
   assert.deepEqual(r.corrections, [{ i: 3, wrong: "kata3", corrected: "Bakar Arang" }]);
 });
 
@@ -32,4 +32,12 @@ test("crop position: auto (follow the speaker) or a fixed spot from 0 to 1", () 
   assert.equal((ok("0.25") as { edit: { cropX: unknown } }).edit.cropX, 0.25);
   assert.equal((ok(1) as { edit: { cropX: unknown } }).edit.cropX, 1);
   for (const bad of ["1.5", "-0.1", "abc", Number.NaN]) assert.equal(ok(bad).ok, false, String(bad));
+});
+
+test("caption preset: one of ours, default kunyit", () => {
+  const base = { startIndex: 0, endIndex: 20, overrides: {} };
+  const r = (preset: unknown) => checkClipEdit(words, { ...base, preset });
+  assert.equal((r(undefined) as { edit: { preset: string } }).edit.preset, "kunyit");
+  assert.equal((r("besar") as { edit: { preset: string } }).edit.preset, "besar");
+  assert.equal(r("comic-sans").ok, false);
 });

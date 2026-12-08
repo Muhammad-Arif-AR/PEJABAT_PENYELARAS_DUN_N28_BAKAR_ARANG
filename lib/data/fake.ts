@@ -129,7 +129,7 @@ export async function getClip(projectId: string, clipId: string): Promise<Clip |
 export async function updateClip(projectId: string, clipId: string, edit: ClipEdit, _corrections: Array<{ i: number; wrong: string; corrected: string }>): Promise<void> {
   const s = store();
   const list = s.clips.get(projectId) ?? [];
-  s.clips.set(projectId, list.map((c) => (c.id === clipId ? { ...c, ...edit } : c)));
+  s.clips.set(projectId, list.map((c) => (c.id === clipId ? { ...c, ...edit, captionPreset: edit.preset } : c)));
 }
 
 export async function getTranscript(projectId: string): Promise<Word[] | null> {

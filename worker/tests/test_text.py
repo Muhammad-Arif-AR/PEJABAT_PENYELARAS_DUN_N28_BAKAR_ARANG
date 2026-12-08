@@ -187,3 +187,23 @@ def test_ass_holds_a_line_through_a_short_pause():
     ass = build_ass(ws, clip_start_ms=0, clip_end_ms=10_000, width=540, height=960)
     ev = [l.split(",") for l in ass.splitlines() if l.startswith("Dialogue: 0")]
     assert ev[1][2] == ev[2][1]  # "dua." stays up until "Tiga" starts
+
+
+def _events(ass):
+    return [l for l in ass.splitlines() if l.startswith("Dialogue: 0")]
+
+
+def test_caption_presets_change_the_look():
+    ws = W("Kenapa ramai peniaga tak tahu siapa pelanggan mereka sebenarnya?")
+    common = dict(clip_start_ms=0, clip_end_ms=ws[-1]["e"], width=540, height=960)
+    kunyit = build_ass(ws, **common)
+    assert build_ass(ws, preset="kunyit", **common) == kunyit          # the default
+    kotak = build_ass(ws, preset="kotak", **common)
+    assert ",3," in kotak.split("Style: Cap,")[1].split("\n")[0]       # BorderStyle 3: a box behind the text
+    bersih = build_ass(ws, preset="bersih", **common)
+    assert "\\c&H000AD6FF" not in bersih                               # no word highlight
+    assert len(_events(bersih)) < len(_events(kunyit))                 # one event per line, longer lines
+    besar = build_ass(ws, preset="besar", **common)
+    assert len(_events(besar)) == len(ws)                              # one word at a time
+    assert "KENAPA" in besar
+    assert build_ass(ws, preset="tiada-ini", **common) == kunyit       # unknown falls back

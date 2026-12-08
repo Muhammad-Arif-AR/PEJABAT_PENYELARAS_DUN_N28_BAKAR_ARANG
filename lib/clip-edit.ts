@@ -1,5 +1,6 @@
 // Rules for the clip editor (S08), checked on the server before anything is saved.
 import type { ClipEdit, Word } from "./data/types.ts";
+import { DEFAULT_PRESET, isPreset } from "./caption-presets.ts";
 
 export const MIN_CLIP_MS = 5_000;
 export const MAX_CLIP_MS = 180_000;
@@ -11,7 +12,7 @@ export type EditResult = { ok: true; edit: ClipEdit; corrections: Array<{ i: num
 // Overrides are single caption words for words inside the clip; an empty or unchanged
 // override is dropped.
 // cropX: where the vertical crop sits, 0 = left edge .. 1 = right edge; "auto" or empty = follow the speaker.
-export function checkClipEdit(words: Word[], input: { startIndex: number; endIndex: number; overrides: Record<string, string>; cropX?: unknown }): EditResult {
+export function checkClipEdit(words: Word[], input: { startIndex: number; endIndex: number; overrides: Record<string, string>; cropX?: unknown; preset?: unknown }): EditResult {
   const a = words[input.startIndex], b = words[input.endIndex];
   if (!a || !b || input.endIndex < input.startIndex) return { ok: false, error: "Pilih perkataan mula dan tamat yang sah." };
   const len = b.e - a.s;
@@ -23,6 +24,8 @@ export function checkClipEdit(words: Word[], input: { startIndex: number; endInd
     if (!Number.isFinite(n) || n < 0 || n > 1) return { ok: false, error: "Kedudukan potongan tidak sah." };
     cropX = Math.round(n * 1000) / 1000;
   }
+  const preset = input.preset === undefined || input.preset === null || input.preset === "" ? DEFAULT_PRESET : input.preset;
+  if (!isPreset(preset)) return { ok: false, error: "Gaya kapsyen tidak dikenali." };
   const overrides: Record<string, string> = {};
   const corrections: Array<{ i: number; wrong: string; corrected: string }> = [];
   for (const [k, raw] of Object.entries(input.overrides)) {
@@ -34,7 +37,7 @@ export function checkClipEdit(words: Word[], input: { startIndex: number; endInd
     overrides[String(i)] = v;
     corrections.push({ i, wrong: words[i].w, corrected: v });
   }
-  return { ok: true, edit: { startMs: a.s, endMs: b.e, captionOverrides: overrides, cropX }, corrections };
+  return { ok: true, edit: { startMs: a.s, endMs: b.e, captionOverrides: overrides, cropX, preset }, corrections };
 }
 
 export function withOverrides(words: Word[], overrides: Record<string, string> | undefined): Word[] {

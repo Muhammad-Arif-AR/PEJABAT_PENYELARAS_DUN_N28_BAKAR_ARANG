@@ -6,16 +6,18 @@ import { saveClipAction } from "@/app/settings-actions";
 import { formatDuration } from "@/lib/credits";
 import { Button, Panel } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { CAPTION_PRESETS } from "@/lib/caption-presets";
 
 // S08, first version: trim on word boundaries and fix caption words.
 // Words outside the clip are shown dimmed so the cut can be widened.
 // Share of a 16:9 frame that a crop of each aspect ratio keeps.
 const WINDOW: Partial<Record<AspectRatio, number>> = { "9:16": (9 / 16) / (16 / 9), "1:1": 9 / 16 };
 
-export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial, aspect, cropX: initialCrop }: {
+export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial, aspect, cropX: initialCrop, preset: initialPreset }: {
   projectId: string; clipId: string; words: Word[]; start: number; end: number; overrides: Record<string, string>;
-  aspect: AspectRatio; cropX: number | null;
+  aspect: AspectRatio; cropX: number | null; preset: string;
 }) {
+  const [preset, setPreset] = useState(initialPreset);
   const [crop, setCrop] = useState<number | null>(initialCrop);
   const [a, setA] = useState(start);
   const [b, setB] = useState(end);
@@ -25,7 +27,7 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
   const byIndex = useMemo(() => new Map(words.map((w) => [w.i, w])), [words]);
   const len = (byIndex.get(b)?.e ?? 0) - (byIndex.get(a)?.s ?? 0);
   const selected = sel === null ? null : byIndex.get(sel) ?? null;
-  const dirty = a !== start || b !== end || crop !== initialCrop || JSON.stringify(overrides) !== JSON.stringify(initial);
+  const dirty = a !== start || b !== end || crop !== initialCrop || preset !== initialPreset || JSON.stringify(overrides) !== JSON.stringify(initial);
   const win = WINDOW[aspect];
 
   return (
@@ -71,6 +73,17 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
             </>
           ) : <p className="text-text-muted">Tiada perkataan dipilih.</p>}
         </Panel>
+        <Panel>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 font-semibold">Gaya kapsyen</legend>
+            {CAPTION_PRESETS.map((p) => (
+              <label key={p.id} className="flex items-start gap-2">
+                <input type="radio" className="mt-1 accent-accent" name="preset" checked={preset === p.id} onChange={() => setPreset(p.id)} />
+                <span><span className="font-semibold">{p.name}</span><span className="block text-xs text-text-muted">{p.about}</span></span>
+              </label>
+            ))}
+          </fieldset>
+        </Panel>
         {win && (
           <Panel className="grid gap-3">
             <fieldset className="grid gap-2">
@@ -107,9 +120,10 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
           <input type="hidden" name="startIndex" value={a} />
           <input type="hidden" name="endIndex" value={b} />
           <input type="hidden" name="overrides" value={JSON.stringify(overrides)} />
+          <input type="hidden" name="preset" value={preset} />
           <input type="hidden" name="cropX" value={crop === null ? "auto" : String(crop)} />
           <Button loading={saving} disabled={!dirty}>Simpan</Button>
-          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); setCrop(initialCrop); }}>
+          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); setCrop(initialCrop); setPreset(initialPreset); }}>
             <RotateCcw size={16} aria-hidden />Batal perubahan
           </Button>
         </form>

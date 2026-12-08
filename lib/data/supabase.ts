@@ -35,6 +35,7 @@ function toClip(r: Row): Clip {
     aspectRatio: r.aspect_ratio, previewUrl: null,
     captionOverrides: r.edits?.caption_overrides ?? {},
     cropX: typeof r.edits?.crop_x === "number" ? r.edits.crop_x : null,
+    captionPreset: r.caption_style?.preset ?? "kunyit",
   };
 }
 
@@ -161,16 +162,18 @@ export async function updateClip(
   projectId: string, clipId: string, edit: ClipEdit, corrections: Array<{ i: number; wrong: string; corrected: string }>,
 ): Promise<void> {
   const sb = await userClient();
-  const { data: cur, error: e0 } = await sb.from("clips").select("id, workspace_id, start_ms, end_ms, edits")
+  const { data: cur, error: e0 } = await sb.from("clips").select("id, workspace_id, start_ms, end_ms, edits, caption_style")
     .eq("project_id", projectId).eq("id", clipId).maybeSingle(); // RLS: members only
   if (e0) fail("clip", e0);
   if (!cur) throw new Error("Klip tidak dijumpai.");
   const { error } = await sb.from("clips").update({
     start_ms: edit.startMs, end_ms: edit.endMs,
     edits: { ...(cur.edits ?? {}), caption_overrides: edit.captionOverrides, crop_x: edit.cropX },
+    caption_style: { ...(cur.caption_style ?? {}), preset: edit.preset },
   }).eq("id", clipId);
   if (error) fail("save clip", error);
-  if (cur.start_ms !== edit.startMs || cur.end_ms !== edit.endMs || (cur.edits?.crop_x ?? null) !== edit.cropX) {
+  if (cur.start_ms !== edit.startMs || cur.end_ms !== edit.endMs || (cur.edits?.crop_x ?? null) !== edit.cropX
+    || (cur.caption_style?.preset ?? "kunyit") !== edit.preset) {
     // the old preview shows the old cut or framing; the gallery falls back to text until a new render
     await adminClient().from("clips").update({ preview_key: null }).eq("id", clipId).eq("workspace_id", cur.workspace_id);
   }

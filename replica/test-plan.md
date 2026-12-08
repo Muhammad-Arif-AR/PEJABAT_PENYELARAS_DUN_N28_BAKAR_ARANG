@@ -53,6 +53,7 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F03-H2 | Fix a caption word: it is saved, shown on the clip page and included in the SRT. Axe scan of the editor. | ✅ (BUG-002) |
 | F03-E1 | Keyboard only: choose a word and set the start. | ✅ |
 | F03-H3 | Framing: set the crop by hand; it is kept after a reload, and switching back to auto works. Axe scan. | ✅ |
+| F03-H5 | Caption style: pick a preset and it is kept after a reload. | ✅ |
 | F03-H4 | The crop follows the speaker, and a fixed position from the editor wins. | 🟦 `test:worker` (test_reframe: planner, render, override) |
 | F03-N1 | A cut shorter than 5 s is refused by the server. | ✅ |
 | F03-N2 | A clip that does not exist returns a 404. | ✅ |

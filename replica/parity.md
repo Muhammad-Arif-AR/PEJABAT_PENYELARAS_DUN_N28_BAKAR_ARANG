@@ -6,7 +6,7 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 
 | | Score |
 | --- | --- |
-| Feature parity (today) | **44.3 / 100**. Must-haves done: 3 of 20 (was 40.8 before reframe) |
+| Feature parity (today) | **46.0 / 100**. Must-haves done: 4 of 20 (40.8 before reframe and caption presets) |
 | Feature parity once the accounts are connected and checked | **59.2 / 100** (estimate). Must-haves done: 13 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
@@ -32,7 +32,7 @@ Once each is run against the real service and works, it becomes "yes". The 59.2 
 Even then, these must-haves still need code:
 1. **Auto reframe that follows the speaker** (partial). Face tracking is built; it still needs checking on real footage.
 2. **Manual crop correction per scene** (partial: one position per clip).
-3. **Caption style presets** (partial: one style).
+3. ~~Caption style presets~~: done (4 presets).
 4. **Import from Google Drive / Dropbox** (partial: direct links only).
 5. **A timeframe to process** (partial: no slider).
 6. **Edit caption timing; deleted words cut from the render** (partial).

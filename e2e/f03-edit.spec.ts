@@ -88,6 +88,22 @@ test.describe("F03 pick and fix the best clip", () => {
     check();
   });
 
+  test("F03-H5 caption style: pick a preset and it is kept", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    await page.goto(href + "/edit");
+    await expect(page.getByRole("radio", { name: /^Kunyit/ })).toBeChecked();
+    await page.getByRole("radio", { name: /^Kotak/ }).check();
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    await page.reload();
+    await expect(page.getByRole("radio", { name: /^Kotak/ })).toBeChecked();
+    await page.getByRole("radio", { name: /^Kunyit/ }).check();
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    check();
+  });
+
   test("F03-N2 a clip that does not exist is a 404", async ({ page }) => {
     const check = guard(page, [/404/]);
     const r = await page.goto("/projek/p-ceramah/klip/tiada");

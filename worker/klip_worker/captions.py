@@ -17,6 +17,19 @@ WHITE = "&H00FFFFFF"
 HIGHLIGHT = "&H000AD6FF"   # #FFD60A, ASS colours are &HAABBGGRR
 BLACK = "&H00000000"
 
+# Our own caption looks. Keep the names and keys in step with lib/caption-presets.ts.
+#   kunyit: bold white, the spoken word in kunyit yellow (the default)
+#   kotak:  white on a dark box, spoken word yellow: readable on busy backgrounds
+#   bersih: plain white, longer lines, no highlight: for talks and briefings
+#   besar:  one big upper-case word at a time, yellow: for punchy short clips
+PRESETS = {
+    "kunyit": dict(size=0.045, bold=-1, words=3, chars=22, highlight=True, upper=False, box=False, colour=WHITE, margin=0.22),
+    "kotak": dict(size=0.040, bold=-1, words=4, chars=26, highlight=True, upper=False, box=True, colour=WHITE, margin=0.20),
+    "bersih": dict(size=0.034, bold=0, words=7, chars=40, highlight=False, upper=False, box=False, colour=WHITE, margin=0.12),
+    "besar": dict(size=0.075, bold=-1, words=1, chars=99, highlight=False, upper=True, box=False, colour=HIGHLIGHT, margin=0.30),
+}
+DEFAULT_PRESET = "kunyit"
+
 
 def _ts(ms: int) -> str:
     ms = max(0, ms)
@@ -28,7 +41,7 @@ def _esc(text: str) -> str:
     return text.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
-def lines(words: list[Word]) -> list[list[Word]]:
+def lines(words: list[Word], max_words: int = MAX_LINE_WORDS, max_chars: int = MAX_LINE_CHARS) -> list[list[Word]]:
     out: list[list[Word]] = []
     cur: list[Word] = []
     for k, w in enumerate(words):
@@ -37,8 +50,8 @@ def lines(words: list[Word]) -> list[list[Word]]:
         chars = sum(len(x["w"]) + 1 for x in cur)
         end = (
             nxt is None
-            or len(cur) >= MAX_LINE_WORDS
-            or chars + len(nxt["w"]) > MAX_LINE_CHARS
+            or len(cur) >= max_words
+            or chars + len(nxt["w"]) > max_chars
             or nxt["s"] - w["e"] >= LINE_BREAK_GAP_MS
             or w["w"].rstrip()[-1:] in ".?!,"
         )
@@ -51,16 +64,24 @@ def lines(words: list[Word]) -> list[list[Word]]:
 def build_ass(
     words: list[Word], *, clip_start_ms: int, clip_end_ms: int, width: int, height: int,
     spelling: str = "baku", overrides: dict | None = None, watermark: str | None = None,
+    preset: str = DEFAULT_PRESET,
 ) -> str:
     overrides = overrides or {}
+    look = PRESETS.get(preset, PRESETS[DEFAULT_PRESET])
     shown = []
     for w in words:
         if w["e"] <= clip_start_ms or w["s"] >= clip_end_ms:
             continue
         text = overrides.get(str(w["i"])) or caption_word(w["w"], spelling)
+        if look["upper"]:
+            text = text.upper()
         shown.append({**w, "w": text, "s": w["s"] - clip_start_ms, "e": w["e"] - clip_start_ms})
-    size = round(height * 0.045)
-    margin_v = round(height * 0.22)
+    size = round(height * look["size"])
+    margin_v = round(height * look["margin"])
+    if look["box"]:
+        border, outline, shadow, back = 3, max(4, size // 5), 0, "&H50000000"
+    else:
+        border, outline, shadow, back = 1, max(2, size // 12), max(1, size // 30), "&H80000000"
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {width}
@@ -70,20 +91,25 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Montserrat,{size},{WHITE},{WHITE},{BLACK},&H80000000,-1,0,0,0,100,100,0,0,1,{max(2, size // 12)},{max(1, size // 30)},2,{width // 12},{width // 12},{margin_v},1
+Style: Cap,Montserrat,{size},{look["colour"]},{look["colour"]},{BLACK if not look["box"] else back},{back},{look["bold"]},0,0,0,100,100,0,0,{border},{outline},{shadow},2,{width // 12},{width // 12},{margin_v},1
 Style: Mark,Montserrat,{round(height * 0.022)},&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,0,9,{width // 24},{width // 24},{height // 40},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     events = []
-    groups = lines(shown)
+    groups = lines(shown, look["words"], look["chars"])
     for g, line in enumerate(groups):
         # hold a line through a short pause, so captions do not flicker between lines
         next_start = groups[g + 1][0]["s"] if g + 1 < len(groups) else None
         line_end = line[-1]["e"]
         if next_start is not None and next_start - line_end <= HOLD_MS:
             line_end = next_start
+        if not look["highlight"]:
+            start, end = line[0]["s"], line_end
+            if end > start:
+                events.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{' '.join(_esc(x['w']) for x in line)}")
+            continue
         for k, w in enumerate(line):
             start = w["s"]
             end = line[k + 1]["s"] if k + 1 < len(line) else line_end

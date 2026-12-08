@@ -170,7 +170,8 @@ def render_export(job: dict, d: Deps) -> None:
     words = d.db.transcript_words(str(e["project_id"]))
     edits = e["edits"] or {}
     overrides = edits.get("caption_overrides", {})
-    spelling = (e["caption_style"] or {}).get("spelling", e["caption_spelling"])
+    style = e["caption_style"] or {}
+    spelling = style.get("spelling", e["caption_spelling"])
     with tempfile.TemporaryDirectory(prefix="klip-") as tmp:
         tmp = Path(tmp)
         if e["format"] == "srt":
@@ -186,7 +187,8 @@ def render_export(job: dict, d: Deps) -> None:
             ass = tmp / "clip.ass"
             ass.write_text(build_ass(words, clip_start_ms=e["start_ms"], clip_end_ms=e["end_ms"], width=w, height=h,
                                      spelling=spelling, overrides=overrides,
-                                     watermark=WATERMARK if e["watermark"] else None), encoding="utf-8")
+                                     watermark=WATERMARK if e["watermark"] else None,
+                                     preset=style.get("preset", "kunyit")), encoding="utf-8")
             out = tmp / "clip.mp4"
             x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                        edits=edits)
