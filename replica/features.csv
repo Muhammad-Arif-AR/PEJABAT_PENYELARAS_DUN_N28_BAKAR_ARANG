@@ -12,7 +12,7 @@ Auto title + description + hashtags per clip,processing,must,yes,partial,written
 Processing status with progress and email when done,processing,must,yes,partial,"worker moves real stages + progress, notifies the web app (signed) which emails via Resend; cancel stops the worker and refunds"
 Clips gallery sorted by score with preview player,clips,must,yes,partial,"sort, select, export; low-res previews rendered by the worker play on hover; needs R2"
 Animated captions with style presets,editor,must,yes,yes,"burned in by the worker (libass), spoken word highlighted; 4 own presets (Kunyit, Kotak, Bersih, Besar) chosen per clip in S08"
-Edit caption words and timing,editor,must,yes,partial,"S08 editor: fix any word, revert to original spelling; saved as overrides, used by SRT and MP4; word timing not editable"
+Edit caption words and timing,editor,must,yes,yes,"S08: fix any word (overrides) and set its caption start/end (edits.timing; kept in word order, max 3 s shift, checked on page and server); SRT and MP4 both follow (lib/cuts.ts and cuts.py retime)"
 Auto reframe that follows the speaker,editor,must,yes,partial,"worker reframe.py: face detection 2x/s, holds still and cuts after ~1 s; checked on a synthetic moving face; not yet on real footage; Haar misses profile faces"
 Manual crop correction per scene,editor,must,yes,partial,S08 'Bingkai': auto or a fixed position for the whole clip; per-scene not yet
 Trim clip start and end (text-based: delete words),editor,must,yes,yes,"S08: start/end on a word, and delete words inside the clip; cuts applied to MP4 and SRT (worker cuts.py, lib/cuts.ts); 5–180 s checked on the server"

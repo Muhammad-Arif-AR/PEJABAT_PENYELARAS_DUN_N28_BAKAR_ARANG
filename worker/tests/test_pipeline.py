@@ -242,3 +242,23 @@ def test_export_cuts_out_deleted_words(pg, sql, ws, tmp_path, video, words_file)
     srt = key(ids[1]).read_text()
     for w in inside[3:9]:
         assert f" {w['w']} " not in f" {srt} ".replace("\n", " ")
+
+
+def test_export_srt_follows_caption_timing(pg, sql, ws, tmp_path, video, words_file):
+    import json
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file)
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    words = sql("select words from transcripts where project_id = %s", pid)[0]["words"]
+    first = next(w for w in words if w["s"] >= clip["start_ms"] and w["e"] <= clip["end_ms"])
+    timing = {str(first["i"]): [first["s"] + 100, first["e"]]}
+    sql("update clips set edits = %s where id = %s", json.dumps({"timing": timing}), clip["id"])
+    e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash) "
+            "values (%s, %s, 'srt', '720p', '9:16', false, 'timing') returning id", clip["id"], ws)[0]["id"]
+    sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+    assert drain(d) == 1
+    srt = (storage.root / sql("select file_key from exports where id = %s", e)[0]["file_key"]).read_text()
+    offset = first["s"] - clip["start_ms"] + 100
+    assert srt.startswith(f"1\n00:00:00,{offset:03d} --> ")

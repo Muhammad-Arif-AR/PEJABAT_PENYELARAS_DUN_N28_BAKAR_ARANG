@@ -41,11 +41,24 @@ def keep_segments(words: list[Word], start_ms: int, end_ms: int, deleted: list) 
     return keep
 
 
-def retime(words: list[Word], keep: list[tuple[int, int]]) -> list[Word]:
+def retime(words: list[Word], keep: list[tuple[int, int]], timing: dict | None = None) -> list[Word]:
+    """Kept words on the clip's timeline. A word is kept by its transcript times; caption times
+    the user set in the editor (edits.timing: {"i": [start_ms, end_ms]}) then replace them,
+    held inside the word's own kept segment."""
+    timing = timing or {}
     out, offset = [], 0
     for a, b in keep:
         for w in words:
             if w["s"] >= a and w["e"] <= b:
-                out.append({**w, "s": w["s"] - a + offset, "e": w["e"] - a + offset})
+                s, e = w["s"], w["e"]
+                t = timing.get(str(w["i"]))
+                if isinstance(t, (list, tuple)) and len(t) == 2:
+                    try:
+                        ts, te = max(a, int(t[0])), min(b, int(t[1]))
+                    except (TypeError, ValueError):
+                        ts, te = s, e
+                    if te > ts:
+                        s, e = ts, te
+                out.append({**w, "s": s - a + offset, "e": e - a + offset})
         offset += b - a
     return out

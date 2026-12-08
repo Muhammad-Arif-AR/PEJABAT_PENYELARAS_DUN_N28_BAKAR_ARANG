@@ -90,6 +90,7 @@ export interface Clip {
   captionPreset?: string;                     // lib/caption-presets.ts
   deleted?: Array<[number, number]>;          // word ranges cut out in the editor (lib/cuts.ts)
   highlight?: number[];                       // word indices shown in the keyword colour (lib/highlight.ts)
+  timing?: Record<string, [number, number]>;  // caption times set by hand, source ms (lib/timing.ts)
 }
 
 export interface ClipEdit {
@@ -100,6 +101,7 @@ export interface ClipEdit {
   preset: string;
   deleted: Array<[number, number]>;
   highlight: number[];
+  timing: Record<string, [number, number]>;
 }
 
 export type ExportStatus = "queued" | "rendering" | "ready" | "failed";

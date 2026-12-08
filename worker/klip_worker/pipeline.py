@@ -194,7 +194,7 @@ def render_export(job: dict, d: Deps) -> None:
     spelling = style.get("spelling", e["caption_spelling"])
     # words deleted in the editor are cut out; captions follow the shortened timeline
     keep = keep_segments(words, e["start_ms"], e["end_ms"], edits.get("deleted", []))
-    timeline = retime(words, keep)
+    timeline = retime(words, keep, edits.get("timing") or {})
     length = sum(b - a for a, b in keep)
     with tempfile.TemporaryDirectory(prefix="klip-") as tmp:
         tmp = Path(tmp)

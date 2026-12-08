@@ -20,3 +20,14 @@ test("a set of deleted words becomes sorted ranges", () => {
   assert.deepEqual(toRanges([7, 3, 4, 5, 9, 8]), [[3, 5], [7, 9]]);
   assert.deepEqual(toRanges([]), []);
 });
+
+test("caption timing from the editor moves a word, held inside its kept segment (same as the worker)", () => {
+  const keep = keepSegments(W(10), 0, 4900, [[2, 3]]);
+  const out = retime(W(10), keep, { "1": [600, 950], "4": [2100, 2300], "5": [-50, 99999], "6": ["x", 1] as unknown as [number, number], "7": [3700, 3600] });
+  const at = (i: number) => out.find((w) => w.i === i)!;
+  assert.deepEqual([at(1).s, at(1).e], [600, 950]);
+  assert.deepEqual([at(4).s, at(4).e], [1000 + 2100 - keep[1][0], 1000 + 2300 - keep[1][0]]);
+  assert.deepEqual([at(5).s, at(5).e], [1000, 1000 + keep[1][1] - keep[1][0]]);  // clamped to its segment
+  assert.deepEqual([at(6).s, at(6).e], [1000 + 3000 - keep[1][0], 1000 + 3400 - keep[1][0]]);  // junk ignored
+  assert.deepEqual([at(7).s, at(7).e], [1000 + 3500 - keep[1][0], 1000 + 3900 - keep[1][0]]);  // end before start ignored
+});

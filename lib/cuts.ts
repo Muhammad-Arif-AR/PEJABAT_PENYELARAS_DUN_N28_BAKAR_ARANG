@@ -37,12 +37,23 @@ export function keepSegments(words: Word[], startMs: number, endMs: number, dele
   return keep;
 }
 
-// Kept words on the shortened clip's timeline (0 = clip start).
-export function retime(words: Word[], keep: Array<[number, number]>): Word[] {
+// Kept words on the shortened clip's timeline (0 = clip start). A word is kept by its
+// transcript times; caption times set in the editor (timing: index -> [startMs, endMs]) then
+// replace them, held inside the word's own kept segment.
+export function retime(words: Word[], keep: Array<[number, number]>, timing: Record<string, [number, number]> = {}): Word[] {
   const out: Word[] = [];
   let offset = 0;
   for (const [a, b] of keep) {
-    for (const w of words) if (w.s >= a && w.e <= b) out.push({ ...w, s: w.s - a + offset, e: w.e - a + offset });
+    for (const w of words) {
+      if (w.s < a || w.e > b) continue;
+      let s = w.s, e = w.e;
+      const t = timing[String(w.i)];
+      if (Array.isArray(t) && t.length === 2) {
+        const ts = Math.max(a, Math.trunc(t[0])), te = Math.min(b, Math.trunc(t[1]));
+        if (te > ts) { s = ts; e = te; }
+      }
+      out.push({ ...w, s: s - a + offset, e: e - a + offset });
+    }
     offset += b - a;
   }
   return out;

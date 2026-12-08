@@ -43,3 +43,17 @@ def test_render_with_cuts_is_shorter(tmp_path):
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
                                capture_output=True, text=True, check=True).stdout)
     assert 3.8 <= dur <= 4.3
+
+
+def test_retime_applies_caption_timing_like_the_web():
+    # same case as lib/cuts.test.ts "caption timing from the editor ..."
+    ws = [{"i": i, "w": f"w{i}", "s": i * 500, "e": i * 500 + 400, "conf": 0.9, "lang": "ms"} for i in range(10)]
+    keep = keep_segments(ws, 0, 4900, [[2, 3]])
+    out = retime(ws, keep, {"1": [600, 950], "4": [2100, 2300], "5": [-50, 99999], "6": ["x", 1], "7": [3700, 3600]})
+    at = {w["i"]: (w["s"], w["e"]) for w in out}
+    k0 = keep[1][0]
+    assert at[1] == (600, 950)
+    assert at[4] == (1000 + 2100 - k0, 1000 + 2300 - k0)
+    assert at[5] == (1000, 1000 + keep[1][1] - k0)
+    assert at[6] == (1000 + 3000 - k0, 1000 + 3400 - k0)
+    assert at[7] == (1000 + 3500 - k0, 1000 + 3900 - k0)

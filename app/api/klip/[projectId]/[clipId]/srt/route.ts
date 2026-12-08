@@ -11,7 +11,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ project
   const slug = fileSlug(clip.title);
   // words deleted in the editor are cut out, so the SRT follows the shortened clip, like the MP4
   const keep = keepSegments(words, clip.startMs, clip.endMs, clip.deleted ?? []);
-  const timeline = retime(spellWords(words, ws.captionSpelling, clip.captionOverrides), keep);
+  const timeline = retime(spellWords(words, ws.captionSpelling, clip.captionOverrides), keep, clip.timing ?? {});
   const length = keep.reduce((n, [a, b]) => n + b - a, 0);
   return new Response(toSrt(captionLines(timeline, 0, length)), {
     headers: {

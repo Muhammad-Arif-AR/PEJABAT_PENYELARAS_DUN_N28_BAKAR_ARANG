@@ -9,21 +9,24 @@ import { cn } from "@/lib/cn";
 import { CAPTION_PRESETS } from "@/lib/caption-presets";
 import { keepSegments, toRanges } from "@/lib/cuts";
 import { autoKeywords } from "@/lib/highlight";
+import { checkTiming, type Timing } from "@/lib/timing";
 
 // S08, first version: trim on word boundaries and fix caption words.
 // Words outside the clip are shown dimmed so the cut can be widened.
 // Share of a 16:9 frame that a crop of each aspect ratio keeps.
 const WINDOW: Partial<Record<AspectRatio, number>> = { "9:16": (9 / 16) / (16 / 9), "1:1": 9 / 16 };
 
-export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial, aspect, cropX: initialCrop, preset: initialPreset, deleted: initialDeleted, highlight: initialKeys, terms }: {
+export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial, aspect, cropX: initialCrop, preset: initialPreset, deleted: initialDeleted, highlight: initialKeys, timing: initialTiming, terms }: {
   projectId: string; clipId: string; words: Word[]; start: number; end: number; overrides: Record<string, string>;
   aspect: AspectRatio; cropX: number | null; preset: string; deleted: Array<[number, number]>;
-  highlight: number[]; terms: string[];
+  highlight: number[]; timing: Timing; terms: string[];
 }) {
   const startDeleted = useMemo(() => initialDeleted.flatMap(([x, y]) => Array.from({ length: y - x + 1 }, (_, k) => x + k)), [initialDeleted]);
   const [gone, setGone] = useState<Set<number>>(() => new Set(startDeleted));
   const [preset, setPreset] = useState(initialPreset);
   const [keys, setKeys] = useState<Set<number>>(() => new Set(initialKeys));
+  const [timing, setTiming] = useState<Timing>(initialTiming);
+  const [rev, setRev] = useState(0); // remounts the time inputs after a reset
   const [crop, setCrop] = useState<number | null>(initialCrop);
   const [a, setA] = useState(start);
   const [b, setB] = useState(end);
@@ -37,7 +40,20 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
   const selected = sel === null ? null : byIndex.get(sel) ?? null;
   const dirty = a !== start || b !== end || crop !== initialCrop || preset !== initialPreset
     || JSON.stringify(ranges) !== JSON.stringify(toRanges(startDeleted)) || JSON.stringify(overrides) !== JSON.stringify(initial)
-    || JSON.stringify([...keys].sort((x, y) => x - y)) !== JSON.stringify([...initialKeys].sort((x, y) => x - y));
+    || JSON.stringify([...keys].sort((x, y) => x - y)) !== JSON.stringify([...initialKeys].sort((x, y) => x - y))
+    || JSON.stringify(timing) !== JSON.stringify(initialTiming);
+  const inClipTiming = Object.fromEntries(Object.entries(timing).filter(([k]) => Number(k) >= a && Number(k) <= b));
+  const timingCheck = checkTiming(words, inClipTiming, a, b);
+  const base = byIndex.get(a)?.s ?? 0;
+  const secs = (ms: number) => Math.round((ms - base) / 10) / 100;
+  function setTime(w: Word, which: 0 | 1, v: string) {
+    const n = Number(v);
+    if (v === "" || !Number.isFinite(n)) return;
+    const cur = timing[String(w.i)] ?? [w.s, w.e];
+    const next: [number, number] = [...cur];
+    next[which] = Math.round(n * 1000) + base;
+    setTiming((t) => ({ ...t, [String(w.i)]: next }));
+  }
   const toggle = (set: (f: (s: Set<number>) => Set<number>) => void, i: number) =>
     set((g) => { const n = new Set(g); if (n.has(i)) n.delete(i); else n.add(i); return n; });
   const win = WINDOW[aspect];
@@ -62,6 +78,8 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
                   (w.i === a) && "border-l-2 border-success pl-1", (w.i === b) && "border-r-2 border-danger pr-1")}
                 title={gone.has(w.i) ? "Dibuang" : keys.has(w.i) && inside ? "Disorot" : w.conf < 0.7 ? "Semak perkataan ini" : undefined}>
                 {text}
+                {w.i === a && <span className="sr-only"> (mula klip)</span>}
+                {w.i === b && <span className="sr-only"> (tamat klip)</span>}
               </button>
             );
           })}
@@ -88,6 +106,27 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
                   onClick={() => toggle(setKeys, selected.i)}>
                   {keys.has(selected.i) ? "Buang sorotan" : "Sorot"}
                 </Button>
+              </div>
+              {selected.i >= a && selected.i <= b && (
+                <fieldset className="grid gap-2">
+                  <legend className="text-xs font-medium text-text-muted">Masa kapsyen (saat dari mula klip)</legend>
+                  <div className="flex flex-wrap items-end gap-2">
+                    {(["Mula", "Tamat"] as const).map((label, which) => (
+                      <label key={label} className="grid gap-1 text-xs text-text-muted">
+                        {label}
+                        <input key={`${selected.i}-${which}-${a}-${rev}`} type="number" step={0.05} min={0} inputMode="decimal"
+                          className="h-9 w-24 rounded-md border border-border-input bg-bg px-2 text-sm text-text tabular-nums"
+                          defaultValue={secs((timing[String(selected.i)] ?? [selected.s, selected.e])[which])}
+                          onChange={(e) => setTime(selected, which as 0 | 1, e.target.value)} />
+                      </label>
+                    ))}
+                    {timing[String(selected.i)] && (
+                      <Button type="button" variant="ghost" size="sm" onClick={() => { setTiming((t) => { const n = { ...t }; delete n[String(selected.i)]; return n; }); setRev((r) => r + 1); }}>Masa asal</Button>
+                    )}
+                  </div>
+                </fieldset>
+              )}
+              <div className="flex flex-wrap gap-2">
                 {overrides[String(selected.i)] !== undefined && (
                   <Button type="button" variant="ghost" size="sm" onClick={() => setOverrides((o) => { const n = { ...o }; delete n[String(selected.i)]; return n; })}>Ejaan asal</Button>
                 )}
@@ -154,14 +193,16 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
           <input type="hidden" name="overrides" value={JSON.stringify(overrides)} />
           <input type="hidden" name="preset" value={preset} />
           <input type="hidden" name="deleted" value={JSON.stringify([...gone].filter((i) => i >= a && i <= b))} />
+          <input type="hidden" name="timing" value={JSON.stringify(inClipTiming)} />
           <input type="hidden" name="highlight" value={JSON.stringify([...keys].filter((i) => i >= a && i <= b))} />
           <input type="hidden" name="cropX" value={crop === null ? "auto" : String(crop)} />
-          <Button loading={saving} disabled={!dirty}>Simpan</Button>
-          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); setCrop(initialCrop); setPreset(initialPreset); setGone(new Set(startDeleted)); setKeys(new Set(initialKeys)); }}>
+          <Button loading={saving} disabled={!dirty || !timingCheck.ok}>Simpan</Button>
+          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); setCrop(initialCrop); setPreset(initialPreset); setGone(new Set(startDeleted)); setKeys(new Set(initialKeys)); setTiming(initialTiming); setRev((r) => r + 1); }}>
             <RotateCcw size={16} aria-hidden />Batal perubahan
           </Button>
         </form>
         {state.ok && <p role="status" className="text-success">{state.ok} Render baharu menggunakan suntingan ini.</p>}
+        {!timingCheck.ok && <p role="alert" className="text-danger">{timingCheck.error}</p>}
         {state.error && <p role="alert" className="text-danger">{state.error}</p>}
       </div>
     </div>

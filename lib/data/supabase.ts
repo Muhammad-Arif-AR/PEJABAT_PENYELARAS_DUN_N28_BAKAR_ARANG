@@ -43,6 +43,7 @@ function toClip(r: Row): Clip {
     captionPreset: r.caption_style?.preset ?? "kunyit",
     deleted: Array.isArray(r.edits?.deleted) ? r.edits.deleted : [],
     highlight: Array.isArray(r.edits?.highlight) ? r.edits.highlight : [],
+    timing: r.edits?.timing && typeof r.edits.timing === "object" ? r.edits.timing : {},
   };
 }
 
@@ -176,14 +177,15 @@ export async function updateClip(
   if (!cur) throw new Error("Klip tidak dijumpai.");
   const { error } = await sb.from("clips").update({
     start_ms: edit.startMs, end_ms: edit.endMs,
-    edits: { ...(cur.edits ?? {}), caption_overrides: edit.captionOverrides, crop_x: edit.cropX, deleted: edit.deleted, highlight: edit.highlight },
+    edits: { ...(cur.edits ?? {}), caption_overrides: edit.captionOverrides, crop_x: edit.cropX, deleted: edit.deleted, highlight: edit.highlight, timing: edit.timing },
     caption_style: { ...(cur.caption_style ?? {}), preset: edit.preset },
   }).eq("id", clipId);
   if (error) fail("save clip", error);
   if (cur.start_ms !== edit.startMs || cur.end_ms !== edit.endMs || (cur.edits?.crop_x ?? null) !== edit.cropX
     || (cur.caption_style?.preset ?? "kunyit") !== edit.preset
     || JSON.stringify(cur.edits?.deleted ?? []) !== JSON.stringify(edit.deleted)
-    || JSON.stringify(cur.edits?.highlight ?? []) !== JSON.stringify(edit.highlight)) {
+    || JSON.stringify(cur.edits?.highlight ?? []) !== JSON.stringify(edit.highlight)
+    || JSON.stringify(cur.edits?.timing ?? {}) !== JSON.stringify(edit.timing)) {
     // the old preview shows the old cut or framing; the gallery falls back to text until a new render
     await adminClient().from("clips").update({ preview_key: null }).eq("id", clipId).eq("workspace_id", cur.workspace_id);
   }

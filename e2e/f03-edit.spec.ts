@@ -158,6 +158,39 @@ test.describe("F03 pick and fix the best clip", () => {
     check();
   });
 
+  test("F03-H8 caption timing: move a word's caption, the SRT follows, bad times are refused", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    const [, , pid, , cid] = href.split("/");
+    await page.goto(href + "/edit");
+    const save = page.getByRole("button", { name: "Simpan" });
+    await page.getByRole("button", { name: /\(mula klip\)/ }).click();
+    const timing = page.getByRole("group", { name: /Masa kapsyen/ });
+    const start = timing.getByLabel("Mula", { exact: true });
+    const end = timing.getByLabel("Tamat", { exact: true });
+    await expect(start).toHaveValue("0");
+    const endWas = Number(await end.inputValue());
+    // end before start: refused in the page, save is off
+    await start.fill(String(endWas + 1));
+    const bad = page.getByRole("alert").filter({ hasText: "Masa kapsyen" });
+    await expect(bad).toBeVisible();
+    await expect(save).toBeDisabled();
+    await start.fill("0.1");
+    await expect(bad).toHaveCount(0);
+    await axe(page);
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    expect(await (await page.request.get(`/api/klip/${pid}/${cid}/srt`)).text()).toMatch(/^1\n00:00:00,100 --> /);
+    await page.reload();
+    await page.getByRole("button", { name: /\(mula klip\)/ }).click();
+    await expect(page.getByRole("group", { name: /Masa kapsyen/ }).getByLabel("Mula", { exact: true })).toHaveValue("0.1");
+    await page.getByRole("button", { name: "Masa asal" }).click();
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    expect(await (await page.request.get(`/api/klip/${pid}/${cid}/srt`)).text()).toMatch(/^1\n00:00:00,000 --> /);
+    check();
+  });
+
   test("F03-N2 a clip that does not exist is a 404", async ({ page }) => {
     const check = guard(page, [/404/]);
     const r = await page.goto("/projek/p-ceramah/klip/tiada");
