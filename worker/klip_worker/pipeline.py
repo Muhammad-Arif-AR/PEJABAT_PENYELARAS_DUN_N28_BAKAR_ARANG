@@ -1,0 +1,215 @@
+"""The two jobs: process_project (video in, scored clips with previews out) and render_export
+(one clip at full quality). See replica/architecture.md, "The processing pipeline"."""
+from __future__ import annotations
+
+import logging
+import math
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import ingest, media
+from .asr import Engine
+from .captions import build_ass, to_srt
+from .correct import correct_words
+from .db import Db
+from .errors import UserFacingError
+from .llm import Llm
+from .notify import WebNotifier
+from .pick import pick_clips, pick_plain
+from .storage import Storage
+from .vocab import apply_vocabulary
+from .words import sentences
+
+log = logging.getLogger(__name__)
+
+WATERMARK = "Klip Melayu"
+SUFFIX = {"video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm", "video/x-matroska": ".mkv"}
+
+
+def credits_for(duration_ms: int) -> int:
+    """Same rule as lib/credits.ts: 1 credit per whole minute, minimum 1."""
+    return max(1, math.floor(duration_ms / 60_000))
+
+
+@dataclass
+class Deps:
+    db: Db
+    storage: Storage
+    asr: Engine
+    llm: Llm | None
+    notifier: WebNotifier = field(default_factory=WebNotifier)
+
+
+class Canceled(Exception):
+    pass
+
+
+def process_project(job: dict, d: Deps) -> None:
+    pid = str(job["project_id"])
+    p = d.db.project(pid)
+    if p is None or p["status"] in ("canceled", "done"):
+        d.db.job_done(job["id"])
+        return
+    ws = str(p["workspace_id"])
+    settings = p["settings"] or {}
+    t0 = time.monotonic()
+
+    def stage(status: str, progress: int) -> None:
+        if not d.db.stage(pid, status, progress):
+            raise Canceled()
+
+    with tempfile.TemporaryDirectory(prefix="klip-") as tmp:
+        tmp = Path(tmp)
+        # 1. ingest
+        stage("transcribing", 5)
+        src_key = p["source_key"]
+        if src_key:
+            src = tmp / ("source" + Path(src_key).suffix)
+            d.storage.download(src_key, src)
+        elif p["source_url"]:
+            src = tmp / "source.bin"
+            ctype = ingest.download(p["source_url"], src)
+            src = src.rename(tmp / ("source" + SUFFIX.get(ctype, ".mp4")))
+            src_key = f"ws/{ws}/src/{pid}{src.suffix}"
+            d.storage.upload(src, src_key, ctype)
+        else:
+            raise UserFacingError("Projek ini tiada video.")
+
+        # 2. probe, and settle the credit hold on the real duration
+        pr = media.probe(src)
+        d.db.set_source(pid, src_key, pr.duration_ms)
+        extra = credits_for(pr.duration_ms) - credits_for(p["duration_ms"] or pr.duration_ms)
+        if extra > 0 and not d.db.hold_more(ws, pid, extra):
+            raise UserFacingError(f"Video ini lebih panjang daripada anggaran dan perlu {extra} kredit lagi.")
+
+        # 3. ASR
+        stage("transcribing", 15)
+        audio = tmp / "audio.wav"
+        media.extract_audio(src, audio)
+        vocab_rows = d.db.vocabulary(ws)
+        vocab = [v["term"] for v in vocab_rows]
+        raw = d.asr.transcribe(str(audio), language=p["language"], vocabulary=vocab)
+        if len(raw) < 20:
+            raise UserFacingError("Hampir tiada pertuturan dikesan dalam video ini.")
+
+        # 4. correction: vocabulary first, then the controlled LLM pass
+        stage("correcting", 45)
+        words, _ = apply_vocabulary(raw, vocab_rows)
+        rate = None
+        if d.llm is not None:
+            words, rate = correct_words(words, d.llm, title=p["title"], vocab=vocab)
+        language = p["language"] if p["language"] != "auto" else ("en" if raw[0]["lang"] == "en" else "ms")
+        d.db.save_transcript(pid, ws, language, raw, words, rate, d.asr.name)
+
+        # 5. clips
+        stage("clipping", 60)
+        sents = sentences(words)
+        min_sec, max_sec = int(settings.get("min_clip_sec", 15)), int(settings.get("max_clip_sec", 90))
+        if d.llm is not None:
+            picks = pick_clips(sents, d.llm, min_sec=min_sec, max_sec=max_sec,
+                               prompt=settings.get("prompt", ""), title=p["title"])
+        else:
+            picks = pick_plain(sents, min_sec=min_sec, max_sec=max_sec)
+        if not picks:
+            raise UserFacingError("Tiada detik yang sesuai dijumpai. Cuba panjang klip lain atau tambah prompt.")
+        aspect = settings.get("aspect_ratio", "9:16")
+        rows = [{
+            "rank": n + 1, "start_ms": k.s, "end_ms": k.e, "title": k.title, "description": k.description,
+            "hashtags": k.hashtags, "score": k.score, "score_breakdown": k.breakdown, "aspect_ratio": aspect,
+        } for n, k in enumerate(picks)]
+        clip_ids = d.db.replace_clips(pid, ws, rows)
+
+        # 6. previews: low resolution, so the gallery plays at once
+        stage("rendering", 70)
+        for n, (cid, row) in enumerate(zip(clip_ids, rows)):
+            out = tmp / f"{cid}.mp4"
+            ass = tmp / f"{cid}.ass"
+            w, h = media.SIZES[aspect]["preview"]
+            ass.write_text(build_ass(words, clip_start_ms=row["start_ms"], clip_end_ms=row["end_ms"], width=w, height=h,
+                                     spelling=p["caption_spelling"]), encoding="utf-8")
+            try:
+                media.render_clip(src, out, start_ms=row["start_ms"], end_ms=row["end_ms"], aspect=aspect,
+                                  size="preview", ass_path=ass, crf=28)
+                key = f"ws/{ws}/preview/{pid}/{cid}.mp4"
+                d.storage.upload(out, key, "video/mp4")
+                d.db.clip_preview(cid, key, True)
+            except Exception:
+                log.exception("preview failed for clip %s", cid)
+                d.db.clip_preview(cid, None, False)
+            stage("rendering", 70 + round(25 * (n + 1) / len(clip_ids)))
+
+    if d.db.finish(pid, str(job["id"])):
+        log.info("project %s done: %d clips in %.0fs", pid, len(clip_ids), time.monotonic() - t0)
+        d.notifier.project(pid, "done")
+
+
+def render_export(job: dict, d: Deps) -> None:
+    eid = str(job["export_id"])
+    e = d.db.export(eid)
+    if e is None:
+        d.db.job_done(job["id"])
+        return
+    ws = str(e["workspace_id"])
+    d.db.export_status(eid, "rendering")
+    words = d.db.transcript_words(str(e["project_id"]))
+    edits = e["edits"] or {}
+    overrides = edits.get("caption_overrides", {})
+    spelling = (e["caption_style"] or {}).get("spelling", e["caption_spelling"])
+    with tempfile.TemporaryDirectory(prefix="klip-") as tmp:
+        tmp = Path(tmp)
+        if e["format"] == "srt":
+            out = tmp / "clip.srt"
+            out.write_text(to_srt(words, clip_start_ms=e["start_ms"], clip_end_ms=e["end_ms"], spelling=spelling),
+                           encoding="utf-8")
+            ctype = "application/x-subrip"
+        elif e["format"] == "mp4":
+            src = tmp / ("source" + Path(e["source_key"]).suffix)
+            d.storage.download(e["source_key"], src)
+            w, h = media.SIZES[e["aspect_ratio"]][e["resolution"]]
+            ass = tmp / "clip.ass"
+            ass.write_text(build_ass(words, clip_start_ms=e["start_ms"], clip_end_ms=e["end_ms"], width=w, height=h,
+                                     spelling=spelling, overrides=overrides,
+                                     watermark=WATERMARK if e["watermark"] else None), encoding="utf-8")
+            out = tmp / "clip.mp4"
+            media.render_clip(src, out, start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
+                              size=e["resolution"], ass_path=ass)
+            ctype = "video/mp4"
+        else:
+            raise UserFacingError("Format eksport ini belum disokong.")
+        key = f"ws/{ws}/export/{eid}{out.suffix}"
+        d.storage.upload(out, key, ctype)
+    d.db.export_status(eid, "ready", file_key=key)
+    d.db.job_done(job["id"])
+
+
+HANDLERS = {"process_project": process_project, "render_export": render_export}
+
+
+def run_job(job: dict, d: Deps) -> None:
+    """Runs one claimed job and records the outcome. Never raises."""
+    kind = job["kind"]
+    try:
+        HANDLERS[kind](job, d)
+    except Canceled:
+        log.info("job %s: project canceled, stopping", job["id"])
+        d.db.job_failed(job["id"], "canceled by user")
+    except UserFacingError as e:
+        _give_up(job, d, str(e), f"user: {e}")
+    except Exception as e:  # our failure: retry with backoff, then give up and refund
+        log.exception("job %s (%s) failed on attempt %s", job["id"], kind, job["attempts"])
+        if job["attempts"] < job["max_attempts"]:
+            d.db.retry_later(job["id"], repr(e), delay_s=60 * 2 ** (job["attempts"] - 1))
+        else:
+            _give_up(job, d, "Pemprosesan gagal di pihak kami. Kredit telah dipulangkan. Sila cuba lagi.", repr(e))
+
+
+def _give_up(job: dict, d: Deps, message: str, error: str) -> None:
+    if job["kind"] == "process_project":
+        pid = str(job["project_id"])
+        d.db.fail(pid, str(job["id"]), message, error)
+        d.notifier.project(pid, "failed")
+    else:
+        d.db.export_status(str(job["export_id"]), "failed", error=message)
+        d.db.job_failed(job["id"], error)

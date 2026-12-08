@@ -48,6 +48,10 @@ export async function signedDownload(key: string, filename: string, expiresIn = 
   }), { expiresIn });
 }
 
+export async function signedView(key: string, expiresIn = 3600) {
+  return getSignedUrl(s3(), new GetObjectCommand({ Bucket: Bucket(), Key: key }), { expiresIn });
+}
+
 export async function deletePrefix(prefix: string) {
   let token: string | undefined;
   do {

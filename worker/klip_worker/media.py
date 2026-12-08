@@ -1,0 +1,89 @@
+"""FFmpeg / ffprobe: probe, audio for ASR, and clip renders."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+from .errors import UserFacingError
+
+FONTS_DIR = Path(__file__).resolve().parent.parent / "fonts"
+
+# output sizes: preview (gallery) and final export, by aspect ratio
+SIZES = {
+    "9:16": {"preview": (540, 960), "720p": (720, 1280), "1080p": (1080, 1920), "4k": (2160, 3840)},
+    "1:1": {"preview": (720, 720), "720p": (720, 720), "1080p": (1080, 1080), "4k": (2160, 2160)},
+    "4:5": {"preview": (576, 720), "720p": (720, 900), "1080p": (1080, 1350), "4k": (2160, 2700)},
+    "16:9": {"preview": (960, 540), "720p": (1280, 720), "1080p": (1920, 1080), "4k": (3840, 2160)},
+}
+
+
+@dataclass
+class Probe:
+    duration_ms: int
+    width: int
+    height: int
+    has_audio: bool
+
+
+def _run(cmd: list[str], timeout: int) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+
+
+def probe(path: str | os.PathLike) -> Probe:
+    r = _run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height",
+              "-of", "json", str(path)], timeout=120)
+    if r.returncode != 0:
+        raise UserFacingError("Fail ini tidak dapat dibaca sebagai video.")
+    data = json.loads(r.stdout or "{}")
+    streams = data.get("streams", [])
+    video = next((s for s in streams if s.get("codec_type") == "video"), None)
+    has_audio = any(s.get("codec_type") == "audio" for s in streams)
+    try:
+        duration_ms = round(float(data["format"]["duration"]) * 1000)
+    except (KeyError, TypeError, ValueError):
+        raise UserFacingError("Tempoh video tidak dapat dibaca.") from None
+    if video is None:
+        raise UserFacingError("Fail ini tiada trek video.")
+    if not has_audio:
+        raise UserFacingError("Video ini tiada audio, jadi tiada apa untuk ditranskripsi.")
+    return Probe(duration_ms, int(video.get("width") or 0), int(video.get("height") or 0), has_audio)
+
+
+def extract_audio(src: str | os.PathLike, out: str | os.PathLike) -> None:
+    """16 kHz mono WAV, what speech engines expect."""
+    r = _run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000",
+              "-c:a", "pcm_s16le", str(out)], timeout=3600)
+    if r.returncode != 0:
+        raise RuntimeError(f"audio extract failed: {r.stderr[-500:]}")
+
+
+def _filter_path(p: Path) -> str:
+    # escape for an FFmpeg filter argument
+    return str(p).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'").replace(",", "\\,")
+
+
+def render_clip(
+    src: str | os.PathLike, out: str | os.PathLike, *, start_ms: int, end_ms: int, aspect: str,
+    size: str, ass_path: str | os.PathLike, crf: int = 23,
+) -> None:
+    """Cut [start, end), centre-crop to the aspect ratio, scale, burn captions, H.264 + AAC."""
+    w, h = SIZES[aspect][size]
+    ratio = w / h
+    vf = ",".join([
+        f"crop='min(iw,ih*{ratio:.6f})':'min(ih,iw/{ratio:.6f})'",
+        f"scale={w}:{h}:flags=lanczos",
+        "setsar=1",
+        f"ass='{_filter_path(Path(ass_path))}':fontsdir='{_filter_path(FONTS_DIR)}'",
+    ])
+    cmd = [
+        "ffmpeg", "-nostdin", "-y", "-v", "error",
+        "-ss", f"{start_ms / 1000:.3f}", "-i", str(src), "-t", f"{(end_ms - start_ms) / 1000:.3f}",
+        "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out),
+    ]
+    r = _run(cmd, timeout=1800)
+    if r.returncode != 0:
+        raise RuntimeError(f"render failed: {r.stderr[-800:]}")

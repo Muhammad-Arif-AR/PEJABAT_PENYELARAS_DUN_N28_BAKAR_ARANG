@@ -1,0 +1,200 @@
+"""End to end against a real Postgres with the app's migrations: a queued project goes through
+the worker and comes out with a transcript, scored clips, previews in storage, and its credits
+captured. Failure and cancel paths return the credits. The speech engine and LLM are
+stand-ins; FFmpeg is real."""
+import uuid
+
+import psycopg
+import pytest
+from conftest import FakeLlm, make_video
+from psycopg.rows import dict_row
+
+from klip_worker.asr.fixture import FixtureEngine
+from klip_worker.db import Db
+from klip_worker.main import drain
+from klip_worker.pipeline import Deps
+from klip_worker.storage import LocalStorage
+
+USER = "00000000-0000-4000-8000-000000000001"
+
+
+class Notes:
+    def __init__(self):
+        self.sent = []
+
+    def project(self, pid, event):
+        self.sent.append((pid, event))
+
+
+@pytest.fixture
+def sql(pg):
+    def run(q, *args):
+        with psycopg.connect(pg, row_factory=dict_row, autocommit=True) as c:
+            cur = c.execute(q, args)
+            return cur.fetchall() if cur.description else None
+    return run
+
+
+@pytest.fixture
+def ws(sql):
+    return str(sql("select id from workspaces where owner_id = %s", USER)[0]["id"])
+
+
+@pytest.fixture(scope="module")
+def video(tmp_path_factory):
+    # long enough for the whole fixture transcript (about 4.5 minutes); small frames keep it quick
+    return make_video(tmp_path_factory.mktemp("v") / "talk.mp4", 280, size="640x360")
+
+
+def new_project(sql, ws, storage, video, *, duration_ms=280_000, settings=None, key=True):
+    pid = str(uuid.uuid4())
+    src_key = f"ws/{ws}/src/{pid}.mp4"
+    if key:
+        storage.upload(video, src_key, "video/mp4")
+    import json
+    sql("insert into projects (id, workspace_id, created_by, title, source_type, source_key, duration_ms, language, "
+        "settings, status) values (%s, %s, %s, 'Tips bisnes', 'upload', %s, %s, 'ms', %s, 'queued')",
+        pid, ws, USER, src_key, duration_ms,
+        json.dumps(settings or {"min_clip_sec": 15, "max_clip_sec": 60, "aspect_ratio": "9:16", "prompt": ""}))
+    sql("select hold_credits(%s, %s, %s)", ws, pid, max(1, duration_ms // 60_000))
+    sql("insert into jobs (kind, project_id) values ('process_project', %s)", pid)
+    return pid
+
+
+def balance(sql, ws):
+    return sql("select credit_balance(%s) as b", ws)[0]["b"]
+
+
+def deps(pg, storage, words_file, llm=None):
+    return Deps(db=Db(pg), storage=storage, asr=FixtureEngine(str(words_file)), llm=llm, notifier=Notes())
+
+
+def test_project_goes_through(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    sql("insert into vocabulary_terms (workspace_id, term, sounds_like) values (%s, 'Bakar Arang', '{bakar arung}')", ws)
+    before = balance(sql, ws)
+    pid = new_project(sql, ws, storage, video)
+    assert balance(sql, ws) == before - 4
+
+    llm = FakeLlm(corrections=lambda u: [{"i": 3, "w": "nak"}])  # unchanged word: ignored
+    d = deps(pg, storage, words_file, llm)
+    assert drain(d) == 1
+
+    p = sql("select * from projects where id = %s", pid)[0]
+    assert (p["status"], p["progress"], p["error"]) == ("done", 100, None)
+    assert (p["credits_held"], p["credits_used"]) == (0, 4)
+    assert p["asr_engine"] == "fixture"
+    assert balance(sql, ws) == before - 4
+
+    t = sql("select * from transcripts where project_id = %s", pid)[0]
+    text = " ".join(w["w"] for w in t["words"])
+    assert "Bakar Arang" in text and "Bakar Arung" not in text   # vocabulary applied
+    assert "Bakar Arung" in " ".join(w["w"] for w in t["raw_words"])  # raw kept as heard
+    assert t["correction_rate"] == 0
+
+    clips = sql("select * from clips where project_id = %s order by rank", pid)
+    assert len(clips) >= 3
+    for c in clips:
+        assert c["status"] == "ready" and c["preview_key"].startswith(f"ws/{ws}/preview/{pid}/")
+        assert (storage.root / c["preview_key"]).stat().st_size > 10_000
+        assert 15_000 * 0.85 <= c["end_ms"] - c["start_ms"] <= 60_000 * 1.15
+        assert c["score_breakdown"].keys() == {"hook", "flow", "value", "trend"}
+    assert [c["rank"] for c in clips] == list(range(1, len(clips) + 1))
+    assert sql("select status from jobs where project_id = %s", pid)[0]["status"] == "done"
+    assert d.notifier.sent == [(pid, "done")]
+
+
+def test_without_llm_uses_plain_picker(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video, settings={"min_clip_sec": 20, "max_clip_sec": 40})
+    assert drain(deps(pg, storage, words_file, None)) == 1
+    assert sql("select status from projects where id = %s", pid)[0]["status"] == "done"
+    assert sql("select correction_rate from transcripts where project_id = %s", pid)[0]["correction_rate"] is None
+
+
+def test_bad_file_fails_and_refunds(pg, sql, ws, tmp_path, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    silent = make_video(tmp_path / "silent.mp4", 3, audio=False)
+    before = balance(sql, ws)
+    pid = new_project(sql, ws, storage, silent, duration_ms=120_000)
+    d = deps(pg, storage, words_file)
+    drain(d)
+    p = sql("select * from projects where id = %s", pid)[0]
+    assert p["status"] == "failed" and "tiada audio" in p["error"]
+    assert p["credits_held"] == 0 and balance(sql, ws) == before
+    job = sql("select * from jobs where project_id = %s", pid)[0]
+    assert job["status"] == "failed" and job["attempts"] == 1   # a user error is not retried
+    assert d.notifier.sent == [(pid, "failed")]
+
+
+def test_our_failure_is_retried_then_refunded(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    before = balance(sql, ws)
+    pid = new_project(sql, ws, storage, video, key=False)  # the source file is missing from storage
+    d = deps(pg, storage, words_file)
+    drain(d)
+    job = sql("select * from jobs where project_id = %s", pid)[0]
+    assert job["status"] == "queued" and job["attempts"] == 1 and "FileNotFoundError" in job["last_error"]
+    assert sql("select credits_held from projects where id = %s", pid)[0]["credits_held"] == 4
+    # last attempt
+    sql("update jobs set run_after = now(), attempts = max_attempts - 1 where id = %s", job["id"])
+    drain(d)
+    p = sql("select * from projects where id = %s", pid)[0]
+    assert p["status"] == "failed" and "Kredit telah dipulangkan" in p["error"]
+    assert balance(sql, ws) == before
+
+
+def test_canceled_project_stops_and_is_not_charged(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    before = balance(sql, ws)
+    pid = new_project(sql, ws, storage, video)
+
+    class CancelDuringAsr(FixtureEngine):
+        def transcribe(self, *a, **k):
+            # what cancelProject() in lib/data/supabase.ts does
+            sql("update jobs set status = 'failed', last_error = 'canceled by user' where project_id = %s", pid)
+            sql("update projects set status = 'canceled' where id = %s", pid)
+            sql("select release_credits(%s)", pid)
+            return super().transcribe(*a, **k)
+
+    d = Deps(db=Db(pg), storage=storage, asr=CancelDuringAsr(str(words_file)), llm=None, notifier=Notes())
+    drain(d)
+    p = sql("select * from projects where id = %s", pid)[0]
+    assert p["status"] == "canceled" and p["credits_used"] == 0
+    assert balance(sql, ws) == before
+    assert sql("select count(*) as n from clips where project_id = %s", pid)[0]["n"] == 0
+    assert d.notifier.sent == []
+
+
+def test_longer_than_estimated_holds_more(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    before = balance(sql, ws)
+    pid = new_project(sql, ws, storage, video, duration_ms=60_000)  # estimated 1 credit, really 4
+    drain(deps(pg, storage, words_file))
+    p = sql("select * from projects where id = %s", pid)[0]
+    assert p["status"] == "done" and p["credits_used"] == 4 and p["duration_ms"] >= 279_000
+    assert balance(sql, ws) == before - 4
+
+
+def test_export_mp4_with_watermark_and_srt(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file)
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    ids = []
+    for fmt in ("mp4", "srt"):
+        e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash) "
+                "values (%s, %s, %s, '720p', '9:16', true, 'h') returning id", clip["id"], ws, fmt)[0]["id"]
+        sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+        ids.append(e)
+    assert drain(d) == 2
+    for e in ids:
+        row = sql("select * from exports where id = %s", e)[0]
+        assert row["status"] == "ready" and row["expires_at"] is not None
+        assert row["file_key"].startswith(f"ws/{ws}/export/")
+    from klip_worker import media
+    mp4 = media.probe(storage.root / sql("select file_key from exports where id = %s", ids[0])[0]["file_key"])
+    assert (mp4.width, mp4.height) == (720, 1280)
+    srt = (storage.root / sql("select file_key from exports where id = %s", ids[1])[0]["file_key"]).read_text()
+    assert srt.startswith("1\n00:00:00,")

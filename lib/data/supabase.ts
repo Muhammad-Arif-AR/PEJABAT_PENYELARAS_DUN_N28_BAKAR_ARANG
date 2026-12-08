@@ -1,10 +1,13 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { creditsFor } from "../credits.ts";
+import { r2On } from "../env.ts";
+import { signedView } from "../r2.ts";
 import { checkLink } from "../sources.ts";
 import { adminClient, userClient } from "../supabase/server.ts";
 import {
   InsufficientCreditsError, SourceRejectedError,
-  type Clip, type NewProjectInput, type Project, type Word, type Workspace,
+  type Clip, type ExportInfo, type NewProjectInput, type Project, type Word, type Workspace,
 } from "./types.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -28,8 +31,14 @@ function toClip(r: Row): Clip {
     id: r.id, projectId: r.project_id, rank: r.rank, startMs: r.start_ms, endMs: r.end_ms,
     title: r.title, description: r.description, hashtags: r.hashtags ?? [], score: r.score,
     scoreBreakdown: { hook: 0, flow: 0, value: 0, trend: 0, ...(r.score_breakdown ?? {}) },
-    aspectRatio: r.aspect_ratio,
+    aspectRatio: r.aspect_ratio, previewUrl: null,
   };
+}
+
+async function withPreview(r: Row): Promise<Clip> {
+  const c = toClip(r);
+  if (r2On && r.preview_key && r.status === "ready") c.previewUrl = await signedView(r.preview_key);
+  return c;
 }
 
 function fail(what: string, error: { message: string } | null): never {
@@ -132,14 +141,14 @@ export async function listClips(projectId: string): Promise<Clip[]> {
   const sb = await userClient();
   const { data, error } = await sb.from("clips").select("*").eq("project_id", projectId).order("score", { ascending: false });
   if (error) fail("clips", error);
-  return (data ?? []).map(toClip);
+  return Promise.all((data ?? []).map(withPreview));
 }
 
 export async function getClip(projectId: string, clipId: string): Promise<Clip | null> {
   const sb = await userClient();
   const { data, error } = await sb.from("clips").select("*").eq("project_id", projectId).eq("id", clipId).maybeSingle();
   if (error) fail("clip", error);
-  return data ? toClip(data) : null;
+  return data ? withPreview(data) : null;
 }
 
 export async function getTranscript(projectId: string): Promise<Word[] | null> {
@@ -147,6 +156,59 @@ export async function getTranscript(projectId: string): Promise<Word[] | null> {
   const { data, error } = await sb.from("transcripts").select("words").eq("project_id", projectId).maybeSingle();
   if (error) fail("transcript", error);
   return (data?.words as Word[] | undefined) ?? null;
+}
+
+function toExport(r: Row, clipTitle: string): ExportInfo {
+  return { id: r.id, status: r.status, error: r.error, fileKey: r.file_key, expiresAt: r.expires_at, clipTitle };
+}
+
+// Final-quality render, done by the worker. Re-uses an earlier render of the same clip with
+// the same edits and options (the exports_dedupe index), so a second click costs nothing.
+export async function requestExport(projectId: string, clipId: string, format: "mp4"): Promise<ExportInfo> {
+  const sb = await userClient();
+  const { data: clip, error } = await sb.from("clips")
+    .select("id, title, workspace_id, aspect_ratio, edits, caption_style, workspaces(plan)")
+    .eq("project_id", projectId).eq("id", clipId).maybeSingle(); // RLS: members only
+  if (error) fail("clip", error);
+  if (!clip) throw new Error("Klip tidak dijumpai.");
+  const { data: user } = await sb.auth.getUser();
+  const plan = (clip.workspaces as unknown as { plan: string } | null)?.plan ?? "free";
+  const row = {
+    clip_id: clip.id, workspace_id: clip.workspace_id, format, resolution: "1080p", aspect_ratio: clip.aspect_ratio,
+    watermark: plan === "free",
+    edits_hash: createHash("sha256").update(JSON.stringify([clip.edits ?? {}, clip.caption_style ?? {}])).digest("hex"),
+  };
+  const admin = adminClient();
+  const { data: existing } = await admin.from("exports").select("*")
+    .eq("clip_id", row.clip_id).eq("format", row.format).eq("resolution", row.resolution)
+    .eq("aspect_ratio", row.aspect_ratio).eq("watermark", row.watermark).eq("edits_hash", row.edits_hash)
+    .in("status", ["queued", "rendering", "ready"]).maybeSingle();
+  if (existing) {
+    const expired = existing.status === "ready" && existing.expires_at && new Date(existing.expires_at) < new Date();
+    if (!expired) return toExport(existing, clip.title);
+    // the file was cleaned up: render it again under the same row
+    const { error: e1 } = await admin.from("exports")
+      .update({ status: "queued", file_key: null, expires_at: null, error: null }).eq("id", existing.id);
+    if (e1) fail("export", e1);
+    await admin.from("jobs").insert({ kind: "render_export", export_id: existing.id });
+    void wakeWorker();
+    return toExport({ ...existing, status: "queued", file_key: null, expires_at: null }, clip.title);
+  }
+  const { data: ex, error: e2 } = await admin.from("exports")
+    .insert({ ...row, requested_by: user.user?.id ?? null }).select("*").single();
+  if (e2 || !ex) fail("export", e2);
+  const { error: e3 } = await admin.from("jobs").insert({ kind: "render_export", export_id: ex.id });
+  if (e3) fail("enqueue export", e3);
+  void wakeWorker();
+  return toExport(ex, clip.title);
+}
+
+export async function getExport(id: string): Promise<ExportInfo | null> {
+  const sb = await userClient();
+  const { data, error } = await sb.from("exports").select("*, clips(title)").eq("id", id).maybeSingle(); // RLS
+  if (error) fail("export", error);
+  if (!data) return null;
+  return toExport(data, (data.clips as unknown as { title: string } | null)?.title ?? "klip");
 }
 
 export const isDemo = false;

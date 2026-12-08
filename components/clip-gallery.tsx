@@ -1,14 +1,71 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Download, X } from "lucide-react";
+import { Download, Loader2, X } from "lucide-react";
 import type { Clip } from "@/lib/data";
 import { formatDuration } from "@/lib/credits";
 import { Button, ScorePill, buttonClass } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
-export function ClipGallery({ projectId, clips, firstLines }: { projectId: string; clips: Clip[]; firstLines: Record<string, string> }) {
+type ExportState = { state: "idle" } | { state: "working"; id?: string } | { state: "error"; message: string };
+
+// Asks the worker for a 1080p render, polls until it is ready, then starts the download.
+function Mp4Button({ projectId, clip }: { projectId: string; clip: Clip }) {
+  const [s, setS] = useState<ExportState>({ state: "idle" });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  async function poll(id: string) {
+    const r = await fetch(`/api/exports/${id}`, { cache: "no-store" }).catch(() => null);
+    const j = r?.ok ? await r.json() : null;
+    if (j?.status === "ready") {
+      setS({ state: "idle" });
+      window.location.assign(`/api/exports/${id}/download`);
+    } else if (j?.status === "failed") {
+      setS({ state: "error", message: j.error ?? "Render gagal." });
+    } else {
+      timer.current = setTimeout(() => poll(id), 3000);
+    }
+  }
+
+  async function start() {
+    setS({ state: "working" });
+    const r = await fetch("/api/exports", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ projectId, clipId: clip.id, format: "mp4" }),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => null) : null;
+    if (!r?.ok || !j?.id) return setS({ state: "error", message: j?.error ?? "Eksport gagal. Cuba lagi." });
+    setS({ state: "working", id: j.id });
+    void poll(j.id);
+  }
+
+  return (
+    <span className="flex flex-col items-end gap-1">
+      <button type="button" onClick={start} disabled={s.state === "working"} aria-busy={s.state === "working"}
+        className={buttonClass("secondary", "sm")}>
+        {s.state === "working" ? <><Loader2 size={14} className="animate-spin" aria-hidden />Merender…</> : "MP4"}
+      </button>
+      {s.state === "error" && <span role="alert" className="text-xs text-danger">{s.message}</span>}
+    </span>
+  );
+}
+
+function Preview({ url }: { url: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const play = () => { void ref.current?.play().catch(() => {}); };
+  const stop = () => { const v = ref.current; if (v) { v.pause(); v.currentTime = 0; } };
+  return (
+    <video ref={ref} src={url} muted playsInline loop preload="metadata"
+      onMouseEnter={play} onMouseLeave={stop} onFocus={play} onBlur={stop}
+      className="absolute inset-0 size-full object-cover" aria-hidden />
+  );
+}
+
+export function ClipGallery({ projectId, clips, firstLines, mp4Enabled }: {
+  projectId: string; clips: Clip[]; firstLines: Record<string, string>; mp4Enabled: boolean;
+}) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<"score" | "time">("score");
   const sorted = [...clips].sort((a, b) => (sort === "score" ? b.score - a.score : a.startMs - b.startMs));
@@ -35,7 +92,9 @@ export function ClipGallery({ projectId, clips, firstLines }: { projectId: strin
             <Dialog.Content className="fixed left-1/2 top-1/2 w-[min(560px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-surface-raised p-6 shadow-pop">
               <Dialog.Title className="text-lg">Eksport {chosen.length} klip</Dialog.Title>
               <Dialog.Description className="mt-1 text-text-muted">
-                Kapsyen SRT boleh dimuat turun sekarang. Video MP4 akan tersedia setelah enjin render disambung.
+                {mp4Enabled
+                  ? "MP4 dirender pada 1080p dengan kapsyen. Klip yang sama tidak dirender dua kali."
+                  : "Kapsyen SRT boleh dimuat turun sekarang. Video MP4 akan tersedia setelah enjin render disambung."}
               </Dialog.Description>
               <ul className="mt-4 grid gap-2">
                 {chosen.map((c) => (
@@ -43,7 +102,9 @@ export function ClipGallery({ projectId, clips, firstLines }: { projectId: strin
                     <span className="min-w-0 truncate">{c.title}</span>
                     <span className="flex shrink-0 gap-2">
                       <a href={`/api/klip/${projectId}/${c.id}/srt`} download className={buttonClass("secondary", "sm")}>SRT</a>
-                      <button disabled className={buttonClass("secondary", "sm")} title="Belum tersedia dalam mod demo">MP4</button>
+                      {mp4Enabled
+                        ? <Mp4Button projectId={projectId} clip={c} />
+                        : <button disabled className={buttonClass("secondary", "sm")} title="Belum tersedia dalam mod demo">MP4</button>}
                     </span>
                   </li>
                 ))}
@@ -63,9 +124,10 @@ export function ClipGallery({ projectId, clips, firstLines }: { projectId: strin
               <Link href={`/projek/${projectId}/klip/${c.id}`} className="block focus-visible:outline-offset-[-2px]">
                 <div className={cn("relative flex items-end justify-center bg-gradient-to-b from-surface-raised to-bg px-3 pb-[22%]",
                   c.aspectRatio === "9:16" ? "aspect-[9/16] max-h-[300px] w-full" : c.aspectRatio === "1:1" ? "aspect-square" : "aspect-video")}>
-                  <p aria-hidden className="text-center font-caption text-lg font-extrabold uppercase leading-tight text-white [text-shadow:0_2px_0_#000,0_0_6px_#000]">
+                  {c.previewUrl && <Preview url={c.previewUrl} />}
+                  {!c.previewUrl && <p aria-hidden className="text-center font-caption text-lg font-extrabold uppercase leading-tight text-white [text-shadow:0_2px_0_#000,0_0_6px_#000]">
                     {firstLines[c.id]}
-                  </p>
+                  </p>}
                   <ScorePill score={c.score} className="absolute left-2 top-2" />
                   <span className="absolute right-2 top-2 rounded-pill bg-black/60 px-2 py-0.5 text-xs text-white">{formatDuration(c.endMs - c.startMs)}</span>
                 </div>

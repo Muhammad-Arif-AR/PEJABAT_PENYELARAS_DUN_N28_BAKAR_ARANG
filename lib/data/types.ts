@@ -61,6 +61,18 @@ export interface Clip {
   score: number;
   scoreBreakdown: ScoreBreakdown;
   aspectRatio: AspectRatio;
+  previewUrl?: string | null;   // short-lived signed URL of the low-res render, when the worker made one
+}
+
+export type ExportStatus = "queued" | "rendering" | "ready" | "failed";
+
+export interface ExportInfo {
+  id: string;
+  status: ExportStatus;
+  error: string | null;
+  fileKey: string | null;
+  expiresAt: string | null;
+  clipTitle: string;
 }
 
 export interface NewProjectInput {

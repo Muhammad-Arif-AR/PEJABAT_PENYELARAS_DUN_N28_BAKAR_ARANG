@@ -6,7 +6,7 @@ import { checkLink } from "../sources.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
   InsufficientCreditsError, SourceRejectedError,
-  type Clip, type NewProjectInput, type Project, type ProjectStatus, type Word, type Workspace,
+  type Clip, type ExportInfo, type NewProjectInput, type Project, type ProjectStatus, type Word, type Workspace,
 } from "./types.ts";
 
 interface Store {
@@ -123,6 +123,15 @@ export async function getClip(projectId: string, clipId: string): Promise<Clip |
 export async function getTranscript(projectId: string): Promise<Word[] | null> {
   const p = await getProject(projectId);
   return p && p.status === "done" ? demoWords() : null;
+}
+
+// Rendering needs the media worker, which demo mode does not have.
+export async function requestExport(_projectId: string, _clipId: string, _format: "mp4"): Promise<ExportInfo> {
+  throw new Error("Eksport MP4 tidak tersedia dalam mod demo.");
+}
+
+export async function getExport(_id: string): Promise<ExportInfo | null> {
+  return null;
 }
 
 export const isDemo = true;

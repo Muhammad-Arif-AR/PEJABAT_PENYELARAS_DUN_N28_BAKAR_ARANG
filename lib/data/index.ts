@@ -15,5 +15,7 @@ export const cancelProject = (id: string) => impl.cancelProject(id);
 export const listClips = (projectId: string) => impl.listClips(projectId);
 export const getClip = (projectId: string, clipId: string) => impl.getClip(projectId, clipId);
 export const getTranscript = (projectId: string) => impl.getTranscript(projectId);
+export const requestExport = (projectId: string, clipId: string, format: "mp4") => impl.requestExport(projectId, clipId, format);
+export const getExport = (id: string) => impl.getExport(id);
 export const isDemo = impl.isDemo;
 export * from "./types.ts";

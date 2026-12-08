@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getProject, listClips, getTranscript } from "@/lib/data";
+import { getProject, listClips, getTranscript, isDemo } from "@/lib/data";
+import { r2On } from "@/lib/env";
 import { captionLines } from "@/lib/captions";
 import { cancelProjectAction } from "@/app/actions";
 import { ButtonLink, EmptyState, PageHeader, Panel, Button } from "@/components/ui";
@@ -60,7 +61,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       {clips.length === 0 ? (
         <EmptyState title="Tiada detik yang sesuai dijumpai" body="Cuba julat panjang klip yang lain atau tambah arahan tentang apa yang perlu dicari." />
       ) : (
-        <ClipGallery projectId={p.id} clips={clips} firstLines={firstLines} />
+        <ClipGallery projectId={p.id} clips={clips} firstLines={firstLines} mp4Enabled={!isDemo && r2On} />
       )}
     </>
   );

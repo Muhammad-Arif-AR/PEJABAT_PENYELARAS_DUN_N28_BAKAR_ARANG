@@ -1,0 +1,188 @@
+"""Words, vocabulary, spelling, correction guard rails and clip picking: no network, no DB."""
+import re
+
+from conftest import FakeLlm, make_words
+
+from klip_worker.captions import build_ass, lines, to_srt
+from klip_worker.correct import correct_words
+from klip_worker.pick import Pick, _best, _windows, pick_clips, pick_plain, target_count
+from klip_worker.spelling import caption_word
+from klip_worker.vocab import apply_vocabulary
+from klip_worker.words import MAX_SENTENCE_WORDS, sentences
+
+
+def W(text, gap=80, dur=300):
+    out, t = [], 0
+    for tok in text.split():
+        out.append({"i": len(out), "w": tok, "s": t, "e": t + dur, "conf": 0.9, "lang": "ms"})
+        t += dur + gap
+    return out
+
+
+# --- sentences
+
+def test_sentences_split_on_punctuation_and_pause():
+    ws = W("Satu dua tiga. Empat lima? enam")
+    ws[5]["s"] += 2000  # long pause before "enam"
+    ws[5]["e"] += 2000
+    ss = sentences(ws)
+    assert [(s.a, s.b) for s in ss] == [(0, 2), (3, 4), (5, 5)]
+    assert ss[0].text == "Satu dua tiga." and ss[1].s == ws[3]["s"]
+
+
+def test_long_run_without_punctuation_is_split_at_longest_pause():
+    ws = W(" ".join(["kata"] * (MAX_SENTENCE_WORDS + 20)))
+    ws_gap = 30
+    for w in ws[ws_gap:]:
+        w["s"] += 600
+        w["e"] += 600
+    ss = sentences(ws)
+    assert len(ss) == 2 and ss[0].b == ws_gap - 1
+
+
+# --- vocabulary
+
+def test_vocabulary_fixes_mishearing_and_case():
+    ws = W("Saya dari bakar arung, dan kawan dari Bakaran. tinggal di bakar arang")
+    out, n = apply_vocabulary(ws, [{"term": "Bakar Arang", "sounds_like": ["bakar arung", "bakaran"]}])
+    assert " ".join(w["w"] for w in out) == "Saya dari Bakar Arang, dan kawan dari Bakar Arang. tinggal di Bakar Arang"
+    assert n == 3
+    assert [w["i"] for w in out] == list(range(len(out)))
+    merged = next(w for w in out if w["w"] == "Bakar Arang.")  # one word heard, two-word term
+    assert merged["e"] > merged["s"]
+
+
+def test_vocabulary_leaves_other_words():
+    ws = W("bakar ikan di arang")
+    out, n = apply_vocabulary(ws, [{"term": "Bakar Arang", "sounds_like": []}])
+    assert n == 0 and [w["w"] for w in out] == ["bakar", "ikan", "di", "arang"]
+
+
+# --- caption spelling
+
+def test_caption_spelling():
+    assert caption_word("tak", "baku") == "tidak"
+    assert caption_word("Nak,", "baku") == "Hendak,"
+    assert caption_word("tak", "sebutan") == "tak"
+    assert caption_word("yg", "sebutan") == "yang"
+    assert caption_word("rumah", "baku") == "rumah"
+
+
+# --- correction guard rails
+
+def test_correction_accepts_close_fixes_and_vocab_terms():
+    ws = W("perniagan kecil di Bakarang sangat maju " + "kata " * 60)
+    llm = FakeLlm(corrections=lambda u: [
+        {"i": 0, "w": "perniagaan"},       # close spelling: accepted
+        {"i": 3, "w": "Arang"},            # vocab word: accepted
+        {"i": 4, "w": "tidak"},            # different word: rejected
+        {"i": 5, "w": "maju sekali"},      # two words: rejected
+        {"i": 999, "w": "x"},              # no such index: ignored
+    ])
+    out, rate = correct_words(ws, llm, vocab=["Bakar Arang"])
+    assert [w["w"] for w in out[:6]] == ["perniagaan", "kecil", "di", "Arang", "sangat", "maju"]
+    assert out[0]["fixed"] and "fixed" not in out[1]
+    assert rate == 2 / len(ws)
+    assert out[0]["s"] == ws[0]["s"]
+
+
+def test_correction_rejects_a_chunk_that_changes_too_much():
+    ws = W("kata " * 50)
+    llm = FakeLlm(corrections=lambda u: [{"i": i, "w": "katab"} for i in range(10)])  # 20% > 8%
+    out, rate = correct_words(ws, llm)
+    assert rate == 0 and all(w["w"] == "kata" for w in out)
+
+
+def test_correction_prompt_has_numbered_words_and_vocab():
+    llm = FakeLlm()
+    correct_words(W("satu dua"), llm, title="Tajuk", vocab=["YB Ali"])
+    system, user, effort = llm.calls[0]
+    assert "[0]satu [1]dua" in user and "YB Ali" in user and "Tajuk" in user
+    assert "tak, nak" in system
+
+
+# --- clip picking
+
+def test_windows_cover_everything_with_overlap():
+    ss = sentences(make_words(repeat=12))  # about 26 minutes
+    wins = _windows(ss)
+    assert len(wins) >= 2
+    assert wins[0][0].n == 0 and wins[-1][-1].n == ss[-1].n
+    for a, b in zip(wins, wins[1:]):
+        assert b[0].n <= a[-1].n  # overlap
+
+
+def test_pick_clips_validates_lengths_and_overlaps():
+    ss = sentences(make_words())
+    llm = FakeLlm()
+    picks = pick_clips(ss, llm, min_sec=10, max_sec=60, prompt="tentang duit", title="Bisnes")
+    assert picks, "expected some clips"
+    for p in picks:
+        assert 10_000 * 0.85 <= p.e - p.s <= 60_000 * 1.15
+        assert p.s == ss[p.a].s and p.e == ss[p.b].e
+        assert p.hashtags == ["bisnes", "usahawan"]
+    assert [p.score for p in picks] == sorted((p.score for p in picks), reverse=True)
+    for x in picks:
+        for y in picks:
+            assert x is y or min(x.e, y.e) <= max(x.s, y.s)
+    assert "tentang duit" in llm.calls[0][1]
+
+
+def test_pick_clips_drops_bad_ranges():
+    ss = sentences(make_words())
+    llm = FakeLlm(picks=lambda u: [
+        {"first": 3, "last": 1, "title": "t", "description": "", "hashtags": [], "hook": 99, "flow": 99, "value": 99, "trend": 99},
+        {"first": 0, "last": 9999, "title": "t", "description": "", "hashtags": [], "hook": 99, "flow": 99, "value": 99, "trend": 99},
+        {"first": 0, "last": 0, "title": "too short", "description": "", "hashtags": [], "hook": 99, "flow": 99, "value": 99, "trend": 99},
+    ])
+    assert pick_clips(ss, llm, min_sec=15, max_sec=60) == []
+
+
+def test_best_keeps_higher_score_when_overlapping():
+    a = Pick(0, 1, 0, 30_000, "a", "", [], {"hook": 90, "flow": 90, "value": 90, "trend": 90})
+    b = Pick(1, 2, 20_000, 50_000, "b", "", [], {"hook": 50, "flow": 50, "value": 50, "trend": 50})
+    c = Pick(3, 4, 60_000, 90_000, "c", "", [], {"hook": 60, "flow": 60, "value": 60, "trend": 60})
+    assert [p.title for p in _best([b, a, c], 5)] == ["a", "c"]
+    assert a.score == 90 and target_count(60 * 60_000) == 15 and target_count(60_000) == 3
+
+
+def test_pick_plain_is_sentence_aligned():
+    ss = sentences(make_words())
+    picks = pick_plain(ss, min_sec=20, max_sec=40)
+    assert picks and all(p.s == ss[p.a].s and p.e == ss[p.b].e for p in picks)
+
+
+# --- captions
+
+def test_caption_lines_are_short():
+    for line in lines(make_words()):
+        assert len(line) <= 3
+
+
+def test_ass_highlights_each_word_relative_to_clip():
+    ws = W("Kenapa ramai peniaga tak tahu siapa pelanggan mereka?")
+    ass = build_ass(ws, clip_start_ms=ws[1]["s"], clip_end_ms=ws[-1]["e"], width=540, height=960,
+                    spelling="baku", overrides={"2": "Peniaga"}, watermark="Klip Melayu")
+    events = [l for l in ass.splitlines() if l.startswith("Dialogue: 0")]
+    assert len(events) == len(ws) - 1           # one event per word, the first word is outside the clip
+    assert events[0].split(",")[1] == "0:00:00.00"
+    assert "Peniaga" in ass and "tidak" in ass and "Kenapa" not in ass
+    assert ass.count("\\c&H000AD6FF") == len(events)
+    assert "Klip Melayu" in ass and "PlayResY: 960" in ass
+
+
+def test_srt_timing():
+    ws = W("satu dua tiga empat")
+    srt = to_srt(ws, clip_start_ms=0, clip_end_ms=10_000)
+    assert srt.startswith("1\n00:00:00,000 --> 00:00:01,")
+    assert re.search(r"^2\n", srt, flags=re.M)
+
+
+def test_ass_holds_a_line_through_a_short_pause():
+    ws = W("Satu dua. Tiga empat.", gap=80)
+    for w in ws[2:]:
+        w["s"] += 500
+        w["e"] += 500
+    ass = build_ass(ws, clip_start_ms=0, clip_end_ms=10_000, width=540, height=960)
+    ev = [l.split(",") for l in ass.splitlines() if l.startswith("Dialogue: 0")]
+    assert ev[1][2] == ev[2][1]  # "dua." stays up until "Tiga" starts

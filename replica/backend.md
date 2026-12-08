@@ -13,6 +13,8 @@ Status, 2026-12-07: the code is written and tested where it can be without accou
 | Payments | `lib/billing.ts`, `lib/stripe-webhook.ts`, `/api/billing/checkout`, `/api/billing/portal`, `/api/webhooks/stripe` | `npm test`: signature check with the real Stripe SDK; credits granted once even when Stripe resends; cancel returns the workspace to free; an FPX top-up is granted only after it settles; a yearly plan grants 3600 |
 | Email | `lib/email.ts` (Resend HTTP API): "clips ready" and "processing failed" | type-checked |
 | Worker callback | `/api/webhooks/worker` with HMAC + timestamp (`lib/signing.ts`) | `npm test`: valid, tampered, wrong secret and replayed requests |
+| Media worker | `worker/` (Python): fetch, probe, ASR, vocabulary + LLM correction, clip picking and scoring, previews with burned-in captions, MP4/SRT exports; `modal_app.py` deploys it on Modal | `npm run test:worker` (36 tests): text rules and the correction guard rails; FFmpeg renders; the signature checked by `lib/signing.ts`; links that must be refused (YouTube, private addresses); and the whole pipeline against Postgres with the real migrations, including retries, refunds, cancel, a longer-than-estimated video and exports. The speech engine and the LLM are stand-ins in tests. **Not yet run on real Malay audio, real Claude, or R2.** |
+| Exports | `/api/exports` (request; re-uses an identical render), `/api/exports/[id]` (status), `/api/exports/[id]/download` (5-minute signed link); MP4 button in the export dialog | type-checked; demo mode keeps MP4 off |
 | Jobs | `/api/cron/kredit-bulanan`, `/kerja-tersangkut`, `/bersih` + `vercel.json` crons (daily: the Vercel Hobby plan allows nothing more frequent; the worker also sweeps stuck jobs on each loop) | 401 without the secret |
 
 ## What you need to set up (only you can create these accounts)
@@ -38,11 +40,14 @@ Put every value in `.env.local` locally and in Vercel → Settings → Environme
    - Turn on the Customer Portal (cancel allowed, plan switching between the three prices).
 4. **Resend.** Verify a sending domain (SPF + DKIM) and set `EMAIL_FROM`.
 5. **CRON_SECRET and WORKER_SHARED_SECRET.** Long random strings, for example from `openssl rand -hex 32`.
+6. **Modal + Anthropic, for the worker.** Create a Modal account and an Anthropic API key, then follow `worker/README.md` → "Deploy on Modal". Put the `wake` URL in Vercel as `WORKER_WAKE_URL`.
 
 ## Not built yet
 
-- **The media worker** (Python on Modal: transcription, correction, clip picking, reframe, render). Until it exists, a real project waits in the queue as "Dalam giliran". **This is the next big piece**, and it is the product.
-- MP4 export rendering and signed downloads (they need the worker's renders).
+- **Speech engine choice.** The worker defaults to Whisper large-v3 as a baseline. Run the bake-off (`replica/malay-accuracy.md`) on your own Malay test set and set the winner.
+- **Speaker-tracking reframe.** Clips are centre-cropped for now.
+- **Editor trims in renders.** Words deleted in the editor are not cut yet. The editor itself (S08) is not built.
+- **Vocabulary and caption-spelling settings UI.** The worker uses both already; the screens to manage them are not built.
 - Google Drive / Dropbox import (official pickers and OAuth): a "should" item.
 - Admin roles beyond owner (members and invites): a "could" item.
 - Per-user rate limits on our own routes. Supabase Auth already rate-limits sign-in emails.
