@@ -22,5 +22,7 @@ export const listVocabulary = () => impl.listVocabulary();
 export const addVocabulary = (term: string, soundsLike: string[]) => impl.addVocabulary(term, soundsLike);
 export const deleteVocabulary = (id: string) => impl.deleteVocabulary(id);
 export const updateClip: typeof fake.updateClip = (...a) => impl.updateClip(...a);
+export const setSharing = (projectId: string, on: boolean) => impl.setSharing(projectId, on);
+export const getSharedProject = (slug: string) => impl.getSharedProject(slug);
 export const isDemo = impl.isDemo;
 export * from "./types.ts";

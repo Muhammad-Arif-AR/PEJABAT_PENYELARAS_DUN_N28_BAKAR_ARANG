@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProject, listClips, getTranscript, isDemo } from "@/lib/data";
-import { r2On } from "@/lib/env";
+import { r2On, siteUrl } from "@/lib/env";
+import { SharePanel } from "@/components/share-panel";
 import { captionLines } from "@/lib/captions";
 import { cancelProjectAction } from "@/app/actions";
 import { ButtonLink, EmptyState, PageHeader, Panel, Button } from "@/components/ui";
@@ -58,6 +59,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     <>
       <PageHeader title={p.title} />
       <p className="-mt-4 mb-6 text-text-muted">{clips.length} klip daripada video {formatDuration(p.durationMs)} · {p.creditsUsed} kredit digunakan</p>
+      <SharePanel projectId={p.id} url={p.shareSlug ? `${siteUrl}/s/${p.shareSlug}` : null} />
       {clips.length === 0 ? (
         <EmptyState title="Tiada detik yang sesuai dijumpai" body="Cuba julat panjang klip yang lain atau tambah arahan tentang apa yang perlu dicari." />
       ) : (

@@ -6,10 +6,11 @@ import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { r2On } from "../env.ts";
 import { signedView } from "../r2.ts";
 import { checkLink } from "../sources.ts";
+import { isShareSlug, newShareSlug, sharedFirstLine } from "../share.ts";
 import { adminClient, userClient } from "../supabase/server.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
-  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type Word, type Workspace,
+  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type SharedProject, type Word, type Workspace,
 } from "./types.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -26,6 +27,7 @@ function toProject(r: Row): Project {
       range: s.range_start_ms != null || s.range_end_ms != null ? { startMs: s.range_start_ms ?? 0, endMs: s.range_end_ms ?? r.duration_ms } : null },
     status: r.status, progress: r.progress, error: r.error,
     creditsHeld: r.credits_held, creditsUsed: r.credits_used, createdAt: r.created_at,
+    shareSlug: r.visibility === "public" ? r.share_slug ?? null : null,
   };
 }
 
@@ -190,6 +192,43 @@ export async function updateClip(
       asr_engine: p?.asr_engine ?? null,
     })));
   }
+}
+
+export async function setSharing(projectId: string, on: boolean): Promise<string | null> {
+  const sb = await userClient();
+  const { data: cur, error: e0 } = await sb.from("projects").select("status, visibility, share_slug").eq("id", projectId).maybeSingle(); // RLS
+  if (e0) fail("project", e0);
+  if (!cur || cur.status !== "done") throw new Error("Hanya projek yang siap boleh dikongsi.");
+  const slug = on ? (cur.visibility === "public" && cur.share_slug ? cur.share_slug : newShareSlug()) : null;
+  const { error } = await sb.from("projects").update({ visibility: on ? "public" : "private", share_slug: slug }).eq("id", projectId);
+  if (error) fail("share", error);
+  return slug;
+}
+
+// Public page lookup: the service role reads only a project that is public and done, and
+// returns only the fields in SharedProject. There is no anon policy on these tables.
+export async function getSharedProject(slug: string): Promise<SharedProject | null> {
+  if (!isShareSlug(slug)) return null;
+  const admin = adminClient();
+  const { data: p, error } = await admin.from("projects").select("id, title, duration_ms, workspaces(caption_spelling)")
+    .eq("share_slug", slug).eq("visibility", "public").eq("status", "done").maybeSingle();
+  if (error) fail("shared project", error);
+  if (!p) return null;
+  const [{ data: rows, error: e1 }, { data: t }] = await Promise.all([
+    admin.from("clips").select("*").eq("project_id", p.id).order("score", { ascending: false }),
+    admin.from("transcripts").select("words").eq("project_id", p.id).maybeSingle(),
+  ]);
+  if (e1) fail("shared clips", e1);
+  const words = (t?.words as Word[] | undefined) ?? [];
+  const spelling = (p as Row).workspaces?.caption_spelling === "sebutan" ? "sebutan" : "baku";
+  const clips = await Promise.all((rows ?? []).map(withPreview));
+  return {
+    title: p.title, durationMs: p.duration_ms ?? 0,
+    clips: clips.map((c) => ({
+      id: c.id, title: c.title, description: c.description, hashtags: c.hashtags, startMs: c.startMs, endMs: c.endMs,
+      aspectRatio: c.aspectRatio, previewUrl: c.previewUrl, firstLine: sharedFirstLine(words, c, spelling),
+    })),
+  };
 }
 
 export async function getTranscript(projectId: string): Promise<Word[] | null> {

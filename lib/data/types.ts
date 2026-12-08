@@ -56,6 +56,7 @@ export interface Project {
   creditsHeld: number;
   creditsUsed: number;
   createdAt: string;
+  shareSlug: string | null;  // set while the project is shared by public link (S13)
 }
 
 export interface Word {
@@ -126,3 +127,10 @@ export class InsufficientCreditsError extends Error {
 }
 
 export class SourceRejectedError extends Error {}
+
+// What a public share page (S13) may show: no source link, file name, credits or workspace.
+export interface SharedProject {
+  title: string;
+  durationMs: number;
+  clips: Array<Pick<Clip, "id" | "title" | "description" | "hashtags" | "startMs" | "endMs" | "aspectRatio" | "previewUrl"> & { firstLine: string }>;
+}

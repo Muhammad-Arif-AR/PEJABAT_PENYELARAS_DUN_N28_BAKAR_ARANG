@@ -27,7 +27,7 @@ Multiple aspect ratio exports of one clip,export,should,yes,no,Pro feature in or
 Export as XML for Premiere / DaVinci Resolve,export,should,yes,no,
 Emoji and keyword highlight in captions,editor,should,yes,no,
 Captions in 20+ languages / translation,editor,should,yes,no,
-Share a project by public link,sharing,should,yes,no,
+Share a project by public link,sharing,should,yes,yes,"project page toggle gives an unguessable /s/<slug> link; read-only gallery without source link, file name or credits; noindex; stop sharing kills the link"
 Export download link expires (free plan),export,should,yes,partial,every export expires after 7 days; per-plan rule not yet
 Multimodal clipping for videos with little speech,processing,could,yes,no,original: ClipAnything; hard
 Timeline editor (layers; text; overlays),editor,could,yes,no,out of core slice

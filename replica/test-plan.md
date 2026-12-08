@@ -93,7 +93,11 @@ This plan covers the flows F01–F07 from `recon.md`.
 
 | ID | Case | Status |
 | --- | --- | --- |
-| F07-H1 | A read-only share link. | ⛔ not built (should). See `features.csv` |
+| F07-H1 | Share a done project: the link opens a read-only gallery for a visitor with no session. It has no credits, file name or edit/export controls, and it is marked noindex. Axe scan on both pages. | ✅ |
+| F07-N1 | Stop sharing: the old link returns 404. Sharing again gives a new link. | ✅ |
+| F07-N2 | A made-up or malformed slug returns 404, with no 5xx. | ✅ |
+| F07-E1 | A project that is not done has no share control, and the server refuses it too. | ✅ |
+| F07-E2 | Second user's data: the public lookup uses the service role and returns only projects that are public and done, through the SharedProject shape. | 🟦 code review. ✋ check with two real accounts
 
 ## Landing
 

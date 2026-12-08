@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
-  createProject, cancelProject, InsufficientCreditsError, SourceRejectedError,
+  createProject, cancelProject, setSharing, InsufficientCreditsError, SourceRejectedError,
   type AspectRatio, type Language,
 } from "@/lib/data";
 import { checkRange } from "@/lib/range";
@@ -50,5 +50,11 @@ export async function createProjectAction(_prev: CreateState, form: FormData): P
 export async function cancelProjectAction(form: FormData) {
   const id = String(form.get("id"));
   await cancelProject(id);
+  revalidatePath(`/projek/${id}`);
+}
+
+export async function setSharingAction(form: FormData) {
+  const id = String(form.get("id"));
+  await setSharing(id, form.get("on") === "1");
   revalidatePath(`/projek/${id}`);
 }

@@ -6,8 +6,8 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 
 | | Score |
 | --- | --- |
-| Feature parity (today) | **49.4 / 100**. Must-haves done: 6 of 20 (40.8 before this round: reframe, caption presets, time range, word cuts) |
-| Feature parity once the accounts are connected and checked | **59.2 / 100** (estimate). Must-haves done: 13 of 20 |
+| Feature parity (today) | **51.7 / 100**. Must-haves done: 6 of 20 (40.8 → 49.4: reframe, caption presets, time range, word cuts; → 51.7: share by public link) |
+| Feature parity once the accounts are connected and checked | **61.5 / 100** (estimate). Must-haves done: 13 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
 
@@ -27,7 +27,7 @@ Ten must-haves are counted as "partial" only because they cannot run here withou
 - MP4 render
 - Stripe
 
-Once each is run against the real service and works, it becomes "yes". The 59.2 figure assumes all ten pass. It is an estimate, not a result.
+Once each is run against the real service and works, it becomes "yes". The 61.5 figure assumes all ten pass. It is an estimate, not a result.
 
 Even then, these must-haves still need code:
 1. **Auto reframe that follows the speaker** (partial). Face tracking is built; it still needs checking on real footage.
@@ -77,15 +77,14 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 
 Raw output of `parity.py --markdown`:
 
-## Parity: 49.4 / 100
+## Parity: 51.7 / 100
 
-features 49.4  (37 counted, must-haves 6 of 20 done)
+features 51.7  (37 counted, must-haves 6 of 20 done)
 
 Not shippable yet: 14 must-have features are not done.
 
 ## By area, weakest first
 - brand                          0.0  (1 features)
-- sharing                        0.0  (1 features)
 - team                           0.0  (1 features)
 - publishing                     0.0  (1 features)
 - api                            0.0  (1 features)
@@ -96,6 +95,7 @@ Not shippable yet: 14 must-have features are not done.
 - editor                        50.0  (9 features)
 - import                        75.0  (4 features)
 - billing                       77.3  (4 features)
+- sharing                      100.0  (1 features)
 
 ## Missing, in build order
 - [must] billing: Paid plans with Stripe and credit top-ups, partial  (checkout, portal, idempotent webhook, MYR + FPX top-ups built and unit-tested; needs Stripe keys)
@@ -118,7 +118,6 @@ Not shippable yet: 14 must-have features are not done.
 - [should] export: Export as XML for Premiere / DaVinci Resolve, no
 - [should] export: Multiple aspect ratio exports of one clip, no  (Pro feature in original)
 - [should] processing: Genre hint (podcast; talk; vlog; sports...), no
-- [should] sharing: Share a project by public link, no
 - [should] billing: Watermark on free exports, partial  (burned in on free-plan exports)
 - [should] export: Export download link expires (free plan), partial  (every export expires after 7 days; per-plan rule not yet)
 - [could] api: Public API for developers, no

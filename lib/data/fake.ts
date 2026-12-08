@@ -5,10 +5,11 @@ import { creditsFor } from "../credits.ts";
 import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { checkLink } from "../sources.ts";
+import { newShareSlug, sharedFirstLine } from "../share.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
-  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type Word, type Workspace,
+  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type SharedProject, type Word, type Workspace,
 } from "./types.ts";
 
 interface Store {
@@ -33,7 +34,7 @@ function seed(): Store {
     durationMs: DEMO_DURATION_MS, language: "ms",
     settings: { minClipSec: 15, maxClipSec: 90, aspectRatio: "9:16", prompt: "" },
     status: "done", progress: 100, error: null, creditsHeld: 0, creditsUsed: creditsFor(DEMO_DURATION_MS),
-    createdAt: new Date(base + dayOffset * 3600_000).toISOString(),
+    createdAt: new Date(base + dayOffset * 3600_000).toISOString(), shareSlug: null,
   });
   for (const p of [mk("p-ceramah", "Majlis dialog komuniti", 0), mk("p-taklimat", "Taklimat persiapan banjir", 20)]) {
     projects.set(p.id, p);
@@ -104,7 +105,7 @@ export async function createProject(input: NewProjectInput): Promise<Project> {
     sourceType: input.sourceType, sourceUrl: input.sourceUrl ?? null, fileName: input.fileName ?? null,
     durationMs: input.durationMs, language: input.language, settings: input.settings,
     status: "queued", progress: 0, error: null, creditsHeld: needed, creditsUsed: 0,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(), shareSlug: null,
   };
   s.projects.set(id, p);
   return p;
@@ -170,6 +171,29 @@ export async function requestExport(_projectId: string, _clipId: string, _format
 
 export async function getExport(_id: string): Promise<ExportInfo | null> {
   return null;
+}
+
+export async function setSharing(projectId: string, on: boolean): Promise<string | null> {
+  const s = store();
+  const p = s.projects.get(projectId);
+  if (!p || advance(p).status !== "done") throw new Error("Hanya projek yang siap boleh dikongsi.");
+  const slug = on ? (p.shareSlug ?? newShareSlug()) : null;
+  s.projects.set(projectId, { ...advance(p), shareSlug: slug });
+  return slug;
+}
+
+export async function getSharedProject(slug: string): Promise<SharedProject | null> {
+  const p = [...store().projects.values()].find((x) => x.shareSlug === slug);
+  if (!p || p.status !== "done") return null;
+  const words = demoWords();
+  const clips = store().clips.get(p.id) ?? [];
+  return {
+    title: p.title, durationMs: p.durationMs,
+    clips: clips.map((c) => ({
+      id: c.id, title: c.title, description: c.description, hashtags: c.hashtags, startMs: c.startMs, endMs: c.endMs,
+      aspectRatio: c.aspectRatio, previewUrl: c.previewUrl, firstLine: sharedFirstLine(words, c, store().workspace.captionSpelling),
+    })),
+  };
 }
 
 export const isDemo = true;
