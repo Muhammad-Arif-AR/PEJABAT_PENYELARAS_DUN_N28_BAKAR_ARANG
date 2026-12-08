@@ -1,6 +1,6 @@
 feature,area,priority,original,clone,notes
 Sign up with email or Google,onboarding,must,yes,partial,built: Google + email link via Supabase Auth; not yet connected to a project
-Free plan with monthly processing minutes,billing,must,yes,no,original: 60 min/month + watermark
+Free plan with monthly processing minutes,billing,must,yes,yes,60 credits on signup + monthly grant (grant_free_monthly via cron route); watermark on free exports; tested in test:db
 Upload a video file from the computer (resumable),import,must,yes,partial,large files; resumable upload to object storage; S04 reads the file duration in the browser; real R2 multipart upload comes with the backend; R2 multipart upload built; needs R2 keys
 Import from a direct video URL or cloud drive (Google Drive/Dropbox),import,must,yes,partial,official APIs only; direct links validated and duration probed; Drive/Dropbox not yet
 Project settings before processing (language; clip length range; timeframe to process),import,must,yes,partial,language + clip length done; timeframe slider not yet
@@ -12,15 +12,15 @@ Auto title + description + hashtags per clip,processing,must,yes,partial,written
 Processing status with progress and email when done,processing,must,yes,partial,"worker moves real stages + progress, notifies the web app (signed) which emails via Resend; cancel stops the worker and refunds"
 Clips gallery sorted by score with preview player,clips,must,yes,partial,"sort, select, export; low-res previews rendered by the worker play on hover; needs R2"
 Animated captions with style presets,editor,must,yes,partial,"burned in by the worker (libass): short lines, spoken word highlighted, Montserrat; one style, presets not yet"
-Edit caption words and timing,editor,must,yes,no,
+Edit caption words and timing,editor,must,yes,partial,"S08 editor: fix any word, revert to original spelling; saved as overrides, used by SRT and MP4; word timing not editable"
 Auto reframe that follows the speaker,editor,must,yes,no,face/speaker tracking
 Manual crop correction per scene,editor,must,yes,no,
-Trim clip start and end (text-based: delete words),editor,must,yes,no,
+Trim clip start and end (text-based: delete words),editor,must,yes,partial,"S08: set start/end on a word, 5–180 s checked on the server; deleting words inside a clip not yet cut"
 Render and download MP4 (1080p),export,must,yes,partial,worker renders 720p/1080p/4k; export button polls and downloads through a 5-min signed link; renders re-used; not yet run against R2
 Credits deducted per minute of source video,billing,must,yes,yes,"original: 1 credit = 1 min; round down; min 1; hold on create, capture on done, release on cancel (fake layer; SQL functions in schema.sql)"
 Paid plans with Stripe and credit top-ups,billing,must,yes,partial,"checkout, portal, idempotent webhook, MYR + FPX top-ups built and unit-tested; needs Stripe keys"
 Watermark on free exports,billing,should,yes,partial,burned in on free-plan exports
-Prompt / keywords to steer which moments get clipped,processing,should,yes,no,original: ClipAnything prompt
+Prompt / keywords to steer which moments get clipped,processing,should,yes,yes,S04 'Apa yang perlu dicari?' goes to the clip picker prompt
 Genre hint (podcast; talk; vlog; sports...),processing,should,yes,no,
 Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes,no,original gates count by plan
 Multiple aspect ratio exports of one clip,export,should,yes,no,Pro feature in original
@@ -41,10 +41,10 @@ Their virality model and training data,processing,could,yes,skip,proprietary; bu
 Their stock B-roll library,editor,could,yes,skip,licensed content
 Their caption template designs and brand,brand,could,yes,skip,design own presets
 Bahasa Melayu accuracy measured on own Malaysian test set (asr-eval/wer.py),processing,must,no,no,differentiator; see malay-accuracy.md
-Custom vocabulary per workspace (names; places; brands),processing,must,no,partial,"worker: terms + sounds-like fix mishearings, terms go to the ASR prompt and the LLM; no UI to manage terms yet"
+Custom vocabulary per workspace (names; places; brands),processing,must,no,yes,"S10 Kamus nama khas: add, CSV import, delete, duplicate check; worker uses terms + sounds-like"
 LLM correction pass that fixes spelling and names only and keeps timestamps,processing,must,no,partial,"worker: index-based one-word replacements; rejects dissimilar words, multi-word changes and chunks over 8% changed; tested with a stand-in model"
-Caption spelling choice: ejaan baku or ikut sebutan,editor,must,no,partial,"applied when captions are burned in, from the workspace setting; no settings UI yet"
-Low-confidence words underlined in the editor,editor,should,no,no,differentiator; see malay-accuracy.md
+Caption spelling choice: ejaan baku or ikut sebutan,editor,must,no,yes,S12 setting; applied to burned-in captions and SRT (same rules in lib/spelling.ts and worker)
+Low-confidence words underlined in the editor,editor,should,no,yes,"S08 dotted underline below 0.7 confidence, 'Semak perkataan ini'"
 Per-segment language detection for BM-English code-switching,processing,should,no,partial,word-list heuristic tags common English words; replace with the engine's own tags after the bake-off
-Learn from user caption corrections (opt-in),processing,should,no,no,differentiator; see malay-accuracy.md
+Learn from user caption corrections (opt-in),processing,should,no,partial,opt-in setting; corrections stored in caption_corrections; not yet fed back into vocabulary or ASR
 Own fine-tuned Malay ASR model,processing,could,no,no,differentiator; see malay-accuracy.md
