@@ -71,7 +71,7 @@ def _filter_path(p: Path) -> str:
 def render_clip(
     src: str | os.PathLike, out: str | os.PathLike, *, start_ms: int, end_ms: int, aspect: str,
     size: str, ass_path: str | os.PathLike, crf: int = 23, x_expr: str | None = None,
-    keep: list[tuple[int, int]] | None = None,
+    keep: list[tuple[int, int]] | None = None, logo: str | os.PathLike | None = None, logo_pos: str = "tr",
 ) -> None:
     """Cut [start, end), crop to the aspect ratio, scale, burn captions, H.264 + AAC.
 
@@ -98,12 +98,25 @@ def render_clip(
             parts.append(f"[a{k}]atrim=start={ta:.3f}:end={tb:.3f},asetpts=PTS-STARTPTS[ta{k}]")
         parts.append("".join(f"[tv{k}][ta{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=1[cv][ca]")
         parts.append(f"[cv]{captions}[outv]")
-        graph = ["-filter_complex", ";".join(parts), "-map", "[outv]", "-map", "[ca]"]
+        audio = "[ca]"
     else:
-        graph = ["-vf", f"{frame},{captions}"]
+        parts = [f"[0:v]{frame},{captions}[outv]"]
+        audio = "0:a?"
+    if logo:
+        # the workspace's logo (brand template) on top, about a sixth of the frame wide, in a corner
+        m = round(min(w, h) * 0.03)
+        x, y = {"tl": (f"{m}", f"{m}"), "tr": (f"W-w-{m}", f"{m}"),
+                "bl": (f"{m}", f"H-h-{m}"), "br": (f"W-w-{m}", f"H-h-{m}")}.get(logo_pos, (f"W-w-{m}", f"{m}"))
+        parts[-1] = parts[-1].replace("[outv]", "[capv]")
+        parts.append(f"[1:v]scale={round(w * 0.16)}:-1,format=rgba[lg]")
+        parts.append(f"[capv][lg]overlay=x={x}:y={y}[outv]")
+    if not logo and not (keep and keep != [(start_ms, end_ms)]):
+        graph = ["-vf", f"{frame},{captions}"]   # the simple case, unchanged
+    else:
+        graph = ["-filter_complex", ";".join(parts), "-map", "[outv]", "-map", audio]
     cmd = [
         "ffmpeg", "-nostdin", "-y", "-v", "error",
-        "-ss", f"{start_ms / 1000:.3f}", "-i", str(src), "-t", f"{(end_ms - start_ms) / 1000:.3f}",
+        "-ss", f"{start_ms / 1000:.3f}", "-i", str(src), *(["-i", str(logo)] if logo else []), "-t", f"{(end_ms - start_ms) / 1000:.3f}",
         *graph, "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out),
     ]

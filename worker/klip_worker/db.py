@@ -147,7 +147,8 @@ class Db:
     def export(self, export_id: str) -> dict | None:
         return self._one(
             "select e.*, c.project_id, c.start_ms, c.end_ms, c.edits, c.caption_style, p.source_key, "
-            "w.caption_spelling from exports e join clips c on c.id = e.clip_id "
+            "w.caption_spelling, (select row_to_json(b) from brand_templates b where b.workspace_id = e.workspace_id "
+            "order by b.created_at limit 1) as brand from exports e join clips c on c.id = e.clip_id "
             "join projects p on p.id = c.project_id join workspaces w on w.id = e.workspace_id "
             "where e.id = %s and c.workspace_id = e.workspace_id", export_id,
         )

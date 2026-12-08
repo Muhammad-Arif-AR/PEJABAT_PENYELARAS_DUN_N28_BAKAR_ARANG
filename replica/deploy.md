@@ -38,6 +38,7 @@ None of these can be done from here: each needs your account and card. When you 
 2. **Cloudflare R2**
    - Create a bucket and an API token limited to it.
    - Set CORS on the bucket: PUT and GET from `https://<domain>`.
+   - Brand logos are written by the server to `ws/<workspace>/brand/`; the worker only reads a logo from that folder. Nothing extra to set up.
 3. **Stripe**
    - Activate the account (business in Malaysia, MYR) and turn on FPX.
    - In live mode, create the 4 prices in `launch/pricing.md`.

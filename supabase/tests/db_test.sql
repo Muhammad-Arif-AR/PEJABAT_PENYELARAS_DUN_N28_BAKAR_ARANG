@@ -91,3 +91,19 @@ select count(*) = 1 as own_clip_readable_on_free from clips where id = '40000000
 update clips set start_ms = 1000 where id = '40000000-0000-4000-8000-000000000001' returning id is not null as own_clip_editable_on_free;
 select count(*) = 1 as own_export_row_readable_on_free from exports where id = '50000000-0000-4000-8000-000000000001';
 reset role;
+
+\echo '--- brand templates: members read, only the server writes'
+insert into brand_templates (workspace_id, name, logo_key)
+  select id, 'Utama', 'ws/' || id || '/brand/logo.png' from workspaces where owner_id = '00000000-0000-4000-8000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+select count(*) = 1 as own_brand_readable from brand_templates;
+reset role;
+create or replace function pg_temp.try(q text) returns boolean language plpgsql as $$
+begin execute q; return true; exception when insufficient_privilege then return false; end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+select not pg_temp.try($q$update brand_templates set logo_key = 'ws/other/brand/x.png'$q$) as member_cannot_update_brand;
+select not pg_temp.try($q$insert into brand_templates (workspace_id, name) select id, 'x' from workspaces$q$) as member_cannot_insert_brand;
+reset role;
+select count(*) = 1 and bool_and(logo_key like 'ws/%/brand/logo.png') as brand_unchanged_by_member from brand_templates;

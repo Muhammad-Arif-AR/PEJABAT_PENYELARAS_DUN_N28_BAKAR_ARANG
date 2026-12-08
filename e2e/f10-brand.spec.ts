@@ -1,0 +1,50 @@
+import { test, expect } from "@playwright/test";
+import path from "node:path";
+import os from "node:os";
+import fs from "node:fs";
+import { axe, guard } from "./helpers";
+
+// A 1x1 PNG, and a file that claims to be one but is not.
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+test.describe("F10 brand template", () => {
+  test("F10-H1 colour, logo and corner are kept and previewed", async ({ page }) => {
+    const check = guard(page);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jenama-"));
+    const logo = path.join(dir, "logo.png");
+    fs.writeFileSync(logo, PNG);
+    await page.goto("/jenama");
+    await axe(page);
+    await page.getByLabel("Warna sorotan").fill("#22aaee");
+    await page.getByLabel(/^Logo/).setInputFiles(logo);
+    await page.getByLabel("Bawah kiri").check();
+    await page.getByRole("button", { name: "Simpan templat" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Templat jenama disimpan" })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByLabel("Warna sorotan")).toHaveValue("#22aaee");
+    await expect(page.getByLabel("Bawah kiri")).toBeChecked();
+    await expect(page.locator("figure img")).toHaveAttribute("src", /^data:image\/png;base64,/);
+    await expect(page.locator("figure span", { hasText: "semua" })).toHaveCSS("color", "rgb(34, 170, 238)");
+    await axe(page);
+
+    await page.getByLabel("Buang logo").check();
+    await page.getByRole("button", { name: "Simpan templat" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Templat jenama disimpan" })).toBeVisible();
+    await page.reload();
+    await expect(page.locator("figure img")).toHaveCount(0);
+    await expect(page.getByLabel("Buang logo")).toHaveCount(0);
+    check();
+  });
+
+  test("F10-N1 a file that is not PNG or JPEG is refused", async ({ page }) => {
+    const check = guard(page);
+    const fake = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "jenama-")), "logo.png");
+    fs.writeFileSync(fake, "<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>");
+    await page.goto("/jenama");
+    await page.getByLabel(/^Logo/).setInputFiles(fake);
+    await page.getByRole("button", { name: "Simpan templat" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Logo mesti fail PNG atau JPEG." })).toBeVisible();
+    check();
+  });
+});

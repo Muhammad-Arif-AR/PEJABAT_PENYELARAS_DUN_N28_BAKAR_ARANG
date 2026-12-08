@@ -24,5 +24,7 @@ export const deleteVocabulary = (id: string) => impl.deleteVocabulary(id);
 export const updateClip: typeof fake.updateClip = (...a) => impl.updateClip(...a);
 export const setSharing = (projectId: string, on: boolean) => impl.setSharing(projectId, on);
 export const getSharedProject = (slug: string) => impl.getSharedProject(slug);
+export const getBrand = () => impl.getBrand();
+export const saveBrand: typeof fake.saveBrand = (v) => impl.saveBrand(v);
 export const isDemo = impl.isDemo;
 export * from "./types.ts";

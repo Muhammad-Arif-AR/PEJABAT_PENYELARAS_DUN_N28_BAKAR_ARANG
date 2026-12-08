@@ -42,6 +42,18 @@ def _esc(text: str) -> str:
     return text.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+def ass_colour(hex_rgb: str | None, default: str = HIGHLIGHT) -> str:
+    """'#RRGGBB' -> ASS '&H00BBGGRR'; anything else gives the default."""
+    h = (hex_rgb or "").strip()
+    if len(h) != 7 or h[0] != "#":
+        return default
+    try:
+        int(h[1:], 16)
+    except ValueError:
+        return default
+    return "&H00" + (h[5:7] + h[3:5] + h[1:3]).upper()
+
+
 def _key(w: Word, keywords, base: str) -> str:
     t = _esc(w["w"])
     return f"{{\\c{KEYWORD}}}{t}{{\\c{base}}}" if w["i"] in keywords else t
@@ -71,7 +83,10 @@ def build_ass(
     words: list[Word], *, clip_start_ms: int, clip_end_ms: int, width: int, height: int,
     spelling: str = "baku", overrides: dict | None = None, watermark: str | None = None,
     preset: str = DEFAULT_PRESET, keywords: set[int] | frozenset[int] = frozenset(),
+    highlight: str = HIGHLIGHT, watermark_corner: str = "tr",
 ) -> str:
+    """highlight: the spoken-word colour as ASS &H00BBGGRR (the workspace's brand colour, see
+    ass_colour); watermark_corner "tl" moves the watermark out of a top-right logo's way."""
     overrides = overrides or {}
     look = PRESETS.get(preset, PRESETS[DEFAULT_PRESET])
     shown = []
@@ -82,6 +97,7 @@ def build_ass(
         if look["upper"]:
             text = text.upper()
         shown.append({**w, "w": text, "s": w["s"] - clip_start_ms, "e": w["e"] - clip_start_ms})
+    base = highlight if look["colour"] == HIGHLIGHT else look["colour"]
     size = round(height * look["size"])
     margin_v = round(height * look["margin"])
     if look["box"]:
@@ -97,13 +113,12 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Montserrat,{size},{look["colour"]},{look["colour"]},{BLACK if not look["box"] else back},{back},{look["bold"]},0,0,0,100,100,0,0,{border},{outline},{shadow},2,{width // 12},{width // 12},{margin_v},1
-Style: Mark,Montserrat,{round(height * 0.022)},&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,0,9,{width // 24},{width // 24},{height // 40},1
+Style: Cap,Montserrat,{size},{base},{base},{BLACK if not look["box"] else back},{back},{look["bold"]},0,0,0,100,100,0,0,{border},{outline},{shadow},2,{width // 12},{width // 12},{margin_v},1
+Style: Mark,Montserrat,{round(height * 0.022)},&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,0,{7 if watermark_corner == "tl" else 9},{width // 24},{width // 24},{height // 40},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    base = look["colour"]
     events = []
     groups = lines(shown, look["words"], look["chars"])
     for g, line in enumerate(groups):
@@ -126,7 +141,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             parts = []
             for j, x in enumerate(line):
                 t = _esc(x["w"])
-                parts.append(f"{{\\c{HIGHLIGHT}}}{t}{{\\c{base}}}" if j == k else _key(x, keywords, base))
+                parts.append(f"{{\\c{highlight}}}{t}{{\\c{base}}}" if j == k else _key(x, keywords, base))
             events.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{' '.join(parts)}")
     if watermark:
         events.append(f"Dialogue: 1,{_ts(0)},{_ts(clip_end_ms - clip_start_ms)},Mark,,0,0,0,,{_esc(watermark)}")

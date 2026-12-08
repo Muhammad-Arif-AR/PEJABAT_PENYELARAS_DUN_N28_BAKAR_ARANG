@@ -233,3 +233,18 @@ def test_keywords_take_the_keyword_colour_except_while_spoken():
     assert f"{{\\c{KEYWORD}}}RM50" not in spoken
     bersih = build_ass(ws, preset="bersih", keywords={4}, **common)    # no spoken highlight, keywords still coloured
     assert f"{{\\c{KEYWORD}}}Bakar" in bersih and HIGHLIGHT not in bersih.split("[Events]")[1]
+
+
+def test_brand_colour_and_watermark_corner():
+    from klip_worker.captions import HIGHLIGHT, ass_colour
+    assert ass_colour("#12abEF") == "&H00EFAB12"
+    for bad in (None, "", "12abef", "#12abeg", "#fff"):
+        assert ass_colour(bad) == HIGHLIGHT
+    ws = W("Satu dua tiga")
+    common = dict(clip_start_ms=0, clip_end_ms=ws[-1]["e"], width=540, height=960, watermark="Klip Melayu")
+    ass = build_ass(ws, highlight="&H00EFAB12", **common)
+    assert "{\\c&H00EFAB12}Satu" in ass and HIGHLIGHT not in ass.split("[Events]")[1]
+    assert ",9," in ass.split("Style: Mark,")[1].split("\n")[0]
+    assert ",7," in build_ass(ws, watermark_corner="tl", **common).split("Style: Mark,")[1].split("\n")[0]
+    besar = build_ass(ws, preset="besar", highlight="&H00EFAB12", **common)
+    assert besar.split("Style: Cap,Montserrat,")[1].split(",")[1] == "&H00EFAB12"   # one-word preset in the brand colour

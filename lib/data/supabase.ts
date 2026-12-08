@@ -4,7 +4,8 @@ import { creditsFor } from "../credits.ts";
 import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { r2On } from "../env.ts";
-import { signedView } from "../r2.ts";
+import { deleteObject, putObject, signedView } from "../r2.ts";
+import { DEFAULT_HIGHLIGHT, isHex, isLogoPosition, type Brand, type BrandInput } from "../brand.ts";
 import { checkLink } from "../sources.ts";
 import { toGenre } from "../genre.ts";
 import { isShareSlug, newShareSlug, sharedFirstLine } from "../share.ts";
@@ -345,3 +346,42 @@ export async function getExport(id: string): Promise<ExportInfo | null> {
 }
 
 export const isDemo = false;
+
+// One brand row per workspace ("Utama"). Members read it through RLS; writes go through the
+// service role here, after getWorkspace() (user client, RLS) proved membership, so logo_key
+// can only ever point inside ws/{id}/brand/ (see migration 20261208000005).
+export async function getBrand(): Promise<Brand> {
+  const ws = await getWorkspace();
+  const sb = await userClient();
+  const { data, error } = await sb.from("brand_templates").select("colors, logo_key, logo_position")
+    .eq("workspace_id", ws.id).order("created_at").limit(1).maybeSingle();
+  if (error) fail("brand", error);
+  const highlight = isHex(data?.colors?.highlight) ? data.colors.highlight : DEFAULT_HIGHLIGHT;
+  const logoPosition = isLogoPosition(data?.logo_position) ? data.logo_position : "tr";
+  const logoUrl = data?.logo_key && r2On ? await signedView(data.logo_key) : null;
+  return { highlight, logoPosition, logoUrl };
+}
+
+export async function saveBrand(v: BrandInput): Promise<void> {
+  const ws = await getWorkspace();
+  const admin = adminClient();
+  const { data: cur, error: e0 } = await admin.from("brand_templates").select("id, colors, logo_key")
+    .eq("workspace_id", ws.id).order("created_at").limit(1).maybeSingle();
+  if (e0) fail("brand", e0);
+  let logoKey: string | null = cur?.logo_key ?? null;
+  if (v.logo && v.logo !== "remove") {
+    if (!r2On) throw new Error("Storan fail belum disambung, jadi logo tidak dapat dimuat naik.");
+    const key = `ws/${ws.id}/brand/logo.${v.logo.type === "image/png" ? "png" : "jpg"}`;
+    await putObject(key, v.logo.bytes, v.logo.type);
+    if (logoKey && logoKey !== key) await deleteObject(logoKey).catch(() => {});
+    logoKey = key;
+  } else if (v.logo === "remove") {
+    if (logoKey && r2On) await deleteObject(logoKey).catch(() => {});
+    logoKey = null;
+  }
+  const row = { colors: { ...(cur?.colors ?? {}), highlight: v.highlight }, logo_key: logoKey, logo_position: v.logoPosition };
+  const { error } = cur
+    ? await admin.from("brand_templates").update(row).eq("id", cur.id)
+    : await admin.from("brand_templates").insert({ ...row, workspace_id: ws.id, name: "Utama" });
+  if (error) fail("save brand", error);
+}

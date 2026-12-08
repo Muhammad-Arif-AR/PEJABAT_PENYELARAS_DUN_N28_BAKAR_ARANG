@@ -1,7 +1,7 @@
 import "server-only";
 import {
   S3Client, CreateMultipartUploadCommand, UploadPartCommand, CompleteMultipartUploadCommand,
-  AbortMultipartUploadCommand, ListObjectsV2Command, DeleteObjectsCommand, GetObjectCommand,
+  AbortMultipartUploadCommand, ListObjectsV2Command, PutObjectCommand, DeleteObjectsCommand, GetObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { need } from "@/lib/env";
@@ -40,6 +40,14 @@ export async function completeUpload(key: string, uploadId: string, parts: Array
 
 export async function abortUpload(key: string, uploadId: string) {
   await s3().send(new AbortMultipartUploadCommand({ Bucket: Bucket(), Key: key, UploadId: uploadId }));
+}
+
+export async function putObject(key: string, body: Uint8Array, contentType: string) {
+  await s3().send(new PutObjectCommand({ Bucket: Bucket(), Key: key, Body: body, ContentType: contentType }));
+}
+
+export async function deleteObject(key: string) {
+  await s3().send(new DeleteObjectsCommand({ Bucket: Bucket(), Delete: { Objects: [{ Key: key }] } }));
 }
 
 export async function signedDownload(key: string, filename: string, expiresIn = 300) {

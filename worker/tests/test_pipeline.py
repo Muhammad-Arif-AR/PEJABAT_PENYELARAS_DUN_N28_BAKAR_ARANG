@@ -284,3 +284,42 @@ def test_export_in_another_aspect_ratio(pg, sql, ws, tmp_path, video, words_file
         pr = media.probe(storage.root / sql("select file_key from exports where id = %s", e)[0]["file_key"])
         shapes.append((pr.width, pr.height))
     assert shapes == [(720, 720), (1280, 720)]
+
+
+def _corner(path, x, y):
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", "1", "-i", str(path), "-frames:v", "1",
+                          "-vf", f"crop=8:8:{x}:{y},scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    return tuple(raw[:3])
+
+
+def test_export_carries_the_brand_logo_only_from_its_own_folder(pg, sql, ws, tmp_path, video, words_file):
+    import subprocess
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file)
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    logo = tmp_path / "logo.png"
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=0x00ff00:s=200x100:d=1",
+                    "-frames:v", "1", str(logo)], check=True)
+    own, other = f"ws/{ws}/brand/logo.png", "ws/00000000-0000-4000-8000-0000000000ff/brand/logo.png"
+    storage.upload(logo, own, "image/png")
+    storage.upload(logo, other, "image/png")
+
+    def render(key, tag):
+        sql("delete from brand_templates where workspace_id = %s", ws)
+        sql("insert into brand_templates (workspace_id, name, colors, logo_key, logo_position) values (%s, 'Utama', %s, %s, 'tl')",
+            ws, '{"highlight": "#12abef"}', key)
+        e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash) "
+                "values (%s, %s, 'mp4', '720p', '9:16', false, %s) returning id", clip["id"], ws, tag)[0]["id"]
+        sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+        assert drain(d) == 1
+        assert sql("select status from exports where id = %s", e)[0]["status"] == "ready"
+        return storage.root / sql("select file_key from exports where id = %s", e)[0]["file_key"]
+
+    r, g, b = _corner(render(own, "brand-own"), 40, 40)        # inside the top-left logo
+    assert g > 180 and r < 90 and b < 90
+    r, g, b = _corner(render(other, "brand-other"), 40, 40)    # another workspace's key is ignored
+    assert not (g > 180 and r < 90 and b < 90)

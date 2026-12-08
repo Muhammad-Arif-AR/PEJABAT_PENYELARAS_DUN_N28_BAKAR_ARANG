@@ -1,10 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import {
-  addVocabulary, deleteVocabulary, DuplicateTermError, getClip, getTranscript, updateClip, updateWorkspaceSettings,
+  addVocabulary, deleteVocabulary, saveBrand, DuplicateTermError, getClip, getTranscript, updateClip, updateWorkspaceSettings,
 } from "@/lib/data";
 import { checkClipEdit } from "@/lib/clip-edit";
 import { MAX_TERMS, parseVocabCsv } from "@/lib/vocab";
+import { checkBrand, MAX_LOGO_BYTES } from "@/lib/brand";
 
 export type FormState = { ok?: string; error?: string };
 
@@ -88,4 +89,24 @@ export async function saveClipAction(_prev: FormState, form: FormData): Promise<
   revalidatePath(`/projek/${projectId}`);
   revalidatePath(`/projek/${projectId}/klip/${clipId}`);
   return { ok: "Disimpan." };
+}
+
+export async function saveBrandAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const file = form.get("logo");
+  let logo: Uint8Array | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_LOGO_BYTES) return { error: "Logo terlalu besar. Hadnya 200 KB." };
+    logo = new Uint8Array(await file.arrayBuffer());
+  }
+  const checked = checkBrand({
+    highlight: form.get("highlight"), logoPosition: form.get("logoPosition"), removeLogo: form.get("removeLogo") === "on", logo,
+  });
+  if (!checked.ok) return { error: checked.error };
+  try {
+    await saveBrand(checked.input);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Templat jenama tidak dapat disimpan." };
+  }
+  revalidatePath("/jenama");
+  return { ok: "Templat jenama disimpan. Ia digunakan pada eksport MP4 seterusnya." };
 }

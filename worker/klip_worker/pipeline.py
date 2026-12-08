@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import ingest, media, reframe
 from .asr import Engine
-from .captions import build_ass, to_srt
+from .captions import ass_colour, build_ass, to_srt
 from .correct import correct_words
 from .cuts import keep_segments, retime
 from .db import Db
@@ -226,17 +226,30 @@ def render_export(job: dict, d: Deps) -> None:
             src = tmp / ("source" + Path(e["source_key"]).suffix)
             d.storage.download(e["source_key"], src)
             w, h = media.SIZES[e["aspect_ratio"]][e["resolution"]]
+            brand = e.get("brand") or {}
+            logo, logo_pos = None, brand.get("logo_position") or "tr"
+            key = brand.get("logo_key")
+            # only this workspace's own brand folder: the key is never trusted to point elsewhere
+            if isinstance(key, str) and key.startswith(f"ws/{ws}/brand/") and ".." not in key:
+                logo = tmp / ("logo" + Path(key).suffix)
+                try:
+                    d.storage.download(key, logo)
+                except Exception:
+                    log.warning("brand logo %s could not be fetched; rendering without it", key)
+                    logo = None
             ass = tmp / "clip.ass"
             ass.write_text(build_ass(timeline, clip_start_ms=0, clip_end_ms=length, width=w, height=h,
                                      spelling=spelling, overrides=overrides,
                                      watermark=WATERMARK if e["watermark"] else None,
                                      preset=style.get("preset", "kunyit"),
-                                     keywords=frozenset(int(i) for i in edits.get("highlight", []))), encoding="utf-8")
+                                     keywords=frozenset(int(i) for i in edits.get("highlight", [])),
+                                     highlight=ass_colour((brand.get("colors") or {}).get("highlight")),
+                                     watermark_corner="tl" if logo and logo_pos == "tr" else "tr"), encoding="utf-8")
             out = tmp / "clip.mp4"
             x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                        edits=edits, words=words)
             media.render_clip(src, out, start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
-                              size=e["resolution"], ass_path=ass, x_expr=x, keep=keep)
+                              size=e["resolution"], ass_path=ass, x_expr=x, keep=keep, logo=logo, logo_pos=logo_pos)
             ctype = "video/mp4"
         else:
             raise UserFacingError("Format eksport ini belum disokong.")

@@ -6,8 +6,8 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 
 | | Score |
 | --- | --- |
-| Feature parity (today) | **63.2 / 100**. Must-haves done: 8 of 20 |
-| Feature parity once the accounts are connected and checked | **74.2 / 100** (estimate). Must-haves done: 15 of 20 |
+| Feature parity (today) | **64.4 / 100**. Must-haves done: 8 of 20 |
+| Feature parity once the accounts are connected and checked | **75.4 / 100** (estimate). Must-haves done: 15 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
 
@@ -22,6 +22,7 @@ How the score grew on 2026-12-08:
 | 58.0 | Caption timing edit, which completes the "Edit caption words and timing" must-have |
 | 59.8 | Per-scene crop correction (must-have) |
 | 63.2 | XML export for Premiere/Resolve; MP4 in another aspect ratio (partial until R2) |
+| 64.4 | Brand template: highlight colour and logo on exports (partial: no font or intro/outro) |
 
 **Verdict: not shippable yet.** 12 must-haves are not "yes".
 
@@ -75,7 +76,7 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 | F03 trim | Delete words in the transcript | Set start/end on a word (5–180 s, checked). Deleted words are cut from the SRT and the MP4 | keep |
 | F03 reframe | Follows the speaker, with manual correction | Face tracking with hold and cut. Manual framing for the clip start and for up to 20 scenes, each one set or following | keep; check on real footage |
 | F04 export | Multi-select, render queue, link expires on the free plan | Multi-select, SRT at once, MP4 rendered by the worker. Files are kept 7/30/90 days by plan, and re-rendering is free | keep |
-| F05 brand | Brand template (font, colour, logo, intro/outro) | Not built. There is a vocabulary of proper names and a baku/sebutan spelling setting, which the original does not have | build later (should) |
+| F05 brand | Brand template (font, colour, logo, intro/outro) | Highlight colour and a PNG/JPEG logo in a chosen corner, burned into every MP4. No font choice, intro or outro yet. Also a vocabulary of proper names and a baku/sebutan spelling setting, which the original does not have | partial; font and intro/outro later |
 | F06 upgrade | Stripe in USD | Stripe in MYR with FPX top-ups (code ready, needs keys) | keep |
 | F07 share | Public link | Unguessable read-only link, noindex, can be turned off | keep |
 | Malay | Generic transcription, no Malay spelling choice | Vocabulary, a guarded LLM correction pass, baku/sebutan spelling, words to check marked | **advantage; must be measured on real Malay audio** |
@@ -86,25 +87,25 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 2. **Malay ASR bake-off** on 40–60 real Malay clips (`malay-accuracy.md`). This proves the main selling point with numbers.
 3. **Check reframe on real footage** (Haar misses profile faces; a better detector may be needed).
 4. **Google Drive / Dropbox import** through their official pickers, once the user has OAuth app keys.
-5. **Brand template** (should): the user's own logo and colours on exports.
+5. **Brand template, rest** (should): a font choice and intro/outro clips.
 
 ---
 
 Raw output of `parity.py --markdown`:
 
-## Parity: 63.2 / 100
+## Parity: 64.4 / 100
 
-features 63.2  (37 counted, must-haves 8 of 20 done)
+features 64.4  (37 counted, must-haves 8 of 20 done)
 
 Not shippable yet: 12 must-have features are not done.
 
 ## By area, weakest first
-- brand                          0.0  (1 features)
 - team                           0.0  (1 features)
 - publishing                     0.0  (1 features)
 - api                            0.0  (1 features)
 - clips                         37.5  (2 features)
 - onboarding                    50.0  (1 features)
+- brand                         50.0  (1 features)
 - processing                    57.5  (8 features)
 - editor                        69.0  (9 features)
 - export                        72.2  (4 features)
@@ -125,9 +126,9 @@ Not shippable yet: 12 must-have features are not done.
 - [must] processing: Automatic transcription with word timestamps, partial  (worker built: faster-whisper with word timestamps, model set by env, engine pluggable for the bake-off winner; not yet run on real Malay audio (no GPU or model download here); targets in malay-accuracy.md)
 - [must] processing: Processing status with progress and email when done, partial  (worker moves real stages + progress, notifies the web app (signed) which emails via Resend; cancel stops the worker and refunds)
 - [must] processing: Virality score per clip (0-99) with breakdown hook/flow/value/trend, partial  (own scoring (weighted hook/flow/value/trend from the LLM), not their model; UI done (S06, S07))
-- [should] brand: Brand template: caption style; font; colours; logo; intro/outro, no  (original gates count by plan)
 - [should] editor: Captions in 20+ languages / translation, no
 - [should] billing: Watermark on free exports, partial  (burned in on free-plan exports)
+- [should] brand: Brand template: caption style; font; colours; logo; intro/outro, partial  (original gates count by plan; clone: highlight colour + PNG/JPEG logo in a chosen corner burned into MP4; no font, intro or outro yet)
 - [should] editor: Emoji and keyword highlight in captions, partial  (keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer))
 - [should] export: Multiple aspect ratio exports of one clip, partial  (export dialog "Bentuk video MP4": the same clip at 9:16, 1:1 or 16:9 with its framing edits; worker test renders 1:1 and 16:9 from a 9:16 clip; not yet run against R2 (needs keys))
 - [could] api: Public API for developers, no

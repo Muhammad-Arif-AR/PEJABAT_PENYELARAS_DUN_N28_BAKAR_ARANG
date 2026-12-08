@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
-import { listVocabulary } from "@/lib/data";
+import { getBrand, listVocabulary } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { Vocabulary } from "@/components/vocabulary";
+import { BrandForm } from "@/components/brand-form";
 
-export const metadata: Metadata = { title: "Kamus" };
+export const metadata: Metadata = { title: "Jenama & kamus" };
 export const dynamic = "force-dynamic";
 
 export default async function VocabularyPage() {
-  const terms = await listVocabulary();
+  const [terms, brand] = await Promise.all([listVocabulary(), getBrand()]);
   return (
     <>
-      <PageHeader title="Kamus nama khas" />
-      <Vocabulary terms={terms} />
-      <p className="mt-6 text-text-subtle">Templat jenama (fon, warna, logo, intro dan outro) akan datang di halaman ini.</p>
+      <PageHeader title="Jenama & kamus" />
+      <div className="grid gap-6">
+        <BrandForm brand={brand} />
+        <Vocabulary terms={terms} />
+      </div>
     </>
   );
 }
