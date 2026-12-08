@@ -13,6 +13,7 @@ from . import ingest, media, reframe
 from .asr import Engine
 from .captions import build_ass, to_srt
 from .correct import correct_words
+from .cuts import keep_segments, retime
 from .db import Db
 from .errors import UserFacingError
 from .llm import Llm
@@ -190,11 +191,15 @@ def render_export(job: dict, d: Deps) -> None:
     overrides = edits.get("caption_overrides", {})
     style = e["caption_style"] or {}
     spelling = style.get("spelling", e["caption_spelling"])
+    # words deleted in the editor are cut out; captions follow the shortened timeline
+    keep = keep_segments(words, e["start_ms"], e["end_ms"], edits.get("deleted", []))
+    timeline = retime(words, keep)
+    length = sum(b - a for a, b in keep)
     with tempfile.TemporaryDirectory(prefix="klip-") as tmp:
         tmp = Path(tmp)
         if e["format"] == "srt":
             out = tmp / "clip.srt"
-            out.write_text(to_srt(words, clip_start_ms=e["start_ms"], clip_end_ms=e["end_ms"], spelling=spelling,
+            out.write_text(to_srt(timeline, clip_start_ms=0, clip_end_ms=length, spelling=spelling,
                                   overrides=overrides),
                            encoding="utf-8")
             ctype = "application/x-subrip"
@@ -203,7 +208,7 @@ def render_export(job: dict, d: Deps) -> None:
             d.storage.download(e["source_key"], src)
             w, h = media.SIZES[e["aspect_ratio"]][e["resolution"]]
             ass = tmp / "clip.ass"
-            ass.write_text(build_ass(words, clip_start_ms=e["start_ms"], clip_end_ms=e["end_ms"], width=w, height=h,
+            ass.write_text(build_ass(timeline, clip_start_ms=0, clip_end_ms=length, width=w, height=h,
                                      spelling=spelling, overrides=overrides,
                                      watermark=WATERMARK if e["watermark"] else None,
                                      preset=style.get("preset", "kunyit")), encoding="utf-8")
@@ -211,7 +216,7 @@ def render_export(job: dict, d: Deps) -> None:
             x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                        edits=edits)
             media.render_clip(src, out, start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
-                              size=e["resolution"], ass_path=ass, x_expr=x)
+                              size=e["resolution"], ass_path=ass, x_expr=x, keep=keep)
             ctype = "video/mp4"
         else:
             raise UserFacingError("Format eksport ini belum disokong.")

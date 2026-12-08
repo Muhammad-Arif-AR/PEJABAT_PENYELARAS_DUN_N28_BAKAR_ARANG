@@ -214,3 +214,31 @@ def test_only_the_chosen_range_is_processed_and_charged(pg, sql, ws, tmp_path, v
     assert words and words[0]["s"] >= 120_000 and words[-1]["e"] <= 240_000   # shifted to source time
     for c in sql("select start_ms, end_ms from clips where project_id = %s", pid):
         assert 120_000 <= c["start_ms"] < c["end_ms"] <= 240_000
+
+
+def test_export_cuts_out_deleted_words(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file)
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    words = sql("select words from transcripts where project_id = %s", pid)[0]["words"]
+    inside = [w for w in words if w["s"] >= clip["start_ms"] and w["e"] <= clip["end_ms"]]
+    a, b = inside[3], inside[8]
+    import json
+    sql("update clips set edits = %s where id = %s", json.dumps({"deleted": [[a["i"], b["i"]]]}), clip["id"])
+    ids = []
+    for fmt in ("mp4", "srt"):
+        e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash) "
+                "values (%s, %s, %s, '720p', '9:16', false, 'cut') returning id", clip["id"], ws, fmt)[0]["id"]
+        sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+        ids.append(e)
+    assert drain(d) == 2
+    from klip_worker import media
+    key = lambda e: storage.root / sql("select file_key from exports where id = %s", e)[0]["file_key"]  # noqa: E731
+    cut_ms = inside[9]["s"] - a["s"]
+    full = clip["end_ms"] - clip["start_ms"]
+    assert abs(media.probe(key(ids[0])).duration_ms - (full - cut_ms)) < 400
+    srt = key(ids[1]).read_text()
+    for w in inside[3:9]:
+        assert f" {w['w']} " not in f" {srt} ".replace("\n", " ")

@@ -104,6 +104,31 @@ test.describe("F03 pick and fix the best clip", () => {
     check();
   });
 
+  test("F03-H6 delete a word: it is cut from the SRT, and it can be put back", async ({ page }) => {
+    const check = guard(page);
+    const mark = "Hilang" + uniq();
+    const href = await firstClipHref(page);
+    const [, , pid, , cid] = href.split("/");
+    await page.goto(href + "/edit");
+    const words = page.getByRole("group", { name: "Transkrip" }).getByRole("button");
+    const word = words.nth(Math.floor((await words.count()) / 2));
+    await word.click();
+    await page.getByLabel(/Kapsyen untuk/).fill(mark);
+    await page.getByRole("button", { name: "Buang perkataan" }).click();
+    await expect(word).toHaveAttribute("title", "Dibuang");
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    expect(await (await page.request.get(`/api/klip/${pid}/${cid}/srt`)).text()).not.toContain(mark);
+    await page.reload();
+    await expect(word).toHaveAttribute("title", "Dibuang");
+    await word.click();
+    await page.getByRole("button", { name: "Kembalikan" }).click();
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    expect(await (await page.request.get(`/api/klip/${pid}/${cid}/srt`)).text()).toContain(mark);
+    check();
+  });
+
   test("F03-N2 a clip that does not exist is a 404", async ({ page }) => {
     const check = guard(page, [/404/]);
     const r = await page.goto("/projek/p-ceramah/klip/tiada");

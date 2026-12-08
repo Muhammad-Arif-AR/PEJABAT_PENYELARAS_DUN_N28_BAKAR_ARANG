@@ -64,9 +64,15 @@ export async function saveClipAction(_prev: FormState, form: FormData): Promise<
   } catch {
     return { error: "Suntingan tidak sah." };
   }
+  let deleted: unknown = [];
+  try {
+    deleted = JSON.parse(String(form.get("deleted") ?? "[]"));
+  } catch {
+    return { error: "Suntingan tidak sah." };
+  }
   const [clip, words] = await Promise.all([getClip(projectId, clipId), getTranscript(projectId)]);
   if (!clip || !words) return { error: "Klip tidak dijumpai." };
-  const r = checkClipEdit(words, { startIndex: Number(form.get("startIndex")), endIndex: Number(form.get("endIndex")), overrides, cropX: form.get("cropX") ?? undefined, preset: form.get("preset") ?? undefined });
+  const r = checkClipEdit(words, { startIndex: Number(form.get("startIndex")), endIndex: Number(form.get("endIndex")), overrides, cropX: form.get("cropX") ?? undefined, preset: form.get("preset") ?? undefined, deleted });
   if (!r.ok) return { error: r.error };
   try {
     await updateClip(projectId, clipId, r.edit, r.corrections);

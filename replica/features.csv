@@ -15,7 +15,7 @@ Animated captions with style presets,editor,must,yes,yes,"burned in by the worke
 Edit caption words and timing,editor,must,yes,partial,"S08 editor: fix any word, revert to original spelling; saved as overrides, used by SRT and MP4; word timing not editable"
 Auto reframe that follows the speaker,editor,must,yes,partial,"worker reframe.py: face detection 2x/s, holds still and cuts after ~1 s; checked on a synthetic moving face; not yet on real footage; Haar misses profile faces"
 Manual crop correction per scene,editor,must,yes,partial,S08 'Bingkai': auto or a fixed position for the whole clip; per-scene not yet
-Trim clip start and end (text-based: delete words),editor,must,yes,partial,"S08: set start/end on a word, 5–180 s checked on the server; deleting words inside a clip not yet cut"
+Trim clip start and end (text-based: delete words),editor,must,yes,yes,"S08: start/end on a word, and delete words inside the clip; cuts applied to MP4 and SRT (worker cuts.py, lib/cuts.ts); 5–180 s checked on the server"
 Render and download MP4 (1080p),export,must,yes,partial,worker renders 720p/1080p/4k; export button polls and downloads through a 5-min signed link; renders re-used; not yet run against R2
 Credits deducted per minute of source video,billing,must,yes,yes,"original: 1 credit = 1 min; round down; min 1; hold on create, capture on done, release on cancel (fake layer; SQL functions in schema.sql)"
 Paid plans with Stripe and credit top-ups,billing,must,yes,partial,"checkout, portal, idempotent webhook, MYR + FPX top-ups built and unit-tested; needs Stripe keys"

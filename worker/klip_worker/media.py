@@ -71,6 +71,7 @@ def _filter_path(p: Path) -> str:
 def render_clip(
     src: str | os.PathLike, out: str | os.PathLike, *, start_ms: int, end_ms: int, aspect: str,
     size: str, ass_path: str | os.PathLike, crf: int = 23, x_expr: str | None = None,
+    keep: list[tuple[int, int]] | None = None,
 ) -> None:
     """Cut [start, end), crop to the aspect ratio, scale, burn captions, H.264 + AAC.
 
@@ -79,16 +80,31 @@ def render_clip(
     w, h = SIZES[aspect][size]
     ratio = w / h
     x = (x_expr or "(iw-ow)/2").replace("'", "")
-    vf = ",".join([
+    frame = ",".join([
         f"crop=w='min(iw,ih*{ratio:.6f})':h='min(ih,iw/{ratio:.6f})':x='{x}':y='(ih-oh)/2'",
         f"scale={w}:{h}:flags=lanczos",
         "setsar=1",
-        f"ass='{_filter_path(Path(ass_path))}':fontsdir='{_filter_path(FONTS_DIR)}'",
     ])
+    captions = f"ass='{_filter_path(Path(ass_path))}':fontsdir='{_filter_path(FONTS_DIR)}'"
+    if keep and keep != [(start_ms, end_ms)]:
+        # keep: parts of the clip that stay (source ms); cut the rest out and join the parts.
+        # The ASS file must already be on the shortened timeline (cuts.retime).
+        n = len(keep)
+        parts = [f"[0:v]{frame},split={n}" + "".join(f"[v{k}]" for k in range(n)),
+                 f"[0:a]asplit={n}" + "".join(f"[a{k}]" for k in range(n))]
+        for k, (a, b) in enumerate(keep):
+            ta, tb = (a - start_ms) / 1000, (b - start_ms) / 1000
+            parts.append(f"[v{k}]trim=start={ta:.3f}:end={tb:.3f},setpts=PTS-STARTPTS[tv{k}]")
+            parts.append(f"[a{k}]atrim=start={ta:.3f}:end={tb:.3f},asetpts=PTS-STARTPTS[ta{k}]")
+        parts.append("".join(f"[tv{k}][ta{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=1[cv][ca]")
+        parts.append(f"[cv]{captions}[outv]")
+        graph = ["-filter_complex", ";".join(parts), "-map", "[outv]", "-map", "[ca]"]
+    else:
+        graph = ["-vf", f"{frame},{captions}"]
     cmd = [
         "ffmpeg", "-nostdin", "-y", "-v", "error",
         "-ss", f"{start_ms / 1000:.3f}", "-i", str(src), "-t", f"{(end_ms - start_ms) / 1000:.3f}",
-        "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p",
+        *graph, "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out),
     ]
     r = _run(cmd, timeout=1800)

@@ -61,4 +61,3 @@ Status: fixed in the same commit:
 
 - **Line grouping differs.** The web SRT groups up to 5 words / 1.8 s. The worker's captions use 3 words / 22 characters. Both are valid, but an SRT may not line up one-to-one with the burned-in lines. If users mind, use one rule.
 - **Real-service paths untested here:** R2 uploads, Stripe checkout, Resend email and real ASR. See the manual checklist in `test-plan.md`.
-- **The editor's "deleted words"** (`edits.deleted`) are not cut from the render yet. This is documented in the worker README.

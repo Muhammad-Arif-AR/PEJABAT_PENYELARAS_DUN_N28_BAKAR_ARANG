@@ -85,6 +85,7 @@ export interface Clip {
   captionOverrides?: Record<string, string>;  // word index -> caption text, from the editor
   cropX?: number | null;                      // fixed crop position 0..1 from the editor; null = follow the speaker
   captionPreset?: string;                     // lib/caption-presets.ts
+  deleted?: Array<[number, number]>;          // word ranges cut out in the editor (lib/cuts.ts)
 }
 
 export interface ClipEdit {
@@ -93,6 +94,7 @@ export interface ClipEdit {
   captionOverrides: Record<string, string>;
   cropX: number | null;
   preset: string;
+  deleted: Array<[number, number]>;
 }
 
 export type ExportStatus = "queued" | "rendering" | "ready" | "failed";

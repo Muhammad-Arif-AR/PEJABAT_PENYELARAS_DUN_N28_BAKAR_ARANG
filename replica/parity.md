@@ -6,7 +6,7 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 
 | | Score |
 | --- | --- |
-| Feature parity (today) | **47.7 / 100**. Must-haves done: 5 of 20 (40.8 before this round: reframe, caption presets, time range) |
+| Feature parity (today) | **49.4 / 100**. Must-haves done: 6 of 20 (40.8 before this round: reframe, caption presets, time range, word cuts) |
 | Feature parity once the accounts are connected and checked | **59.2 / 100** (estimate). Must-haves done: 13 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
@@ -35,7 +35,7 @@ Even then, these must-haves still need code:
 3. ~~Caption style presets~~: done (4 presets).
 4. **Import from Google Drive / Dropbox** (partial: direct links only).
 5. ~~A timeframe to process~~: done.
-6. **Edit caption timing; deleted words cut from the render** (partial).
+6. **Edit caption timing** (partial). Deleted words are now cut from the render.
 
 ## Layout diff
 
@@ -77,11 +77,11 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 
 Raw output of `parity.py --markdown`:
 
-## Parity: 47.7 / 100
+## Parity: 49.4 / 100
 
-features 47.7  (37 counted, must-haves 5 of 20 done)
+features 49.4  (37 counted, must-haves 6 of 20 done)
 
-Not shippable yet: 15 must-have features are not done.
+Not shippable yet: 14 must-have features are not done.
 
 ## By area, weakest first
 - brand                          0.0  (1 features)
@@ -91,9 +91,9 @@ Not shippable yet: 15 must-have features are not done.
 - api                            0.0  (1 features)
 - export                        27.8  (4 features)
 - clips                         37.5  (2 features)
-- editor                        42.9  (9 features)
 - processing                    47.5  (8 features)
 - onboarding                    50.0  (1 features)
+- editor                        50.0  (9 features)
 - import                        75.0  (4 features)
 - billing                       77.3  (4 features)
 
@@ -103,7 +103,6 @@ Not shippable yet: 15 must-have features are not done.
 - [must] editor: Auto reframe that follows the speaker, partial  (worker reframe.py: face detection 2x/s, holds still and cuts after ~1 s; checked on a synthetic moving face; not yet on real footage; Haar misses profile faces)
 - [must] editor: Edit caption words and timing, partial  (S08 editor: fix any word, revert to original spelling; saved as overrides, used by SRT and MP4; word timing not editable)
 - [must] editor: Manual crop correction per scene, partial  (S08 'Bingkai': auto or a fixed position for the whole clip; per-scene not yet)
-- [must] editor: Trim clip start and end (text-based: delete words), partial  (S08: set start/end on a word, 5–180 s checked on the server; deleting words inside a clip not yet cut)
 - [must] export: Render and download MP4 (1080p), partial  (worker renders 720p/1080p/4k; export button polls and downloads through a 5-min signed link; renders re-used; not yet run against R2)
 - [must] import: Import from a direct video URL or cloud drive (Google Drive/Dropbox), partial  (official APIs only; direct links validated and duration probed; Drive/Dropbox not yet)
 - [must] import: Upload a video file from the computer (resumable), partial  (large files; resumable upload to object storage; S04 reads the file duration in the browser; real R2 multipart upload comes with the backend; R2 multipart upload built; needs R2 keys)

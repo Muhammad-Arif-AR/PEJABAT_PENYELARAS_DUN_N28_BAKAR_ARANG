@@ -7,16 +7,19 @@ import { formatDuration } from "@/lib/credits";
 import { Button, Panel } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { CAPTION_PRESETS } from "@/lib/caption-presets";
+import { keepSegments, toRanges } from "@/lib/cuts";
 
 // S08, first version: trim on word boundaries and fix caption words.
 // Words outside the clip are shown dimmed so the cut can be widened.
 // Share of a 16:9 frame that a crop of each aspect ratio keeps.
 const WINDOW: Partial<Record<AspectRatio, number>> = { "9:16": (9 / 16) / (16 / 9), "1:1": 9 / 16 };
 
-export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial, aspect, cropX: initialCrop, preset: initialPreset }: {
+export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial, aspect, cropX: initialCrop, preset: initialPreset, deleted: initialDeleted }: {
   projectId: string; clipId: string; words: Word[]; start: number; end: number; overrides: Record<string, string>;
-  aspect: AspectRatio; cropX: number | null; preset: string;
+  aspect: AspectRatio; cropX: number | null; preset: string; deleted: Array<[number, number]>;
 }) {
+  const startDeleted = useMemo(() => initialDeleted.flatMap(([x, y]) => Array.from({ length: y - x + 1 }, (_, k) => x + k)), [initialDeleted]);
+  const [gone, setGone] = useState<Set<number>>(() => new Set(startDeleted));
   const [preset, setPreset] = useState(initialPreset);
   const [crop, setCrop] = useState<number | null>(initialCrop);
   const [a, setA] = useState(start);
@@ -25,15 +28,18 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
   const [sel, setSel] = useState<number | null>(null);
   const [state, save, saving] = useActionState(saveClipAction, {});
   const byIndex = useMemo(() => new Map(words.map((w) => [w.i, w])), [words]);
-  const len = (byIndex.get(b)?.e ?? 0) - (byIndex.get(a)?.s ?? 0);
+  const ranges = toRanges(gone);
+  const keep = keepSegments(words, byIndex.get(a)?.s ?? 0, byIndex.get(b)?.e ?? 0, ranges.filter(([x, y]) => x >= a && y <= b));
+  const len = keep.reduce((n, [x, y]) => n + y - x, 0);
   const selected = sel === null ? null : byIndex.get(sel) ?? null;
-  const dirty = a !== start || b !== end || crop !== initialCrop || preset !== initialPreset || JSON.stringify(overrides) !== JSON.stringify(initial);
+  const dirty = a !== start || b !== end || crop !== initialCrop || preset !== initialPreset
+    || JSON.stringify(ranges) !== JSON.stringify(toRanges(startDeleted)) || JSON.stringify(overrides) !== JSON.stringify(initial);
   const win = WINDOW[aspect];
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
       <Panel>
-        <p className="mb-3 text-text-muted">Pilih perkataan untuk betulkan kapsyen atau tetapkan mula / tamat klip. Perkataan pudar berada di luar klip.</p>
+        <p className="mb-3 text-text-muted">Pilih perkataan untuk betulkan kapsyen, buang perkataan, atau tetapkan mula / tamat klip. Perkataan pudar berada di luar klip; perkataan berpalang dipotong keluar.</p>
         <div role="group" aria-label="Transkrip" className="text-base leading-9">
           {words.map((w) => {
             const inside = w.i >= a && w.i <= b;
@@ -44,9 +50,10 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
                   !inside && "text-text-muted",
                   sel === w.i && "bg-accent/20 outline outline-1 outline-accent",
                   overrides[String(w.i)] && "text-accent",
+                  gone.has(w.i) && "text-word-deleted line-through",
                   w.conf < 0.7 && "underline decoration-word-unsure decoration-dotted decoration-2 underline-offset-4",
                   (w.i === a) && "border-l-2 border-success pl-1", (w.i === b) && "border-r-2 border-danger pr-1")}
-                title={w.conf < 0.7 ? "Semak perkataan ini" : undefined}>
+                title={gone.has(w.i) ? "Dibuang" : w.conf < 0.7 ? "Semak perkataan ini" : undefined}>
                 {text}
               </button>
             );
@@ -66,6 +73,10 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="secondary" size="sm" disabled={selected.i > b} onClick={() => setA(selected.i)}>Mula di sini</Button>
                 <Button type="button" variant="secondary" size="sm" disabled={selected.i < a} onClick={() => setB(selected.i)}>Tamat di sini</Button>
+                <Button type="button" variant="secondary" size="sm" disabled={selected.i < a || selected.i > b}
+                  onClick={() => setGone((g) => { const n = new Set(g); if (n.has(selected.i)) n.delete(selected.i); else n.add(selected.i); return n; })}>
+                  {gone.has(selected.i) ? "Kembalikan" : "Buang perkataan"}
+                </Button>
                 {overrides[String(selected.i)] !== undefined && (
                   <Button type="button" variant="ghost" size="sm" onClick={() => setOverrides((o) => { const n = { ...o }; delete n[String(selected.i)]; return n; })}>Ejaan asal</Button>
                 )}
@@ -121,9 +132,10 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
           <input type="hidden" name="endIndex" value={b} />
           <input type="hidden" name="overrides" value={JSON.stringify(overrides)} />
           <input type="hidden" name="preset" value={preset} />
+          <input type="hidden" name="deleted" value={JSON.stringify([...gone].filter((i) => i >= a && i <= b))} />
           <input type="hidden" name="cropX" value={crop === null ? "auto" : String(crop)} />
           <Button loading={saving} disabled={!dirty}>Simpan</Button>
-          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); setCrop(initialCrop); setPreset(initialPreset); }}>
+          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); setCrop(initialCrop); setPreset(initialPreset); setGone(new Set(startDeleted)); }}>
             <RotateCcw size={16} aria-hidden />Batal perubahan
           </Button>
         </form>
