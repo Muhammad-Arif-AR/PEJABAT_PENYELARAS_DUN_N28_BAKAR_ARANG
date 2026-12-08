@@ -67,6 +67,27 @@ test.describe("F03 pick and fix the best clip", () => {
     check();
   });
 
+  test("F03-H3 framing: fix the crop by hand, it is kept, and auto comes back", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    await page.goto(href + "/edit");
+    await expect(page.getByLabel("Ikut penceramah (automatik)")).toBeChecked();
+    await page.getByLabel("Tetapkan sendiri").check();
+    await page.getByLabel("Kedudukan potongan").fill("20");
+    await axe(page);
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    await page.reload();
+    await expect(page.getByLabel("Tetapkan sendiri")).toBeChecked();
+    await expect(page.getByLabel("Kedudukan potongan")).toHaveValue("20");
+    await page.getByLabel("Ikut penceramah (automatik)").check();
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    await page.reload();
+    await expect(page.getByLabel("Ikut penceramah (automatik)")).toBeChecked();
+    check();
+  });
+
   test("F03-N2 a clip that does not exist is a 404", async ({ page }) => {
     const check = guard(page, [/404/]);
     const r = await page.goto("/projek/p-ceramah/klip/tiada");

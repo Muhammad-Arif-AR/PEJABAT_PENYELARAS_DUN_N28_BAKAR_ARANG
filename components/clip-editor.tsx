@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import type { Word } from "@/lib/data/types";
+import type { AspectRatio, Word } from "@/lib/data/types";
 import { saveClipAction } from "@/app/settings-actions";
 import { formatDuration } from "@/lib/credits";
 import { Button, Panel } from "@/components/ui";
@@ -9,9 +9,14 @@ import { cn } from "@/lib/cn";
 
 // S08, first version: trim on word boundaries and fix caption words.
 // Words outside the clip are shown dimmed so the cut can be widened.
-export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial }: {
+// Share of a 16:9 frame that a crop of each aspect ratio keeps.
+const WINDOW: Partial<Record<AspectRatio, number>> = { "9:16": (9 / 16) / (16 / 9), "1:1": 9 / 16 };
+
+export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial, aspect, cropX: initialCrop }: {
   projectId: string; clipId: string; words: Word[]; start: number; end: number; overrides: Record<string, string>;
+  aspect: AspectRatio; cropX: number | null;
 }) {
+  const [crop, setCrop] = useState<number | null>(initialCrop);
   const [a, setA] = useState(start);
   const [b, setB] = useState(end);
   const [overrides, setOverrides] = useState<Record<string, string>>(initial);
@@ -20,7 +25,8 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
   const byIndex = useMemo(() => new Map(words.map((w) => [w.i, w])), [words]);
   const len = (byIndex.get(b)?.e ?? 0) - (byIndex.get(a)?.s ?? 0);
   const selected = sel === null ? null : byIndex.get(sel) ?? null;
-  const dirty = a !== start || b !== end || JSON.stringify(overrides) !== JSON.stringify(initial);
+  const dirty = a !== start || b !== end || crop !== initialCrop || JSON.stringify(overrides) !== JSON.stringify(initial);
+  const win = WINDOW[aspect];
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
@@ -65,14 +71,45 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
             </>
           ) : <p className="text-text-muted">Tiada perkataan dipilih.</p>}
         </Panel>
+        {win && (
+          <Panel className="grid gap-3">
+            <fieldset className="grid gap-2">
+              <legend className="mb-1 font-semibold">Bingkai</legend>
+              <label className="flex items-center gap-2">
+                <input type="radio" className="accent-accent" name="framing" checked={crop === null} onChange={() => setCrop(null)} />
+                Ikut penceramah (automatik)
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" className="accent-accent" name="framing" checked={crop !== null} onChange={() => setCrop(crop ?? 0.5)} />
+                Tetapkan sendiri
+              </label>
+            </fieldset>
+            {crop !== null && (
+              <>
+                <label htmlFor="cropX" className="text-xs font-medium text-text-muted">Kedudukan potongan</label>
+                <input id="cropX" type="range" className="accent-accent" min={0} max={100} step={1} value={Math.round(crop * 100)}
+                  aria-valuetext={crop < 0.34 ? "kiri" : crop > 0.66 ? "kanan" : "tengah"}
+                  onChange={(e) => setCrop(Number(e.target.value) / 100)} />
+              </>
+            )}
+            <div aria-hidden className="relative aspect-video overflow-hidden rounded-sm bg-surface-raised">
+              <div className="absolute inset-y-0 rounded-sm border-2 border-accent bg-accent/10"
+                style={{ width: `${win * 100}%`, left: `${(crop ?? 0.5) * (1 - win) * 100}%` }} />
+            </div>
+            <p className="text-xs text-text-muted">
+              {crop === null ? "Bingkai bergerak ke arah wajah yang bercakap. Pilih \"Tetapkan sendiri\" jika ia tersilap." : "Bingkai kekal di kedudukan ini sepanjang klip."}
+            </p>
+          </Panel>
+        )}
         <form action={save} className="flex flex-wrap items-center gap-3">
           <input type="hidden" name="projectId" value={projectId} />
           <input type="hidden" name="clipId" value={clipId} />
           <input type="hidden" name="startIndex" value={a} />
           <input type="hidden" name="endIndex" value={b} />
           <input type="hidden" name="overrides" value={JSON.stringify(overrides)} />
+          <input type="hidden" name="cropX" value={crop === null ? "auto" : String(crop)} />
           <Button loading={saving} disabled={!dirty}>Simpan</Button>
-          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); }}>
+          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); setCrop(initialCrop); }}>
             <RotateCcw size={16} aria-hidden />Batal perubahan
           </Button>
         </form>

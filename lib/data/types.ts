@@ -82,12 +82,14 @@ export interface Clip {
   aspectRatio: AspectRatio;
   previewUrl?: string | null;   // short-lived signed URL of the low-res render, when the worker made one
   captionOverrides?: Record<string, string>;  // word index -> caption text, from the editor
+  cropX?: number | null;                      // fixed crop position 0..1 from the editor; null = follow the speaker
 }
 
 export interface ClipEdit {
   startMs: number;
   endMs: number;
   captionOverrides: Record<string, string>;
+  cropX: number | null;
 }
 
 export type ExportStatus = "queued" | "rendering" | "ready" | "failed";

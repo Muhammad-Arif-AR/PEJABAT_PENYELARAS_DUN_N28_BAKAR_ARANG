@@ -66,7 +66,7 @@ export async function saveClipAction(_prev: FormState, form: FormData): Promise<
   }
   const [clip, words] = await Promise.all([getClip(projectId, clipId), getTranscript(projectId)]);
   if (!clip || !words) return { error: "Klip tidak dijumpai." };
-  const r = checkClipEdit(words, { startIndex: Number(form.get("startIndex")), endIndex: Number(form.get("endIndex")), overrides });
+  const r = checkClipEdit(words, { startIndex: Number(form.get("startIndex")), endIndex: Number(form.get("endIndex")), overrides, cropX: form.get("cropX") ?? undefined });
   if (!r.ok) return { error: r.error };
   try {
     await updateClip(projectId, clipId, r.edit, r.corrections);

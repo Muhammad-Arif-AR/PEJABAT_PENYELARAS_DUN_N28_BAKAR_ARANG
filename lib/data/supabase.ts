@@ -34,6 +34,7 @@ function toClip(r: Row): Clip {
     scoreBreakdown: { hook: 0, flow: 0, value: 0, trend: 0, ...(r.score_breakdown ?? {}) },
     aspectRatio: r.aspect_ratio, previewUrl: null,
     captionOverrides: r.edits?.caption_overrides ?? {},
+    cropX: typeof r.edits?.crop_x === "number" ? r.edits.crop_x : null,
   };
 }
 
@@ -166,11 +167,11 @@ export async function updateClip(
   if (!cur) throw new Error("Klip tidak dijumpai.");
   const { error } = await sb.from("clips").update({
     start_ms: edit.startMs, end_ms: edit.endMs,
-    edits: { ...(cur.edits ?? {}), caption_overrides: edit.captionOverrides },
+    edits: { ...(cur.edits ?? {}), caption_overrides: edit.captionOverrides, crop_x: edit.cropX },
   }).eq("id", clipId);
   if (error) fail("save clip", error);
-  if (cur.start_ms !== edit.startMs || cur.end_ms !== edit.endMs) {
-    // the old preview shows the old cut; the gallery falls back to text until a new render
+  if (cur.start_ms !== edit.startMs || cur.end_ms !== edit.endMs || (cur.edits?.crop_x ?? null) !== edit.cropX) {
+    // the old preview shows the old cut or framing; the gallery falls back to text until a new render
     await adminClient().from("clips").update({ preview_key: null }).eq("id", clipId).eq("workspace_id", cur.workspace_id);
   }
   const ws = await getWorkspace();

@@ -9,7 +9,7 @@ test("cuts on word boundaries and keeps only real overrides inside the clip", ()
   const r = checkClipEdit(words, { startIndex: 2, endIndex: 20, overrides: { "3": " Bakar  Arang ", "4": "kata4", "30": "luar", x: "y" } });
   assert.ok(r.ok);
   if (!r.ok) return;
-  assert.deepEqual(r.edit, { startMs: 1000, endMs: 10400, captionOverrides: { "3": "Bakar Arang" } });
+  assert.deepEqual(r.edit, { startMs: 1000, endMs: 10400, captionOverrides: { "3": "Bakar Arang" }, cropX: null });
   assert.deepEqual(r.corrections, [{ i: 3, wrong: "kata3", corrected: "Bakar Arang" }]);
 });
 
@@ -22,4 +22,14 @@ test("rejects clips that are too short, reversed or out of range", () => {
 test("applies overrides for display and SRT", () => {
   assert.equal(withOverrides(words, { "1": "Satu" })[1].w, "Satu");
   assert.equal(withOverrides(words, undefined), words);
+});
+
+test("crop position: auto (follow the speaker) or a fixed spot from 0 to 1", () => {
+  const base = { startIndex: 0, endIndex: 20, overrides: {} };
+  const ok = (cropX: unknown) => checkClipEdit(words, { ...base, cropX });
+  assert.deepEqual((ok("auto") as { edit: { cropX: unknown } }).edit.cropX, null);
+  assert.deepEqual((ok(undefined) as { edit: { cropX: unknown } }).edit.cropX, null);
+  assert.equal((ok("0.25") as { edit: { cropX: unknown } }).edit.cropX, 0.25);
+  assert.equal((ok(1) as { edit: { cropX: unknown } }).edit.cropX, 1);
+  for (const bad of ["1.5", "-0.1", "abc", Number.NaN]) assert.equal(ok(bad).ok, false, String(bad));
 });

@@ -67,13 +67,17 @@ def _filter_path(p: Path) -> str:
 
 def render_clip(
     src: str | os.PathLike, out: str | os.PathLike, *, start_ms: int, end_ms: int, aspect: str,
-    size: str, ass_path: str | os.PathLike, crf: int = 23,
+    size: str, ass_path: str | os.PathLike, crf: int = 23, x_expr: str | None = None,
 ) -> None:
-    """Cut [start, end), centre-crop to the aspect ratio, scale, burn captions, H.264 + AAC."""
+    """Cut [start, end), crop to the aspect ratio, scale, burn captions, H.264 + AAC.
+
+    x_expr is the crop's left edge as an FFmpeg expression in t (reframe.crop_x_expr, or a fixed
+    position from the editor); without it the crop is centred."""
     w, h = SIZES[aspect][size]
     ratio = w / h
+    x = (x_expr or "(iw-ow)/2").replace("'", "")
     vf = ",".join([
-        f"crop='min(iw,ih*{ratio:.6f})':'min(ih,iw/{ratio:.6f})'",
+        f"crop=w='min(iw,ih*{ratio:.6f})':h='min(ih,iw/{ratio:.6f})':x='{x}':y='(ih-oh)/2'",
         f"scale={w}:{h}:flags=lanczos",
         "setsar=1",
         f"ass='{_filter_path(Path(ass_path))}':fontsdir='{_filter_path(FONTS_DIR)}'",
@@ -87,3 +91,9 @@ def render_clip(
     r = _run(cmd, timeout=1800)
     if r.returncode != 0:
         raise RuntimeError(f"render failed: {r.stderr[-800:]}")
+
+
+def crop_width(src_w: int, src_h: int, aspect: str) -> int:
+    """Width of the crop window in source pixels (same rule as render_clip)."""
+    w, h = SIZES[aspect]["preview"]
+    return min(src_w, round(src_h * w / h))

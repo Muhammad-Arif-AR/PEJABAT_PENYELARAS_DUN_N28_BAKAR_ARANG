@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import ingest, media
+from . import ingest, media, reframe
 from .asr import Engine
 from .captions import build_ass, to_srt
 from .correct import correct_words
@@ -26,6 +26,19 @@ log = logging.getLogger(__name__)
 
 WATERMARK = "Klip Melayu"
 SUFFIX = {"video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm", "video/x-matroska": ".mkv"}
+
+
+def crop_x(src, pr: media.Probe, *, start_ms: int, end_ms: int, aspect: str, edits: dict | None = None) -> str | None:
+    """Where the crop window sits: the editor's fixed position if the user set one
+    (edits.crop_x, 0 = left edge .. 1 = right edge), else follow the speaker."""
+    pos = (edits or {}).get("crop_x")
+    if isinstance(pos, (int, float)) and 0 <= pos <= 1:
+        return f"{pos:.4f}*(iw-ow)"
+    cw = media.crop_width(pr.width, pr.height, aspect)
+    if cw >= pr.width:
+        return None
+    return reframe.crop_x_expr(reframe.track(src, start_ms=start_ms, end_ms=end_ms, src_w=pr.width,
+                                             src_h=pr.height, crop_w=cw))
 
 
 def credits_for(duration_ms: int) -> int:
@@ -130,8 +143,9 @@ def process_project(job: dict, d: Deps) -> None:
             ass.write_text(build_ass(words, clip_start_ms=row["start_ms"], clip_end_ms=row["end_ms"], width=w, height=h,
                                      spelling=p["caption_spelling"]), encoding="utf-8")
             try:
+                x = crop_x(src, pr, start_ms=row["start_ms"], end_ms=row["end_ms"], aspect=aspect)
                 media.render_clip(src, out, start_ms=row["start_ms"], end_ms=row["end_ms"], aspect=aspect,
-                                  size="preview", ass_path=ass, crf=28)
+                                  size="preview", ass_path=ass, crf=28, x_expr=x)
                 key = f"ws/{ws}/preview/{pid}/{cid}.mp4"
                 d.storage.upload(out, key, "video/mp4")
                 d.db.clip_preview(cid, key, True)
@@ -174,8 +188,10 @@ def render_export(job: dict, d: Deps) -> None:
                                      spelling=spelling, overrides=overrides,
                                      watermark=WATERMARK if e["watermark"] else None), encoding="utf-8")
             out = tmp / "clip.mp4"
+            x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
+                       edits=edits)
             media.render_clip(src, out, start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
-                              size=e["resolution"], ass_path=ass)
+                              size=e["resolution"], ass_path=ass, x_expr=x)
             ctype = "video/mp4"
         else:
             raise UserFacingError("Format eksport ini belum disokong.")

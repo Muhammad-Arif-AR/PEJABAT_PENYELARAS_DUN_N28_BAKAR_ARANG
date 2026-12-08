@@ -26,6 +26,7 @@ klip_worker/
   captions.py    ASS (burned-in, active word highlighted) and SRT
   spelling.py    caption spelling: baku / ikut sebutan
   media.py       ffprobe and FFmpeg
+  reframe.py     speaker-following crop for 9:16 and 1:1
   ingest.py      direct-link download with SSRF protection
   storage.py     R2, or a local folder
   notify.py      HMAC-signed callback to /api/webhooks/worker
@@ -95,7 +96,7 @@ Run the bake-off in `replica/malay-accuracy.md` on your own Malay test set befor
 
 ## Known limits
 
-- **Reframe:** clips are centre-cropped. Speaker tracking is the next piece.
+- **Reframe:** vertical and square clips follow the speaker's face (`reframe.py`: OpenCV face detection twice a second, then a planner that holds still and cuts to a new position only after about a second). With no face found, the crop is centred. The editor can fix the position for a whole clip (`edits.crop_x`), but not scene by scene yet. Haar face detection is fast but misses faces in profile and in low light. It has not been checked on real Malaysian footage; do that in the bake-off.
 - **Caption styles:** there is one caption style; style presets come with brand templates.
 - **Trimming in the editor:** an edit that deletes words in the editor (`edits.deleted`) is not cut out of the render yet. Caption word overrides are applied.
 - **Direct links:** the SSRF check resolves the host before connecting. A DNS answer that changes between the check and the connection (DNS rebinding) is not covered. If links are opened to everyone, run downloads with no route to internal networks (Modal containers have none to ours).
