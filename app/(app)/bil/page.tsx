@@ -1,3 +1,4 @@
+import { PricingTable } from "@/components/pricing-table";
 import type { Metadata } from "next";
 import { getCreditBalance, getWorkspace } from "@/lib/data";
 import { PageHeader, Panel } from "@/components/ui";
@@ -30,8 +31,9 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
         {stripeOn && supabaseOn ? (
           <BillingActions hasSubscription={hasSubscription} />
         ) : (
-          <p className="text-text-muted">Pembayaran belum disambung (tiada kunci Stripe). Harga dalam ringgit ditetapkan dalam Stripe dan /replica-launch.</p>
+          <p className="text-text-muted">Pembayaran belum disambung (tiada kunci Stripe).</p>
         )}
+        <PricingTable />
       </div>
     </>
   );

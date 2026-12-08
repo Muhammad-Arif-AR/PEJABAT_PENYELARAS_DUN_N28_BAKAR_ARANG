@@ -1,0 +1,22 @@
+{
+  "avoid": [
+    "OpusClip",
+    "Opus Clip",
+    "Opus Pro",
+    "opus.pro",
+    "ClipAnything"
+  ],
+  "app_store": {
+    "name": "Klip Melayu: Kapsyen & Klip",
+    "subtitle": "Video pendek, ejaan betul",
+    "promotional_text": "Kamus nama khas dan pilihan ejaan baku atau ikut sebutan. Cuba 60 minit percuma setiap bulan.",
+    "description": "Klip Melayu menukar video panjang dalam Bahasa Melayu menjadi klip pendek menegak berkapsyen.\n\nMuat naik ceramah, taklimat atau podcast. Kami pilih detik terbaik, beri setiap klip tajuk dan skor, dan tulis kapsyen yang mengeja nama orang dan tempat anda dengan betul.\n\nApa yang anda dapat:\n- Kamus nama khas: masukkan sekali, dipakai pada setiap video\n- Ejaan baku atau ikut sebutan, pilihan anda\n- Perkataan yang kurang pasti ditanda untuk disemak\n- Kos ditunjuk sebelum mula; batal dan kredit dipulangkan\n- Eksport MP4 menegak atau fail SRT\n\n60 minit percuma setiap bulan. Pelan berbayar dari RM39 sebulan.",
+    "keywords": "subtitle,tiktok,reels,shorts,transkrip,ceramah,podcast,sarikata,potong,ejaan,bm,malay",
+    "whats_new": "Pilihan ejaan baku atau ikut sebutan kini dipakai pada fail SRT juga."
+  },
+  "google_play": {
+    "title": "Klip Melayu: Kapsyen & Klip",
+    "short_description": "Klip pendek berkapsyen Melayu daripada video panjang, dengan ejaan yang betul.",
+    "full_description": "Klip Melayu menukar video panjang dalam Bahasa Melayu menjadi klip pendek menegak berkapsyen.\n\nMuat naik ceramah, taklimat atau podcast. Kami pilih detik terbaik dan tulis kapsyen yang mengeja nama orang dan tempat anda dengan betul.\n\n- Kamus nama khas\n- Ejaan baku atau ikut sebutan\n- Perkataan yang kurang pasti ditanda\n- Kos ditunjuk sebelum mula\n\n60 minit percuma setiap bulan. Pelan berbayar dari RM39 sebulan."
+  }
+}

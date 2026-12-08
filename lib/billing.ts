@@ -27,3 +27,7 @@ export function planForPrice(priceId: string, env?: Record<string, string | unde
   if (priceId === p.pro_year) return { plan: "pro", interval: "year" };
   return null;
 }
+
+// Display prices in ringgit. The amount actually charged is the Stripe price behind each id
+// above: keep the two in step (see replica/launch/pricing.md).
+export const PRICE_MYR = { starter_month: 39, pro_month: 79, pro_year: 790, topup_100: 25 } as const satisfies Record<Item, number>;

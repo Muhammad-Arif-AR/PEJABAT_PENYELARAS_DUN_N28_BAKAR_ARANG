@@ -7,6 +7,7 @@ test.describe("F06 plan and credits", () => {
     await page.goto("/bil");
     await expect(page.getByText("Pelan semasa")).toBeVisible();
     await expect(page.getByText("minit video", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pro", exact: true })).toBeVisible();
     await axe(page);
     check();
   });
@@ -23,6 +24,23 @@ test.describe("Landing", () => {
     await page.goto("/");
     await axe(page);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    for (const h of ["Cara ia berfungsi", "Dibina untuk Bahasa Melayu", "Harga", "Soalan lazim"]) {
+      await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
+    }
+    await expect(page.getByText("RM39")).toBeVisible();
+    await page.getByText("Setepat mana kapsyen Bahasa Melayu?").click();
+    await expect(page.getByText(/akan menerbitkan angkanya/)).toBeVisible();
+    check();
+  });
+
+  test("L-H2 privacy and terms pages are public and accessible", async ({ page }) => {
+    const check = guard(page);
+    for (const [link, heading] of [["Privasi", "Dasar privasi"], ["Terma", "Terma perkhidmatan"]]) {
+      await page.goto("/");
+      await page.getByRole("link", { name: link }).click();
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+      await axe(page);
+    }
     check();
   });
 });
