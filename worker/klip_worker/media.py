@@ -52,9 +52,12 @@ def probe(path: str | os.PathLike) -> Probe:
     return Probe(duration_ms, int(video.get("width") or 0), int(video.get("height") or 0), has_audio)
 
 
-def extract_audio(src: str | os.PathLike, out: str | os.PathLike) -> None:
-    """16 kHz mono WAV, what speech engines expect."""
-    r = _run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000",
+def extract_audio(src: str | os.PathLike, out: str | os.PathLike, start_ms: int = 0, end_ms: int | None = None) -> None:
+    """16 kHz mono WAV, what speech engines expect; optionally only [start_ms, end_ms)."""
+    cut = ["-ss", f"{start_ms / 1000:.3f}"] if start_ms else []
+    if end_ms is not None:
+        cut += ["-t", f"{(end_ms - start_ms) / 1000:.3f}"]
+    r = _run(["ffmpeg", "-nostdin", "-y", "-v", "error", *cut, "-i", str(src), "-vn", "-ac", "1", "-ar", "16000",
               "-c:a", "pcm_s16le", str(out)], timeout=3600)
     if r.returncode != 0:
         raise RuntimeError(f"audio extract failed: {r.stderr[-500:]}")

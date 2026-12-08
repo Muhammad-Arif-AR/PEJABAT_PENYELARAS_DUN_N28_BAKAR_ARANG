@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { creditsFor } from "../credits.ts";
+import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { r2On } from "../env.ts";
 import { signedView } from "../r2.ts";
@@ -21,7 +22,8 @@ function toProject(r: Row): Project {
     sourceType: r.source_type === "upload" ? "upload" : "url",
     sourceUrl: r.source_url, fileName: s.file_name ?? null,
     durationMs: r.duration_ms ?? 0, language: r.language,
-    settings: { minClipSec: s.min_clip_sec ?? 15, maxClipSec: s.max_clip_sec ?? 90, aspectRatio: s.aspect_ratio ?? "9:16", prompt: s.prompt ?? "" },
+    settings: { minClipSec: s.min_clip_sec ?? 15, maxClipSec: s.max_clip_sec ?? 90, aspectRatio: s.aspect_ratio ?? "9:16", prompt: s.prompt ?? "",
+      range: s.range_start_ms != null || s.range_end_ms != null ? { startMs: s.range_start_ms ?? 0, endMs: s.range_end_ms ?? r.duration_ms } : null },
     status: r.status, progress: r.progress, error: r.error,
     creditsHeld: r.credits_held, creditsUsed: r.credits_used, createdAt: r.created_at,
   };
@@ -91,7 +93,7 @@ export async function createProject(input: NewProjectInput): Promise<Project> {
   const ws = await getWorkspace();
   const sb = await userClient();
   const { data: user } = await sb.auth.getUser();
-  const needed = creditsFor(input.durationMs);
+  const needed = creditsFor(billableMs(input.durationMs, input.settings.range));
 
   // RLS proves membership on insert; status and credits are then set by the service role.
   const { data: row, error } = await sb.from("projects").insert({
@@ -101,6 +103,7 @@ export async function createProject(input: NewProjectInput): Promise<Project> {
     settings: {
       min_clip_sec: input.settings.minClipSec, max_clip_sec: input.settings.maxClipSec,
       aspect_ratio: input.settings.aspectRatio, prompt: input.settings.prompt, file_name: input.fileName ?? null,
+      ...(input.settings.range ? { range_start_ms: input.settings.range.startMs, range_end_ms: input.settings.range.endMs } : {}),
     },
   }).select("id").single();
   if (error || !row) fail("create project", error);

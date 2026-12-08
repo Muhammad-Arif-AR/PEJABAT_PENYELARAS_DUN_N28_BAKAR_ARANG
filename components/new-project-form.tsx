@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createProjectAction, type CreateState } from "@/app/actions";
+import { billableMs, checkRange } from "@/lib/range";
 import { creditsFor, formatDuration } from "@/lib/credits";
 import { checkLink } from "@/lib/sources";
 import { Button, Panel } from "@/components/ui";
@@ -48,6 +49,9 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
   const [durationMs, setDurationMs] = useState<number | null>(null);
   const [probing, setProbing] = useState(false);
   const [manualMin, setManualMin] = useState("");
+  const [useRange, setUseRange] = useState(false);
+  const [rangeFrom, setRangeFrom] = useState("");
+  const [rangeTo, setRangeTo] = useState("");
   const [language, setLanguage] = useState<"auto" | "ms" | "en" | "ms-en">("ms");
   const [aspect, setAspect] = useState<"9:16" | "1:1" | "16:9">("9:16");
   const [title, setTitle] = useState("");
@@ -92,7 +96,9 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
   }
 
   const effectiveMs = durationMs ?? (Number(manualMin) > 0 ? Number(manualMin) * 60000 : null);
-  const needed = effectiveMs ? creditsFor(effectiveMs) : null;
+  const rangeCheck = useRange && effectiveMs ? checkRange(effectiveMs, rangeFrom, rangeTo) : null;
+  const rangeError = rangeCheck && !rangeCheck.ok && (rangeFrom || rangeTo) ? rangeCheck.error : null;
+  const needed = effectiveMs ? creditsFor(billableMs(effectiveMs, rangeCheck?.ok ? rangeCheck.range : null)) : null;
   const short = needed !== null && needed > balance;
 
   return (
@@ -168,6 +174,31 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
           <textarea id="prompt" name="prompt" rows={2} maxLength={500} placeholder="Cth: bahagian tentang bantuan banjir dan pendidikan"
             className="w-full rounded-md border border-border-input bg-bg px-3 py-2" />
         </div>
+        <div className="grid gap-3">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="useRange" className="accent-accent" checked={useRange} onChange={(e) => setUseRange(e.target.checked)} />
+            Proses sebahagian sahaja (bayar untuk bahagian itu sahaja)
+          </label>
+          {useRange && (
+            <div className="flex flex-wrap items-end gap-4">
+              <div>
+                <label htmlFor="rangeFrom" className="mb-1 block text-xs font-medium text-text-muted">Dari minit</label>
+                <input id="rangeFrom" name="rangeFrom" type="number" min={0} step="any" placeholder="0" value={rangeFrom}
+                  onChange={(e) => setRangeFrom(e.target.value)} aria-describedby="range-help"
+                  className="h-10 w-28 rounded-md border border-border-input bg-bg px-3" />
+              </div>
+              <div>
+                <label htmlFor="rangeTo" className="mb-1 block text-xs font-medium text-text-muted">Hingga minit</label>
+                <input id="rangeTo" name="rangeTo" type="number" min={1} step="any" placeholder={effectiveMs ? String(Math.floor(effectiveMs / 60000)) : ""} value={rangeTo}
+                  onChange={(e) => setRangeTo(e.target.value)} aria-describedby="range-help"
+                  className="h-10 w-28 rounded-md border border-border-input bg-bg px-3" />
+              </div>
+              <p id="range-help" className={rangeError ? "text-danger" : "text-sm text-text-muted"}>
+                {rangeError ?? "Kosongkan untuk mula dari awal atau hingga akhir."}
+              </p>
+            </div>
+          )}
+        </div>
       </Panel>
 
       {state.error && (
@@ -185,7 +216,7 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
             </span>
           )}
         </p>
-        <Button type="submit" size="lg" loading={pending} disabled={!effectiveMs || short || probing || (uploads && source === "upload" && !sourceKey)}>Jana klip</Button>
+        <Button type="submit" size="lg" loading={pending} disabled={!effectiveMs || short || probing || !!rangeError || (uploads && source === "upload" && !sourceKey)}>Jana klip</Button>
       </div>
     </form>
   );

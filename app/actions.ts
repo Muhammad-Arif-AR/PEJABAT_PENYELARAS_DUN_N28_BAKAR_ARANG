@@ -5,6 +5,7 @@ import {
   createProject, cancelProject, InsufficientCreditsError, SourceRejectedError,
   type AspectRatio, type Language,
 } from "@/lib/data";
+import { checkRange } from "@/lib/range";
 
 export type CreateState = { error?: string; needUpgrade?: boolean };
 
@@ -21,6 +22,10 @@ export async function createProjectAction(_prev: CreateState, form: FormData): P
   if (!Number.isFinite(durationMs) || durationMs <= 0) return { error: "Tempoh video belum diketahui. Pilih fail atau isi tempoh." };
   if (!LANGS.includes(language) || !ASPECTS.includes(aspect)) return { error: "Tetapan tidak sah." };
   if (!(minClipSec >= 5 && maxClipSec <= 180 && minClipSec < maxClipSec)) return { error: "Panjang klip tidak sah." };
+  const range = form.get("useRange") === "on"
+    ? checkRange(durationMs, String(form.get("rangeFrom") ?? ""), String(form.get("rangeTo") ?? ""))
+    : { ok: true as const, range: null };
+  if (!range.ok) return { error: range.error };
   let id: string;
   try {
     const p = await createProject({
@@ -30,7 +35,7 @@ export async function createProjectAction(_prev: CreateState, form: FormData): P
       fileName: sourceType === "upload" ? String(form.get("fileName") ?? "") : undefined,
       sourceKey: sourceType === "upload" ? String(form.get("sourceKey") ?? "") || undefined : undefined,
       durationMs, language,
-      settings: { minClipSec, maxClipSec, aspectRatio: aspect, prompt: String(form.get("prompt") ?? "").slice(0, 500) },
+      settings: { minClipSec, maxClipSec, aspectRatio: aspect, prompt: String(form.get("prompt") ?? "").slice(0, 500), range: range.range },
     });
     id = p.id;
   } catch (e) {

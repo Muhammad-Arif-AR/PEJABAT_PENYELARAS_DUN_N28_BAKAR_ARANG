@@ -2,6 +2,7 @@
 // Supabase layer will have (replica-backend), so swapping it changes no screen code.
 // Processing is simulated from the time since the project was created.
 import { creditsFor } from "../credits.ts";
+import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { checkLink } from "../sources.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
@@ -94,7 +95,7 @@ export async function createProject(input: NewProjectInput): Promise<Project> {
     const c = checkLink(input.sourceUrl ?? "");
     if (!c.ok) throw new SourceRejectedError(c.reason);
   }
-  const needed = creditsFor(input.durationMs);
+  const needed = creditsFor(billableMs(input.durationMs, input.settings.range));
   if (s.grants < needed) throw new InsufficientCreditsError(needed, s.grants);
   s.grants -= needed; // hold
   const id = "p-" + crypto.randomUUID().slice(0, 8);

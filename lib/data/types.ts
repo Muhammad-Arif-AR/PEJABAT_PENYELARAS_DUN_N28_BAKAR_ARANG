@@ -37,6 +37,7 @@ export interface ProjectSettings {
   maxClipSec: number;
   aspectRatio: AspectRatio;
   prompt: string;
+  range?: { startMs: number; endMs: number } | null;  // process only this part (lib/range.ts)
 }
 
 export interface Project {

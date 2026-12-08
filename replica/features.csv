@@ -3,7 +3,7 @@ Sign up with email or Google,onboarding,must,yes,partial,built: Google + email l
 Free plan with monthly processing minutes,billing,must,yes,yes,60 credits on signup + monthly grant (grant_free_monthly via cron route); watermark on free exports; tested in test:db
 Upload a video file from the computer (resumable),import,must,yes,partial,large files; resumable upload to object storage; S04 reads the file duration in the browser; real R2 multipart upload comes with the backend; R2 multipart upload built; needs R2 keys
 Import from a direct video URL or cloud drive (Google Drive/Dropbox),import,must,yes,partial,official APIs only; direct links validated and duration probed; Drive/Dropbox not yet
-Project settings before processing (language; clip length range; timeframe to process),import,must,yes,partial,language + clip length done; timeframe slider not yet
+Project settings before processing (language; clip length range; timeframe to process),import,must,yes,yes,"language, clip length, prompt and a time range (only the range is transcribed and charged)"
 Aspect ratio choice 9:16 / 1:1 / 16:9,import,must,yes,yes,S04; gallery cards follow it
 Automatic transcription with word timestamps,processing,must,yes,partial,"worker built: faster-whisper with word timestamps, model set by env, engine pluggable for the bake-off winner; not yet run on real Malay audio (no GPU or model download here); targets in malay-accuracy.md"
 AI picks the best moments into short clips,processing,must,yes,partial,"worker built: Claude picks sentence-aligned clips in 15-min windows; lengths checked, overlaps removed; tested with a stand-in model; needs ANTHROPIC_API_KEY"

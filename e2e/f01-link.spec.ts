@@ -23,6 +23,29 @@ test.describe("F01 first clips from a link", () => {
     check();
   });
 
+  test("F01-H2 process only part of the video: charged for that part", async ({ page }) => {
+    const check = guard(page, PROBE);
+    await page.goto("/projek");
+    const before = await balance(page);
+    await page.goto("/projek/baharu?pautan=" + encodeURIComponent("https://contoh.test/julat.mp4"));
+    await page.getByLabel("Tempoh video (minit)").fill("50");
+    await page.getByLabel("Tajuk projek").fill("Julat " + uniq());
+    await expect(page.getByText("50 kredit")).toBeVisible();
+    await page.getByLabel(/Proses sebahagian sahaja/).check();
+    await page.getByLabel("Dari minit").fill("40");
+    await page.getByLabel("Hingga minit").fill("10");
+    await expect(page.getByText("Julat masa mesti sekurang-kurangnya 1 minit.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Jana klip" })).toBeDisabled();
+    await page.getByLabel("Dari minit").fill("10");
+    await page.getByLabel("Hingga minit").fill("15");
+    await expect(page.getByText("5 kredit")).toBeVisible();
+    await axe(page);
+    await page.getByRole("button", { name: "Jana klip" }).click();
+    await expect(page).toHaveURL(/\/projek\/p-/);
+    expect(await balance(page)).toBe(before - 5);
+    check();
+  });
+
   test("F01-E1 YouTube link refused before anything is spent", async ({ page }) => {
     const check = guard(page, PROBE);
     await page.goto("/projek/baharu?pautan=" + encodeURIComponent("https://www.youtube.com/watch?v=abc"));

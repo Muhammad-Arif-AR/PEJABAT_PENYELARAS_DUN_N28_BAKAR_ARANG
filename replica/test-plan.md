@@ -25,6 +25,7 @@ This plan covers the flows F01–F07 from `recon.md`.
 | ID | Case | Status |
 | --- | --- | --- |
 | F01-H1 | Paste a link, enter the duration and title, then Jana klip. Credits are held, the stages show, the gallery appears and the credits are used. Axe scans 3 screens. | ✅ |
+| F01-H2 | Process only part of the video: an invalid range is refused; a 10–15 minute range costs 5 credits. | ✅ (and `test:worker`: only the range is transcribed and charged) |
 | F01-E1 | A YouTube link is refused before anything is spent. | ✅ |
 | F01-E2 | Not enough credits: the message says how many are missing, there is a "Tambah kredit" link, and the button is off. | ✅ (BUG-001) |
 | F01-E3 | Cancel during processing returns the credits. | ✅ |

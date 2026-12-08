@@ -41,6 +41,19 @@ def crop_x(src, pr: media.Probe, *, start_ms: int, end_ms: int, aspect: str, edi
                                              src_h=pr.height, crop_w=cw))
 
 
+def process_range(settings: dict, duration_ms: int) -> tuple[int, int]:
+    """The part of the video to process (settings.range_start_ms / range_end_ms, clamped to the
+    real duration), else all of it. Credits are charged for this span only."""
+    rs, re_ = settings.get("range_start_ms"), settings.get("range_end_ms")
+    if rs is None and re_ is None:
+        return 0, duration_ms
+    start = max(0, min(int(rs or 0), duration_ms))
+    end = max(start, min(int(re_ if re_ is not None else duration_ms), duration_ms))
+    if end - start < 1000:
+        raise UserFacingError("Julat masa yang dipilih berada di luar video ini.")
+    return start, end
+
+
 def credits_for(duration_ms: int) -> int:
     """Same rule as lib/credits.ts: 1 credit per whole minute, minimum 1."""
     return max(1, math.floor(duration_ms / 60_000))
@@ -93,17 +106,22 @@ def process_project(job: dict, d: Deps) -> None:
         # 2. probe, and settle the credit hold on the real duration
         pr = media.probe(src)
         d.db.set_source(pid, src_key, pr.duration_ms)
-        extra = credits_for(pr.duration_ms) - credits_for(p["duration_ms"] or pr.duration_ms)
+        r0, r1 = process_range(settings, pr.duration_ms)
+        # what the web app held for: the range, measured against its own duration estimate
+        e0, e1 = process_range(settings, p["duration_ms"] or pr.duration_ms) if p["duration_ms"] else (r0, r1)
+        extra = credits_for(r1 - r0) - credits_for(e1 - e0)
         if extra > 0 and not d.db.hold_more(ws, pid, extra):
             raise UserFacingError(f"Video ini lebih panjang daripada anggaran dan perlu {extra} kredit lagi.")
 
         # 3. ASR
         stage("transcribing", 15)
         audio = tmp / "audio.wav"
-        media.extract_audio(src, audio)
+        media.extract_audio(src, audio, r0, r1 if (r0, r1) != (0, pr.duration_ms) else None)
         vocab_rows = d.db.vocabulary(ws)
         vocab = [v["term"] for v in vocab_rows]
         raw = d.asr.transcribe(str(audio), language=p["language"], vocabulary=vocab)
+        if r0:  # back to source time
+            raw = [{**w, "s": w["s"] + r0, "e": w["e"] + r0} for w in raw]
         if len(raw) < 20:
             raise UserFacingError("Hampir tiada pertuturan dikesan dalam video ini.")
 

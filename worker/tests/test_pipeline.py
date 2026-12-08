@@ -46,7 +46,7 @@ def video(tmp_path_factory):
     return make_video(tmp_path_factory.mktemp("v") / "talk.mp4", 280, size="640x360")
 
 
-def new_project(sql, ws, storage, video, *, duration_ms=280_000, settings=None, key=True):
+def new_project(sql, ws, storage, video, *, duration_ms=280_000, settings=None, key=True, hold=None):
     pid = str(uuid.uuid4())
     src_key = f"ws/{ws}/src/{pid}.mp4"
     if key:
@@ -56,7 +56,7 @@ def new_project(sql, ws, storage, video, *, duration_ms=280_000, settings=None, 
         "settings, status) values (%s, %s, %s, 'Tips bisnes', 'upload', %s, %s, 'ms', %s, 'queued')",
         pid, ws, USER, src_key, duration_ms,
         json.dumps(settings or {"min_clip_sec": 15, "max_clip_sec": 60, "aspect_ratio": "9:16", "prompt": ""}))
-    sql("select hold_credits(%s, %s, %s)", ws, pid, max(1, duration_ms // 60_000))
+    sql("select hold_credits(%s, %s, %s)", ws, pid, hold or max(1, duration_ms // 60_000))
     sql("insert into jobs (kind, project_id) values ('process_project', %s)", pid)
     return pid
 
@@ -198,3 +198,19 @@ def test_export_mp4_with_watermark_and_srt(pg, sql, ws, tmp_path, video, words_f
     assert (mp4.width, mp4.height) == (720, 1280)
     srt = (storage.root / sql("select file_key from exports where id = %s", ids[1])[0]["file_key"]).read_text()
     assert srt.startswith("1\n00:00:00,")
+
+
+def test_only_the_chosen_range_is_processed_and_charged(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    before = balance(sql, ws)
+    settings = {"min_clip_sec": 15, "max_clip_sec": 60, "aspect_ratio": "9:16", "prompt": "",
+                "range_start_ms": 120_000, "range_end_ms": 240_000}
+    pid = new_project(sql, ws, storage, video, settings=settings, hold=2)
+    assert drain(deps(pg, storage, words_file, FakeLlm())) == 1
+    p = sql("select * from projects where id = %s", pid)[0]
+    assert p["status"] == "done" and p["credits_used"] == 2 and p["duration_ms"] >= 279_000
+    assert balance(sql, ws) == before - 2
+    words = sql("select words from transcripts where project_id = %s", pid)[0]["words"]
+    assert words and words[0]["s"] >= 120_000 and words[-1]["e"] <= 240_000   # shifted to source time
+    for c in sql("select start_ms, end_ms from clips where project_id = %s", pid):
+        assert 120_000 <= c["start_ms"] < c["end_ms"] <= 240_000
