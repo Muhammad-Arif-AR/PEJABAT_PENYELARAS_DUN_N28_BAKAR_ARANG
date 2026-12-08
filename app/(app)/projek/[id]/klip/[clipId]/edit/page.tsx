@@ -26,7 +26,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
       <ClipEditor projectId={id} clipId={clip.id} words={near}
         start={inClip[0].i} end={inClip[inClip.length - 1].i} overrides={clip.captionOverrides ?? {}}
         aspect={clip.aspectRatio} cropX={clip.cropX ?? null} preset={clip.captionPreset ?? "kunyit"} deleted={clip.deleted ?? []}
-        highlight={clip.highlight ?? []} timing={clip.timing ?? {}} terms={vocab.map((v) => v.term)} />
+        highlight={clip.highlight ?? []} timing={clip.timing ?? {}} scenes={clip.scenes ?? []} terms={vocab.map((v) => v.term)} />
     </>
   );
 }

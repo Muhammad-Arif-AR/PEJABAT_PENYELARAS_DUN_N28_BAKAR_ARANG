@@ -67,16 +67,18 @@ export async function saveClipAction(_prev: FormState, form: FormData): Promise<
   let deleted: unknown = [];
   let highlight: unknown = [];
   let timing: unknown = {};
+  let scenes: unknown = [];
   try {
     deleted = JSON.parse(String(form.get("deleted") ?? "[]"));
     highlight = JSON.parse(String(form.get("highlight") ?? "[]"));
     timing = JSON.parse(String(form.get("timing") ?? "{}"));
+    scenes = JSON.parse(String(form.get("scenes") ?? "[]"));
   } catch {
     return { error: "Suntingan tidak sah." };
   }
   const [clip, words] = await Promise.all([getClip(projectId, clipId), getTranscript(projectId)]);
   if (!clip || !words) return { error: "Klip tidak dijumpai." };
-  const r = checkClipEdit(words, { startIndex: Number(form.get("startIndex")), endIndex: Number(form.get("endIndex")), overrides, cropX: form.get("cropX") ?? undefined, preset: form.get("preset") ?? undefined, deleted, highlight, timing });
+  const r = checkClipEdit(words, { startIndex: Number(form.get("startIndex")), endIndex: Number(form.get("endIndex")), overrides, cropX: form.get("cropX") ?? undefined, preset: form.get("preset") ?? undefined, deleted, highlight, timing, scenes });
   if (!r.ok) return { error: r.error };
   try {
     await updateClip(projectId, clipId, r.edit, r.corrections);

@@ -91,6 +91,7 @@ export interface Clip {
   deleted?: Array<[number, number]>;          // word ranges cut out in the editor (lib/cuts.ts)
   highlight?: number[];                       // word indices shown in the keyword colour (lib/highlight.ts)
   timing?: Record<string, [number, number]>;  // caption times set by hand, source ms (lib/timing.ts)
+  scenes?: Array<{ from: number; x: number | null }>;  // per-scene framing (lib/scenes.ts)
 }
 
 export interface ClipEdit {
@@ -102,6 +103,7 @@ export interface ClipEdit {
   deleted: Array<[number, number]>;
   highlight: number[];
   timing: Record<string, [number, number]>;
+  scenes: Array<{ from: number; x: number | null }>;
 }
 
 export type ExportStatus = "queued" | "rendering" | "ready" | "failed";

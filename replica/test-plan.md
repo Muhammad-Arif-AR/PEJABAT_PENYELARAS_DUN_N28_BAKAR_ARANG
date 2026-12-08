@@ -59,6 +59,7 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F03-H6 | Delete a word: it is gone from the SRT, and "Kembalikan" brings it back. | ✅ (and `test:worker`: the MP4 is shorter by the cut) |
 | F03-H7 | Keyword highlight: mark a word or use "Sorot nama & nombor". The mark is kept after a reload and can be cleared. The worker burns it in teal (yellow while spoken), in every preset. Axe scan. | ✅ (and `test:worker`, `npm test` highlight) |
 | F03-H8 | Caption timing: move the first word's caption 0.1 s later. The SRT starts at 00:00:00,100, the value is kept after a reload, and "Masa asal" restores it. An end before the start is refused on the page, and Simpan is off. | ✅ (and `test:worker`: the export SRT follows; `npm test` timing, retime) |
+| F03-H9 | Per-scene framing: add a scene from a word, set it by hand (90), and it is kept after a reload. Switch it to "follow", then remove it. No sideways scroll at 1280 px. Axe scan. | ✅ (and `test:worker`: a rendered clip switches from left to right at the scene's word) |
 | F03-H4 | The crop follows the speaker, and a fixed position from the editor wins. | 🟦 `test:worker` (test_reframe: planner, render, override) |
 | F03-N1 | A cut shorter than 5 s is refused by the server. | ✅ |
 | F03-N2 | A clip that does not exist returns a 404. | ✅ |

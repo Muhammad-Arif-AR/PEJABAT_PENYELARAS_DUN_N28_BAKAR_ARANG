@@ -21,7 +21,7 @@ from .notify import WebNotifier
 from .pick import pick_clips, pick_plain
 from .storage import Storage
 from .vocab import apply_vocabulary
-from .words import sentences
+from .words import Word, sentences
 
 log = logging.getLogger(__name__)
 
@@ -29,17 +29,35 @@ WATERMARK = "Klip Melayu"
 SUFFIX = {"video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm", "video/x-matroska": ".mkv"}
 
 
-def crop_x(src, pr: media.Probe, *, start_ms: int, end_ms: int, aspect: str, edits: dict | None = None) -> str | None:
-    """Where the crop window sits: the editor's fixed position if the user set one
-    (edits.crop_x, 0 = left edge .. 1 = right edge), else follow the speaker."""
-    pos = (edits or {}).get("crop_x")
-    if isinstance(pos, (int, float)) and 0 <= pos <= 1:
-        return f"{pos:.4f}*(iw-ow)"
+def crop_x(src, pr: media.Probe, *, start_ms: int, end_ms: int, aspect: str, edits: dict | None = None,
+           words: list[Word] | None = None) -> str | None:
+    """Where the crop window sits. From the clip start: the editor's fixed position if the user
+    set one (edits.crop_x, 0 = left edge .. 1 = right edge), else follow the speaker. Then each
+    scene the user added (edits.crop_scenes: [{"from": word index, "x": 0..1 or null = follow}])
+    takes over from that word's start until the next scene."""
+    edits = edits or {}
+
+    def fixed(v) -> str | None:
+        ok = isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1
+        return f"{v:.4f}*(iw-ow)" if ok else None
+
+    pieces: list[tuple[float, str | None]] = [(0.0, fixed(edits.get("crop_x")))]
+    by_i = {w["i"]: w for w in words or []}
+    for sc in edits.get("crop_scenes") or []:
+        w = by_i.get(sc.get("from")) if isinstance(sc, dict) else None
+        if w and start_ms < w["s"] < end_ms:
+            pieces.append(((w["s"] - start_ms) / 1000, fixed(sc.get("x"))))
+    if all(x is not None for _, x in pieces):
+        return reframe.scenes_expr(pieces)  # type: ignore[arg-type]
     cw = media.crop_width(pr.width, pr.height, aspect)
     if cw >= pr.width:
-        return None
-    return reframe.crop_x_expr(reframe.track(src, start_ms=start_ms, end_ms=end_ms, src_w=pr.width,
-                                             src_h=pr.height, crop_w=cw))
+        auto = "(iw-ow)/2"
+    else:
+        auto = reframe.crop_x_expr(reframe.track(src, start_ms=start_ms, end_ms=end_ms, src_w=pr.width,
+                                                 src_h=pr.height, crop_w=cw))
+    if len(pieces) == 1:
+        return None if auto == "(iw-ow)/2" else auto
+    return reframe.scenes_expr([(t, x if x is not None else auto) for t, x in pieces])
 
 
 def process_range(settings: dict, duration_ms: int) -> tuple[int, int]:
@@ -216,7 +234,7 @@ def render_export(job: dict, d: Deps) -> None:
                                      keywords=frozenset(int(i) for i in edits.get("highlight", []))), encoding="utf-8")
             out = tmp / "clip.mp4"
             x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
-                       edits=edits)
+                       edits=edits, words=words)
             media.render_clip(src, out, start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                               size=e["resolution"], ass_path=ass, x_expr=x, keep=keep)
             ctype = "video/mp4"

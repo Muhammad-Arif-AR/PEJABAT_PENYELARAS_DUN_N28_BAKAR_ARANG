@@ -6,8 +6,8 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 
 | | Score |
 | --- | --- |
-| Feature parity (today) | **58.0 / 100**. Must-haves done: 7 of 20 |
-| Feature parity once the accounts are connected and checked | **67.8 / 100** (estimate). Must-haves done: 14 of 20 |
+| Feature parity (today) | **59.8 / 100**. Must-haves done: 8 of 20 |
+| Feature parity once the accounts are connected and checked | **69.6 / 100** (estimate). Must-haves done: 15 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
 
@@ -20,8 +20,9 @@ How the score grew on 2026-12-08:
 | 55.2 | Share by public link, genre hint, export expiry by plan |
 | 56.3 | Keyword highlight |
 | 58.0 | Caption timing edit, which completes the "Edit caption words and timing" must-have |
+| 59.8 | Per-scene crop correction (must-have) |
 
-**Verdict: not shippable yet.** 13 must-haves are not "yes".
+**Verdict: not shippable yet.** 12 must-haves are not "yes".
 
 ### Why the score is low: many items are built but not yet run on real services
 
@@ -37,18 +38,18 @@ Ten must-haves are counted as "partial" only because they cannot run here withou
 - MP4 render
 - Stripe
 
-Once each is run against the real service and works, it becomes "yes". The 67.8 figure assumes all ten pass. It is an estimate, not a result.
+Once each is run against the real service and works, it becomes "yes". The 69.6 figure assumes all ten pass. It is an estimate, not a result.
 
 Even then, these must-haves still need work:
 1. **Auto reframe that follows the speaker** (partial). Face tracking is built; it still needs checking on real footage.
-2. **Manual crop correction per scene** (partial: one position per clip).
-3. **Import from Google Drive / Dropbox** (partial: direct links only). This needs the user's OAuth app keys.
+2. **Import from Google Drive / Dropbox** (partial: direct links only). This needs the user's OAuth app keys.
 
 Done today:
 - caption style presets
 - time range
 - word cuts in the render
 - caption timing edit
+- per-scene crop correction
 
 ## Layout diff
 
@@ -71,7 +72,7 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 | F01 failure | Generic error | Reason in Malay and "Kredit telah dipulangkan" | keep |
 | F03 caption fix | Edit captions in the timeline editor | Click a word in the transcript to fix it, set its caption start/end, or highlight it as a keyword. Words below 0.7 confidence are underlined. Changes carry to the SRT and the MP4 | keep |
 | F03 trim | Delete words in the transcript | Set start/end on a word (5–180 s, checked). Deleted words are cut from the SRT and the MP4 | keep |
-| F03 reframe | Follows the speaker, with manual correction | Face tracking with hold and cut, plus a fixed manual position per clip | fix: per-scene correction; check on real footage |
+| F03 reframe | Follows the speaker, with manual correction | Face tracking with hold and cut. Manual framing for the clip start and for up to 20 scenes, each one set or following | keep; check on real footage |
 | F04 export | Multi-select, render queue, link expires on the free plan | Multi-select, SRT at once, MP4 rendered by the worker. Files are kept 7/30/90 days by plan, and re-rendering is free | keep |
 | F05 brand | Brand template (font, colour, logo, intro/outro) | Not built. There is a vocabulary of proper names and a baku/sebutan spelling setting, which the original does not have | build later (should) |
 | F06 upgrade | Stripe in USD | Stripe in MYR with FPX top-ups (code ready, needs keys) | keep |
@@ -82,7 +83,7 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 
 1. **Connect the accounts and run the manual checklist** (`test-plan.md`). This turns up to 10 partials into yes, at little coding cost.
 2. **Malay ASR bake-off** on 40–60 real Malay clips (`malay-accuracy.md`). This proves the main selling point with numbers.
-3. **Check reframe on real footage**, and add per-scene crop correction.
+3. **Check reframe on real footage** (Haar misses profile faces; a better detector may be needed).
 4. **Google Drive / Dropbox import** through their official pickers, once the user has OAuth app keys.
 5. **Brand template** (should): the user's own logo, colours and intro/outro on exports.
 
@@ -90,11 +91,11 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 
 Raw output of `parity.py --markdown`:
 
-## Parity: 58.0 / 100
+## Parity: 59.8 / 100
 
-features 58.0  (37 counted, must-haves 7 of 20 done)
+features 59.8  (37 counted, must-haves 8 of 20 done)
 
-Not shippable yet: 13 must-have features are not done.
+Not shippable yet: 12 must-have features are not done.
 
 ## By area, weakest first
 - brand                          0.0  (1 features)
@@ -105,7 +106,7 @@ Not shippable yet: 13 must-have features are not done.
 - export                        38.9  (4 features)
 - onboarding                    50.0  (1 features)
 - processing                    57.5  (8 features)
-- editor                        61.9  (9 features)
+- editor                        69.0  (9 features)
 - import                        75.0  (4 features)
 - billing                       77.3  (4 features)
 - sharing                      100.0  (1 features)
@@ -114,7 +115,6 @@ Not shippable yet: 13 must-have features are not done.
 - [must] billing: Paid plans with Stripe and credit top-ups, partial  (checkout, portal, idempotent webhook, MYR + FPX top-ups built and unit-tested; needs Stripe keys)
 - [must] clips: Clips gallery sorted by score with preview player, partial  (sort, select, export; low-res previews rendered by the worker play on hover; needs R2)
 - [must] editor: Auto reframe that follows the speaker, partial  (worker reframe.py: face detection 2x/s, holds still and cuts after ~1 s; checked on a synthetic moving face; not yet on real footage; Haar misses profile faces)
-- [must] editor: Manual crop correction per scene, partial  (S08 'Bingkai': auto or a fixed position for the whole clip; per-scene not yet)
 - [must] export: Render and download MP4 (1080p), partial  (worker renders 720p/1080p/4k; export button polls and downloads through a 5-min signed link; renders re-used; not yet run against R2)
 - [must] import: Import from a direct video URL or cloud drive (Google Drive/Dropbox), partial  (official APIs only; direct links validated and duration probed; Drive/Dropbox not yet)
 - [must] import: Upload a video file from the computer (resumable), partial  (large files; resumable upload to object storage; S04 reads the file duration in the browser; real R2 multipart upload comes with the backend; R2 multipart upload built; needs R2 keys)

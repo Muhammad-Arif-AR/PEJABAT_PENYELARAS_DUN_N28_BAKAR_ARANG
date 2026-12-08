@@ -72,6 +72,16 @@ def crop_x_expr(segs: list[Segment]) -> str:
     return expr
 
 
+def scenes_expr(pieces: list[tuple[float, str]]) -> str:
+    """Join per-scene crop expressions: pieces are (start second, expression), the first at 0.
+    Each scene's expression holds from its start until the next scene starts."""
+    pieces = sorted(pieces, key=lambda p: p[0])
+    expr = pieces[-1][1]
+    for (_, a), (t, _) in reversed(list(zip(pieces, pieces[1:]))):
+        expr = f"if(lt(t,{t:.3f}),{a},{expr})"
+    return expr
+
+
 def _faces(gray, cv2, cascade):
     h = gray.shape[0]
     found = cascade.detectMultiScale(gray, scaleFactor=1.15, minNeighbors=6, minSize=(h // 14, h // 14))

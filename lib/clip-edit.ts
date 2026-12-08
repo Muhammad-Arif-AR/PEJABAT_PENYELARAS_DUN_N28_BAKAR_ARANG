@@ -4,6 +4,7 @@ import { DEFAULT_PRESET, isPreset } from "./caption-presets.ts";
 import { keepSegments, toRanges } from "./cuts.ts";
 import { checkHighlight } from "./highlight.ts";
 import { checkTiming } from "./timing.ts";
+import { checkScenes } from "./scenes.ts";
 
 export const MIN_CLIP_MS = 5_000;
 export const MAX_CLIP_MS = 180_000;
@@ -15,7 +16,7 @@ export type EditResult = { ok: true; edit: ClipEdit; corrections: Array<{ i: num
 // Overrides are single caption words for words inside the clip; an empty or unchanged
 // override is dropped.
 // cropX: where the vertical crop sits, 0 = left edge .. 1 = right edge; "auto" or empty = follow the speaker.
-export function checkClipEdit(words: Word[], input: { startIndex: number; endIndex: number; overrides: Record<string, string>; cropX?: unknown; preset?: unknown; deleted?: unknown; highlight?: unknown; timing?: unknown }): EditResult {
+export function checkClipEdit(words: Word[], input: { startIndex: number; endIndex: number; overrides: Record<string, string>; cropX?: unknown; preset?: unknown; deleted?: unknown; highlight?: unknown; timing?: unknown; scenes?: unknown }): EditResult {
   const a = words[input.startIndex], b = words[input.endIndex];
   if (!a || !b || input.endIndex < input.startIndex) return { ok: false, error: "Pilih perkataan mula dan tamat yang sah." };
   const len = b.e - a.s;
@@ -39,6 +40,8 @@ export function checkClipEdit(words: Word[], input: { startIndex: number; endInd
   if (!highlight) return { ok: false, error: "Senarai perkataan disorot tidak sah." };
   const timing = checkTiming(words, input.timing, input.startIndex, input.endIndex);
   if (!timing.ok) return { ok: false, error: timing.error };
+  const scenes = checkScenes(input.scenes, input.startIndex, input.endIndex);
+  if (!scenes.ok) return { ok: false, error: scenes.error };
   const overrides: Record<string, string> = {};
   const corrections: Array<{ i: number; wrong: string; corrected: string }> = [];
   for (const [k, raw] of Object.entries(input.overrides)) {
@@ -50,7 +53,7 @@ export function checkClipEdit(words: Word[], input: { startIndex: number; endInd
     overrides[String(i)] = v;
     corrections.push({ i, wrong: words[i].w, corrected: v });
   }
-  return { ok: true, edit: { startMs: a.s, endMs: b.e, captionOverrides: overrides, cropX, preset, deleted, highlight, timing: timing.timing }, corrections };
+  return { ok: true, edit: { startMs: a.s, endMs: b.e, captionOverrides: overrides, cropX, preset, deleted, highlight, timing: timing.timing, scenes: scenes.scenes }, corrections };
 }
 
 export function withOverrides(words: Word[], overrides: Record<string, string> | undefined): Word[] {

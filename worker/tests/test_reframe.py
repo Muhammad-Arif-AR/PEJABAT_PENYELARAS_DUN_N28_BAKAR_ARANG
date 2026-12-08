@@ -97,3 +97,41 @@ def test_editor_position_wins_over_tracking(tmp_path):
     assert crop_x("unused.mp4", pr, start_ms=0, end_ms=1000, aspect="16:9") is None  # nothing to crop
     src = make_video(tmp_path / "v.mp4", 1.0)
     assert crop_x(src, pr, start_ms=0, end_ms=1000, aspect="9:16", edits={"crop_x": None}) == str((1280 - 405) // 2)
+
+
+def test_scenes_expression():
+    from klip_worker.reframe import scenes_expr
+    assert scenes_expr([(0.0, "A")]) == "A"
+    assert scenes_expr([(2.0, "B"), (0.0, "A"), (5.0, "C")]) == "if(lt(t,2.000),A,if(lt(t,5.000),B,C))"
+
+
+def test_scenes_switch_the_crop_and_follow_where_asked(tmp_path, monkeypatch):
+    from klip_worker import pipeline
+    pr = media.Probe(10_000, 1280, 720, True)
+    words = [{"i": i, "w": f"w{i}", "s": 1000 + i * 1000, "e": 1000 + i * 1000 + 500, "conf": 1, "lang": "ms"} for i in range(8)]
+    called = []
+    monkeypatch.setattr(pipeline.reframe, "track", lambda *a, **k: called.append(1) or [Segment(0.0, 111)])
+    # all fixed: no tracking needed
+    x = pipeline.crop_x("unused.mp4", pr, start_ms=1000, end_ms=9000, aspect="9:16", words=words,
+                        edits={"crop_x": 0.0, "crop_scenes": [{"from": 3, "x": 1.0}]})
+    assert x == "if(lt(t,3.000),0.0000*(iw-ow),1.0000*(iw-ow))" and not called
+    # auto from the start, then a fixed scene, then auto again; scenes outside the clip or unknown are ignored
+    x = pipeline.crop_x("unused.mp4", pr, start_ms=1000, end_ms=9000, aspect="9:16", words=words,
+                        edits={"crop_scenes": [{"from": 2, "x": 0.5}, {"from": 5, "x": None}, {"from": 99, "x": 0.1}, "junk"]})
+    assert x == "if(lt(t,2.000),111,if(lt(t,5.000),0.5000*(iw-ow),111))" and called == [1]
+
+
+def test_render_follows_scenes(tmp_path):
+    from klip_worker.pipeline import crop_x
+    src = _two_colour_video(tmp_path / "src.mp4")
+    ass = tmp_path / "c.ass"
+    ass.write_text("[Script Info]\nScriptType: v4.00+\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n")
+    words = [{"i": 0, "w": "a", "s": 100, "e": 400, "conf": 1, "lang": "ms"}, {"i": 1, "w": "b", "s": 1500, "e": 1900, "conf": 1, "lang": "ms"}]
+    x = crop_x(src, media.probe(src), start_ms=0, end_ms=3000, aspect="9:16", words=words,
+               edits={"crop_x": 0, "crop_scenes": [{"from": 1, "x": 1}]})
+    out = tmp_path / "out.mp4"
+    media.render_clip(src, out, start_ms=0, end_ms=3000, aspect="9:16", size="preview", ass_path=ass, x_expr=x)
+    r, _, b = _pixel(out, 0.5)
+    assert r > 200 and b < 60           # first scene: left (red)
+    r, _, b = _pixel(out, 2.5)
+    assert b > 200 and r < 60           # second scene from word 1: right (blue)

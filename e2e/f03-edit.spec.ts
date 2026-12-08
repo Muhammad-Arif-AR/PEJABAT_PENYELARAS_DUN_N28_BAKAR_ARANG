@@ -191,6 +191,39 @@ test.describe("F03 pick and fix the best clip", () => {
     check();
   });
 
+  test("F03-H9 per-scene framing: add a scene from a word, set it by hand, it is kept, and it can be removed", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    await page.goto(href + "/edit");
+    const save = page.getByRole("button", { name: "Simpan" });
+    const removeAll = async () => {
+      for (const b of await page.getByRole("button", { name: /^Buang babak dari/ }).all()) await b.click();
+    };
+    await removeAll();
+    if (await save.isEnabled()) { await save.click(); await expect(page.getByRole("status")).toContainText("Disimpan."); }
+    await expect(page.getByRole("button", { name: "Tambah babak" })).toBeDisabled();
+    const words = page.getByRole("group", { name: "Transkrip" }).getByRole("button");
+    await words.nth(Math.floor((await words.count()) / 2) + 2).click();
+    await page.getByRole("button", { name: /^Babak baharu dari/ }).click();
+    const mode = page.getByLabel(/^Bingkai babak dari/);
+    await expect(mode).toHaveValue("manual");
+    // the side panel stays inside the page (a long button label once pushed it 12 px wide)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    await page.getByLabel(/^Kedudukan babak dari/).fill("90");
+    await axe(page);
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    await page.reload();
+    await expect(page.getByLabel(/^Kedudukan babak dari/)).toHaveValue("90");
+    await page.getByLabel(/^Bingkai babak dari/).selectOption("auto");
+    await expect(page.getByLabel(/^Kedudukan babak dari/)).toHaveCount(0);
+    await removeAll();
+    await expect(page.getByLabel(/^Bingkai babak dari/)).toHaveCount(0);
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    check();
+  });
+
   test("F03-N2 a clip that does not exist is a 404", async ({ page }) => {
     const check = guard(page, [/404/]);
     const r = await page.goto("/projek/p-ceramah/klip/tiada");
