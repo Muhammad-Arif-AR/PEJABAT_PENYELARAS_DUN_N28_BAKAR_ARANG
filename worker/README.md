@@ -53,6 +53,7 @@ The script creates `worker/.venv` and runs pytest. The pipeline tests start a th
 cd worker && source .venv/bin/activate
 pip install faster-whisper==1.2.1          # once; it downloads the model on first use
 export ANTHROPIC_API_KEY=...               # optional: without it, correction is off and clips are plain cuts
+export KLIP_LLM_MODEL=...                  # the Claude model ID; needed together with the key
 python -m klip_worker local ~/ceramah.mp4 --out ./out --min 20 --max 60
 ```
 
@@ -73,6 +74,7 @@ Use a video you own.
    | `DATABASE_URL` | Supabase → Connect → **Session pooler** connection string (port 5432), with the database password |
    | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | same as the web app |
    | `ANTHROPIC_API_KEY` | from console.anthropic.com |
+   | `KLIP_LLM_MODEL` | the Claude model ID to use (see docs.anthropic.com, Models); required with the key |
    | `WORKER_SHARED_SECRET` | same value as in Vercel |
    | `NEXT_PUBLIC_SITE_URL` | the web app's public URL |
    | `KLIP_WHISPER_MODEL` | optional; default `large-v3`. Change it after the bake-off |

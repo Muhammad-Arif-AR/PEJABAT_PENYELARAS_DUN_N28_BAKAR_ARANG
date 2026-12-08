@@ -1,5 +1,5 @@
 -- Copied from replica/schema.sql (design source). Later changes go in new migrations.
--- Schema for the OpusClip-style clipper (web core loop).
+-- Schema for Klip Melayu (web core loop).
 -- Target: Postgres 15+ on Supabase (auth.users, auth.uid() come from Supabase Auth).
 -- Every time is timestamptz in UTC. Money is integer sen/cents + currency.
 -- Access: row level security on every table the browser can reach; the

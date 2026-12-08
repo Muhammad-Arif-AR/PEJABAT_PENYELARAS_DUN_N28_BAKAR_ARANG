@@ -34,7 +34,7 @@ class Usage:
 
 @dataclass
 class ClaudeLlm:
-    model: str = field(default_factory=lambda: os.environ.get("KLIP_LLM_MODEL", "claude-opus-5-5"))
+    model: str = field(default_factory=lambda: os.environ.get("KLIP_LLM_MODEL", ""))
     usage: Usage = field(default_factory=Usage)
 
     def __post_init__(self):
@@ -72,6 +72,9 @@ def default_llm() -> Llm | None:
     """Claude when a credential is configured, otherwise None (the pipeline then skips
     correction and uses the plain clip picker, and says so in the logs)."""
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        if not os.environ.get("KLIP_LLM_MODEL"):
+            log.warning("ANTHROPIC_API_KEY is set but KLIP_LLM_MODEL is not: correction off, heuristic clip picking")
+            return None
         return ClaudeLlm()
     log.warning("no Anthropic credential: correction off, heuristic clip picking")
     return None
