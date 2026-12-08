@@ -2,15 +2,17 @@
 // Supabase layer will have (replica-backend), so swapping it changes no screen code.
 // Processing is simulated from the time since the project was created.
 import { creditsFor } from "../credits.ts";
+import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { checkLink } from "../sources.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
-  InsufficientCreditsError, SourceRejectedError,
-  type Clip, type ExportInfo, type NewProjectInput, type Project, type ProjectStatus, type Word, type Workspace,
+  DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
+  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type Word, type Workspace,
 } from "./types.ts";
 
 interface Store {
   workspace: Workspace;
+  vocab: VocabTerm[];
   grants: number;
   projects: Map<string, Project>;
   clips: Map<string, Clip[]>;
@@ -21,7 +23,7 @@ const STAGES: Array<[ProjectStatus, number]> = [
 ];
 
 function seed(): Store {
-  const workspace: Workspace = { id: "ws-demo", name: "Ruang kerja demo", plan: "free", captionSpelling: "baku" };
+  const workspace: Workspace = { id: "ws-demo", name: "Ruang kerja demo", plan: "free", captionSpelling: "baku", learnFromCorrections: false };
   const projects = new Map<string, Project>();
   const clips = new Map<string, Clip[]>();
   const base = Date.now() - 2 * 86400_000;
@@ -40,7 +42,11 @@ function seed(): Store {
     ...mk("p-gagal", "Rakaman dengan audio rosak", 30),
     status: "failed", progress: 40, error: "Audio tidak dapat dibaca. Kredit telah dipulangkan.", creditsUsed: 0,
   });
-  return { workspace, grants: 60, projects, clips };
+  const vocab: VocabTerm[] = [
+    { id: "v-1", term: "Bakar Arang", soundsLike: ["bakar arung", "bakaran"], source: "user" },
+    { id: "v-2", term: "Sungai Petani", soundsLike: ["sg petani"], source: "user" },
+  ];
+  return { workspace, vocab, grants: 60, projects, clips };
 }
 
 const g = globalThis as unknown as { __fakeStore?: Store };
@@ -120,9 +126,40 @@ export async function getClip(projectId: string, clipId: string): Promise<Clip |
   return (await listClips(projectId)).find((c) => c.id === clipId) ?? null;
 }
 
+export async function updateClip(projectId: string, clipId: string, edit: ClipEdit, _corrections: Array<{ i: number; wrong: string; corrected: string }>): Promise<void> {
+  const s = store();
+  const list = s.clips.get(projectId) ?? [];
+  s.clips.set(projectId, list.map((c) => (c.id === clipId ? { ...c, ...edit } : c)));
+}
+
 export async function getTranscript(projectId: string): Promise<Word[] | null> {
   const p = await getProject(projectId);
   return p && p.status === "done" ? demoWords() : null;
+}
+
+export async function updateWorkspaceSettings(v: WorkspaceSettings): Promise<void> {
+  const s = store();
+  s.workspace = { ...s.workspace, ...v };
+}
+
+export async function listVocabulary(): Promise<VocabTerm[]> {
+  return [...store().vocab].sort((a, b) => a.term.localeCompare(b.term, "ms"));
+}
+
+export async function addVocabulary(rawTerm: string, rawSounds: string[]): Promise<VocabTerm> {
+  const s = store();
+  const term = cleanTerm(rawTerm);
+  if (!term) throw new Error("Istilah kosong.");
+  if (s.vocab.some((v) => v.term.toLowerCase() === term.toLowerCase())) throw new DuplicateTermError(term);
+  if (s.vocab.length >= MAX_TERMS) throw new Error(`Kamus penuh (${MAX_TERMS} istilah).`);
+  const v: VocabTerm = { id: `v-${crypto.randomUUID().slice(0, 8)}`, term, soundsLike: cleanSoundsLike(rawSounds, term), source: "user" };
+  s.vocab.push(v);
+  return v;
+}
+
+export async function deleteVocabulary(id: string): Promise<void> {
+  const s = store();
+  s.vocab = s.vocab.filter((v) => v.id !== id);
 }
 
 // Rendering needs the media worker, which demo mode does not have.

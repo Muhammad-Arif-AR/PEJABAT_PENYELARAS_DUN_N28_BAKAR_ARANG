@@ -1,0 +1,36 @@
+// Rules for the clip editor (S08), checked on the server before anything is saved.
+import type { ClipEdit, Word } from "./data/types.ts";
+
+export const MIN_CLIP_MS = 5_000;
+export const MAX_CLIP_MS = 180_000;
+const MAX_WORD = 40;
+
+export type EditResult = { ok: true; edit: ClipEdit; corrections: Array<{ i: number; wrong: string; corrected: string }> } | { ok: false; error: string };
+
+// The clip is cut on word boundaries: start at a word's start, end at a word's end.
+// Overrides are single caption words for words inside the clip; an empty or unchanged
+// override is dropped.
+export function checkClipEdit(words: Word[], input: { startIndex: number; endIndex: number; overrides: Record<string, string> }): EditResult {
+  const a = words[input.startIndex], b = words[input.endIndex];
+  if (!a || !b || input.endIndex < input.startIndex) return { ok: false, error: "Pilih perkataan mula dan tamat yang sah." };
+  const len = b.e - a.s;
+  if (len < MIN_CLIP_MS) return { ok: false, error: "Klip mesti sekurang-kurangnya 5 saat." };
+  if (len > MAX_CLIP_MS) return { ok: false, error: "Klip tidak boleh melebihi 3 minit." };
+  const overrides: Record<string, string> = {};
+  const corrections: Array<{ i: number; wrong: string; corrected: string }> = [];
+  for (const [k, raw] of Object.entries(input.overrides)) {
+    const i = Number(k);
+    if (!Number.isInteger(i) || i < input.startIndex || i > input.endIndex) continue;
+    const v = raw.replace(/\s+/g, " ").trim();
+    if (!v || v === words[i].w) continue;
+    if (v.length > MAX_WORD) return { ok: false, error: `Perkataan terlalu panjang: "${v.slice(0, 20)}…"` };
+    overrides[String(i)] = v;
+    corrections.push({ i, wrong: words[i].w, corrected: v });
+  }
+  return { ok: true, edit: { startMs: a.s, endMs: b.e, captionOverrides: overrides }, corrections };
+}
+
+export function withOverrides(words: Word[], overrides: Record<string, string> | undefined): Word[] {
+  if (!overrides || !Object.keys(overrides).length) return words;
+  return words.map((w) => (overrides[String(w.i)] ? { ...w, w: overrides[String(w.i)] } : w));
+}

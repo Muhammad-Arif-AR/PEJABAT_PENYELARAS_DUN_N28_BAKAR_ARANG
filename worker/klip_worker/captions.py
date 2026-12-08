@@ -99,13 +99,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return head + "\n".join(events) + "\n"
 
 
-def to_srt(words: list[Word], *, clip_start_ms: int, clip_end_ms: int, spelling: str = "baku") -> str:
+def to_srt(words: list[Word], *, clip_start_ms: int, clip_end_ms: int, spelling: str = "baku",
+           overrides: dict | None = None) -> str:
+    overrides = overrides or {}
+
     def t(ms: int) -> str:
         ms = max(0, ms)
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
     shown = [
-        {**w, "w": caption_word(w["w"], spelling), "s": w["s"] - clip_start_ms, "e": w["e"] - clip_start_ms}
+        {**w, "w": overrides.get(str(w["i"])) or caption_word(w["w"], spelling),
+         "s": w["s"] - clip_start_ms, "e": w["e"] - clip_start_ms}
         for w in words if w["e"] > clip_start_ms and w["s"] < clip_end_ms
     ]
     blocks = []

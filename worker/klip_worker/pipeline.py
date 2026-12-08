@@ -161,7 +161,8 @@ def render_export(job: dict, d: Deps) -> None:
         tmp = Path(tmp)
         if e["format"] == "srt":
             out = tmp / "clip.srt"
-            out.write_text(to_srt(words, clip_start_ms=e["start_ms"], clip_end_ms=e["end_ms"], spelling=spelling),
+            out.write_text(to_srt(words, clip_start_ms=e["start_ms"], clip_end_ms=e["end_ms"], spelling=spelling,
+                                  overrides=overrides),
                            encoding="utf-8")
             ctype = "application/x-subrip"
         elif e["format"] == "mp4":

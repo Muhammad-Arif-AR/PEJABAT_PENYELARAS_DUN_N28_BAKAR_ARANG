@@ -20,6 +20,9 @@ select credits_used = 25 and credits_held = 0 as captured from projects where id
 insert into jobs (kind, project_id, status, attempts, locked_at)
   values ('process_project', '30000000-0000-4000-8000-000000000001', 'running', 3, now() - interval '2 hours');
 select sweep_stuck_jobs() = 1 as swept_one;
+insert into clips (id, project_id, workspace_id, rank, start_ms, end_ms, title, score)
+  select '40000000-0000-4000-8000-000000000001', id, workspace_id, 1, 0, 30000, 'Klip', 70
+  from projects where id = '30000000-0000-4000-8000-000000000001';
 select status = 'failed' as stuck_job_failed from jobs;
 reset role;
 
@@ -38,6 +41,12 @@ do $$ begin insert into credit_grants (workspace_id, source, amount, remaining, 
   exception when insufficient_privilege then raise notice 'ok: users cannot grant themselves credits'; end $$;
 do $$ begin update projects set credits_used = 0; raise exception 'FAIL credits_used writable';
   exception when insufficient_privilege then raise notice 'ok: credits_used not writable'; end $$;
+do $$ begin update clips set preview_key = 'ws/other/preview/x.mp4'; raise exception 'FAIL preview_key writable';
+  exception when insufficient_privilege then raise notice 'ok: preview_key not writable by users'; end $$;
+do $$ begin update clips set score = 99; raise exception 'FAIL score writable';
+  exception when insufficient_privilege then raise notice 'ok: score not writable by users'; end $$;
+update clips set edits = '{"caption_overrides": {"3": "Bakar Arang"}}', end_ms = 25000;
+select end_ms = 25000 and edits ? 'caption_overrides' as member_can_edit_clip from clips;
 update workspaces set caption_spelling = 'sebutan';
 select caption_spelling = 'sebutan' as can_change_caption_setting from workspaces;
 
@@ -48,6 +57,8 @@ select my_credit_balance(w.id) = 0 as no_foreign_balance from workspaces w where
   union all select my_credit_balance('00000000-0000-0000-0000-000000000000') = 0;
 select count(*) = 1 as only_own_workspace from workspaces;
 select count(*) = 0 as no_jobs_visible from jobs;
+update clips set title = 'dirampas';
+select count(*) = 0 as foreign_clip_untouched from clips;
 reset role;
 
 \echo '--- free monthly grant is idempotent within a month'

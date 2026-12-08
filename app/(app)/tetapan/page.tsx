@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
+import { getWorkspace } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { AccountActions } from "@/components/account-actions";
-import { Stub } from "@/components/stub";
+import { WorkspaceSettings } from "@/components/workspace-settings";
 import { supabaseOn } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Tetapan" };
+export const dynamic = "force-dynamic";
 
-export default function SettingsPage() {
-  if (!supabaseOn) {
-    return <Stub title="Tetapan" screen="S12" body="Log keluar dan padam akaun muncul di sini setelah log masuk disambung." />;
-  }
+export default async function SettingsPage() {
+  const ws = await getWorkspace();
   return (
     <>
       <PageHeader title="Tetapan" />
-      <AccountActions />
+      <div className="grid gap-8">
+        <WorkspaceSettings spelling={ws.captionSpelling} learn={ws.learnFromCorrections} />
+        {supabaseOn ? <AccountActions /> : <p className="text-text-subtle">Log keluar dan padam akaun muncul di sini setelah log masuk disambung.</p>}
+      </div>
     </>
   );
 }

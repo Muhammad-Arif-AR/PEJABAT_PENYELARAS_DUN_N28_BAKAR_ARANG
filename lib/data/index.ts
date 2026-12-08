@@ -17,5 +17,10 @@ export const getClip = (projectId: string, clipId: string) => impl.getClip(proje
 export const getTranscript = (projectId: string) => impl.getTranscript(projectId);
 export const requestExport = (projectId: string, clipId: string, format: "mp4") => impl.requestExport(projectId, clipId, format);
 export const getExport = (id: string) => impl.getExport(id);
+export const updateWorkspaceSettings: typeof fake.updateWorkspaceSettings = (v) => impl.updateWorkspaceSettings(v);
+export const listVocabulary = () => impl.listVocabulary();
+export const addVocabulary = (term: string, soundsLike: string[]) => impl.addVocabulary(term, soundsLike);
+export const deleteVocabulary = (id: string) => impl.deleteVocabulary(id);
+export const updateClip: typeof fake.updateClip = (...a) => impl.updateClip(...a);
 export const isDemo = impl.isDemo;
 export * from "./types.ts";

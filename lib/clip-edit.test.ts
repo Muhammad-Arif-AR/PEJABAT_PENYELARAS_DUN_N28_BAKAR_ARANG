@@ -1,0 +1,25 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkClipEdit, withOverrides } from "./clip-edit.ts";
+import type { Word } from "./data/types.ts";
+
+const words: Word[] = Array.from({ length: 40 }, (_, i) => ({ i, w: `kata${i}`, s: i * 500, e: i * 500 + 400, conf: 0.9, lang: "ms" }));
+
+test("cuts on word boundaries and keeps only real overrides inside the clip", () => {
+  const r = checkClipEdit(words, { startIndex: 2, endIndex: 20, overrides: { "3": " Bakar  Arang ", "4": "kata4", "30": "luar", x: "y" } });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.deepEqual(r.edit, { startMs: 1000, endMs: 10400, captionOverrides: { "3": "Bakar Arang" } });
+  assert.deepEqual(r.corrections, [{ i: 3, wrong: "kata3", corrected: "Bakar Arang" }]);
+});
+
+test("rejects clips that are too short, reversed or out of range", () => {
+  assert.equal(checkClipEdit(words, { startIndex: 2, endIndex: 5, overrides: {} }).ok, false);
+  assert.equal(checkClipEdit(words, { startIndex: 10, endIndex: 2, overrides: {} }).ok, false);
+  assert.equal(checkClipEdit(words, { startIndex: 0, endIndex: 99, overrides: {} }).ok, false);
+});
+
+test("applies overrides for display and SRT", () => {
+  assert.equal(withOverrides(words, { "1": "Satu" })[1].w, "Satu");
+  assert.equal(withOverrides(words, undefined), words);
+});

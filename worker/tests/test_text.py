@@ -176,6 +176,7 @@ def test_srt_timing():
     srt = to_srt(ws, clip_start_ms=0, clip_end_ms=10_000)
     assert srt.startswith("1\n00:00:00,000 --> 00:00:01,")
     assert re.search(r"^2\n", srt, flags=re.M)
+    assert "SATU" in to_srt(ws, clip_start_ms=0, clip_end_ms=10_000, overrides={"0": "SATU"})
 
 
 def test_ass_holds_a_line_through_a_short_pause():

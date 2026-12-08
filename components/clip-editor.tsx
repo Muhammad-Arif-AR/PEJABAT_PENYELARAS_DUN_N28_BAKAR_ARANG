@@ -1,0 +1,84 @@
+"use client";
+import { useActionState, useMemo, useState } from "react";
+import { RotateCcw } from "lucide-react";
+import type { Word } from "@/lib/data/types";
+import { saveClipAction } from "@/app/settings-actions";
+import { formatDuration } from "@/lib/credits";
+import { Button, Panel } from "@/components/ui";
+import { cn } from "@/lib/cn";
+
+// S08, first version: trim on word boundaries and fix caption words.
+// Words outside the clip are shown dimmed so the cut can be widened.
+export function ClipEditor({ projectId, clipId, words, start, end, overrides: initial }: {
+  projectId: string; clipId: string; words: Word[]; start: number; end: number; overrides: Record<string, string>;
+}) {
+  const [a, setA] = useState(start);
+  const [b, setB] = useState(end);
+  const [overrides, setOverrides] = useState<Record<string, string>>(initial);
+  const [sel, setSel] = useState<number | null>(null);
+  const [state, save, saving] = useActionState(saveClipAction, {});
+  const byIndex = useMemo(() => new Map(words.map((w) => [w.i, w])), [words]);
+  const len = (byIndex.get(b)?.e ?? 0) - (byIndex.get(a)?.s ?? 0);
+  const selected = sel === null ? null : byIndex.get(sel) ?? null;
+  const dirty = a !== start || b !== end || JSON.stringify(overrides) !== JSON.stringify(initial);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+      <Panel>
+        <p className="mb-3 text-text-muted">Pilih perkataan untuk betulkan kapsyen atau tetapkan mula / tamat klip. Perkataan pudar berada di luar klip.</p>
+        <div role="group" aria-label="Transkrip" className="text-base leading-9">
+          {words.map((w) => {
+            const inside = w.i >= a && w.i <= b;
+            const text = overrides[String(w.i)] ?? w.w;
+            return (
+              <button key={w.i} type="button" onClick={() => setSel(w.i)} aria-pressed={sel === w.i}
+                className={cn("mr-1 rounded-sm px-0.5 hover:bg-surface-raised",
+                  !inside && "text-text-subtle opacity-60",
+                  sel === w.i && "bg-accent/20 outline outline-1 outline-accent",
+                  overrides[String(w.i)] && "text-accent",
+                  w.conf < 0.7 && "underline decoration-word-unsure decoration-dotted decoration-2 underline-offset-4",
+                  (w.i === a) && "border-l-2 border-success pl-1", (w.i === b) && "border-r-2 border-danger pr-1")}
+                title={w.conf < 0.7 ? "Semak perkataan ini" : undefined}>
+                {text}
+              </button>
+            );
+          })}
+        </div>
+      </Panel>
+
+      <div className="grid content-start gap-4">
+        <Panel className="grid gap-3">
+          <p>Panjang klip: <span className="font-semibold tabular-nums">{formatDuration(Math.max(0, len))}</span></p>
+          {selected ? (
+            <>
+              <label htmlFor="word" className="text-xs font-medium text-text-muted">Kapsyen untuk “{selected.w}”</label>
+              <input id="word" value={overrides[String(selected.i)] ?? selected.w} maxLength={40}
+                onChange={(e) => setOverrides((o) => ({ ...o, [String(selected.i)]: e.target.value }))}
+                className="h-10 rounded-md border border-border-input bg-bg px-3" />
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="secondary" size="sm" disabled={selected.i > b} onClick={() => setA(selected.i)}>Mula di sini</Button>
+                <Button type="button" variant="secondary" size="sm" disabled={selected.i < a} onClick={() => setB(selected.i)}>Tamat di sini</Button>
+                {overrides[String(selected.i)] !== undefined && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setOverrides((o) => { const n = { ...o }; delete n[String(selected.i)]; return n; })}>Ejaan asal</Button>
+                )}
+              </div>
+            </>
+          ) : <p className="text-text-muted">Tiada perkataan dipilih.</p>}
+        </Panel>
+        <form action={save} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="projectId" value={projectId} />
+          <input type="hidden" name="clipId" value={clipId} />
+          <input type="hidden" name="startIndex" value={a} />
+          <input type="hidden" name="endIndex" value={b} />
+          <input type="hidden" name="overrides" value={JSON.stringify(overrides)} />
+          <Button loading={saving} disabled={!dirty}>Simpan</Button>
+          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => { setA(start); setB(end); setOverrides(initial); }}>
+            <RotateCcw size={16} aria-hidden />Batal perubahan
+          </Button>
+        </form>
+        {state.ok && <p role="status" className="text-success">{state.ok} Render baharu menggunakan suntingan ini.</p>}
+        {state.error && <p role="alert" className="text-danger">{state.error}</p>}
+      </div>
+    </div>
+  );
+}

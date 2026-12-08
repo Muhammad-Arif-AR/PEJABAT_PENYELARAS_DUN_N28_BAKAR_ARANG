@@ -1,0 +1,79 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import {
+  addVocabulary, deleteVocabulary, DuplicateTermError, getClip, getTranscript, updateClip, updateWorkspaceSettings,
+} from "@/lib/data";
+import { checkClipEdit } from "@/lib/clip-edit";
+import { MAX_TERMS, parseVocabCsv } from "@/lib/vocab";
+
+export type FormState = { ok?: string; error?: string };
+
+export async function addTermAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const term = String(form.get("term") ?? "");
+  const sounds = String(form.get("soundsLike") ?? "").split(/[;,]/);
+  try {
+    const v = await addVocabulary(term, sounds);
+    revalidatePath("/jenama");
+    return { ok: `"${v.term}" ditambah.` };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Tidak dapat menambah istilah." };
+  }
+}
+
+export async function deleteTermAction(form: FormData) {
+  await deleteVocabulary(String(form.get("id")));
+  revalidatePath("/jenama");
+}
+
+export async function importTermsAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const file = form.get("csv");
+  if (!(file instanceof File) || file.size === 0) return { error: "Pilih fail CSV." };
+  if (file.size > 200_000) return { error: "Fail CSV terlalu besar (maksimum 200 KB)." };
+  const rows = parseVocabCsv(await file.text()).slice(0, MAX_TERMS);
+  if (!rows.length) return { error: "Tiada istilah dijumpai. Format: istilah,bunyi seperti 1;bunyi seperti 2" };
+  let added = 0, skipped = 0;
+  for (const r of rows) {
+    try { await addVocabulary(r.term, r.soundsLike); added++; } catch (e) {
+      if (e instanceof DuplicateTermError) skipped++; else return { error: `${added} ditambah, kemudian berhenti: ${e instanceof Error ? e.message : "ralat"}` };
+    }
+  }
+  revalidatePath("/jenama");
+  return { ok: `${added} istilah ditambah${skipped ? `, ${skipped} sudah ada` : ""}.` };
+}
+
+export async function saveSettingsAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const spelling = form.get("captionSpelling") === "sebutan" ? "sebutan" : "baku";
+  try {
+    await updateWorkspaceSettings({ captionSpelling: spelling, learnFromCorrections: form.get("learn") === "on" });
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Tetapan tidak dapat disimpan." };
+  }
+  revalidatePath("/tetapan");
+  return { ok: "Tetapan disimpan." };
+}
+
+export async function saveClipAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const projectId = String(form.get("projectId"));
+  const clipId = String(form.get("clipId"));
+  let overrides: Record<string, string> = {};
+  try {
+    const parsed = JSON.parse(String(form.get("overrides") ?? "{}"));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      overrides = Object.fromEntries(Object.entries(parsed).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+    }
+  } catch {
+    return { error: "Suntingan tidak sah." };
+  }
+  const [clip, words] = await Promise.all([getClip(projectId, clipId), getTranscript(projectId)]);
+  if (!clip || !words) return { error: "Klip tidak dijumpai." };
+  const r = checkClipEdit(words, { startIndex: Number(form.get("startIndex")), endIndex: Number(form.get("endIndex")), overrides });
+  if (!r.ok) return { error: r.error };
+  try {
+    await updateClip(projectId, clipId, r.edit, r.corrections);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Tidak dapat disimpan." };
+  }
+  revalidatePath(`/projek/${projectId}`);
+  revalidatePath(`/projek/${projectId}/klip/${clipId}`);
+  return { ok: "Disimpan." };
+}

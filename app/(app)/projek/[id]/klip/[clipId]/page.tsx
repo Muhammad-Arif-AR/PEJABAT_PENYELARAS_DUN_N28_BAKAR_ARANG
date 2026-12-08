@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getClip, getProject, getTranscript } from "@/lib/data";
 import { captionLines } from "@/lib/captions";
+import { withOverrides } from "@/lib/clip-edit";
 import { formatDuration } from "@/lib/credits";
 import { ButtonLink, PageHeader, Panel, ScorePill, buttonClass } from "@/components/ui";
 import { CopyButton } from "@/components/copy-button";
@@ -15,8 +16,9 @@ const LABELS: Array<[keyof import("@/lib/data").ScoreBreakdown, string]> = [["ho
 
 export default async function ClipPage({ params }: { params: Promise<{ id: string; clipId: string }> }) {
   const { id, clipId } = await params;
-  const [project, clip, words] = await Promise.all([getProject(id), getClip(id, clipId), getTranscript(id)]);
-  if (!project || !clip || !words) notFound();
+  const [project, clip, rawWords] = await Promise.all([getProject(id), getClip(id, clipId), getTranscript(id)]);
+  if (!project || !clip || !rawWords) notFound();
+  const words = withOverrides(rawWords, clip.captionOverrides);
   const inClip = words.filter((w) => w.s >= clip.startMs && w.e <= clip.endMs);
   const lines = captionLines(words, clip.startMs, clip.endMs);
   const unsure = inClip.filter((w) => w.conf < 0.7).length;
@@ -34,11 +36,20 @@ export default async function ClipPage({ params }: { params: Promise<{ id: strin
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_1fr]">
         <div className="grid content-start gap-4">
-          <div className="relative flex aspect-[9/16] w-full max-w-[320px] items-end justify-center rounded-lg bg-gradient-to-b from-surface-raised to-bg px-4 pb-[22%]">
-            <p className="text-center font-caption text-xl font-extrabold uppercase leading-tight text-white [text-shadow:0_2px_0_#000,0_0_6px_#000]">{lines[0]?.text}</p>
-            <span className="absolute right-2 top-2 rounded-pill bg-black/60 px-2 py-0.5 text-xs text-white">{formatDuration(clip.endMs - clip.startMs)}</span>
-          </div>
-          <p className="text-xs text-text-subtle">Pratonton video akan muncul setelah enjin render disambung.</p>
+          {clip.previewUrl ? (
+            <video src={clip.previewUrl} controls playsInline preload="metadata"
+              className={cn("w-full max-w-[320px] rounded-lg bg-black", clip.aspectRatio === "9:16" ? "aspect-[9/16]" : clip.aspectRatio === "1:1" ? "aspect-square" : "aspect-video")}>
+              Pelayar anda tidak dapat memainkan video ini.
+            </video>
+          ) : (
+            <>
+              <div className="relative flex aspect-[9/16] w-full max-w-[320px] items-end justify-center rounded-lg bg-gradient-to-b from-surface-raised to-bg px-4 pb-[22%]">
+                <p className="text-center font-caption text-xl font-extrabold uppercase leading-tight text-white [text-shadow:0_2px_0_#000,0_0_6px_#000]">{lines[0]?.text}</p>
+                <span className="absolute right-2 top-2 rounded-pill bg-black/60 px-2 py-0.5 text-xs text-white">{formatDuration(clip.endMs - clip.startMs)}</span>
+              </div>
+              <p className="text-xs text-text-subtle">Pratonton video muncul setelah worker merender klip ini.</p>
+            </>
+          )}
         </div>
 
         <div className="grid content-start gap-4">

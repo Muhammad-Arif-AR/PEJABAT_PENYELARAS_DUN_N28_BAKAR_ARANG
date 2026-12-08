@@ -1,13 +1,14 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { creditsFor } from "../credits.ts";
+import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { r2On } from "../env.ts";
 import { signedView } from "../r2.ts";
 import { checkLink } from "../sources.ts";
 import { adminClient, userClient } from "../supabase/server.ts";
 import {
-  InsufficientCreditsError, SourceRejectedError,
-  type Clip, type ExportInfo, type NewProjectInput, type Project, type Word, type Workspace,
+  DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
+  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type Word, type Workspace,
 } from "./types.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -32,6 +33,7 @@ function toClip(r: Row): Clip {
     title: r.title, description: r.description, hashtags: r.hashtags ?? [], score: r.score,
     scoreBreakdown: { hook: 0, flow: 0, value: 0, trend: 0, ...(r.score_breakdown ?? {}) },
     aspectRatio: r.aspect_ratio, previewUrl: null,
+    captionOverrides: r.edits?.caption_overrides ?? {},
   };
 }
 
@@ -47,9 +49,12 @@ function fail(what: string, error: { message: string } | null): never {
 
 export async function getWorkspace(): Promise<Workspace> {
   const sb = await userClient();
-  const { data, error } = await sb.from("workspaces").select("id, name, plan, caption_spelling").order("created_at").limit(1).single();
+  const { data, error } = await sb.from("workspaces").select("id, name, plan, caption_spelling, learn_from_corrections").order("created_at").limit(1).single();
   if (error || !data) fail("workspace", error);
-  return { id: data.id, name: data.name, plan: data.plan, captionSpelling: data.caption_spelling };
+  return {
+    id: data.id, name: data.name, plan: data.plan, captionSpelling: data.caption_spelling,
+    learnFromCorrections: data.learn_from_corrections,
+  };
 }
 
 export async function getCreditBalance(): Promise<number> {
@@ -151,11 +156,82 @@ export async function getClip(projectId: string, clipId: string): Promise<Clip |
   return data ? withPreview(data) : null;
 }
 
+export async function updateClip(
+  projectId: string, clipId: string, edit: ClipEdit, corrections: Array<{ i: number; wrong: string; corrected: string }>,
+): Promise<void> {
+  const sb = await userClient();
+  const { data: cur, error: e0 } = await sb.from("clips").select("id, workspace_id, start_ms, end_ms, edits")
+    .eq("project_id", projectId).eq("id", clipId).maybeSingle(); // RLS: members only
+  if (e0) fail("clip", e0);
+  if (!cur) throw new Error("Klip tidak dijumpai.");
+  const { error } = await sb.from("clips").update({
+    start_ms: edit.startMs, end_ms: edit.endMs,
+    edits: { ...(cur.edits ?? {}), caption_overrides: edit.captionOverrides },
+  }).eq("id", clipId);
+  if (error) fail("save clip", error);
+  if (cur.start_ms !== edit.startMs || cur.end_ms !== edit.endMs) {
+    // the old preview shows the old cut; the gallery falls back to text until a new render
+    await adminClient().from("clips").update({ preview_key: null }).eq("id", clipId).eq("workspace_id", cur.workspace_id);
+  }
+  const ws = await getWorkspace();
+  if (ws.learnFromCorrections && corrections.length) {
+    const { data: p } = await sb.from("projects").select("asr_engine").eq("id", projectId).maybeSingle();
+    await sb.from("caption_corrections").insert(corrections.map((c) => ({
+      workspace_id: cur.workspace_id, clip_id: clipId, word_index: c.i, wrong: c.wrong, corrected: c.corrected,
+      asr_engine: p?.asr_engine ?? null,
+    })));
+  }
+}
+
 export async function getTranscript(projectId: string): Promise<Word[] | null> {
   const sb = await userClient();
   const { data, error } = await sb.from("transcripts").select("words").eq("project_id", projectId).maybeSingle();
   if (error) fail("transcript", error);
   return (data?.words as Word[] | undefined) ?? null;
+}
+
+// RLS: only owners/admins may update the workspace; the column grant limits what they can change.
+export async function updateWorkspaceSettings(v: WorkspaceSettings): Promise<void> {
+  const ws = await getWorkspace();
+  const sb = await userClient();
+  const { data, error } = await sb.from("workspaces")
+    .update({ caption_spelling: v.captionSpelling, learn_from_corrections: v.learnFromCorrections })
+    .eq("id", ws.id).select("id");
+  if (error) fail("settings", error);
+  if (!data?.length) throw new Error("Hanya pemilik atau admin boleh menukar tetapan ini.");
+}
+
+function toTerm(r: Row): VocabTerm {
+  return { id: r.id, term: r.term, soundsLike: r.sounds_like ?? [], source: r.source };
+}
+
+export async function listVocabulary(): Promise<VocabTerm[]> {
+  const ws = await getWorkspace();
+  const sb = await userClient();
+  const { data, error } = await sb.from("vocabulary_terms").select("*").eq("workspace_id", ws.id).order("term").limit(MAX_TERMS);
+  if (error) fail("vocabulary", error);
+  return (data ?? []).map(toTerm);
+}
+
+export async function addVocabulary(rawTerm: string, rawSounds: string[]): Promise<VocabTerm> {
+  const term = cleanTerm(rawTerm);
+  if (!term) throw new Error("Istilah kosong.");
+  const ws = await getWorkspace();
+  const sb = await userClient();
+  const { count } = await sb.from("vocabulary_terms").select("id", { count: "exact", head: true }).eq("workspace_id", ws.id);
+  if ((count ?? 0) >= MAX_TERMS) throw new Error(`Kamus penuh (${MAX_TERMS} istilah).`);
+  const { data, error } = await sb.from("vocabulary_terms")
+    .insert({ workspace_id: ws.id, term, sounds_like: cleanSoundsLike(rawSounds, term), source: "user" })
+    .select("*").single();
+  if (error?.code === "23505") throw new DuplicateTermError(term);
+  if (error || !data) fail("add term", error);
+  return toTerm(data);
+}
+
+export async function deleteVocabulary(id: string): Promise<void> {
+  const sb = await userClient();
+  const { error } = await sb.from("vocabulary_terms").delete().eq("id", id); // RLS: members of its workspace
+  if (error) fail("delete term", error);
 }
 
 function toExport(r: Row, clipTitle: string): ExportInfo {

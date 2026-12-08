@@ -11,6 +11,25 @@ export interface Workspace {
   name: string;
   plan: Plan;
   captionSpelling: "baku" | "sebutan";
+  learnFromCorrections: boolean;
+}
+
+export interface VocabTerm {
+  id: string;
+  term: string;              // correct spelling, e.g. "Bakar Arang"
+  soundsLike: string[];      // what the engine tends to hear instead
+  source: "user" | "learned";
+}
+
+export interface WorkspaceSettings {
+  captionSpelling: "baku" | "sebutan";
+  learnFromCorrections: boolean;
+}
+
+export class DuplicateTermError extends Error {
+  constructor(public term: string) {
+    super(`"${term}" sudah ada dalam kamus.`);
+  }
 }
 
 export interface ProjectSettings {
@@ -62,6 +81,13 @@ export interface Clip {
   scoreBreakdown: ScoreBreakdown;
   aspectRatio: AspectRatio;
   previewUrl?: string | null;   // short-lived signed URL of the low-res render, when the worker made one
+  captionOverrides?: Record<string, string>;  // word index -> caption text, from the editor
+}
+
+export interface ClipEdit {
+  startMs: number;
+  endMs: number;
+  captionOverrides: Record<string, string>;
 }
 
 export type ExportStatus = "queued" | "rendering" | "ready" | "failed";
