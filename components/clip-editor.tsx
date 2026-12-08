@@ -33,7 +33,7 @@ export function ClipEditor({ projectId, clipId, words, start, end, overrides: in
             return (
               <button key={w.i} type="button" onClick={() => setSel(w.i)} aria-pressed={sel === w.i}
                 className={cn("mr-1 rounded-sm px-0.5 hover:bg-surface-raised",
-                  !inside && "text-text-subtle opacity-60",
+                  !inside && "text-text-muted",
                   sel === w.i && "bg-accent/20 outline outline-1 outline-accent",
                   overrides[String(w.i)] && "text-accent",
                   w.conf < 0.7 && "underline decoration-word-unsure decoration-dotted decoration-2 underline-offset-4",

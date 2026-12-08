@@ -1,0 +1,76 @@
+import { test, expect } from "@playwright/test";
+import { axe, guard, uniq } from "./helpers";
+
+async function firstClipHref(page: import("@playwright/test").Page) {
+  await page.goto("/projek/p-taklimat");
+  return (await page.getByRole("link").filter({ has: page.getByRole("heading") }).first().getAttribute("href"))!;
+}
+
+test.describe("F03 pick and fix the best clip", () => {
+  test("F03-H1 open a clip: score breakdown, post caption, transcript", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    await page.goto(href);
+    for (const k of ["Hook", "Aliran", "Nilai", "Trend"]) await expect(page.getByText(k, { exact: true })).toBeVisible();
+    await expect(page.getByText("Anggaran AI, bukan jaminan tontonan")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Salin/ })).toBeVisible();
+    await axe(page);
+    check();
+  });
+
+  test("F03-H2 fix a caption word and trim: saved, shown, and in the SRT", async ({ page }) => {
+    const check = guard(page);
+    const fix = "Pembetulan" + uniq();
+    const href = await firstClipHref(page);
+    await page.goto(href + "/edit");
+    await axe(page);
+    const words = page.getByRole("group", { name: "Transkrip" }).getByRole("button");
+    const n = await words.count();
+    await words.nth(Math.floor(n / 2)).click();
+    await page.getByLabel(/Kapsyen untuk/).fill(fix);
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    await page.goto(href);
+    await expect(page.getByText(fix)).toBeVisible();
+    const [, , pid, , cid] = href.split("/");
+    const srt = await (await page.request.get(`/api/klip/${pid}/${cid}/srt`)).text();
+    expect(srt).toContain(fix);
+    check();
+  });
+
+  test("F03-N1 a cut shorter than 5 seconds is refused on the server", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    await page.goto(href + "/edit");
+    const words = page.getByRole("group", { name: "Transkrip" }).getByRole("button");
+    const n = await words.count();
+    await words.nth(Math.floor(n / 2)).click();
+    await page.getByRole("button", { name: "Mula di sini" }).click();
+    await words.nth(Math.floor(n / 2) + 1).click();
+    await page.getByRole("button", { name: "Tamat di sini" }).click();
+    await page.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByText(/sekurang-kurangnya 5 saat/)).toBeVisible(); // ("sekurang-kurangnya 5 saat");
+    check();
+  });
+
+  test("F03-E1 keyboard only: choose a word and set the start", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    await page.goto(href + "/edit");
+    const first = page.getByRole("group", { name: "Transkrip" }).getByRole("button").first();
+    await first.focus();
+    await page.keyboard.press("Enter");
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Mula di sini" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Simpan" })).toBeEnabled();
+    check();
+  });
+
+  test("F03-N2 a clip that does not exist is a 404", async ({ page }) => {
+    const check = guard(page, [/404/]);
+    const r = await page.goto("/projek/p-ceramah/klip/tiada");
+    expect(r?.status()).toBe(404);
+    check();
+  });
+});

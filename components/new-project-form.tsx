@@ -178,6 +178,12 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-text-muted">
           {needed === null ? "Pilih video untuk lihat kos." : <>Projek ini guna <strong className={short ? "text-danger" : "text-text"}>{needed} kredit</strong> daripada baki {balance}.</>}
+          {short && needed !== null && (
+            <span className="block text-danger">
+              Kredit tidak cukup: perlu {needed - balance} lagi.{" "}
+              <Link href="/bil" className="underline">Tambah kredit</Link>
+            </span>
+          )}
         </p>
         <Button type="submit" size="lg" loading={pending} disabled={!effectiveMs || short || probing || (uploads && source === "upload" && !sourceKey)}>Jana klip</Button>
       </div>

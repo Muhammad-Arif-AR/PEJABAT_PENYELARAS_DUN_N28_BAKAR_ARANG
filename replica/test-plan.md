@@ -1,0 +1,119 @@
+# Test plan: Klip Melayu
+
+This plan covers the flows F01–F07 from `recon.md`.
+
+**Automated:** Playwright specs in `e2e/` (`npm run test:e2e`). They run against a production build in demo mode, with the fake data layer, and need no accounts.
+
+**Every automated test fails on:**
+- a console error
+- any 5xx response
+- an axe WCAG 2.1 AA violation, on the screens that are scanned
+
+**Other suites:**
+- `npm test`: unit tests for credits, vocabulary, editor rules, spelling, signing and Stripe webhooks.
+- `npm run test:db`: access rules on a real Postgres.
+- `npm run test:worker`: the media worker with real FFmpeg.
+
+**Status key:**
+- ✅ automated and passing
+- 🟦 covered by another suite (named in the row)
+- ✋ manual, needs a real account
+- ⛔ not built yet
+
+## F01 First clips from a link
+
+| ID | Case | Status |
+| --- | --- | --- |
+| F01-H1 | Paste a link, enter the duration and title, then Jana klip. Credits are held, the stages show, the gallery appears and the credits are used. Axe scans 3 screens. | ✅ |
+| F01-E1 | A YouTube link is refused before anything is spent. | ✅ |
+| F01-E2 | Not enough credits: the message says how many are missing, there is a "Tambah kredit" link, and the button is off. | ✅ (BUG-001) |
+| F01-E3 | Cancel during processing returns the credits. | ✅ |
+| F01-E4 | Double-clicking submit creates one project and charges once. | ✅ |
+| F01-E5 | At 390 px width, 7 screens have no sideways scroll. | ✅ |
+| F01-E6 | A failed project shows why, and that the credits were returned. | ✅ |
+| F01-E7 | A second user's projects are invisible. | 🟦 `test:db` (RLS) |
+| F01-E8 | Refresh mid-processing: the status is read from the server. | 🟦 F01-H1 reloads until done |
+| F01-E9 | Real ASR on Malay audio: accuracy against the reference set. | ✋ needs the test set (`malay-accuracy.md`) |
+| F01-N1 | A project that does not exist returns a 404 page. | ✅ |
+| F01-N2 | The worker fails three times: the project fails and the credits are refunded. | 🟦 `test:worker` |
+
+## F02 Upload a file
+
+| ID | Case | Status |
+| --- | --- | --- |
+| F02-H1 | Choose a 3 s MP4: the duration is read in the browser and 1 credit (the minimum) is held. | ✅ |
+| F02-E1 | A file that is not a video: the duration is asked for by hand. | ✅ |
+| F02-E2 | Upload of a real 2 GB file to R2 (multipart). | ✋ needs R2 |
+
+## F03 Pick and fix the best clip
+
+| ID | Case | Status |
+| --- | --- | --- |
+| F03-H1 | Clip detail shows the score breakdown, the disclaimer and a copy button. Axe scan. | ✅ |
+| F03-H2 | Fix a caption word: it is saved, shown on the clip page and included in the SRT. Axe scan of the editor. | ✅ (BUG-002) |
+| F03-E1 | Keyboard only: choose a word and set the start. | ✅ |
+| F03-N1 | A cut shorter than 5 s is refused by the server. | ✅ |
+| F03-N2 | A clip that does not exist returns a 404. | ✅ |
+| F03-N3 | A member cannot write the score or preview_key; another workspace's clip is untouched. | 🟦 `test:db` |
+
+## F04 Export several clips
+
+| ID | Case | Status |
+| --- | --- | --- |
+| F04-H1 | Select 2 clips: the dialog lists both, the SRT downloads, MP4 is off in demo mode, and Esc closes the dialog and returns focus. | ✅ |
+| F04-E1 | The export button is off until a clip is selected. | ✅ |
+| F04-E2 | The SRT follows the workspace spelling setting (baku). | ✅ (BUG-003) |
+| F04-N1 | The export API refuses bad input and demo MP4; an unknown export gives 404. | ✅ |
+| F04-H2 | MP4 export renders on the worker, the download link works, and it expires after 7 days. | 🟦 `test:worker` and ✋ needs R2 and Modal |
+
+## F05 Brand template, vocabulary and caption spelling
+
+| ID | Case | Status |
+| --- | --- | --- |
+| F05-H1 | Vocabulary: add a term with an accent and an apostrophe, refuse a duplicate that differs only in case, import a CSV (1 added, 1 already there), delete. | ✅ |
+| F05-E1 | The spelling choice (baku / sebutan) is saved and stays after a reload. | ✅ |
+| F05-E2 | Vocabulary "sounds like" fixes reach the transcript. | 🟦 `test:worker` (test_vocabulary_*) |
+| F05-H2 | A brand template (logo, colours, caption style) applied to clips. | ⛔ not built (could) |
+
+## F06 Run out of credits and upgrade
+
+| ID | Case | Status |
+| --- | --- | --- |
+| F06-H1 | The billing page shows the plan and the balance in minutes. Axe scan. | ✅ |
+| F06-N1 | The checkout API refuses when Stripe is not configured or the user is not signed in. | ✅ |
+| F06-H2 | Pay with test card 4242 4242 4242 4242: the webhook adds credits once, even when Stripe retries it. | 🟦 `npm test` (stripe-webhook) and ✋ needs Stripe test mode |
+| F06-N2 | Card declined with 4000 0000 0000 0002: no credits, and a clear message. | ✋ needs Stripe test mode |
+
+## F07 Share a project
+
+| ID | Case | Status |
+| --- | --- | --- |
+| F07-H1 | A read-only share link. | ⛔ not built (should). See `features.csv` |
+
+## Landing
+
+| ID | Case | Status |
+| --- | --- | --- |
+| L-H1 | The landing page renders. Axe scan. | ✅ |
+
+## Manual checklist, once the accounts exist
+
+1. Sign up with email: the confirmation email arrives from Resend, and the link signs you in.
+2. Upload a real Malay video of 10–20 minutes:
+   - the clips arrive
+   - the captions match the speech
+   - names from the vocabulary are spelt right
+3. Export an MP4 and play it on a phone: the captions are readable, the watermark shows on the free plan, and the sound is in sync.
+4. Stripe test mode:
+   - upgrade with card 4242: the credits show within a few seconds
+   - card 4000 0000 0000 0002 is refused, and no credits are added
+5. Cancel the subscription in the customer portal: the plan drops at the end of the period.
+6. Sign in from a second account: the first account's projects are not visible, and their links return 404.
+
+## Last run
+
+Run on 2026-12-08:
+- e2e: 24/24 passed, and 48/48 with `--repeat-each=2`.
+- unit: 16/16.
+- db: passed.
+- worker: 36/36.
