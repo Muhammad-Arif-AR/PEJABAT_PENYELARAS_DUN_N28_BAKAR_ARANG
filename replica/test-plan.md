@@ -75,6 +75,8 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F04-N1 | The export API refuses bad input and demo MP4; an unknown export gives 404. | ✅ |
 | F04-H2 | MP4 export renders on the worker and the download link works. | 🟦 `test:worker` and ✋ needs R2 and Modal |
 | F04-E3 | The file is kept for as long as the plan allows (free 7, Starter 30, Pro 90 days), and the pricing shows it. | ✅ `test:db` (worker's statement) and `npm test` (mirror) |
+| F04-H3 | XML for Premiere/Resolve downloads from the dialog: well-formed xmeml, one cut per kept part. An unknown clip gives 404. | ✅ (and `npm test` xmeml). ✋ import into Premiere and Resolve by hand |
+| F04-H4 | MP4 in another shape: the dialog offers 4 choices; the API refuses an unknown shape; the worker renders 1:1 and 16:9 from a 9:16 clip. | ✅ e2e (UI, API), `test:worker` (render). ✋ needs R2 |
 
 ## F05 Brand template, vocabulary and caption spelling
 

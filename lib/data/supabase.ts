@@ -11,7 +11,7 @@ import { isShareSlug, newShareSlug, sharedFirstLine } from "../share.ts";
 import { adminClient, userClient } from "../supabase/server.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
-  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type SharedProject, type Word, type Workspace,
+  type AspectRatio, type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type SharedProject, type Word, type Workspace,
 } from "./types.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -295,7 +295,9 @@ function toExport(r: Row, clipTitle: string): ExportInfo {
 
 // Final-quality render, done by the worker. Re-uses an earlier render of the same clip with
 // the same edits and options (the exports_dedupe index), so a second click costs nothing.
-export async function requestExport(projectId: string, clipId: string, format: "mp4"): Promise<ExportInfo> {
+// aspect: render this clip in another shape than the one it was made in (the crop follows the
+// same framing edits); omitted, the clip's own aspect ratio.
+export async function requestExport(projectId: string, clipId: string, format: "mp4", aspect?: AspectRatio): Promise<ExportInfo> {
   const sb = await userClient();
   const { data: clip, error } = await sb.from("clips")
     .select("id, title, workspace_id, aspect_ratio, edits, caption_style, workspaces(plan)")
@@ -305,7 +307,7 @@ export async function requestExport(projectId: string, clipId: string, format: "
   const { data: user } = await sb.auth.getUser();
   const plan = (clip.workspaces as unknown as { plan: string } | null)?.plan ?? "free";
   const row = {
-    clip_id: clip.id, workspace_id: clip.workspace_id, format, resolution: "1080p", aspect_ratio: clip.aspect_ratio,
+    clip_id: clip.id, workspace_id: clip.workspace_id, format, resolution: "1080p", aspect_ratio: aspect ?? clip.aspect_ratio,
     watermark: plan === "free",
     edits_hash: createHash("sha256").update(JSON.stringify([clip.edits ?? {}, clip.caption_style ?? {}])).digest("hex"),
   };

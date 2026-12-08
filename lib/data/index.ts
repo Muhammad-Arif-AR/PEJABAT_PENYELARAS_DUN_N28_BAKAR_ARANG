@@ -15,7 +15,7 @@ export const cancelProject = (id: string) => impl.cancelProject(id);
 export const listClips = (projectId: string) => impl.listClips(projectId);
 export const getClip = (projectId: string, clipId: string) => impl.getClip(projectId, clipId);
 export const getTranscript = (projectId: string) => impl.getTranscript(projectId);
-export const requestExport = (projectId: string, clipId: string, format: "mp4") => impl.requestExport(projectId, clipId, format);
+export const requestExport: typeof fake.requestExport = (...a) => impl.requestExport(...a);
 export const getExport = (id: string) => impl.getExport(id);
 export const updateWorkspaceSettings: typeof fake.updateWorkspaceSettings = (v) => impl.updateWorkspaceSettings(v);
 export const listVocabulary = () => impl.listVocabulary();

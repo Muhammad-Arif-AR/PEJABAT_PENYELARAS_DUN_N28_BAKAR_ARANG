@@ -6,8 +6,8 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 
 | | Score |
 | --- | --- |
-| Feature parity (today) | **59.8 / 100**. Must-haves done: 8 of 20 |
-| Feature parity once the accounts are connected and checked | **69.6 / 100** (estimate). Must-haves done: 15 of 20 |
+| Feature parity (today) | **63.2 / 100**. Must-haves done: 8 of 20 |
+| Feature parity once the accounts are connected and checked | **74.2 / 100** (estimate). Must-haves done: 15 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
 
@@ -21,6 +21,7 @@ How the score grew on 2026-12-08:
 | 56.3 | Keyword highlight |
 | 58.0 | Caption timing edit, which completes the "Edit caption words and timing" must-have |
 | 59.8 | Per-scene crop correction (must-have) |
+| 63.2 | XML export for Premiere/Resolve; MP4 in another aspect ratio (partial until R2) |
 
 **Verdict: not shippable yet.** 12 must-haves are not "yes".
 
@@ -38,7 +39,7 @@ Ten must-haves are counted as "partial" only because they cannot run here withou
 - MP4 render
 - Stripe
 
-Once each is run against the real service and works, it becomes "yes". The 69.6 figure assumes all ten pass. It is an estimate, not a result.
+Once each is run against the real service and works, it becomes "yes". The 74.2 figure assumes all ten pass, and the multi-aspect export. It is an estimate, not a result.
 
 Even then, these must-haves still need work:
 1. **Auto reframe that follows the speaker** (partial). Face tracking is built; it still needs checking on real footage.
@@ -85,15 +86,15 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 2. **Malay ASR bake-off** on 40–60 real Malay clips (`malay-accuracy.md`). This proves the main selling point with numbers.
 3. **Check reframe on real footage** (Haar misses profile faces; a better detector may be needed).
 4. **Google Drive / Dropbox import** through their official pickers, once the user has OAuth app keys.
-5. **Brand template** (should): the user's own logo, colours and intro/outro on exports.
+5. **Brand template** (should): the user's own logo and colours on exports.
 
 ---
 
 Raw output of `parity.py --markdown`:
 
-## Parity: 59.8 / 100
+## Parity: 63.2 / 100
 
-features 59.8  (37 counted, must-haves 8 of 20 done)
+features 63.2  (37 counted, must-haves 8 of 20 done)
 
 Not shippable yet: 12 must-have features are not done.
 
@@ -103,10 +104,10 @@ Not shippable yet: 12 must-have features are not done.
 - publishing                     0.0  (1 features)
 - api                            0.0  (1 features)
 - clips                         37.5  (2 features)
-- export                        38.9  (4 features)
 - onboarding                    50.0  (1 features)
 - processing                    57.5  (8 features)
 - editor                        69.0  (9 features)
+- export                        72.2  (4 features)
 - import                        75.0  (4 features)
 - billing                       77.3  (4 features)
 - sharing                      100.0  (1 features)
@@ -126,10 +127,9 @@ Not shippable yet: 12 must-have features are not done.
 - [must] processing: Virality score per clip (0-99) with breakdown hook/flow/value/trend, partial  (own scoring (weighted hook/flow/value/trend from the LLM), not their model; UI done (S06, S07))
 - [should] brand: Brand template: caption style; font; colours; logo; intro/outro, no  (original gates count by plan)
 - [should] editor: Captions in 20+ languages / translation, no
-- [should] export: Export as XML for Premiere / DaVinci Resolve, no
-- [should] export: Multiple aspect ratio exports of one clip, no  (Pro feature in original)
 - [should] billing: Watermark on free exports, partial  (burned in on free-plan exports)
 - [should] editor: Emoji and keyword highlight in captions, partial  (keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer))
+- [should] export: Multiple aspect ratio exports of one clip, partial  (export dialog "Bentuk video MP4": the same clip at 9:16, 1:1 or 16:9 with its framing edits; worker test renders 1:1 and 16:9 from a 9:16 clip; not yet run against R2 (needs keys))
 - [could] api: Public API for developers, no
 - [could] clips: Collections of clips, no
 - [could] editor: AI B-roll insertion, no  (needs licensed or generated footage)

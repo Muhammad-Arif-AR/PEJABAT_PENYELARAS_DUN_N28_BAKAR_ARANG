@@ -262,3 +262,25 @@ def test_export_srt_follows_caption_timing(pg, sql, ws, tmp_path, video, words_f
     srt = (storage.root / sql("select file_key from exports where id = %s", e)[0]["file_key"]).read_text()
     offset = first["s"] - clip["start_ms"] + 100
     assert srt.startswith(f"1\n00:00:00,{offset:03d} --> ")
+
+
+def test_export_in_another_aspect_ratio(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file)
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    assert clip["aspect_ratio"] == "9:16"
+    ids = []
+    for aspect in ("1:1", "16:9"):
+        e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash) "
+                "values (%s, %s, 'mp4', '720p', %s, false, 'shape') returning id", clip["id"], ws, aspect)[0]["id"]
+        sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+        ids.append(e)
+    assert drain(d) == 2
+    from klip_worker import media
+    shapes = []
+    for e in ids:
+        pr = media.probe(storage.root / sql("select file_key from exports where id = %s", e)[0]["file_key"])
+        shapes.append((pr.width, pr.height))
+    assert shapes == [(720, 720), (1280, 720)]

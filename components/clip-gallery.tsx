@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Download, Loader2, X } from "lucide-react";
-import type { Clip } from "@/lib/data";
+import type { AspectRatio, Clip } from "@/lib/data";
 import { formatDuration } from "@/lib/credits";
 import { Button, ScorePill, buttonClass } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 type ExportState = { state: "idle" } | { state: "working"; id?: string } | { state: "error"; message: string };
 
 // Asks the worker for a 1080p render, polls until it is ready, then starts the download.
-function Mp4Button({ projectId, clip }: { projectId: string; clip: Clip }) {
+function Mp4Button({ projectId, clip, aspect }: { projectId: string; clip: Clip; aspect: AspectRatio | "asal" }) {
   const [s, setS] = useState<ExportState>({ state: "idle" });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -33,7 +33,7 @@ function Mp4Button({ projectId, clip }: { projectId: string; clip: Clip }) {
     setS({ state: "working" });
     const r = await fetch("/api/exports", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ projectId, clipId: clip.id, format: "mp4" }),
+      body: JSON.stringify({ projectId, clipId: clip.id, format: "mp4", ...(aspect !== "asal" ? { aspect } : {}) }),
     }).catch(() => null);
     const j = r ? await r.json().catch(() => null) : null;
     if (!r?.ok || !j?.id) return setS({ state: "error", message: j?.error ?? "Eksport gagal. Cuba lagi." });
@@ -68,6 +68,7 @@ export function ClipGallery({ projectId, clips, firstLines, mp4Enabled }: {
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<"score" | "time">("score");
+  const [aspect, setAspect] = useState<AspectRatio | "asal">("asal");
   const sorted = [...clips].sort((a, b) => (sort === "score" ? b.score - a.score : a.startMs - b.startMs));
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const chosen = clips.filter((c) => selected.has(c.id));
@@ -96,14 +97,27 @@ export function ClipGallery({ projectId, clips, firstLines, mp4Enabled }: {
                   ? "MP4 dirender pada 1080p dengan kapsyen. Klip yang sama tidak dirender dua kali."
                   : "Kapsyen SRT boleh dimuat turun sekarang. Video MP4 akan tersedia setelah enjin render disambung."}
               </Dialog.Description>
+              <label className="mt-4 flex items-center gap-2 text-sm text-text-muted">
+                Bentuk video MP4
+                <select value={aspect} onChange={(e) => setAspect(e.target.value as AspectRatio | "asal")}
+                  className="h-8 rounded-md border border-border-input bg-bg px-2 text-text">
+                  <option value="asal">Sama seperti klip</option>
+                  <option value="9:16">9:16 menegak (TikTok, Reels, Shorts)</option>
+                  <option value="1:1">1:1 segi empat</option>
+                  <option value="16:9">16:9 melintang (YouTube)</option>
+                </select>
+              </label>
+              <p className="mt-2 text-xs text-text-muted">XML membuka klip sebagai potongan pada video asal anda dalam Premiere Pro atau DaVinci Resolve (30 fps; sambung semula ke fail asal). Bingkai dan kapsyen tidak termasuk: import SRT bersamanya.</p>
               <ul className="mt-4 grid gap-2">
                 {chosen.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
                     <span className="min-w-0 truncate">{c.title}</span>
                     <span className="flex shrink-0 gap-2">
                       <a href={`/api/klip/${projectId}/${c.id}/srt`} download className={buttonClass("secondary", "sm")}>SRT</a>
+                      <a href={`/api/klip/${projectId}/${c.id}/xml`} download className={buttonClass("secondary", "sm")}
+                        title="Untuk Premiere Pro / DaVinci Resolve">XML</a>
                       {mp4Enabled
-                        ? <Mp4Button projectId={projectId} clip={c} />
+                        ? <Mp4Button key={aspect} projectId={projectId} clip={c} aspect={aspect} />
                         : <button disabled className={buttonClass("secondary", "sm")} title="Belum tersedia dalam mod demo">MP4</button>}
                     </span>
                   </li>

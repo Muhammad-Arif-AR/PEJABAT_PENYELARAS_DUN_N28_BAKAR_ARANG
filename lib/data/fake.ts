@@ -9,7 +9,7 @@ import { newShareSlug, sharedFirstLine } from "../share.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
-  type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type SharedProject, type Word, type Workspace,
+  type AspectRatio, type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type SharedProject, type Word, type Workspace,
 } from "./types.ts";
 
 interface Store {
@@ -165,7 +165,7 @@ export async function deleteVocabulary(id: string): Promise<void> {
 }
 
 // Rendering needs the media worker, which demo mode does not have.
-export async function requestExport(_projectId: string, _clipId: string, _format: "mp4"): Promise<ExportInfo> {
+export async function requestExport(_projectId: string, _clipId: string, _format: "mp4", _aspect?: AspectRatio): Promise<ExportInfo> {
   throw new Error("Eksport MP4 tidak tersedia dalam mod demo.");
 }
 

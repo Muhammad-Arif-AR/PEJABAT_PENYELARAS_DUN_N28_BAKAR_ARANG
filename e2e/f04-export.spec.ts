@@ -16,6 +16,14 @@ test.describe("F04 export several clips", () => {
     const text = await (await import("node:fs/promises")).readFile((await download.path())!, "utf8");
     expect(text).toMatch(/^1\n00:00:0\d,\d{3} --> 00:00:0\d,\d{3}\n/);
     await expect(dialog.getByRole("button", { name: "MP4" }).first()).toBeDisabled();
+    const shape = dialog.getByLabel("Bentuk video MP4");
+    await expect(shape).toHaveValue("asal");
+    await expect(shape.locator("option")).toHaveCount(4);
+    const [xmlDl] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("link", { name: "XML" }).first().click()]);
+    expect(xmlDl.suggestedFilename()).toMatch(/\.xml$/);
+    const xml = await (await import("node:fs/promises")).readFile((await xmlDl.path())!, "utf8");
+    expect(xml).toContain("<xmeml version=\"4\">");
+    expect(xml).toMatch(/<clipitem id="video-1">/);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: "Eksport 2 klip" })).toBeFocused();
@@ -37,6 +45,12 @@ test.describe("F04 export several clips", () => {
     expect(r.status()).toBe(400);
     expect((await r.json()).error).toMatch(/mod demo/);
     expect((await request.get("/api/exports/00000000-0000-4000-8000-000000000001/download")).status()).toBe(404);
+    const shape = await request.post("/api/exports", {
+      data: { projectId: "00000000-0000-4000-8000-000000000001", clipId: "00000000-0000-4000-8000-000000000002", format: "mp4", aspect: "4:3" },
+    });
+    expect(shape.status()).toBe(400);
+    expect((await shape.json()).error).toBe("bad request");
+    expect((await request.get("/api/klip/p-ceramah/tiada/xml")).status()).toBe(404);
   });
 });
 
