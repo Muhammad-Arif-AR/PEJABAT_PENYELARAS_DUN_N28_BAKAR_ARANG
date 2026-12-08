@@ -77,11 +77,11 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 
 Raw output of `parity.py --markdown`:
 
-## Parity: 40.8 / 100
+## Parity: 47.7 / 100
 
-features 40.8  (37 counted, must-haves 3 of 20 done)
+features 47.7  (37 counted, must-haves 5 of 20 done)
 
-Not shippable yet: 17 must-have features are not done.
+Not shippable yet: 15 must-have features are not done.
 
 ## By area, weakest first
 - brand                          0.0  (1 features)
@@ -89,25 +89,23 @@ Not shippable yet: 17 must-have features are not done.
 - team                           0.0  (1 features)
 - publishing                     0.0  (1 features)
 - api                            0.0  (1 features)
-- editor                        21.4  (9 features)
 - export                        27.8  (4 features)
 - clips                         37.5  (2 features)
+- editor                        42.9  (9 features)
 - processing                    47.5  (8 features)
 - onboarding                    50.0  (1 features)
-- import                        62.5  (4 features)
+- import                        75.0  (4 features)
 - billing                       77.3  (4 features)
 
 ## Missing, in build order
-- [must] editor: Auto reframe that follows the speaker, no  (face/speaker tracking)
-- [must] editor: Manual crop correction per scene, no
 - [must] billing: Paid plans with Stripe and credit top-ups, partial  (checkout, portal, idempotent webhook, MYR + FPX top-ups built and unit-tested; needs Stripe keys)
 - [must] clips: Clips gallery sorted by score with preview player, partial  (sort, select, export; low-res previews rendered by the worker play on hover; needs R2)
-- [must] editor: Animated captions with style presets, partial  (burned in by the worker (libass): short lines, spoken word highlighted, Montserrat; one style, presets not yet)
+- [must] editor: Auto reframe that follows the speaker, partial  (worker reframe.py: face detection 2x/s, holds still and cuts after ~1 s; checked on a synthetic moving face; not yet on real footage; Haar misses profile faces)
 - [must] editor: Edit caption words and timing, partial  (S08 editor: fix any word, revert to original spelling; saved as overrides, used by SRT and MP4; word timing not editable)
+- [must] editor: Manual crop correction per scene, partial  (S08 'Bingkai': auto or a fixed position for the whole clip; per-scene not yet)
 - [must] editor: Trim clip start and end (text-based: delete words), partial  (S08: set start/end on a word, 5–180 s checked on the server; deleting words inside a clip not yet cut)
 - [must] export: Render and download MP4 (1080p), partial  (worker renders 720p/1080p/4k; export button polls and downloads through a 5-min signed link; renders re-used; not yet run against R2)
 - [must] import: Import from a direct video URL or cloud drive (Google Drive/Dropbox), partial  (official APIs only; direct links validated and duration probed; Drive/Dropbox not yet)
-- [must] import: Project settings before processing (language; clip length range; timeframe to process), partial  (language + clip length done; timeframe slider not yet)
 - [must] import: Upload a video file from the computer (resumable), partial  (large files; resumable upload to object storage; S04 reads the file duration in the browser; real R2 multipart upload comes with the backend; R2 multipart upload built; needs R2 keys)
 - [must] onboarding: Sign up with email or Google, partial  (built: Google + email link via Supabase Auth; not yet connected to a project)
 - [must] processing: AI picks the best moments into short clips, partial  (worker built: Claude picks sentence-aligned clips in 15-min windows; lengths checked, overlaps removed; tested with a stand-in model; needs ANTHROPIC_API_KEY)
@@ -147,3 +145,4 @@ Not shippable yet: 17 must-have features are not done.
 - Per-segment language detection for BM-English code-switching
 - Learn from user caption corrections (opt-in)
 - Own fine-tuned Malay ASR model
+- Projects stay readable after a plan ends (read-only; SRT export)
