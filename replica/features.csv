@@ -48,3 +48,4 @@ Low-confidence words underlined in the editor,editor,should,no,yes,"S08 dotted u
 Per-segment language detection for BM-English code-switching,processing,should,no,partial,word-list heuristic tags common English words; replace with the engine's own tags after the bake-off
 Learn from user caption corrections (opt-in),processing,should,no,partial,opt-in setting; corrections stored in caption_corrections; not yet fed back into vocabulary or ASR
 Own fine-tuned Malay ASR model,processing,could,no,no,differentiator; see malay-accuracy.md
+Projects stay readable after a plan ends (read-only; SRT export),billing,should,no,no,from fixes.md (search lead; verify with reviews)
