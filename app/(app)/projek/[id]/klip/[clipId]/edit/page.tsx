@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getClip, getProject, getTranscript } from "@/lib/data";
+import { getClip, getProject, getTranscript, listVocabulary } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { ClipEditor } from "@/components/clip-editor";
 
@@ -12,7 +12,7 @@ const CONTEXT_MS = 30_000; // words this far either side can be pulled into the 
 
 export default async function EditPage({ params }: { params: Promise<{ id: string; clipId: string }> }) {
   const { id, clipId } = await params;
-  const [project, clip, words] = await Promise.all([getProject(id), getClip(id, clipId), getTranscript(id)]);
+  const [project, clip, words, vocab] = await Promise.all([getProject(id), getClip(id, clipId), getTranscript(id), listVocabulary()]);
   if (!project || !clip || !words) notFound();
   const inClip = words.filter((w) => w.s >= clip.startMs && w.e <= clip.endMs);
   if (!inClip.length) notFound();
@@ -25,7 +25,8 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
       <PageHeader title="Edit klip" />
       <ClipEditor projectId={id} clipId={clip.id} words={near}
         start={inClip[0].i} end={inClip[inClip.length - 1].i} overrides={clip.captionOverrides ?? {}}
-        aspect={clip.aspectRatio} cropX={clip.cropX ?? null} preset={clip.captionPreset ?? "kunyit"} deleted={clip.deleted ?? []} />
+        aspect={clip.aspectRatio} cropX={clip.cropX ?? null} preset={clip.captionPreset ?? "kunyit"} deleted={clip.deleted ?? []}
+        highlight={clip.highlight ?? []} terms={vocab.map((v) => v.term)} />
     </>
   );
 }

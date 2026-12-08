@@ -6,8 +6,8 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 
 | | Score |
 | --- | --- |
-| Feature parity (today) | **55.2 / 100**. Must-haves done: 6 of 20 (40.8 → 49.4: reframe, caption presets, time range, word cuts; → 55.2: share by public link, genre hint, export expiry by plan) |
-| Feature parity once the accounts are connected and checked | **65.0 / 100** (estimate). Must-haves done: 13 of 20 |
+| Feature parity (today) | **56.3 / 100**. Must-haves done: 6 of 20 (40.8 → 49.4: reframe, caption presets, time range, word cuts; → 55.2: share by public link, genre hint, export expiry by plan; → 56.3: keyword highlight) |
+| Feature parity once the accounts are connected and checked | **66.1 / 100** (estimate). Must-haves done: 13 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
 
@@ -27,7 +27,7 @@ Ten must-haves are counted as "partial" only because they cannot run here withou
 - MP4 render
 - Stripe
 
-Once each is run against the real service and works, it becomes "yes". The 65.0 figure assumes all ten pass. It is an estimate, not a result.
+Once each is run against the real service and works, it becomes "yes". The 66.1 figure assumes all ten pass. It is an estimate, not a result.
 
 Even then, these must-haves still need code:
 1. **Auto reframe that follows the speaker** (partial). Face tracking is built; it still needs checking on real footage.
@@ -77,9 +77,9 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 
 Raw output of `parity.py --markdown`:
 
-## Parity: 55.2 / 100
+## Parity: 56.3 / 100
 
-features 55.2  (37 counted, must-haves 6 of 20 done)
+features 56.3  (37 counted, must-haves 6 of 20 done)
 
 Not shippable yet: 14 must-have features are not done.
 
@@ -91,7 +91,7 @@ Not shippable yet: 14 must-have features are not done.
 - clips                         37.5  (2 features)
 - export                        38.9  (4 features)
 - onboarding                    50.0  (1 features)
-- editor                        50.0  (9 features)
+- editor                        54.8  (9 features)
 - processing                    57.5  (8 features)
 - import                        75.0  (4 features)
 - billing                       77.3  (4 features)
@@ -114,10 +114,10 @@ Not shippable yet: 14 must-have features are not done.
 - [must] processing: Virality score per clip (0-99) with breakdown hook/flow/value/trend, partial  (own scoring (weighted hook/flow/value/trend from the LLM), not their model; UI done (S06, S07))
 - [should] brand: Brand template: caption style; font; colours; logo; intro/outro, no  (original gates count by plan)
 - [should] editor: Captions in 20+ languages / translation, no
-- [should] editor: Emoji and keyword highlight in captions, no
 - [should] export: Export as XML for Premiere / DaVinci Resolve, no
 - [should] export: Multiple aspect ratio exports of one clip, no  (Pro feature in original)
 - [should] billing: Watermark on free exports, partial  (burned in on free-plan exports)
+- [should] editor: Emoji and keyword highlight in captions, partial  (keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer))
 - [could] api: Public API for developers, no
 - [could] clips: Collections of clips, no
 - [could] editor: AI B-roll insertion, no  (needs licensed or generated footage)

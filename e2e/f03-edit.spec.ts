@@ -129,6 +129,35 @@ test.describe("F03 pick and fix the best clip", () => {
     check();
   });
 
+  test("F03-H7 keyword highlight: mark a word, it is kept, and it can be cleared", async ({ page }) => {
+    const check = guard(page);
+    const href = await firstClipHref(page);
+    await page.goto(href + "/edit");
+    const clear = page.getByRole("button", { name: "Buang semua sorotan" });
+    const save = page.getByRole("button", { name: "Simpan" });
+    if (await clear.isEnabled()) { await clear.click(); await save.click(); await expect(page.getByRole("status")).toContainText("Disimpan."); }
+    await expect(page.getByText("0 perkataan disorot")).toBeVisible();
+    const words = page.getByRole("group", { name: "Transkrip" }).getByRole("button");
+    const word = words.nth(Math.floor((await words.count()) / 2) + 1);
+    await word.click();
+    await page.getByRole("button", { name: "Sorot", exact: true }).click();
+    await expect(word).toHaveAttribute("title", "Disorot");
+    await expect(page.getByRole("button", { name: "Buang sorotan" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("1 perkataan disorot")).toBeVisible();
+    await axe(page);
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    await page.reload();
+    await expect(word).toHaveAttribute("title", "Disorot");
+    await page.getByRole("button", { name: "Sorot nama & nombor" }).click();
+    await expect(page.getByText(/^\d+ perkataan disorot$/)).toBeVisible();
+    await clear.click();
+    await expect(page.getByText("0 perkataan disorot")).toBeVisible();
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("Disimpan.");
+    check();
+  });
+
   test("F03-N2 a clip that does not exist is a 404", async ({ page }) => {
     const check = guard(page, [/404/]);
     const r = await page.goto("/projek/p-ceramah/klip/tiada");

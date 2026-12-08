@@ -108,7 +108,8 @@ TranscriptEditor (the core of S08)
   states    normal, active (word being played: accent underline), selected range (accent bg 20%),
             deleted (word-deleted + strikethrough, still visible for undo),
             unsure (low ASR confidence: dotted word-unsure underline + tooltip "Semak perkataan ini"),
-            corrected (small dot marker)
+            corrected (small dot marker),
+            keyword (bold word-key; burned in as captions.py KEYWORD, the same #5ee6d0)
   actions   select + Delete = trim; double-click = edit the word; Ctrl/Cmd+Z = undo
   language  each segment carries a lang tag (BM / EN) in the margin for Manglish
   a11y      words are a listbox-like grid; arrow keys move, Shift+arrow selects; edits announced politely

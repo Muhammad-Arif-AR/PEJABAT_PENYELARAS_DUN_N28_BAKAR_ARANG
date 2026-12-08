@@ -89,6 +89,7 @@ export interface Clip {
   cropX?: number | null;                      // fixed crop position 0..1 from the editor; null = follow the speaker
   captionPreset?: string;                     // lib/caption-presets.ts
   deleted?: Array<[number, number]>;          // word ranges cut out in the editor (lib/cuts.ts)
+  highlight?: number[];                       // word indices shown in the keyword colour (lib/highlight.ts)
 }
 
 export interface ClipEdit {
@@ -98,6 +99,7 @@ export interface ClipEdit {
   cropX: number | null;
   preset: string;
   deleted: Array<[number, number]>;
+  highlight: number[];
 }
 
 export type ExportStatus = "queued" | "rendering" | "ready" | "failed";

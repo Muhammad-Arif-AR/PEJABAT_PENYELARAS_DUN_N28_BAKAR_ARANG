@@ -25,7 +25,7 @@ Genre hint (podcast; talk; vlog; sports...),processing,should,yes,yes,"S04 ""Jen
 Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes,no,original gates count by plan
 Multiple aspect ratio exports of one clip,export,should,yes,no,Pro feature in original
 Export as XML for Premiere / DaVinci Resolve,export,should,yes,no,
-Emoji and keyword highlight in captions,editor,should,yes,no,
+Emoji and keyword highlight in captions,editor,should,yes,partial,"keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer)"
 Captions in 20+ languages / translation,editor,should,yes,no,
 Share a project by public link,sharing,should,yes,yes,"project page toggle gives an unguessable /s/<slug> link; read-only gallery without source link, file name or credits; noindex; stop sharing kills the link"
 Export download link expires (free plan),export,should,yes,yes,"export_keep_days(plan): free 7, starter 30, pro/business 90 days; shown in pricing; after expiry a re-render costs no credits"

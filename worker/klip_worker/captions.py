@@ -16,6 +16,7 @@ HOLD_MS = 1000
 WHITE = "&H00FFFFFF"
 HIGHLIGHT = "&H000AD6FF"   # #FFD60A, ASS colours are &HAABBGGRR
 BLACK = "&H00000000"
+KEYWORD = "&H00D0E65E"     # #5EE6D0, words marked in the editor (lib/highlight.ts); token word-key
 
 # Our own caption looks. Keep the names and keys in step with lib/caption-presets.ts.
 #   kunyit: bold white, the spoken word in kunyit yellow (the default)
@@ -41,6 +42,11 @@ def _esc(text: str) -> str:
     return text.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+def _key(w: Word, keywords, base: str) -> str:
+    t = _esc(w["w"])
+    return f"{{\\c{KEYWORD}}}{t}{{\\c{base}}}" if w["i"] in keywords else t
+
+
 def lines(words: list[Word], max_words: int = MAX_LINE_WORDS, max_chars: int = MAX_LINE_CHARS) -> list[list[Word]]:
     out: list[list[Word]] = []
     cur: list[Word] = []
@@ -64,7 +70,7 @@ def lines(words: list[Word], max_words: int = MAX_LINE_WORDS, max_chars: int = M
 def build_ass(
     words: list[Word], *, clip_start_ms: int, clip_end_ms: int, width: int, height: int,
     spelling: str = "baku", overrides: dict | None = None, watermark: str | None = None,
-    preset: str = DEFAULT_PRESET,
+    preset: str = DEFAULT_PRESET, keywords: set[int] | frozenset[int] = frozenset(),
 ) -> str:
     overrides = overrides or {}
     look = PRESETS.get(preset, PRESETS[DEFAULT_PRESET])
@@ -97,6 +103,7 @@ Style: Mark,Montserrat,{round(height * 0.022)},&H40FFFFFF,&H40FFFFFF,&H80000000,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    base = look["colour"]
     events = []
     groups = lines(shown, look["words"], look["chars"])
     for g, line in enumerate(groups):
@@ -108,7 +115,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not look["highlight"]:
             start, end = line[0]["s"], line_end
             if end > start:
-                events.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{' '.join(_esc(x['w']) for x in line)}")
+                text = " ".join(_key(x, keywords, base) for x in line)
+                events.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{text}")
             continue
         for k, w in enumerate(line):
             start = w["s"]
@@ -118,7 +126,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             parts = []
             for j, x in enumerate(line):
                 t = _esc(x["w"])
-                parts.append(f"{{\\c{HIGHLIGHT}}}{t}{{\\c{WHITE}}}" if j == k else t)
+                parts.append(f"{{\\c{HIGHLIGHT}}}{t}{{\\c{base}}}" if j == k else _key(x, keywords, base))
             events.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{' '.join(parts)}")
     if watermark:
         events.append(f"Dialogue: 1,{_ts(0)},{_ts(clip_end_ms - clip_start_ms)},Mark,,0,0,0,,{_esc(watermark)}")

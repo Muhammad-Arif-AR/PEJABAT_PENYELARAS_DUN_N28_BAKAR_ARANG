@@ -218,3 +218,18 @@ def test_genre_hint_reaches_the_prompt():
     pick_clips(ss, llm2, min_sec=10, max_sec=60, genre="nonsense")
     assert "Video type: (not given)" in llm2.calls[0][1]
     assert genre_line("auto") == "Video type: (not given)"
+
+
+def test_keywords_take_the_keyword_colour_except_while_spoken():
+    from klip_worker.captions import HIGHLIGHT, KEYWORD
+    ws = W("Banjir RM50 juta di Bakar Arang")
+    common = dict(clip_start_ms=0, clip_end_ms=ws[-1]["e"], width=540, height=960)
+    assert KEYWORD not in build_ass(ws, **common)                      # nothing marked, nothing coloured
+    ass = build_ass(ws, keywords={1, 4, 5}, **common)
+    ev = _events(ass)
+    first = next(e for e in ev if e.endswith("juta") and "Banjir" in e)  # line 1, "Banjir" spoken
+    assert f"{{\\c{HIGHLIGHT}}}Banjir" in first and f"{{\\c{KEYWORD}}}RM50" in first
+    spoken = next(e for e in ev if f"{{\\c{HIGHLIGHT}}}RM50" in e)     # the spoken keyword shows as spoken
+    assert f"{{\\c{KEYWORD}}}RM50" not in spoken
+    bersih = build_ass(ws, preset="bersih", keywords={4}, **common)    # no spoken highlight, keywords still coloured
+    assert f"{{\\c{KEYWORD}}}Bakar" in bersih and HIGHLIGHT not in bersih.split("[Events]")[1]

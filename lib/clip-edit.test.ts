@@ -9,7 +9,7 @@ test("cuts on word boundaries and keeps only real overrides inside the clip", ()
   const r = checkClipEdit(words, { startIndex: 2, endIndex: 20, overrides: { "3": " Bakar  Arang ", "4": "kata4", "30": "luar", x: "y" } });
   assert.ok(r.ok);
   if (!r.ok) return;
-  assert.deepEqual(r.edit, { startMs: 1000, endMs: 10400, captionOverrides: { "3": "Bakar Arang" }, cropX: null, preset: "kunyit", deleted: [] });
+  assert.deepEqual(r.edit, { startMs: 1000, endMs: 10400, captionOverrides: { "3": "Bakar Arang" }, cropX: null, preset: "kunyit", deleted: [], highlight: [] });
   assert.deepEqual(r.corrections, [{ i: 3, wrong: "kata3", corrected: "Bakar Arang" }]);
 });
 

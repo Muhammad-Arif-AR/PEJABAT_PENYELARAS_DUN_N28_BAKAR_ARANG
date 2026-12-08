@@ -212,7 +212,8 @@ def render_export(job: dict, d: Deps) -> None:
             ass.write_text(build_ass(timeline, clip_start_ms=0, clip_end_ms=length, width=w, height=h,
                                      spelling=spelling, overrides=overrides,
                                      watermark=WATERMARK if e["watermark"] else None,
-                                     preset=style.get("preset", "kunyit")), encoding="utf-8")
+                                     preset=style.get("preset", "kunyit"),
+                                     keywords=frozenset(int(i) for i in edits.get("highlight", []))), encoding="utf-8")
             out = tmp / "clip.mp4"
             x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                        edits=edits)
