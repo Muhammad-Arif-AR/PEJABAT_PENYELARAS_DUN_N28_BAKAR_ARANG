@@ -41,7 +41,7 @@ None of these can be done from here: each needs your account and card. When you 
 3. **Stripe**
    - Activate the account (business in Malaysia, MYR) and turn on FPX.
    - In live mode, create the 4 prices in `launch/pricing.md`.
-   - Add the webhook `https://<domain>/api/webhooks/stripe` with these events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted, invoice.paid.
+   - Add the webhook `https://<domain>/api/webhooks/stripe` with these events: checkout.session.completed, checkout.session.async_payment_succeeded (FPX), customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid, invoice.payment_failed.
    - Make one real purchase and refund it.
 4. **Resend:** verify the domain (it shows the SPF and DKIM records), and set `EMAIL_FROM=Klip Melayu <hai@<domain>>`.
 5. **Anthropic:** create an API key and choose the model ID for `KLIP_LLM_MODEL`.
