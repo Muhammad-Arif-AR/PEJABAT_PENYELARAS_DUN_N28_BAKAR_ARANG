@@ -328,3 +328,32 @@ def test_export_carries_the_brand_logo_only_from_its_own_folder(pg, sql, ws, tmp
     r, g, b = _corner(render(other, "brand-other"), 40, 40)    # another workspace's key is ignored
     assert not (g > 180 and r < 90 and b < 90)
     assert fonts[-2:] == ["anton", "anton"]
+
+
+def test_export_joins_the_brand_intro_but_not_another_workspaces_outro(pg, sql, ws, tmp_path, video, words_file):
+    import subprocess
+    from klip_worker.media import _streams
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file)
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    bumper = tmp_path / "bumper.mp4"
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=0x00ff00:s=320x180:d=2:r=25",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", str(bumper)], check=True)
+    own, other = f"ws/{ws}/brand/intro-1.mp4", "ws/00000000-0000-4000-8000-0000000000ff/brand/outro-1.mp4"
+    storage.upload(bumper, own, "video/mp4")
+    storage.upload(bumper, other, "video/mp4")
+    sql("delete from brand_templates where workspace_id = %s", ws)
+    sql("insert into brand_templates (workspace_id, name, intro_key, outro_key) values (%s, 'Utama', %s, %s)", ws, own, other)
+    e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash) "
+            "values (%s, %s, 'mp4', '720p', '9:16', false, 'bumpers') returning id", clip["id"], ws)[0]["id"]
+    sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+    assert drain(d) == 1
+    row = sql("select status, file_key from exports where id = %s", e)[0]
+    assert row["status"] == "ready"
+    ms, has_v, has_a = _streams(storage.root / row["file_key"])
+    assert has_v and has_a
+    assert abs(ms - (clip["end_ms"] - clip["start_ms"] + 2000)) < 400   # the intro only
+    r, g, b = _corner(storage.root / row["file_key"], 356, 636)          # second 1: the intro, centred
+    assert g > 180 and r < 90

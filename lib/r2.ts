@@ -1,7 +1,7 @@
 import "server-only";
 import {
   S3Client, CreateMultipartUploadCommand, UploadPartCommand, CompleteMultipartUploadCommand,
-  AbortMultipartUploadCommand, ListObjectsV2Command, PutObjectCommand, DeleteObjectsCommand, GetObjectCommand,
+  AbortMultipartUploadCommand, ListObjectsV2Command, PutObjectCommand, HeadObjectCommand, DeleteObjectsCommand, GetObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { need } from "@/lib/env";
@@ -44,6 +44,22 @@ export async function abortUpload(key: string, uploadId: string) {
 
 export async function putObject(key: string, body: Uint8Array, contentType: string) {
   await s3().send(new PutObjectCommand({ Bucket: Bucket(), Key: key, Body: body, ContentType: contentType }));
+}
+
+// A presigned single PUT: the signature covers the type and the exact size, so the browser
+// cannot send a different or bigger file under it.
+export async function signedPut(key: string, contentType: string, size: number, expiresIn = 900) {
+  return getSignedUrl(s3(), new PutObjectCommand({ Bucket: Bucket(), Key: key, ContentType: contentType, ContentLength: size }),
+    { expiresIn, signableHeaders: new Set(["content-type", "content-length"]) });
+}
+
+export async function objectSize(key: string): Promise<number | null> {
+  try {
+    const r = await s3().send(new HeadObjectCommand({ Bucket: Bucket(), Key: key }));
+    return r.ContentLength ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function deleteObject(key: string) {

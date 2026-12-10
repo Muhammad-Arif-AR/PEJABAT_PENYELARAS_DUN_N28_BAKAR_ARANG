@@ -1,11 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import {
-  addVocabulary, deleteVocabulary, saveBrand, DuplicateTermError, getClip, getTranscript, updateClip, updateWorkspaceSettings,
+  addVocabulary, deleteVocabulary, saveBrand, setBrandBumper, DuplicateTermError, getClip, getTranscript, updateClip, updateWorkspaceSettings,
 } from "@/lib/data";
 import { checkClipEdit } from "@/lib/clip-edit";
 import { MAX_TERMS, parseVocabCsv } from "@/lib/vocab";
-import { checkBrand, MAX_LOGO_BYTES } from "@/lib/brand";
+import { checkBrand, isBumperKind, MAX_LOGO_BYTES } from "@/lib/brand";
 
 export type FormState = { ok?: string; error?: string };
 
@@ -109,4 +109,16 @@ export async function saveBrandAction(_prev: FormState, form: FormData): Promise
   }
   revalidatePath("/jenama");
   return { ok: "Templat jenama disimpan. Ia digunakan pada eksport MP4 seterusnya." };
+}
+
+export async function setBrandBumperAction(kind: unknown, key: string | null): Promise<FormState> {
+  if (!isBumperKind(kind)) return { error: "Jenis klip tidak sah." };
+  try {
+    await setBrandBumper(kind, key);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Klip tidak dapat disimpan." };
+  }
+  revalidatePath("/jenama");
+  const name = kind === "intro" ? "Intro" : "Outro";
+  return { ok: key ? `${name} disimpan. Ia disambung pada eksport MP4 seterusnya.` : `${name} dibuang.` };
 }

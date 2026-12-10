@@ -4,8 +4,8 @@ import { creditsFor } from "../credits.ts";
 import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { r2On } from "../env.ts";
-import { deleteObject, putObject, signedView } from "../r2.ts";
-import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, isFont, isHex, isLogoPosition, type Brand, type BrandInput } from "../brand.ts";
+import { deleteObject, objectSize, putObject, signedView } from "../r2.ts";
+import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, isBumperKey, isFont, isHex, isLogoPosition, MAX_BUMPER_BYTES, type Brand, type BrandInput, type BumperKind } from "../brand.ts";
 import { checkLink } from "../sources.ts";
 import { toGenre } from "../genre.ts";
 import { isShareSlug, newShareSlug, sharedFirstLine } from "../share.ts";
@@ -353,14 +353,16 @@ export const isDemo = false;
 export async function getBrand(): Promise<Brand> {
   const ws = await getWorkspace();
   const sb = await userClient();
-  const { data, error } = await sb.from("brand_templates").select("colors, font_family, logo_key, logo_position")
+  const { data, error } = await sb.from("brand_templates").select("colors, font_family, logo_key, logo_position, intro_key, outro_key")
     .eq("workspace_id", ws.id).order("created_at").limit(1).maybeSingle();
   if (error) fail("brand", error);
   const highlight = isHex(data?.colors?.highlight) ? data.colors.highlight : DEFAULT_HIGHLIGHT;
   const logoPosition = isLogoPosition(data?.logo_position) ? data.logo_position : "tr";
   const logoUrl = data?.logo_key && r2On ? await signedView(data.logo_key) : null;
   const font = isFont(data?.font_family) ? data.font_family : DEFAULT_FONT;
-  return { highlight, font, logoPosition, logoUrl };
+  const view = async (k: unknown) => (typeof k === "string" && r2On ? signedView(k) : null);
+  const [introUrl, outroUrl] = await Promise.all([view(data?.intro_key), view(data?.outro_key)]);
+  return { highlight, font, logoPosition, logoUrl, introUrl, outroUrl };
 }
 
 export async function saveBrand(v: BrandInput): Promise<void> {
@@ -385,4 +387,30 @@ export async function saveBrand(v: BrandInput): Promise<void> {
     ? await admin.from("brand_templates").update(row).eq("id", cur.id)
     : await admin.from("brand_templates").insert({ ...row, workspace_id: ws.id, name: "Utama" });
   if (error) fail("save brand", error);
+}
+
+// key: what /api/jenama/klip signed for this workspace, now uploaded; null removes the clip.
+export async function setBrandBumper(kind: BumperKind, key: string | null): Promise<void> {
+  const ws = await getWorkspace();
+  if (key !== null) {
+    if (!isBumperKey(key, ws.id, kind)) throw new Error("Fail tidak sah.");
+    if (!r2On) throw new Error("Storan fail belum disambung.");
+    const size = await objectSize(key);
+    if (size === null) throw new Error("Fail belum selesai dimuat naik. Cuba lagi.");
+    if (size > MAX_BUMPER_BYTES) {
+      await deleteObject(key).catch(() => {});
+      throw new Error("Fail terlalu besar. Hadnya 50 MB.");
+    }
+  }
+  const field = kind === "intro" ? "intro_key" : "outro_key";
+  const admin = adminClient();
+  const { data: cur, error: e0 } = await admin.from("brand_templates").select(`id, ${field}`)
+    .eq("workspace_id", ws.id).order("created_at").limit(1).maybeSingle();
+  if (e0) fail("brand", e0);
+  const old = (cur as Row | null)?.[field] as string | null | undefined;
+  const { error } = cur
+    ? await admin.from("brand_templates").update({ [field]: key }).eq("id", (cur as Row).id)
+    : await admin.from("brand_templates").insert({ workspace_id: ws.id, name: "Utama", [field]: key });
+  if (error) fail("save brand", error);
+  if (old && old !== key && r2On) await deleteObject(old).catch(() => {});
 }

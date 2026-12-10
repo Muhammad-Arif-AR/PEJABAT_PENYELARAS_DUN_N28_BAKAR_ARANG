@@ -7,7 +7,7 @@ Date: 2026-12-08. Build: branch `claude/replica-skill-install-qx2xhn`.
 | | Score |
 | --- | --- |
 | Feature parity (today) | **64.4 / 100**. Must-haves done: 8 of 20 |
-| Feature parity once the accounts are connected and checked | **75.4 / 100** (estimate). Must-haves done: 15 of 20 |
+| Feature parity once the accounts are connected and checked | **76.5 / 100** (estimate). Must-haves done: 15 of 20 |
 | Layout score per screen | **not measured**: there are no screenshots of the original (see below) |
 | Open S1 / S2 bugs | 0 / 0 (`bugs.md`) |
 
@@ -22,7 +22,7 @@ How the score grew on 2026-12-08:
 | 58.0 | Caption timing edit, which completes the "Edit caption words and timing" must-have |
 | 59.8 | Per-scene crop correction (must-have) |
 | 63.2 | XML export for Premiere/Resolve; MP4 in another aspect ratio (partial until R2) |
-| 64.4 | Brand template: highlight colour and logo on exports (partial: no font or intro/outro) |
+| 64.4 | Brand template: highlight colour and logo on exports, then caption font and intro/outro (partial until R2) |
 
 **Verdict: not shippable yet.** 12 must-haves are not "yes".
 
@@ -40,7 +40,7 @@ Ten must-haves are counted as "partial" only because they cannot run here withou
 - MP4 render
 - Stripe
 
-Once each is run against the real service and works, it becomes "yes". The 74.2 figure assumes all ten pass, and the multi-aspect export. It is an estimate, not a result.
+Once each is run against the real service and works, it becomes "yes". The 76.5 figure assumes all ten pass, plus the multi-aspect export and the brand template (intro/outro upload). It is an estimate, not a result.
 
 Even then, these must-haves still need work:
 1. **Auto reframe that follows the speaker** (partial). Face tracking is built; it still needs checking on real footage.
@@ -76,7 +76,7 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 | F03 trim | Delete words in the transcript | Set start/end on a word (5–180 s, checked). Deleted words are cut from the SRT and the MP4 | keep |
 | F03 reframe | Follows the speaker, with manual correction | Face tracking with hold and cut. Manual framing for the clip start and for up to 20 scenes, each one set or following | keep; check on real footage |
 | F04 export | Multi-select, render queue, link expires on the free plan | Multi-select, SRT at once, MP4 rendered by the worker. Files are kept 7/30/90 days by plan, and re-rendering is free | keep |
-| F05 brand | Brand template (font, colour, logo, intro/outro) | Caption font (4 open-licence fonts), highlight colour and a PNG/JPEG logo in a chosen corner, burned into every MP4. No intro or outro yet. Also a vocabulary of proper names and a baku/sebutan spelling setting, which the original does not have | partial; font and intro/outro later |
+| F05 brand | Brand template (font, colour, logo, intro/outro) | Caption font (4 open-licence fonts), highlight colour, a PNG/JPEG logo in a chosen corner, and intro/outro clips joined to every MP4. Intro/outro upload is not yet checked against R2. Also a vocabulary of proper names and a baku/sebutan spelling setting, which the original does not have | keep; check intro/outro upload with R2 |
 | F06 upgrade | Stripe in USD | Stripe in MYR with FPX top-ups (code ready, needs keys) | keep |
 | F07 share | Public link | Unguessable read-only link, noindex, can be turned off | keep |
 | Malay | Generic transcription, no Malay spelling choice | Vocabulary, a guarded LLM correction pass, baku/sebutan spelling, words to check marked | **advantage; must be measured on real Malay audio** |
@@ -87,7 +87,7 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 2. **Malay ASR bake-off** on 40–60 real Malay clips (`malay-accuracy.md`). This proves the main selling point with numbers.
 3. **Check reframe on real footage** (Haar misses profile faces; a better detector may be needed).
 4. **Google Drive / Dropbox import** through their official pickers, once the user has OAuth app keys.
-5. **Brand template, rest** (should): intro/outro clips.
+5. **Templates of caption style per brand** (could): a default caption look for new clips.
 
 ---
 
@@ -128,7 +128,7 @@ Not shippable yet: 12 must-have features are not done.
 - [must] processing: Virality score per clip (0-99) with breakdown hook/flow/value/trend, partial  (own scoring (weighted hook/flow/value/trend from the LLM), not their model; UI done (S06, S07))
 - [should] editor: Captions in 20+ languages / translation, no
 - [should] billing: Watermark on free exports, partial  (burned in on free-plan exports)
-- [should] brand: Brand template: caption style; font; colours; logo; intro/outro, partial  (original gates count by plan; clone: highlight colour + PNG/JPEG logo in a chosen corner burned into MP4; no font, intro or outro yet)
+- [should] brand: Brand template: caption style; font; colours; logo; intro/outro, partial  (original gates count by plan; clone: caption font (4 OFL fonts) + highlight colour + logo in a chosen corner + intro/outro (first 10 s each) on every MP4. Partial until checked with R2: intro/outro upload goes straight to storage)
 - [should] editor: Emoji and keyword highlight in captions, partial  (keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer))
 - [should] export: Multiple aspect ratio exports of one clip, partial  (export dialog "Bentuk video MP4": the same clip at 9:16, 1:1 or 16:9 with its framing edits; worker test renders 1:1 and 16:9 from a 9:16 clip; not yet run against R2 (needs keys))
 - [could] api: Public API for developers, no

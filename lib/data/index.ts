@@ -26,5 +26,6 @@ export const setSharing = (projectId: string, on: boolean) => impl.setSharing(pr
 export const getSharedProject = (slug: string) => impl.getSharedProject(slug);
 export const getBrand = () => impl.getBrand();
 export const saveBrand: typeof fake.saveBrand = (v) => impl.saveBrand(v);
+export const setBrandBumper: typeof fake.setBrandBumper = (k, key) => impl.setBrandBumper(k, key);
 export const isDemo = impl.isDemo;
 export * from "./types.ts";

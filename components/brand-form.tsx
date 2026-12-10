@@ -4,13 +4,14 @@ import type { Brand, FontId, LogoPosition } from "@/lib/brand";
 import { FONTS, LOGO_POSITIONS, MAX_LOGO_BYTES } from "@/lib/brand";
 import { saveBrandAction } from "@/app/settings-actions";
 import { Button, Panel } from "@/components/ui";
+import { BumperField } from "@/components/bumper-field";
 
 // The same files the worker burns in, so the preview shows the real face.
 const FACES = FONTS.map(([id, family]) => `@font-face{font-family:"Klip ${family}";src:url(/fonts/${family}.ttf) format("truetype");font-weight:400 900;font-display:swap}`).join("");
 
 const CORNER: Record<LogoPosition, string> = { tl: "left-[3%] top-[3%]", tr: "right-[3%] top-[3%]", bl: "left-[3%] bottom-[3%]", br: "right-[3%] bottom-[3%]" };
 
-export function BrandForm({ brand }: { brand: Brand }) {
+export function BrandForm({ brand, storageOn }: { brand: Brand; storageOn: boolean }) {
   const [state, save, saving] = useActionState(saveBrandAction, {});
   const [highlight, setHighlight] = useState(brand.highlight);
   const [font, setFont] = useState<FontId>(brand.font);
@@ -26,7 +27,7 @@ export function BrandForm({ brand }: { brand: Brand }) {
     <Panel className="grid gap-4">
       <div>
         <h2 className="text-lg">Templat jenama</h2>
-        <p className="text-text-muted">Fon kapsyen, warna perkataan yang sedang disebut dan logo anda, dibakar ke dalam setiap eksport MP4.</p>
+        <p className="text-text-muted">Fon kapsyen, warna perkataan yang sedang disebut, logo anda, serta intro dan outro, untuk setiap eksport MP4.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-[1fr_auto]">
         <form action={save} className="grid content-start gap-4">
@@ -88,6 +89,16 @@ export function BrandForm({ brand }: { brand: Brand }) {
           <figcaption className="text-xs text-text-muted">Pratonton</figcaption>
         </figure>
       </div>
+      <section aria-labelledby="bumpers" className="grid gap-3 border-t border-border pt-4">
+        <div>
+          <h3 id="bumpers" className="font-semibold">Intro dan outro</h3>
+          <p className="text-text-muted">Disambung sebelum dan selepas setiap eksport MP4. Video dimuatkan ke dalam bingkai klip dengan jalur hitam jika bentuknya lain.</p>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <BumperField kind="intro" url={brand.introUrl} storageOn={storageOn} />
+          <BumperField kind="outro" url={brand.outroUrl} storageOn={storageOn} />
+        </div>
+      </section>
     </Panel>
   );
 }

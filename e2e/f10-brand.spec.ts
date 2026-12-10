@@ -42,6 +42,17 @@ test.describe("F10 brand template", () => {
     check();
   });
 
+  test("F10-E1 intro and outro need file storage: shown, not offered, in demo mode", async ({ page }) => {
+    const check = guard(page);
+    await page.goto("/jenama");
+    await expect(page.getByRole("heading", { name: "Intro dan outro" })).toBeVisible();
+    for (const name of [/^Intro \(video/, /^Outro \(video/]) await expect(page.getByLabel(name)).toBeDisabled();
+    await expect(page.getByText("Perlu storan fail (R2) disambung dahulu.")).toHaveCount(2);
+    const r = await page.request.post("/api/jenama/klip", { data: { kind: "intro", size: 1000, type: "video/mp4" } });
+    expect(r.status()).toBe(503);
+    check();
+  });
+
   test("F10-N1 a file that is not PNG or JPEG is refused", async ({ page }) => {
     const check = guard(page);
     const fake = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "jenama-")), "logo.png");

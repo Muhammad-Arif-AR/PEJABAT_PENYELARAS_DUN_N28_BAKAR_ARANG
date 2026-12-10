@@ -88,7 +88,10 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F05-H2 | Brand template (`f10-brand.spec.ts` F10-H1): pick the Anton caption font (the preview loads the same file the worker uses), set the highlight colour, upload a PNG logo, pick the bottom-left corner; all three stay after a reload and show in the 9:16 preview; removing the logo removes it. Axe scan. | ✅ |
 | F05-N1 | Brand template (F10-N1): a file named .png that is really SVG is refused ("Logo mesti fail PNG atau JPEG."); type comes from the bytes. | ✅ and `npm test` (brand) |
 | F05-E3 | The colour and logo reach the MP4; a logo key outside the workspace's own brand folder is ignored; a member cannot write brand_templates directly. | 🟦 `test:worker` (test_brand_*, test_export_carries_the_brand_logo_*, test_libass_finds_every_caption_font_by_name) and `test:db` |
+| F05-E4 | Intro and outro in demo mode (F10-E1): the section shows, the file inputs are off with "Perlu storan fail (R2) disambung dahulu.", and the signing route answers 503. Keys are checked by `isBumperKey` (`npm test`). | ✅ |
+| F05-E5 | The worker joins the intro (cut to 10 s, letterboxed, silence added) and outro to the clip, skips a file that is not video, and ignores another workspace's key. | 🟦 `test:worker` (test_media, test_export_joins_the_brand_intro_*) |
 | F05-H3 | Real export with a logo uploaded to R2: logo visible in the chosen corner, watermark moved out of its way. | ✋ needs R2 and the worker |
+| F05-H4 | With R2: upload a 15 s phone video as intro and a short MOV as outro; both preview on /jenama; an MP4 export starts with the first 10 s of the intro and ends with the outro; "Buang intro" removes it from the next export. | ✋ needs R2 and the worker |
 
 ## F06 Run out of credits and upgrade
 

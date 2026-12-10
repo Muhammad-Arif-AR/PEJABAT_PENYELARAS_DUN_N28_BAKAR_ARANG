@@ -129,3 +129,57 @@ def crop_width(src_w: int, src_h: int, aspect: str) -> int:
     """Width of the crop window in source pixels (same rule as render_clip)."""
     w, h = SIZES[aspect]["preview"]
     return min(src_w, round(src_h * w / h))
+
+
+BUMPER_MAX_MS = 10_000   # an intro or outro is cut to its first 10 s (lib/brand.ts BUMPER_MAX_SEC)
+
+
+def _streams(path: str | os.PathLike) -> tuple[int, bool, bool]:
+    """(duration ms, has video, has audio), without probe()'s demands on a source video."""
+    r = _run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type", "-of", "json", str(path)], timeout=120)
+    if r.returncode != 0:
+        return 0, False, False
+    data = json.loads(r.stdout or "{}")
+    kinds = {s.get("codec_type") for s in data.get("streams", [])}
+    try:
+        ms = round(float(data["format"]["duration"]) * 1000)
+    except (KeyError, TypeError, ValueError):
+        ms = 0
+    return ms, "video" in kinds, "audio" in kinds
+
+
+def add_bumpers(main: str | os.PathLike, out: str | os.PathLike, *, width: int, height: int,
+                intro: str | os.PathLike | None = None, outro: str | os.PathLike | None = None) -> bool:
+    """Join the brand's intro and outro around a rendered clip. Each bumper is cut to
+    BUMPER_MAX_MS, fitted into the frame with black bars, and given silence if it has no
+    audio. A bumper that is not a readable video is skipped. Returns False if nothing was added."""
+    segs: list[tuple[str, int, bool]] = []
+    for path, is_main in ((intro, False), (main, True), (outro, False)):
+        if path is None:
+            continue
+        ms, has_v, has_a = _streams(path)
+        if not has_v or ms <= 0:
+            if is_main:
+                raise RuntimeError("rendered clip is not readable")
+            continue
+        segs.append((str(path), ms if is_main else min(ms, BUMPER_MAX_MS), has_a))
+    if len(segs) == 1:
+        return False
+    parts, joined = [], ""
+    for k, (_, ms, has_a) in enumerate(segs):
+        d = ms / 1000
+        parts.append(f"[{k}:v]trim=end={d:.3f},setpts=PTS-STARTPTS,scale={width}:{height}:force_original_aspect_ratio=decrease,"
+                     f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30,format=yuv420p[v{k}]")
+        src = f"[{k}:a]" if has_a else "anullsrc=r=48000:cl=stereo,"
+        parts.append(f"{src}aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                     f"atrim=end={d:.3f},apad=whole_dur={d:.3f},asetpts=PTS-STARTPTS[a{k}]")
+        joined += f"[v{k}][a{k}]"
+    parts.append(f"{joined}concat=n={len(segs)}:v=1:a=1[outv][outa]")
+    cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error", *[a for p, _, _ in segs for a in ("-i", p)],
+           "-filter_complex", ";".join(parts), "-map", "[outv]", "-map", "[outa]",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out)]
+    r = _run(cmd, timeout=1800)
+    if r.returncode != 0:
+        raise RuntimeError(f"bumpers failed: {r.stderr[-800:]}")
+    return True

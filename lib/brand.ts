@@ -12,7 +12,26 @@ export const isFont = (v: unknown): v is FontId => FONTS.some(([k]) => k === v);
 export const DEFAULT_HIGHLIGHT = "#ffd60a"; // kunyit, the same as captions.py HIGHLIGHT
 export const MAX_LOGO_BYTES = 200 * 1024;
 
-export interface Brand { highlight: string; font: FontId; logoUrl: string | null; logoPosition: LogoPosition }
+export interface Brand {
+  highlight: string; font: FontId; logoUrl: string | null; logoPosition: LogoPosition;
+  introUrl: string | null; outroUrl: string | null;
+}
+
+// Intro and outro clips: uploaded straight to R2, then joined to each MP4 export by the worker
+// (media.add_bumpers), which uses only the first BUMPER_MAX_SEC seconds.
+export type BumperKind = "intro" | "outro";
+export const BUMPER_MAX_SEC = 10;
+export const MAX_BUMPER_BYTES = 50 * 1024 * 1024;
+export const BUMPER_TYPES: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+export const isBumperKind = (v: unknown): v is BumperKind => v === "intro" || v === "outro";
+
+// ws/<id>/brand/<kind>-<uuid>.<ext>, exactly as the upload route makes it, and nothing else.
+export function isBumperKey(key: unknown, workspaceId: string, kind: BumperKind): key is string {
+  if (typeof key !== "string") return false;
+  const prefix = `ws/${workspaceId}/brand/${kind}-`;
+  if (!key.startsWith(prefix)) return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|mov|webm)$/.test(key.slice(prefix.length));
+}
 
 export const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
 export const isLogoPosition = (v: unknown): v is LogoPosition => LOGO_POSITIONS.some(([k]) => k === v);

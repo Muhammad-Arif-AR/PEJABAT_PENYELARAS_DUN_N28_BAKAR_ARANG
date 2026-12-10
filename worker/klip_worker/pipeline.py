@@ -227,16 +227,22 @@ def render_export(job: dict, d: Deps) -> None:
             d.storage.download(e["source_key"], src)
             w, h = media.SIZES[e["aspect_ratio"]][e["resolution"]]
             brand = e.get("brand") or {}
-            logo, logo_pos = None, brand.get("logo_position") or "tr"
-            key = brand.get("logo_key")
-            # only this workspace's own brand folder: the key is never trusted to point elsewhere
-            if isinstance(key, str) and key.startswith(f"ws/{ws}/brand/") and ".." not in key:
-                logo = tmp / ("logo" + Path(key).suffix)
+            logo_pos = brand.get("logo_position") or "tr"
+
+            def brand_file(field: str, name: str) -> Path | None:
+                # only this workspace's own brand folder: the key is never trusted to point elsewhere
+                key = brand.get(field)
+                if not (isinstance(key, str) and key.startswith(f"ws/{ws}/brand/") and ".." not in key):
+                    return None
+                path = tmp / (name + Path(key).suffix)
                 try:
-                    d.storage.download(key, logo)
+                    d.storage.download(key, path)
                 except Exception:
-                    log.warning("brand logo %s could not be fetched; rendering without it", key)
-                    logo = None
+                    log.warning("brand file %s could not be fetched; rendering without it", key)
+                    return None
+                return path
+
+            logo = brand_file("logo_key", "logo")
             ass = tmp / "clip.ass"
             ass.write_text(build_ass(timeline, clip_start_ms=0, clip_end_ms=length, width=w, height=h,
                                      spelling=spelling, overrides=overrides,
@@ -251,6 +257,11 @@ def render_export(job: dict, d: Deps) -> None:
                        edits=edits, words=words)
             media.render_clip(src, out, start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                               size=e["resolution"], ass_path=ass, x_expr=x, keep=keep, logo=logo, logo_pos=logo_pos)
+            intro, outro = brand_file("intro_key", "intro"), brand_file("outro_key", "outro")
+            if intro or outro:
+                joined = tmp / "branded.mp4"
+                if media.add_bumpers(out, joined, width=w, height=h, intro=intro, outro=outro):
+                    out = joined
             ctype = "video/mp4"
         else:
             raise UserFacingError("Format eksport ini belum disokong.")
