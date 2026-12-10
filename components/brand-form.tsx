@@ -1,15 +1,19 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
-import type { Brand, LogoPosition } from "@/lib/brand";
-import { LOGO_POSITIONS, MAX_LOGO_BYTES } from "@/lib/brand";
+import type { Brand, FontId, LogoPosition } from "@/lib/brand";
+import { FONTS, LOGO_POSITIONS, MAX_LOGO_BYTES } from "@/lib/brand";
 import { saveBrandAction } from "@/app/settings-actions";
 import { Button, Panel } from "@/components/ui";
+
+// The same files the worker burns in, so the preview shows the real face.
+const FACES = FONTS.map(([id, family]) => `@font-face{font-family:"Klip ${family}";src:url(/fonts/${family}.ttf) format("truetype");font-weight:400 900;font-display:swap}`).join("");
 
 const CORNER: Record<LogoPosition, string> = { tl: "left-[3%] top-[3%]", tr: "right-[3%] top-[3%]", bl: "left-[3%] bottom-[3%]", br: "right-[3%] bottom-[3%]" };
 
 export function BrandForm({ brand }: { brand: Brand }) {
   const [state, save, saving] = useActionState(saveBrandAction, {});
   const [highlight, setHighlight] = useState(brand.highlight);
+  const [font, setFont] = useState<FontId>(brand.font);
   const [position, setPosition] = useState<LogoPosition>(brand.logoPosition);
   const [preview, setPreview] = useState<string | null>(brand.logoUrl);
   const [remove, setRemove] = useState(false);
@@ -22,7 +26,7 @@ export function BrandForm({ brand }: { brand: Brand }) {
     <Panel className="grid gap-4">
       <div>
         <h2 className="text-lg">Templat jenama</h2>
-        <p className="text-text-muted">Warna perkataan yang sedang disebut dan logo anda, dibakar ke dalam setiap eksport MP4.</p>
+        <p className="text-text-muted">Fon kapsyen, warna perkataan yang sedang disebut dan logo anda, dibakar ke dalam setiap eksport MP4.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-[1fr_auto]">
         <form action={save} className="grid content-start gap-4">
@@ -33,6 +37,13 @@ export function BrandForm({ brand }: { brand: Brand }) {
                 className="h-10 w-16 cursor-pointer rounded-md border border-border-input bg-bg" />
               <span className="font-mono text-sm text-text-muted">{highlight}</span>
             </div>
+          </div>
+          <div>
+            <label htmlFor="font" className="mb-1 block text-xs font-medium text-text-muted">Fon kapsyen</label>
+            <select id="font" name="font" value={font} onChange={(e) => setFont(e.target.value as FontId)}
+              className="h-10 w-full max-w-xs rounded-md border border-border-input bg-bg px-3">
+              {FONTS.map(([k, , label]) => <option key={k} value={k}>{label}</option>)}
+            </select>
           </div>
           <div>
             <label htmlFor="logo" className="mb-1 block text-xs font-medium text-text-muted">Logo (PNG atau JPEG, maksimum 200 KB)</label>
@@ -65,9 +76,12 @@ export function BrandForm({ brand }: { brand: Brand }) {
           {state.ok && <p role="status" className="text-success">{state.ok}</p>}
         </form>
         <figure className="grid justify-items-center gap-2">
-          <div aria-hidden className="relative aspect-[9/16] w-40 overflow-hidden rounded-md bg-gradient-to-b from-neutral-700 to-neutral-900">
+          <style>{FACES}</style>
+          <div aria-hidden className="relative aspect-[9/16] w-40 overflow-hidden rounded-md border border-border"
+            style={{ background: "linear-gradient(160deg, #4a5160 0%, #2a2f38 55%, #16191f 100%)" }}>
             {shown && <img src={shown} alt="" className={`absolute w-[16%] ${CORNER[position]}`} />}
-            <p className="absolute inset-x-2 bottom-[22%] text-center text-sm font-extrabold uppercase leading-tight text-white [text-shadow:0_0_3px_#000]">
+            <p className="absolute inset-x-2 bottom-[22%] text-center text-sm font-bold leading-tight text-white [text-shadow:0_0_3px_#000]"
+              style={{ fontFamily: `"Klip ${FONTS.find(([k]) => k === font)![1]}", sans-serif` }}>
               Terima kasih <span style={{ color: highlight }}>semua</span> hadirin
             </p>
           </div>

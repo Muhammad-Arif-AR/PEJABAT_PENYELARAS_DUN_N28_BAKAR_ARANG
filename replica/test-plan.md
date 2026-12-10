@@ -85,9 +85,9 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F05-H1 | Vocabulary: add a term with an accent and an apostrophe, refuse a duplicate that differs only in case, import a CSV (1 added, 1 already there), delete. | ✅ |
 | F05-E1 | The spelling choice (baku / sebutan) is saved and stays after a reload. | ✅ |
 | F05-E2 | Vocabulary "sounds like" fixes reach the transcript. | 🟦 `test:worker` (test_vocabulary_*) |
-| F05-H2 | Brand template (`f10-brand.spec.ts` F10-H1): set the highlight colour, upload a PNG logo, pick the bottom-left corner; all three stay after a reload and show in the 9:16 preview; removing the logo removes it. Axe scan. | ✅ |
+| F05-H2 | Brand template (`f10-brand.spec.ts` F10-H1): pick the Anton caption font (the preview loads the same file the worker uses), set the highlight colour, upload a PNG logo, pick the bottom-left corner; all three stay after a reload and show in the 9:16 preview; removing the logo removes it. Axe scan. | ✅ |
 | F05-N1 | Brand template (F10-N1): a file named .png that is really SVG is refused ("Logo mesti fail PNG atau JPEG."); type comes from the bytes. | ✅ and `npm test` (brand) |
-| F05-E3 | The colour and logo reach the MP4; a logo key outside the workspace's own brand folder is ignored; a member cannot write brand_templates directly. | 🟦 `test:worker` (test_brand_*, test_export_carries_the_brand_logo_*) and `test:db` |
+| F05-E3 | The colour and logo reach the MP4; a logo key outside the workspace's own brand folder is ignored; a member cannot write brand_templates directly. | 🟦 `test:worker` (test_brand_*, test_export_carries_the_brand_logo_*, test_libass_finds_every_caption_font_by_name) and `test:db` |
 | F05-H3 | Real export with a logo uploaded to R2: logo visible in the chosen corner, watermark moved out of its way. | ✋ needs R2 and the worker |
 
 ## F06 Run out of credits and upgrade

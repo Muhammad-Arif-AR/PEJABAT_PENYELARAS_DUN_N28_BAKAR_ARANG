@@ -244,7 +244,8 @@ def render_export(job: dict, d: Deps) -> None:
                                      preset=style.get("preset", "kunyit"),
                                      keywords=frozenset(int(i) for i in edits.get("highlight", [])),
                                      highlight=ass_colour((brand.get("colors") or {}).get("highlight")),
-                                     watermark_corner="tl" if logo and logo_pos == "tr" else "tr"), encoding="utf-8")
+                                     watermark_corner="tl" if logo and logo_pos == "tr" else "tr",
+                                     font=brand.get("font_family")), encoding="utf-8")
             out = tmp / "clip.mp4"
             x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                        edits=edits, words=words)

@@ -76,7 +76,7 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 | F03 trim | Delete words in the transcript | Set start/end on a word (5–180 s, checked). Deleted words are cut from the SRT and the MP4 | keep |
 | F03 reframe | Follows the speaker, with manual correction | Face tracking with hold and cut. Manual framing for the clip start and for up to 20 scenes, each one set or following | keep; check on real footage |
 | F04 export | Multi-select, render queue, link expires on the free plan | Multi-select, SRT at once, MP4 rendered by the worker. Files are kept 7/30/90 days by plan, and re-rendering is free | keep |
-| F05 brand | Brand template (font, colour, logo, intro/outro) | Highlight colour and a PNG/JPEG logo in a chosen corner, burned into every MP4. No font choice, intro or outro yet. Also a vocabulary of proper names and a baku/sebutan spelling setting, which the original does not have | partial; font and intro/outro later |
+| F05 brand | Brand template (font, colour, logo, intro/outro) | Caption font (4 open-licence fonts), highlight colour and a PNG/JPEG logo in a chosen corner, burned into every MP4. No intro or outro yet. Also a vocabulary of proper names and a baku/sebutan spelling setting, which the original does not have | partial; font and intro/outro later |
 | F06 upgrade | Stripe in USD | Stripe in MYR with FPX top-ups (code ready, needs keys) | keep |
 | F07 share | Public link | Unguessable read-only link, noindex, can be turned off | keep |
 | Malay | Generic transcription, no Malay spelling choice | Vocabulary, a guarded LLM correction pass, baku/sebutan spelling, words to check marked | **advantage; must be measured on real Malay audio** |
@@ -87,7 +87,7 @@ The clone's screenshots are already in `replica/clone-screens/` (18 images). Lay
 2. **Malay ASR bake-off** on 40–60 real Malay clips (`malay-accuracy.md`). This proves the main selling point with numbers.
 3. **Check reframe on real footage** (Haar misses profile faces; a better detector may be needed).
 4. **Google Drive / Dropbox import** through their official pickers, once the user has OAuth app keys.
-5. **Brand template, rest** (should): a font choice and intro/outro clips.
+5. **Brand template, rest** (should): intro/outro clips.
 
 ---
 

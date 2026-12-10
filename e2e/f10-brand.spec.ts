@@ -8,13 +8,14 @@ import { axe, guard } from "./helpers";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 
 test.describe("F10 brand template", () => {
-  test("F10-H1 colour, logo and corner are kept and previewed", async ({ page }) => {
+  test("F10-H1 font, colour, logo and corner are kept and previewed", async ({ page }) => {
     const check = guard(page);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jenama-"));
     const logo = path.join(dir, "logo.png");
     fs.writeFileSync(logo, PNG);
     await page.goto("/jenama");
     await axe(page);
+    await page.getByLabel("Fon kapsyen").selectOption("anton");
     await page.getByLabel("Warna sorotan").fill("#22aaee");
     await page.getByLabel(/^Logo/).setInputFiles(logo);
     await page.getByLabel("Bawah kiri").check();
@@ -24,6 +25,10 @@ test.describe("F10 brand template", () => {
     await page.reload();
     await expect(page.getByLabel("Warna sorotan")).toHaveValue("#22aaee");
     await expect(page.getByLabel("Bawah kiri")).toBeChecked();
+    await expect(page.getByLabel("Fon kapsyen")).toHaveValue("anton");
+    const caption = page.locator("figure p");
+    await expect(caption).toHaveCSS("font-family", /Klip Anton/);
+    await expect.poll(() => page.evaluate(() => document.fonts.check('16px "Klip Anton"'))).toBe(true);
     await expect(page.locator("figure img")).toHaveAttribute("src", /^data:image\/png;base64,/);
     await expect(page.locator("figure span", { hasText: "semua" })).toHaveCSS("color", "rgb(34, 170, 238)");
     await axe(page);

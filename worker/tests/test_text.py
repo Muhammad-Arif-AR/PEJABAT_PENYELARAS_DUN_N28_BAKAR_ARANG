@@ -248,3 +248,33 @@ def test_brand_colour_and_watermark_corner():
     assert ",7," in build_ass(ws, watermark_corner="tl", **common).split("Style: Mark,")[1].split("\n")[0]
     besar = build_ass(ws, preset="besar", highlight="&H00EFAB12", **common)
     assert besar.split("Style: Cap,Montserrat,")[1].split(",")[1] == "&H00EFAB12"   # one-word preset in the brand colour
+
+
+def test_brand_font_is_one_of_the_shipped_fonts():
+    from pathlib import Path
+    from klip_worker.captions import FONTS
+    ws = W("Satu dua tiga")
+    common = dict(clip_start_ms=0, clip_end_ms=ws[-1]["e"], width=540, height=960)
+    assert "Style: Cap,Anton," in build_ass(ws, font="anton", **common)
+    for bad in (None, "", "Comic Sans", "anton,1"):
+        assert "Style: Cap,Montserrat," in build_ass(ws, font=bad, **common)
+    shipped = {p.stem.split("-")[0] for p in (Path(__file__).parent.parent / "fonts").glob("*.ttf")}
+    assert set(FONTS.values()) <= shipped
+
+
+def test_libass_finds_every_caption_font_by_name(tmp_path):
+    """Regression: a variable font's legacy family name ("Montserrat Thin") did not match, so
+    captions silently fell back to a system font. fontselect must land on our own file."""
+    import re
+    import subprocess
+    from klip_worker.captions import FONTS
+    from klip_worker.media import FONTS_DIR
+    ws = W("Terima kasih")
+    for fid, family in FONTS.items():
+        ass = tmp_path / f"{fid}.ass"
+        ass.write_text(build_ass(ws, clip_start_ms=0, clip_end_ms=ws[-1]["e"], width=270, height=480, font=fid), encoding="utf-8")
+        log = subprocess.run(["ffmpeg", "-nostdin", "-v", "verbose", "-f", "lavfi", "-i", "color=c=black:s=270x480:d=0.2",
+                              "-vf", f"ass={ass}:fontsdir={FONTS_DIR}", "-frames:v", "1", "-f", "null", "-"],
+                             capture_output=True, text=True, check=True).stderr
+        picked = re.search(r"fontselect: \(([^,]+), \d+, \d\) -> ([^,]+),", log)
+        assert picked and picked.group(1) == family and picked.group(2).startswith(family + "-"), (fid, picked and picked.groups())

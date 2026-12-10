@@ -22,7 +22,7 @@ Paid plans with Stripe and credit top-ups,billing,must,yes,partial,"checkout, po
 Watermark on free exports,billing,should,yes,partial,burned in on free-plan exports
 Prompt / keywords to steer which moments get clipped,processing,should,yes,yes,S04 'Apa yang perlu dicari?' goes to the clip picker prompt
 Genre hint (podcast; talk; vlog; sports...),processing,should,yes,yes,"S04 ""Jenis video"" (6 choices incl. auto); each adds a line of guidance to the clip-picking prompt (worker pick.GENRES mirrors lib/genre.ts)"
-Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes,partial,"original gates count by plan; clone: highlight colour + PNG/JPEG logo in a chosen corner burned into MP4; no font, intro or outro yet"
+Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes,partial,original gates count by plan; clone: caption font (4 OFL fonts) + highlight colour + PNG/JPEG logo in a chosen corner burned into MP4; no intro or outro yet
 Multiple aspect ratio exports of one clip,export,should,yes,partial,"export dialog ""Bentuk video MP4"": the same clip at 9:16, 1:1 or 16:9 with its framing edits; worker test renders 1:1 and 16:9 from a 9:16 clip; not yet run against R2 (needs keys)"
 Export as XML for Premiere / DaVinci Resolve,export,should,yes,yes,"FCP7 XML (xmeml) for Premiere and Resolve: kept parts as cuts on the source, video + audio; 30 fps assumed (source rate not stored); framing and captions not carried (SRT alongside)"
 Emoji and keyword highlight in captions,editor,should,yes,partial,"keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer)"

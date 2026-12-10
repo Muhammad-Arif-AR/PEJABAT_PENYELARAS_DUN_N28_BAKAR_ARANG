@@ -2,10 +2,17 @@
 // exports by the worker (captions.ass_colour, media.render_clip logo=). One per workspace.
 export type LogoPosition = "tl" | "tr" | "bl" | "br";
 export const LOGO_POSITIONS: Array<[LogoPosition, string]> = [["tl", "Atas kiri"], ["tr", "Atas kanan"], ["bl", "Bawah kiri"], ["br", "Bawah kanan"]];
+// Caption fonts, all SIL OFL, in worker/fonts and public/fonts. Keep in step with captions.py FONTS.
+export type FontId = "montserrat" | "poppins" | "anton" | "nunito";
+export const FONTS: Array<[FontId, string, string]> = [
+  ["montserrat", "Montserrat", "Montserrat (lalai)"], ["poppins", "Poppins", "Poppins"], ["anton", "Anton", "Anton (padat)"], ["nunito", "Nunito", "Nunito (bulat)"],
+];
+export const DEFAULT_FONT: FontId = "montserrat";
+export const isFont = (v: unknown): v is FontId => FONTS.some(([k]) => k === v);
 export const DEFAULT_HIGHLIGHT = "#ffd60a"; // kunyit, the same as captions.py HIGHLIGHT
 export const MAX_LOGO_BYTES = 200 * 1024;
 
-export interface Brand { highlight: string; logoUrl: string | null; logoPosition: LogoPosition }
+export interface Brand { highlight: string; font: FontId; logoUrl: string | null; logoPosition: LogoPosition }
 
 export const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
 export const isLogoPosition = (v: unknown): v is LogoPosition => LOGO_POSITIONS.some(([k]) => k === v);
@@ -18,11 +25,12 @@ export function sniffLogo(bytes: Uint8Array): "image/png" | "image/jpeg" | null 
   return null;
 }
 
-export type BrandInput = { highlight: string; logoPosition: LogoPosition; logo: { bytes: Uint8Array; type: "image/png" | "image/jpeg" } | "remove" | null };
+export type BrandInput = { highlight: string; font: FontId; logoPosition: LogoPosition; logo: { bytes: Uint8Array; type: "image/png" | "image/jpeg" } | "remove" | null };
 
-export function checkBrand(form: { highlight: unknown; logoPosition: unknown; removeLogo: boolean; logo: Uint8Array | null }):
+export function checkBrand(form: { highlight: unknown; font: unknown; logoPosition: unknown; removeLogo: boolean; logo: Uint8Array | null }):
   { ok: true; input: BrandInput } | { ok: false; error: string } {
   if (!isHex(form.highlight)) return { ok: false, error: "Warna tidak sah. Gunakan format #RRGGBB." };
+  if (!isFont(form.font)) return { ok: false, error: "Fon tidak sah." };
   if (!isLogoPosition(form.logoPosition)) return { ok: false, error: "Kedudukan logo tidak sah." };
   let logo: BrandInput["logo"] = form.removeLogo ? "remove" : null;
   if (!form.removeLogo && form.logo && form.logo.length) {
@@ -31,5 +39,5 @@ export function checkBrand(form: { highlight: unknown; logoPosition: unknown; re
     if (!type) return { ok: false, error: "Logo mesti fail PNG atau JPEG." };
     logo = { bytes: form.logo, type };
   }
-  return { ok: true, input: { highlight: form.highlight.toLowerCase(), logoPosition: form.logoPosition, logo } };
+  return { ok: true, input: { highlight: form.highlight.toLowerCase(), font: form.font, logoPosition: form.logoPosition, logo } };
 }

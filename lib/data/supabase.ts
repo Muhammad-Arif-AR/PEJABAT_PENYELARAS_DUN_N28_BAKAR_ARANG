@@ -5,7 +5,7 @@ import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { r2On } from "../env.ts";
 import { deleteObject, putObject, signedView } from "../r2.ts";
-import { DEFAULT_HIGHLIGHT, isHex, isLogoPosition, type Brand, type BrandInput } from "../brand.ts";
+import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, isFont, isHex, isLogoPosition, type Brand, type BrandInput } from "../brand.ts";
 import { checkLink } from "../sources.ts";
 import { toGenre } from "../genre.ts";
 import { isShareSlug, newShareSlug, sharedFirstLine } from "../share.ts";
@@ -353,13 +353,14 @@ export const isDemo = false;
 export async function getBrand(): Promise<Brand> {
   const ws = await getWorkspace();
   const sb = await userClient();
-  const { data, error } = await sb.from("brand_templates").select("colors, logo_key, logo_position")
+  const { data, error } = await sb.from("brand_templates").select("colors, font_family, logo_key, logo_position")
     .eq("workspace_id", ws.id).order("created_at").limit(1).maybeSingle();
   if (error) fail("brand", error);
   const highlight = isHex(data?.colors?.highlight) ? data.colors.highlight : DEFAULT_HIGHLIGHT;
   const logoPosition = isLogoPosition(data?.logo_position) ? data.logo_position : "tr";
   const logoUrl = data?.logo_key && r2On ? await signedView(data.logo_key) : null;
-  return { highlight, logoPosition, logoUrl };
+  const font = isFont(data?.font_family) ? data.font_family : DEFAULT_FONT;
+  return { highlight, font, logoPosition, logoUrl };
 }
 
 export async function saveBrand(v: BrandInput): Promise<void> {
@@ -379,7 +380,7 @@ export async function saveBrand(v: BrandInput): Promise<void> {
     if (logoKey && r2On) await deleteObject(logoKey).catch(() => {});
     logoKey = null;
   }
-  const row = { colors: { ...(cur?.colors ?? {}), highlight: v.highlight }, logo_key: logoKey, logo_position: v.logoPosition };
+  const row = { colors: { ...(cur?.colors ?? {}), highlight: v.highlight }, logo_key: logoKey, logo_position: v.logoPosition, font_family: v.font };
   const { error } = cur
     ? await admin.from("brand_templates").update(row).eq("id", cur.id)
     : await admin.from("brand_templates").insert({ ...row, workspace_id: ws.id, name: "Utama" });

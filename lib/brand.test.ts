@@ -13,9 +13,10 @@ test("logo type comes from the bytes", () => {
 });
 
 test("checkBrand validates colour, position and logo", () => {
-  const base = { highlight: "#12ABef", logoPosition: "br", removeLogo: false, logo: null };
+  const base = { highlight: "#12ABef", font: "anton", logoPosition: "br", removeLogo: false, logo: null };
   const ok = checkBrand(base);
-  assert.ok(ok.ok && ok.input.highlight === "#12abef" && ok.input.logo === null);
+  assert.ok(ok.ok && ok.input.highlight === "#12abef" && ok.input.font === "anton" && ok.input.logo === null);
+  assert.equal(checkBrand({ ...base, font: "Comic Sans" }).ok, false);
   assert.equal(checkBrand({ ...base, highlight: "red" }).ok, false);
   assert.equal(checkBrand({ ...base, logoPosition: "middle" }).ok, false);
   const withLogo = checkBrand({ ...base, logo: PNG });

@@ -294,8 +294,12 @@ def _corner(path, x, y):
     return tuple(raw[:3])
 
 
-def test_export_carries_the_brand_logo_only_from_its_own_folder(pg, sql, ws, tmp_path, video, words_file):
+def test_export_carries_the_brand_logo_only_from_its_own_folder(pg, sql, ws, tmp_path, video, words_file, monkeypatch):
     import subprocess
+    from klip_worker import pipeline
+    fonts = []
+    real_build_ass = pipeline.build_ass
+    monkeypatch.setattr(pipeline, "build_ass", lambda *a, **k: (fonts.append(k.get("font")), real_build_ass(*a, **k))[1])
     storage = LocalStorage(tmp_path / "r2")
     pid = new_project(sql, ws, storage, video)
     d = deps(pg, storage, words_file)
@@ -310,7 +314,7 @@ def test_export_carries_the_brand_logo_only_from_its_own_folder(pg, sql, ws, tmp
 
     def render(key, tag):
         sql("delete from brand_templates where workspace_id = %s", ws)
-        sql("insert into brand_templates (workspace_id, name, colors, logo_key, logo_position) values (%s, 'Utama', %s, %s, 'tl')",
+        sql("insert into brand_templates (workspace_id, name, colors, logo_key, logo_position, font_family) values (%s, 'Utama', %s, %s, 'tl', 'anton')",
             ws, '{"highlight": "#12abef"}', key)
         e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash) "
                 "values (%s, %s, 'mp4', '720p', '9:16', false, %s) returning id", clip["id"], ws, tag)[0]["id"]
@@ -323,3 +327,4 @@ def test_export_carries_the_brand_logo_only_from_its_own_folder(pg, sql, ws, tmp
     assert g > 180 and r < 90 and b < 90
     r, g, b = _corner(render(other, "brand-other"), 40, 40)    # another workspace's key is ignored
     assert not (g > 180 and r < 90 and b < 90)
+    assert fonts[-2:] == ["anton", "anton"]

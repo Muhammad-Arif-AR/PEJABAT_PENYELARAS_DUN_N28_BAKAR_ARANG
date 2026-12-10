@@ -33,7 +33,7 @@ klip_worker/
   notify.py      HMAC-signed callback to /api/webhooks/worker
   llm.py         Claude (structured output, streaming, refusal fallback)
 modal_app.py     deployment on Modal (GPU drain, wake endpoint, 5-minute sweep)
-fonts/           Montserrat (SIL OFL, see fonts/OFL.txt) for captions
+fonts/           Montserrat, Poppins, Anton, Nunito (SIL OFL, see fonts/OFL-*.txt) for captions
 ```
 
 ## Run the tests

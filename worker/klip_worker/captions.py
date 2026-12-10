@@ -31,6 +31,15 @@ PRESETS = {
 }
 DEFAULT_PRESET = "kunyit"
 
+# Caption fonts a brand may pick, all SIL OFL and shipped in worker/fonts (and public/fonts for
+# the web preview). Keep the ids in step with lib/brand.ts FONTS.
+FONTS = {"montserrat": "Montserrat", "poppins": "Poppins", "anton": "Anton", "nunito": "Nunito"}
+DEFAULT_FONT = "montserrat"
+
+
+def font_family(font_id: str | None) -> str:
+    return FONTS.get(font_id or "", FONTS[DEFAULT_FONT])
+
 
 def _ts(ms: int) -> str:
     ms = max(0, ms)
@@ -83,10 +92,11 @@ def build_ass(
     words: list[Word], *, clip_start_ms: int, clip_end_ms: int, width: int, height: int,
     spelling: str = "baku", overrides: dict | None = None, watermark: str | None = None,
     preset: str = DEFAULT_PRESET, keywords: set[int] | frozenset[int] = frozenset(),
-    highlight: str = HIGHLIGHT, watermark_corner: str = "tr",
+    highlight: str = HIGHLIGHT, watermark_corner: str = "tr", font: str = DEFAULT_FONT,
 ) -> str:
     """highlight: the spoken-word colour as ASS &H00BBGGRR (the workspace's brand colour, see
-    ass_colour); watermark_corner "tl" moves the watermark out of a top-right logo's way."""
+    ass_colour); watermark_corner "tl" moves the watermark out of a top-right logo's way;
+    font: a FONTS id (anything else gives the default)."""
     overrides = overrides or {}
     look = PRESETS.get(preset, PRESETS[DEFAULT_PRESET])
     shown = []
@@ -113,7 +123,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Montserrat,{size},{base},{base},{BLACK if not look["box"] else back},{back},{look["bold"]},0,0,0,100,100,0,0,{border},{outline},{shadow},2,{width // 12},{width // 12},{margin_v},1
+Style: Cap,{font_family(font)},{size},{base},{base},{BLACK if not look["box"] else back},{back},{look["bold"]},0,0,0,100,100,0,0,{border},{outline},{shadow},2,{width // 12},{width // 12},{margin_v},1
 Style: Mark,Montserrat,{round(height * 0.022)},&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,0,{7 if watermark_corner == "tl" else 9},{width // 24},{width // 24},{height // 40},1
 
 [Events]

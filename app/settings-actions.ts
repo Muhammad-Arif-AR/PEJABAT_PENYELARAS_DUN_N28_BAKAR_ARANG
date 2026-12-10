@@ -99,7 +99,7 @@ export async function saveBrandAction(_prev: FormState, form: FormData): Promise
     logo = new Uint8Array(await file.arrayBuffer());
   }
   const checked = checkBrand({
-    highlight: form.get("highlight"), logoPosition: form.get("logoPosition"), removeLogo: form.get("removeLogo") === "on", logo,
+    highlight: form.get("highlight"), font: form.get("font"), logoPosition: form.get("logoPosition"), removeLogo: form.get("removeLogo") === "on", logo,
   });
   if (!checked.ok) return { error: checked.error };
   try {

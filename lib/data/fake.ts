@@ -6,7 +6,7 @@ import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { checkLink } from "../sources.ts";
 import { newShareSlug, sharedFirstLine } from "../share.ts";
-import { DEFAULT_HIGHLIGHT, type Brand, type BrandInput } from "../brand.ts";
+import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, type Brand, type BrandInput } from "../brand.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
@@ -201,7 +201,7 @@ export async function getSharedProject(slug: string): Promise<SharedProject | nu
 export const isDemo = true;
 
 export async function getBrand(): Promise<Brand> {
-  return store().brand ?? { highlight: DEFAULT_HIGHLIGHT, logoUrl: null, logoPosition: "tr" };
+  return store().brand ?? { highlight: DEFAULT_HIGHLIGHT, font: DEFAULT_FONT, logoUrl: null, logoPosition: "tr" };
 }
 
 // Demo mode keeps the logo as a data URL in memory; the real layer puts it in R2.
@@ -210,5 +210,5 @@ export async function saveBrand(v: BrandInput): Promise<void> {
   const cur = await getBrand();
   const logoUrl = v.logo === "remove" ? null
     : v.logo ? `data:${v.logo.type};base64,${Buffer.from(v.logo.bytes).toString("base64")}` : cur.logoUrl;
-  s.brand = { highlight: v.highlight, logoPosition: v.logoPosition, logoUrl };
+  s.brand = { highlight: v.highlight, font: v.font, logoPosition: v.logoPosition, logoUrl };
 }

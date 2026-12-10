@@ -57,6 +57,20 @@ Status: fixed in the same commit:
 - The SRT route applies the spelling, then the editor fixes, which win.
 - Words are looked up in a `Map`, so a word like "constructor" cannot hit an object prototype key.
 
+### BUG-004: burned-in captions never used the caption font
+
+- Severity: S3 (captions rendered, but in whatever font the machine had, not ours)
+- Flow / case: F04 (MP4 export)
+- Screen: none (worker)
+
+Steps
+1. Render any MP4 export, then run FFmpeg with `-v verbose` on the same ASS file and `fontsdir=worker/fonts`.
+
+Expected: `fontselect: (Montserrat, 700, 0) -> Montserrat-...`.
+Actual: `-> Inter-Bold` (a system font). The shipped Montserrat was a variable font whose legacy family name is "Montserrat Thin", and libass neither matched that name nor picked weights from a variable font.
+Evidence: `test_libass_finds_every_caption_font_by_name` (worker).
+Status: fixed with the font choice. `worker/tools/static_fonts.py` cuts one static bold face per family and names it plainly, and the test checks that libass lands on our own file for each of the 4 fonts.
+
 ## To check (not reproduced as bugs)
 
 - **Line grouping differs.** The web SRT groups up to 5 words / 1.8 s. The worker's captions use 3 words / 22 characters. Both are valid, but an SRT may not line up one-to-one with the burned-in lines. If users mind, use one rule.
