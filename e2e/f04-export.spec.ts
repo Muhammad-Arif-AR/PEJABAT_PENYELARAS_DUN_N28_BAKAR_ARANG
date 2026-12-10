@@ -30,6 +30,24 @@ test.describe("F04 export several clips", () => {
     check();
   });
 
+  test("F04-H2 captions can be translated: 21 languages, SRT waits for the render engine in demo", async ({ page }) => {
+    const check = guard(page);
+    await page.goto("/projek/p-ceramah");
+    await page.getByRole("checkbox").first().check();
+    await page.getByRole("button", { name: "Eksport 1 klip" }).click();
+    const dialog = page.getByRole("dialog");
+    const lang = dialog.getByLabel("Bahasa kapsyen");
+    await expect(lang).toHaveValue("asal");
+    await expect(lang.locator("option")).toHaveCount(22);
+    await expect(dialog.getByRole("link", { name: "SRT" })).toBeVisible();
+    await lang.selectOption("en");
+    await expect(dialog.getByText(/diterjemah oleh AI/)).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "SRT" })).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "SRT" })).toBeDisabled();
+    await axe(page);
+    check();
+  });
+
   test("F04-E1 export button is off until something is selected", async ({ page }) => {
     const check = guard(page);
     await page.goto("/projek/p-ceramah");
@@ -50,6 +68,13 @@ test.describe("F04 export several clips", () => {
     });
     expect(shape.status()).toBe(400);
     expect((await shape.json()).error).toBe("bad request");
+    const ids = { projectId: "00000000-0000-4000-8000-000000000001", clipId: "00000000-0000-4000-8000-000000000002" };
+    // a translated SRT needs a language, and only known languages are taken
+    expect((await request.post("/api/exports", { data: { ...ids, format: "srt" } })).status()).toBe(400);
+    expect((await request.post("/api/exports", { data: { ...ids, format: "mp4", language: "xx" } })).status()).toBe(400);
+    const tr = await request.post("/api/exports", { data: { ...ids, format: "srt", language: "zh" } });
+    expect(tr.status()).toBe(400);
+    expect((await tr.json()).error).toMatch(/mod demo/);
     expect((await request.get("/api/klip/p-ceramah/tiada/xml")).status()).toBe(404);
   });
 });

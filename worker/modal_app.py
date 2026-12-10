@@ -21,7 +21,8 @@ models = modal.Volume.from_name("klip-melayu-models", create_if_missing=True)
 image = (
     # CUDA 12 + cuDNN 9, what faster-whisper's CTranslate2 needs on GPU
     modal.Image.from_registry("nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04", add_python="3.12")
-    .apt_install("ffmpeg", "fontconfig")
+    # Noto: glyphs for translated captions (Chinese, Japanese, Korean, Tamil, Arabic, Thai, Hindi, ...)
+    .apt_install("ffmpeg", "fontconfig", "fonts-noto-core", "fonts-noto-cjk")
     .pip_install_from_requirements("requirements.txt")
     .pip_install("faster-whisper==1.2.1", "fastapi[standard]")
     .env({"HF_HOME": "/models/hf", "KLIP_ASR_ENGINE": "faster-whisper", "KLIP_WHISPER_DEVICE": "cuda",

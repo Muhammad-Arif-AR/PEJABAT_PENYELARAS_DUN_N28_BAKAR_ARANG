@@ -19,7 +19,9 @@ from .errors import UserFacingError
 from .llm import Llm
 from .notify import WebNotifier
 from .pick import pick_clips, pick_plain
+from .spelling import caption_word
 from .storage import Storage
+from .translate import translate_words
 from .vocab import apply_vocabulary
 from .words import Word, sentences
 
@@ -214,12 +216,16 @@ def render_export(job: dict, d: Deps) -> None:
     keep = keep_segments(words, e["start_ms"], e["end_ms"], edits.get("deleted", []))
     timeline = retime(words, keep, edits.get("timing") or {})
     length = sum(b - a for a, b in keep)
+    lang = e.get("caption_language")
+    if lang:  # captions in another language: translate the words as they would be shown
+        shown = [{**w, "w": overrides.get(str(w["i"])) or caption_word(w["w"], spelling)} for w in timeline]
+        timeline = translate_words(shown, d.llm, lang)
     with tempfile.TemporaryDirectory(prefix="klip-") as tmp:
         tmp = Path(tmp)
         if e["format"] == "srt":
             out = tmp / "clip.srt"
             out.write_text(to_srt(timeline, clip_start_ms=0, clip_end_ms=length, spelling=spelling,
-                                  overrides=overrides),
+                                  overrides=overrides, lang=lang),
                            encoding="utf-8")
             ctype = "application/x-subrip"
         elif e["format"] == "mp4":
@@ -251,7 +257,7 @@ def render_export(job: dict, d: Deps) -> None:
                                      keywords=frozenset(int(i) for i in edits.get("highlight", [])),
                                      highlight=ass_colour((brand.get("colors") or {}).get("highlight")),
                                      watermark_corner="tl" if logo and logo_pos == "tr" else "tr",
-                                     font=brand.get("font_family")), encoding="utf-8")
+                                     font=brand.get("font_family"), lang=lang), encoding="utf-8")
             out = tmp / "clip.mp4"
             x = crop_x(src, media.probe(src), start_ms=e["start_ms"], end_ms=e["end_ms"], aspect=e["aspect_ratio"],
                        edits=edits, words=words)

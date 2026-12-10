@@ -357,3 +357,37 @@ def test_export_joins_the_brand_intro_but_not_another_workspaces_outro(pg, sql, 
     assert abs(ms - (clip["end_ms"] - clip["start_ms"] + 2000)) < 400   # the intro only
     r, g, b = _corner(storage.root / row["file_key"], 356, 636)          # second 1: the intro, centred
     assert g > 180 and r < 90
+
+
+def test_export_with_translated_captions(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file, FakeLlm())
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    ids = []
+    for fmt, lang in (("srt", "en"), ("mp4", "zh")):
+        e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash, "
+                "caption_language) values (%s, %s, %s, '720p', '9:16', false, 'tr', %s) returning id",
+                clip["id"], ws, fmt, lang)[0]["id"]
+        sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+        ids.append(e)
+    assert drain(d) == 2
+    rows = [sql("select * from exports where id = %s", e)[0] for e in ids]
+    assert [r["status"] for r in rows] == ["ready", "ready"], [r["error"] for r in rows]
+    srt = (storage.root / rows[0]["file_key"]).read_text()
+    assert srt.startswith("1\n00:00:00,") and "Hello friends," in srt and "sentence 0." in srt
+
+
+def test_translated_export_without_a_model_fails_with_a_message(pg, sql, ws, tmp_path, video, words_file):
+    storage = LocalStorage(tmp_path / "r2")
+    pid = new_project(sql, ws, storage, video)
+    d = deps(pg, storage, words_file)  # no LLM
+    drain(d)
+    clip = sql("select * from clips where project_id = %s order by rank limit 1", pid)[0]
+    e = sql("insert into exports (clip_id, workspace_id, format, resolution, aspect_ratio, watermark, edits_hash, "
+            "caption_language) values (%s, %s, 'srt', '720p', '9:16', false, 'tr', 'en') returning id", clip["id"], ws)[0]["id"]
+    sql("insert into jobs (kind, export_id) values ('render_export', %s)", e)
+    drain(d)
+    row = sql("select * from exports where id = %s", e)[0]
+    assert row["status"] == "failed" and "Terjemahan" in row["error"]

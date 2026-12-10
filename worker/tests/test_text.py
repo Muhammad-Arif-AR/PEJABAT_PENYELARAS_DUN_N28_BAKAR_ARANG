@@ -278,3 +278,83 @@ def test_libass_finds_every_caption_font_by_name(tmp_path):
                              capture_output=True, text=True, check=True).stderr
         picked = re.search(r"fontselect: \(([^,]+), \d+, \d\) -> ([^,]+),", log)
         assert picked and picked.group(1) == family and picked.group(2).startswith(family + "-"), (fid, picked and picked.groups())
+
+
+# --- caption translation (translate.py)
+
+def _clip_words():
+    return make_words(repeat=1)[:40]
+
+
+def test_translation_keeps_sentence_times_and_spreads_words():
+    from klip_worker.translate import translate_words
+
+    src = _clip_words()
+    sents = sentences(src)
+    out = translate_words(src, FakeLlm(), "en")
+    assert [w["i"] for w in out] == list(range(len(out)))
+    assert " ".join(w["w"] for w in out).startswith("Hello friends, sentence 0.")
+    for s in sents:
+        mine = [w for w in out if s.s <= w["s"] < s.e]
+        assert mine[0]["s"] == s.s and mine[-1]["e"] == s.e
+        assert all(a["e"] == b["s"] for a, b in zip(mine, mine[1:]))
+
+
+def test_translation_keeps_the_original_where_the_model_skips_a_sentence():
+    from klip_worker.translate import translate_words
+
+    src = _clip_words()
+    out = translate_words(src, FakeLlm(translate=lambda got: [{"n": n, "t": "Hi."} for n, _ in got if n != 1]), "en")
+    s1 = sentences(src)[1]
+    kept = [w for w in out if s1.s <= w["s"] < s1.e]
+    assert [w["w"] for w in kept] == [w["w"] for w in src[s1.a:s1.b + 1]]
+
+
+def test_translation_needs_a_model_and_a_known_language():
+    import pytest
+    from klip_worker.errors import UserFacingError
+    from klip_worker.translate import translate_words
+
+    with pytest.raises(UserFacingError):
+        translate_words(_clip_words(), None, "en")
+    with pytest.raises(UserFacingError):
+        translate_words(_clip_words(), FakeLlm(), "xx")
+
+
+def test_chinese_captions_are_cut_into_character_runs_without_spaces():
+    from klip_worker.translate import translate_words
+
+    src = _clip_words()
+    out = translate_words(src, FakeLlm(translate=lambda got: [{"n": n, "t": "大家好欢迎来到我们的节目今天分享三件事"} for n, _ in got]), "zh")
+    assert all(len(w["w"]) <= 6 for w in out)
+    end = max(w["e"] for w in out)
+    srt = to_srt(out, clip_start_ms=0, clip_end_ms=end, lang="zh")
+    assert "大家好欢迎来\n" in srt and "到我们的节目" in srt
+    assert " " not in srt.split("\n")[2]
+    ass = build_ass(out, clip_start_ms=0, clip_end_ms=end, width=720, height=1280, lang="zh")
+    assert "大家好欢迎" in ass
+
+
+def test_translated_captions_have_no_word_highlight_or_spelling_changes():
+    from klip_worker.captions import HIGHLIGHT
+    from klip_worker.translate import translate_words
+
+    out = translate_words(_clip_words(), FakeLlm(translate=lambda got: [{"n": n, "t": "I dah tak know."} for n, _ in got]), "en")
+    end = max(w["e"] for w in out)
+    ass = build_ass(out, clip_start_ms=0, clip_end_ms=end, width=720, height=1280, keywords={0, 1})
+    assert HIGHLIGHT in ass.split("[Events]")[1]  # untranslated: the spoken word is highlighted
+    ass = build_ass(out, clip_start_ms=0, clip_end_ms=end, width=720, height=1280, keywords={0, 1}, lang="en")
+    events = ass.split("[Events]")[1]
+    assert "\\c" not in events and "dah tak" in events  # baku spelling not applied to a translation
+
+
+def test_wide_character_lines_fit_the_frame():
+    from klip_worker.translate import _spread
+
+    zh = _spread("大家好欢迎来到我们的节目今天分享三件事情", "zh", 0, 6000, 0)
+    ass = build_ass(zh, clip_start_ms=0, clip_end_ms=6000, width=720, height=1280, lang="zh", preset="bersih")
+    size = round(1280 * 0.034)
+    for line in ass.split("[Events]")[1].splitlines():
+        if line.startswith("Dialogue: 0,"):
+            text = line.split(",,0,0,0,,", 1)[1]
+            assert len(text) * size <= 720 - 2 * (720 // 12), text

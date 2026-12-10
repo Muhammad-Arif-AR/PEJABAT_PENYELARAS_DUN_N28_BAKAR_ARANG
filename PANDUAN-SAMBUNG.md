@@ -26,6 +26,7 @@ Selepas fasa ini, orang boleh daftar dengan e-mel, nampak pakej, dan bayar melal
 5. Mesej yang betul ialah **"Success. No rows returned"**.
    - Kalau keluar ralat merah, ambil screenshot dan hantar kepada saya.
    - **Jangan Run kali kedua.**
+   - Kalau anda sudah Run fail ini sebelum ini, dan saya kemudian beritahu ada kemas kini pangkalan data, jangan Run semula fail ini. Saya akan beri fail kecil yang berasingan untuk kemas kini itu.
 
 ### 3. Tetapkan alamat log masuk
 Di Supabase, buka **Authentication → URL Configuration**, kemudian isi:

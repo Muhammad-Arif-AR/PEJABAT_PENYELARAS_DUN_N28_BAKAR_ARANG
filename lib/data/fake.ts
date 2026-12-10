@@ -5,6 +5,7 @@ import { creditsFor } from "../credits.ts";
 import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { checkLink } from "../sources.ts";
+import type { CaptionLanguage } from "../languages.ts";
 import { newShareSlug, sharedFirstLine } from "../share.ts";
 import { cleanPayerRef, MAX_PENDING, newReference, packageFor } from "../manual-pay.ts";
 import { FREE_CREDITS, ITEM_PLAN } from "../billing.ts";
@@ -12,7 +13,7 @@ import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, type Brand, type BrandInput, type Bump
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
-  type AspectRatio, type Clip, type ManualPayment, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type SharedProject, type Word, type Workspace,
+  type AspectRatio, type Clip, type ManualPayment, type ClipEdit, type ExportFormat, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type SharedProject, type Word, type Workspace,
 } from "./types.ts";
 
 interface Store {
@@ -170,8 +171,9 @@ export async function deleteVocabulary(id: string): Promise<void> {
 }
 
 // Rendering needs the media worker, which demo mode does not have.
-export async function requestExport(_projectId: string, _clipId: string, _format: "mp4", _aspect?: AspectRatio): Promise<ExportInfo> {
-  throw new Error("Eksport MP4 tidak tersedia dalam mod demo.");
+export async function requestExport(_projectId: string, _clipId: string, _format: ExportFormat, _aspect?: AspectRatio,
+  _language?: CaptionLanguage): Promise<ExportInfo> {
+  throw new Error("Eksport ini tidak tersedia dalam mod demo.");
 }
 
 export async function getExport(_id: string): Promise<ExportInfo | null> {

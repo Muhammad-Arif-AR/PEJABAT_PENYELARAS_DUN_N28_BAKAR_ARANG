@@ -1,3 +1,4 @@
+import type { CaptionLanguage } from "../languages.ts";
 import type { Genre } from "../genre.ts";
 // Shapes mirror replica/schema.sql (camelCase). The fake and the real data layer both return these.
 
@@ -131,7 +132,11 @@ export interface ExportInfo {
   fileKey: string | null;
   expiresAt: string | null;
   clipTitle: string;
+  format: ExportFormat;
+  language: CaptionLanguage | null;
 }
+
+export type ExportFormat = "mp4" | "srt";
 
 export interface NewProjectInput {
   title: string;

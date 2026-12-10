@@ -26,7 +26,7 @@ Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes
 Multiple aspect ratio exports of one clip,export,should,yes,partial,"export dialog ""Bentuk video MP4"": the same clip at 9:16, 1:1 or 16:9 with its framing edits; worker test renders 1:1 and 16:9 from a 9:16 clip; not yet run against R2 (needs keys)"
 Export as XML for Premiere / DaVinci Resolve,export,should,yes,yes,"FCP7 XML (xmeml) for Premiere and Resolve: kept parts as cuts on the source, video + audio; 30 fps assumed (source rate not stored); framing and captions not carried (SRT alongside)"
 Emoji and keyword highlight in captions,editor,should,yes,partial,"keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer)"
-Captions in 20+ languages / translation,editor,should,yes,no,
+Captions in 20+ languages / translation,editor,should,yes,partial,"export dialog 'Bahasa kapsyen': 21 languages; worker translates sentence by sentence with Claude and keeps sentence timing (no word highlight); MP4 burned in (Noto fonts for CJK/Tamil/Arabic/Thai, wide lines fitted) or SRT; tested with a stand-in model; needs ANTHROPIC_API_KEY and R2"
 Share a project by public link,sharing,should,yes,yes,"project page toggle gives an unguessable /s/<slug> link; read-only gallery without source link, file name or credits; noindex; stop sharing kills the link"
 Export download link expires (free plan),export,should,yes,yes,"export_keep_days(plan): free 7, starter 30, pro/business 90 days; shown in pricing; after expiry a re-render costs no credits"
 Multimodal clipping for videos with little speech,processing,could,yes,no,original: ClipAnything; hard

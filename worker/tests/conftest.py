@@ -50,13 +50,21 @@ class FakeLlm:
     """Plays the model's part. Correction: fixes 'perniagan' if present. Picking: proposes
     clips from the sentence list it was shown, the first sentence of each window and on."""
 
-    def __init__(self, corrections=None, picks=None):
+    def __init__(self, corrections=None, picks=None, translate=None):
         self.corrections = corrections
         self.picks = picks
+        self.translate = translate
         self.calls = []
 
     def json(self, system, user, schema, *, effort="medium"):
         self.calls.append((system, user, effort))
+        if "lines" in schema["properties"]:
+            import re
+
+            got = [(int(n), t) for n, t in re.findall(r"^\[(\d+)\] (.*)$", user, flags=re.M)]
+            if self.translate is not None:
+                return {"lines": self.translate(got)}
+            return {"lines": [{"n": n, "t": f"Hello friends, sentence {n}."} for n, _ in got]}
         if "replacements" in schema["properties"]:
             if self.corrections is not None:
                 return {"replacements": self.corrections(user)}

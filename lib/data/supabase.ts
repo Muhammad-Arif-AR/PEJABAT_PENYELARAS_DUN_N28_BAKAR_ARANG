@@ -7,6 +7,7 @@ import { r2On } from "../env.ts";
 import { deleteObject, objectSize, putObject, signedView } from "../r2.ts";
 import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, isBumperKey, isFont, isHex, isLogoPosition, MAX_BUMPER_BYTES, type Brand, type BrandInput, type BumperKind } from "../brand.ts";
 import { checkLink } from "../sources.ts";
+import type { CaptionLanguage } from "../languages.ts";
 import { toGenre } from "../genre.ts";
 import { isShareSlug, newShareSlug, sharedFirstLine } from "../share.ts";
 import { cleanPayerRef, MAX_PENDING, newReference, packageFor } from "../manual-pay.ts";
@@ -14,7 +15,7 @@ import { adminClient, currentUser, userClient } from "../supabase/server.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
   type AspectRatio, type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type SharedProject, type Word, type Workspace,
-  type ManualPayment,
+  type ManualPayment, type ExportFormat,
 } from "./types.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -293,14 +294,17 @@ export async function deleteVocabulary(id: string): Promise<void> {
 }
 
 function toExport(r: Row, clipTitle: string): ExportInfo {
-  return { id: r.id, status: r.status, error: r.error, fileKey: r.file_key, expiresAt: r.expires_at, clipTitle };
+  return { id: r.id, status: r.status, error: r.error, fileKey: r.file_key, expiresAt: r.expires_at, clipTitle,
+    format: r.format, language: r.caption_language ?? null };
 }
 
 // Final-quality render, done by the worker. Re-uses an earlier render of the same clip with
 // the same edits and options (the exports_dedupe index), so a second click costs nothing.
 // aspect: render this clip in another shape than the one it was made in (the crop follows the
-// same framing edits); omitted, the clip's own aspect ratio.
-export async function requestExport(projectId: string, clipId: string, format: "mp4", aspect?: AspectRatio): Promise<ExportInfo> {
+// same framing edits); omitted, the clip's own aspect ratio. language: captions translated by
+// the worker; omitted, the spoken language (a plain SRT is made on the spot by its own route).
+export async function requestExport(projectId: string, clipId: string, format: ExportFormat, aspect?: AspectRatio,
+  language?: CaptionLanguage): Promise<ExportInfo> {
   const sb = await userClient();
   const { data: clip, error } = await sb.from("clips")
     .select("id, title, workspace_id, aspect_ratio, edits, caption_style, workspaces(plan)")
@@ -311,13 +315,14 @@ export async function requestExport(projectId: string, clipId: string, format: "
   const plan = (clip.workspaces as unknown as { plan: string } | null)?.plan ?? "free";
   const row = {
     clip_id: clip.id, workspace_id: clip.workspace_id, format, resolution: "1080p", aspect_ratio: aspect ?? clip.aspect_ratio,
-    watermark: plan === "free",
+    watermark: plan === "free", caption_language: language ?? null,
     edits_hash: createHash("sha256").update(JSON.stringify([clip.edits ?? {}, clip.caption_style ?? {}])).digest("hex"),
   };
   const admin = adminClient();
   const { data: existing } = await admin.from("exports").select("*")
     .eq("clip_id", row.clip_id).eq("format", row.format).eq("resolution", row.resolution)
     .eq("aspect_ratio", row.aspect_ratio).eq("watermark", row.watermark).eq("edits_hash", row.edits_hash)
+    .filter("caption_language", row.caption_language ? "eq" : "is", row.caption_language ?? null)
     .in("status", ["queued", "rendering", "ready"]).maybeSingle();
   if (existing) {
     const expired = existing.status === "ready" && existing.expires_at && new Date(existing.expires_at) < new Date();

@@ -5,7 +5,10 @@ being spoken is highlighted. Times are relative to the clip start.
 """
 from __future__ import annotations
 
+import unicodedata
+
 from .spelling import caption_word
+from .translate import separator
 from .words import Word
 
 MAX_LINE_WORDS = 3
@@ -68,17 +71,23 @@ def _key(w: Word, keywords, base: str) -> str:
     return f"{{\\c{KEYWORD}}}{t}{{\\c{base}}}" if w["i"] in keywords else t
 
 
-def lines(words: list[Word], max_words: int = MAX_LINE_WORDS, max_chars: int = MAX_LINE_CHARS) -> list[list[Word]]:
+def text_width(text: str) -> int:
+    """Display width in Latin-letter units: Chinese, Japanese and Korean characters count 2."""
+    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in text)
+
+
+def lines(words: list[Word], max_words: int = MAX_LINE_WORDS, max_chars: int = MAX_LINE_CHARS,
+          sep: str = " ") -> list[list[Word]]:
     out: list[list[Word]] = []
     cur: list[Word] = []
     for k, w in enumerate(words):
         cur.append(w)
         nxt = words[k + 1] if k + 1 < len(words) else None
-        chars = sum(len(x["w"]) + 1 for x in cur)
+        chars = sum(text_width(x["w"]) + len(sep) for x in cur)
         end = (
             nxt is None
             or len(cur) >= max_words
-            or chars + len(nxt["w"]) > max_chars
+            or chars + text_width(nxt["w"]) > max_chars
             or nxt["s"] - w["e"] >= LINE_BREAK_GAP_MS
             or w["w"].rstrip()[-1:] in ".?!,"
         )
@@ -93,17 +102,25 @@ def build_ass(
     spelling: str = "baku", overrides: dict | None = None, watermark: str | None = None,
     preset: str = DEFAULT_PRESET, keywords: set[int] | frozenset[int] = frozenset(),
     highlight: str = HIGHLIGHT, watermark_corner: str = "tr", font: str = DEFAULT_FONT,
+    lang: str | None = None,
 ) -> str:
     """highlight: the spoken-word colour as ASS &H00BBGGRR (the workspace's brand colour, see
     ass_colour); watermark_corner "tl" moves the watermark out of a top-right logo's way;
-    font: a FONTS id (anything else gives the default)."""
+    font: a FONTS id (anything else gives the default); lang: the words are a translation
+    (translate.py) in this language: shown as they are, with no spoken-word highlight or
+    keyword marks, since their timings are approximate. Glyphs a caption font lacks (Chinese,
+    Tamil, Arabic...) come from the Noto fonts in the worker image through fontconfig."""
     overrides = overrides or {}
     look = PRESETS.get(preset, PRESETS[DEFAULT_PRESET])
+    if lang:
+        look = {**look, "highlight": False}
+        keywords = frozenset()
+    sep = separator(lang)
     shown = []
     for w in words:
         if w["e"] <= clip_start_ms or w["s"] >= clip_end_ms:
             continue
-        text = overrides.get(str(w["i"])) or caption_word(w["w"], spelling)
+        text = w["w"] if lang else overrides.get(str(w["i"])) or caption_word(w["w"], spelling)
         if look["upper"]:
             text = text.upper()
         shown.append({**w, "w": text, "s": w["s"] - clip_start_ms, "e": w["e"] - clip_start_ms})
@@ -130,7 +147,12 @@ Style: Mark,Montserrat,{round(height * 0.022)},&H40FFFFFF,&H40FFFFFF,&H80000000,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     events = []
-    groups = lines(shown, look["words"], look["chars"])
+    max_chars = look["chars"]
+    if any(text_width(w["w"]) > len(w["w"]) for w in shown):
+        # libass only wraps at spaces, so lines of wide characters must fit the frame by themselves:
+        # each takes about one font size across, inside the side margins
+        max_chars = min(max_chars, (width - 2 * (width // 12)) // size * 2)
+    groups = lines(shown, look["words"], max_chars, sep)
     for g, line in enumerate(groups):
         # hold a line through a short pause, so captions do not flicker between lines
         next_start = groups[g + 1][0]["s"] if g + 1 < len(groups) else None
@@ -140,7 +162,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not look["highlight"]:
             start, end = line[0]["s"], line_end
             if end > start:
-                text = " ".join(_key(x, keywords, base) for x in line)
+                text = sep.join(_key(x, keywords, base) for x in line)
                 events.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{text}")
             continue
         for k, w in enumerate(line):
@@ -159,19 +181,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def to_srt(words: list[Word], *, clip_start_ms: int, clip_end_ms: int, spelling: str = "baku",
-           overrides: dict | None = None) -> str:
+           overrides: dict | None = None, lang: str | None = None) -> str:
+    """lang: the words are a translation in this language (shown as they are)."""
     overrides = overrides or {}
+    sep = separator(lang)
 
     def t(ms: int) -> str:
         ms = max(0, ms)
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
     shown = [
-        {**w, "w": overrides.get(str(w["i"])) or caption_word(w["w"], spelling),
+        {**w, "w": w["w"] if lang else overrides.get(str(w["i"])) or caption_word(w["w"], spelling),
          "s": w["s"] - clip_start_ms, "e": w["e"] - clip_start_ms}
         for w in words if w["e"] > clip_start_ms and w["s"] < clip_end_ms
     ]
     blocks = []
-    for n, line in enumerate(lines(shown), 1):
-        blocks.append(f"{n}\n{t(line[0]['s'])} --> {t(line[-1]['e'])}\n{' '.join(w['w'] for w in line)}\n")
+    for n, line in enumerate(lines(shown, sep=sep), 1):
+        blocks.append(f"{n}\n{t(line[0]['s'])} --> {t(line[-1]['e'])}\n{sep.join(w['w'] for w in line)}\n")
     return "\n".join(blocks)

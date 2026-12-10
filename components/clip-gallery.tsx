@@ -3,15 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Download, Loader2, X } from "lucide-react";
-import type { AspectRatio, Clip } from "@/lib/data";
+import type { AspectRatio, Clip, ExportFormat } from "@/lib/data";
+import { CAPTION_LANGUAGES, type CaptionLanguage } from "@/lib/languages";
 import { formatDuration } from "@/lib/credits";
 import { Button, ScorePill, buttonClass } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 type ExportState = { state: "idle" } | { state: "working"; id?: string } | { state: "error"; message: string };
 
-// Asks the worker for a 1080p render, polls until it is ready, then starts the download.
-function Mp4Button({ projectId, clip, aspect }: { projectId: string; clip: Clip; aspect: AspectRatio | "asal" }) {
+// Asks the worker for a 1080p render (or a translated SRT), polls until it is ready, then
+// starts the download.
+function WorkerExportButton({ projectId, clip, format, aspect, language }: {
+  projectId: string; clip: Clip; format: ExportFormat; aspect: AspectRatio | "asal"; language: CaptionLanguage | "asal";
+}) {
   const [s, setS] = useState<ExportState>({ state: "idle" });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -33,7 +37,11 @@ function Mp4Button({ projectId, clip, aspect }: { projectId: string; clip: Clip;
     setS({ state: "working" });
     const r = await fetch("/api/exports", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ projectId, clipId: clip.id, format: "mp4", ...(aspect !== "asal" ? { aspect } : {}) }),
+      body: JSON.stringify({
+        projectId, clipId: clip.id, format,
+        ...(format === "mp4" && aspect !== "asal" ? { aspect } : {}),
+        ...(language !== "asal" ? { language } : {}),
+      }),
     }).catch(() => null);
     const j = r ? await r.json().catch(() => null) : null;
     if (!r?.ok || !j?.id) return setS({ state: "error", message: j?.error ?? "Eksport gagal. Cuba lagi." });
@@ -45,7 +53,9 @@ function Mp4Button({ projectId, clip, aspect }: { projectId: string; clip: Clip;
     <span className="flex flex-col items-end gap-1">
       <button type="button" onClick={start} disabled={s.state === "working"} aria-busy={s.state === "working"}
         className={buttonClass("secondary", "sm")}>
-        {s.state === "working" ? <><Loader2 size={14} className="animate-spin" aria-hidden />Merender…</> : "MP4"}
+        {s.state === "working"
+          ? <><Loader2 size={14} className="animate-spin" aria-hidden />{format === "mp4" ? "Merender…" : "Menterjemah…"}</>
+          : format.toUpperCase()}
       </button>
       {s.state === "error" && <span role="alert" className="text-xs text-danger">{s.message}</span>}
     </span>
@@ -69,6 +79,7 @@ export function ClipGallery({ projectId, clips, firstLines, mp4Enabled }: {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<"score" | "time">("score");
   const [aspect, setAspect] = useState<AspectRatio | "asal">("asal");
+  const [language, setLanguage] = useState<CaptionLanguage | "asal">("asal");
   const sorted = [...clips].sort((a, b) => (sort === "score" ? b.score - a.score : a.startMs - b.startMs));
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const chosen = clips.filter((c) => selected.has(c.id));
@@ -107,17 +118,35 @@ export function ClipGallery({ projectId, clips, firstLines, mp4Enabled }: {
                   <option value="16:9">16:9 melintang (YouTube)</option>
                 </select>
               </label>
+              <label className="mt-3 flex items-center gap-2 text-sm text-text-muted">
+                Bahasa kapsyen
+                <select value={language} onChange={(e) => setLanguage(e.target.value as CaptionLanguage | "asal")}
+                  className="h-8 rounded-md border border-border-input bg-bg px-2 text-text">
+                  <option value="asal">Bahasa asal (seperti dituturkan)</option>
+                  {CAPTION_LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                </select>
+              </label>
+              {language !== "asal" && (
+                <p className="mt-2 text-xs text-text-muted">
+                  Kapsyen diterjemah oleh AI, ayat demi ayat, mengikut masa ayat asal (tanpa sorotan perkataan).
+                  Semak terjemahan sebelum menerbitkan. {!mp4Enabled && "Terjemahan tersedia setelah enjin render disambung."}
+                </p>
+              )}
               <p className="mt-2 text-xs text-text-muted">XML membuka klip sebagai potongan pada video asal anda dalam Premiere Pro atau DaVinci Resolve (30 fps; sambung semula ke fail asal). Bingkai dan kapsyen tidak termasuk: import SRT bersamanya.</p>
               <ul className="mt-4 grid gap-2">
                 {chosen.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
                     <span className="min-w-0 truncate">{c.title}</span>
                     <span className="flex shrink-0 gap-2">
-                      <a href={`/api/klip/${projectId}/${c.id}/srt`} download className={buttonClass("secondary", "sm")}>SRT</a>
+                      {language === "asal"
+                        ? <a href={`/api/klip/${projectId}/${c.id}/srt`} download className={buttonClass("secondary", "sm")}>SRT</a>
+                        : mp4Enabled
+                          ? <WorkerExportButton key={`srt-${language}`} projectId={projectId} clip={c} format="srt" aspect="asal" language={language} />
+                          : <button disabled className={buttonClass("secondary", "sm")} title="Belum tersedia dalam mod demo">SRT</button>}
                       <a href={`/api/klip/${projectId}/${c.id}/xml`} download className={buttonClass("secondary", "sm")}
                         title="Untuk Premiere Pro / DaVinci Resolve">XML</a>
                       {mp4Enabled
-                        ? <Mp4Button key={aspect} projectId={projectId} clip={c} aspect={aspect} />
+                        ? <WorkerExportButton key={`mp4-${aspect}-${language}`} projectId={projectId} clip={c} format="mp4" aspect={aspect} language={language} />
                         : <button disabled className={buttonClass("secondary", "sm")} title="Belum tersedia dalam mod demo">MP4</button>}
                     </span>
                   </li>
