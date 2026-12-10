@@ -18,7 +18,8 @@ export default function Terma() {
           <li>1 kredit = 1 minit video sumber, minimum 1 bagi setiap projek.</li>
           <li>Kredit dipegang semasa diproses dan dipulangkan jika pemprosesan gagal atau anda membatalkannya.</li>
           <li>Kredit bulanan tamat selepas 60 hari; kredit tahunan dan tambahan tamat selepas 12 bulan.</li>
-          <li>Langganan diperbaharui secara automatik sehingga dibatalkan. Batal bila-bila masa di halaman Pelan &amp; kredit; pelan kekal hingga akhir tempoh yang telah dibayar.</li>
+          <li>Bayaran melalui Touch &apos;n Go atau DuitNow QR disahkan secara manual. Kredit dan pelan bermula apabila bayaran disahkan. Pelan ini tidak diperbaharui sendiri: ia tamat pada tarikh yang ditunjukkan dan anda boleh bayar semula untuk menyambung.</li>
+          <li>Langganan berkad (jika ditawarkan) diperbaharui secara automatik sehingga dibatalkan. Batal bila-bila masa di halaman Pelan &amp; kredit; pelan kekal hingga akhir tempoh yang telah dibayar.</li>
         </ul>
       </section>
       <section>

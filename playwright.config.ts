@@ -16,6 +16,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: true,
-    env: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", R2_BUCKET: "", STRIPE_SECRET_KEY: "" },
+    env: {
+      NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", R2_BUCKET: "", STRIPE_SECRET_KEY: "",
+      TNG_QR_FILE: "bayar/contoh-qr.svg", TNG_PAY_NAME: "Contoh Penerima",
+    },
   },
 });

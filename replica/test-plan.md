@@ -102,6 +102,10 @@ This plan covers the flows F01–F07 from `recon.md`.
 | F06-H2 | Pay with test card 4242 4242 4242 4242: the webhook adds credits once, even when Stripe retries it. | 🟦 `npm test` (stripe-webhook) and ✋ needs Stripe test mode |
 | F06-E1 | The plan ends (subscription deleted): the workspace drops to free, and its projects, clips and exports stay readable and editable. | ✅ `npm test` (stripe-webhook) and `test:db` |
 | F06-N2 | Card declined with 4000 0000 0000 0002: no credits, and a clear message. | ✋ needs Stripe test mode |
+| F06-H3 | TNG QR (`f06-tng.spec.ts`): four packages; a top-up opens its QR page (amount, unique KM- reference, recipient name, QR with alt text); a too-short transaction number is refused; "Saya sudah bayar" moves it to "Menunggu pengesahan"; the admin page lists it, refuses a rejection without a reason, and approval adds exactly 100 credits. Axe on each screen. | ✅ |
+| F06-E3 | Cancel a pending payment; another workspace's payment id is a 404. | ✅ |
+| F06-E4 | Approval grants once (a second approve does nothing), a rejected payment cannot be approved, a renewal adds to the time left, a lapsed TNG plan returns to free, and members can read but not write or approve their payments. | 🟦 `test:db` and `npm test` (manual-pay) |
+| F06-H4 | Real TNG: pay RM1 test (temporarily change a price), see the transfer note carry the reference, approve, check credits and "sehingga" date; the email to ADMIN_EMAILS arrives. | ✋ needs Supabase, Resend and a real QR |
 
 ## F07 Share a project
 

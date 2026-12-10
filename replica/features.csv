@@ -18,7 +18,7 @@ Manual crop correction per scene,editor,must,yes,yes,"S08 Bingkai: framing for t
 Trim clip start and end (text-based: delete words),editor,must,yes,yes,"S08: start/end on a word, and delete words inside the clip; cuts applied to MP4 and SRT (worker cuts.py, lib/cuts.ts); 5–180 s checked on the server"
 Render and download MP4 (1080p),export,must,yes,partial,worker renders 720p/1080p/4k; export button polls and downloads through a 5-min signed link; renders re-used; not yet run against R2
 Credits deducted per minute of source video,billing,must,yes,yes,"original: 1 credit = 1 min; round down; min 1; hold on create, capture on done, release on cancel (fake layer; SQL functions in schema.sql)"
-Paid plans with Stripe and credit top-ups,billing,must,yes,partial,"checkout, portal, idempotent webhook, MYR + FPX top-ups built and unit-tested; needs Stripe keys"
+Paid plans with Stripe and credit top-ups,billing,must,yes,partial,"TNG/DuitNow QR with owner approval built and tested (demo e2e + db tests; needs Supabase and the owner's QR); Stripe checkout/portal/webhook also built and unit-tested, needs keys"
 Watermark on free exports,billing,should,yes,partial,burned in on free-plan exports
 Prompt / keywords to steer which moments get clipped,processing,should,yes,yes,S04 'Apa yang perlu dicari?' goes to the clip picker prompt
 Genre hint (podcast; talk; vlog; sports...),processing,should,yes,yes,"S04 ""Jenis video"" (6 choices incl. auto); each adds a line of guidance to the clip-picking prompt (worker pick.GENRES mirrors lib/genre.ts)"

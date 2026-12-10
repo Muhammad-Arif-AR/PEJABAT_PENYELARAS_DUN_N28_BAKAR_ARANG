@@ -23,6 +23,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ task
       if (error) throw new Error(error.message);
       return NextResponse.json({ swept: data });
     }
+    case "pelan-tamat": {
+      // manually paid (TNG) plans past their end go back to free
+      const { data, error } = await db.rpc("end_manual_plans");
+      if (error) throw new Error(error.message);
+      return NextResponse.json({ ended: data });
+    }
     case "bersih": {
       // expired downloads: delete the file, keep the row for history
       const { data: expired } = await db.from("exports").select("id, file_key")

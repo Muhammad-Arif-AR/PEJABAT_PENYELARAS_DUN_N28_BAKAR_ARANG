@@ -13,6 +13,22 @@ export interface Workspace {
   plan: Plan;
   captionSpelling: "baku" | "sebutan";
   learnFromCorrections: boolean;
+  planUntil: string | null; // end of a manually paid (TNG) plan
+}
+
+export type PaymentStatus = "pending" | "approved" | "rejected" | "canceled";
+export interface ManualPayment {
+  id: string;
+  item: "starter_month" | "pro_month" | "pro_year" | "topup_100";
+  amountMyr: number;
+  reference: string;
+  payerRef: string | null;
+  paidClaimedAt: string | null;
+  status: PaymentStatus;
+  createdAt: string;
+  decidedAt: string | null;
+  note: string | null;
+  workspaceName?: string; // admin list only
 }
 
 export interface VocabTerm {

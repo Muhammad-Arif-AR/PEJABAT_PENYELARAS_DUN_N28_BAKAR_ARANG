@@ -6,6 +6,7 @@
   "crons": [
     { "path": "/api/cron/kredit-bulanan", "schedule": "17 1 * * *" },
     { "path": "/api/cron/kerja-tersangkut", "schedule": "23 2 * * *" },
-    { "path": "/api/cron/bersih", "schedule": "41 3 * * *" }
+    { "path": "/api/cron/bersih", "schedule": "41 3 * * *" },
+    { "path": "/api/cron/pelan-tamat", "schedule": "7 17 * * *" }
   ]
 }

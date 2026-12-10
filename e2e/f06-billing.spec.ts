@@ -7,7 +7,7 @@ test.describe("F06 plan and credits", () => {
     await page.goto("/bil");
     await expect(page.getByText("Pelan semasa")).toBeVisible();
     await expect(page.getByText("minit video", { exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Pro", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pro", exact: true }).first()).toBeVisible();
     await axe(page);
     check();
   });

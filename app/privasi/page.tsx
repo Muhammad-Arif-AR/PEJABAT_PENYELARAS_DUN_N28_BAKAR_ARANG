@@ -14,7 +14,7 @@ export default function Privasi() {
         <ul>
           <li>Akaun: e-mel dan nama (atau maklumat daripada Google jika anda log masuk dengan Google).</li>
           <li>Kandungan: video yang anda muat naik, transkrip, klip, kamus nama khas dan pembetulan kapsyen anda.</li>
-          <li>Bil: pelan dan sejarah pembayaran. Butiran kad dan FPX diproses oleh Stripe; kami tidak menyimpannya.</li>
+          <li>Bil: pelan dan sejarah pembayaran, termasuk nombor transaksi TNG yang anda isi untuk pengesahan. Butiran kad dan FPX (jika digunakan) diproses oleh Stripe; kami tidak menyimpannya.</li>
           <li>Teknikal: log ralat dan penggunaan untuk menjalankan dan membaiki perkhidmatan.</li>
         </ul>
       </section>

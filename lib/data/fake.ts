@@ -6,11 +6,12 @@ import { billableMs } from "../range.ts";
 import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { checkLink } from "../sources.ts";
 import { newShareSlug, sharedFirstLine } from "../share.ts";
+import { cleanPayerRef, MAX_PENDING, newReference, packageFor } from "../manual-pay.ts";
 import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, type Brand, type BrandInput, type BumperKind } from "../brand.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
-  type AspectRatio, type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type SharedProject, type Word, type Workspace,
+  type AspectRatio, type Clip, type ManualPayment, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type ProjectStatus, type SharedProject, type Word, type Workspace,
 } from "./types.ts";
 
 interface Store {
@@ -20,6 +21,7 @@ interface Store {
   projects: Map<string, Project>;
   clips: Map<string, Clip[]>;
   brand?: Brand;
+  payments: ManualPayment[];
 }
 
 const STAGES: Array<[ProjectStatus, number]> = [
@@ -27,7 +29,7 @@ const STAGES: Array<[ProjectStatus, number]> = [
 ];
 
 function seed(): Store {
-  const workspace: Workspace = { id: "ws-demo", name: "Ruang kerja demo", plan: "free", captionSpelling: "baku", learnFromCorrections: false };
+  const workspace: Workspace = { id: "ws-demo", name: "Ruang kerja demo", plan: "free", captionSpelling: "baku", learnFromCorrections: false, planUntil: null };
   const projects = new Map<string, Project>();
   const clips = new Map<string, Clip[]>();
   const base = Date.now() - 2 * 86400_000;
@@ -50,7 +52,7 @@ function seed(): Store {
     { id: "v-1", term: "Bakar Arang", soundsLike: ["bakar arung", "bakaran"], source: "user" },
     { id: "v-2", term: "Sungai Petani", soundsLike: ["sg petani"], source: "user" },
   ];
-  return { workspace, vocab, grants: 60, projects, clips };
+  return { workspace, vocab, grants: 60, projects, clips, payments: [] };
 }
 
 const g = globalThis as unknown as { __fakeStore?: Store };
@@ -218,4 +220,67 @@ export async function setBrandBumper(kind: BumperKind, key: string | null): Prom
   if (key) throw new Error("Intro dan outro memerlukan storan fail, yang tiada dalam mod demo.");
   const s = store();
   s.brand = { ...(await getBrand()), [kind === "intro" ? "introUrl" : "outroUrl"]: null };
+}
+
+// ---- manual (TNG) payments, in memory. In demo mode the visitor is also the admin.
+export async function listMyPayments(): Promise<ManualPayment[]> {
+  return [...store().payments].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20);
+}
+
+export async function getMyPayment(id: string): Promise<ManualPayment | null> {
+  return store().payments.find((p) => p.id === id) ?? null;
+}
+
+export async function createManualPayment(item: string): Promise<ManualPayment> {
+  const pkg = packageFor(item);
+  if (!pkg) throw new Error("Pakej tidak sah.");
+  const s = store();
+  if (s.payments.filter((p) => p.status === "pending").length >= MAX_PENDING) {
+    throw new Error(`Sudah ada ${MAX_PENDING} bayaran menunggu pengesahan. Batalkan yang tidak jadi dahulu.`);
+  }
+  const p: ManualPayment = {
+    id: crypto.randomUUID(), item: pkg.item, amountMyr: pkg.price, reference: newReference(), payerRef: null,
+    paidClaimedAt: null, status: "pending", createdAt: new Date().toISOString(), decidedAt: null, note: null,
+  };
+  s.payments.push(p);
+  return p;
+}
+
+export async function claimManualPayment(id: string, payerRef: string): Promise<ManualPayment> {
+  const p = store().payments.find((x) => x.id === id && x.status === "pending");
+  if (!p) throw new Error("Bayaran ini tidak lagi menunggu.");
+  const ref = cleanPayerRef(payerRef);
+  if (!ref) throw new Error("Masukkan nombor transaksi daripada resit TNG (sekurang-kurangnya 4 aksara).");
+  Object.assign(p, { payerRef: ref, paidClaimedAt: new Date().toISOString() });
+  return p;
+}
+
+export async function cancelManualPayment(id: string): Promise<void> {
+  const p = store().payments.find((x) => x.id === id && x.status === "pending");
+  if (p) Object.assign(p, { status: "canceled", decidedAt: new Date().toISOString() });
+}
+
+export async function listPaymentsForAdmin(): Promise<ManualPayment[]> {
+  const s = store();
+  return s.payments.map((p) => ({ ...p, workspaceName: s.workspace.name }))
+    .sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1) || b.createdAt.localeCompare(a.createdAt));
+}
+
+// Mirrors approve_manual_payment() in SQL.
+export async function decidePayment(id: string, approve: boolean, _adminEmail: string, reason = ""): Promise<"done" | "not pending"> {
+  const s = store();
+  const p = s.payments.find((x) => x.id === id && x.status === "pending");
+  if (!p) return "not pending";
+  Object.assign(p, { status: approve ? "approved" : "rejected", decidedAt: new Date().toISOString(), note: approve ? null : reason.slice(0, 300) || null });
+  if (approve) {
+    const pkg = packageFor(p.item)!;
+    s.grants += pkg.credits;
+    if (p.item !== "topup_100") {
+      const base = Math.max(Date.now(), s.workspace.planUntil ? Date.parse(s.workspace.planUntil) : 0);
+      const until = new Date(base);
+      if (p.item === "pro_year") until.setFullYear(until.getFullYear() + 1); else until.setMonth(until.getMonth() + 1);
+      s.workspace = { ...s.workspace, plan: p.item === "starter_month" ? "starter" : "pro", planUntil: until.toISOString() };
+    }
+  }
+  return "done";
 }

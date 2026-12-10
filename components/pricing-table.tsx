@@ -22,8 +22,8 @@ export function PricingTable() {
         ))}
       </ul>
       <p className="mt-4 text-sm text-text-muted">
-        1 kredit = 1 minit video sumber. Tambah {TOPUP_CREDITS} minit bila-bila masa: RM{PRICE_MYR.topup_100}, bayar dengan kad atau FPX.
-        Kos ditunjuk sebelum anda mula. Batal langganan dengan satu klik; projek dan kapsyen anda kekal boleh dibuka selepas itu.
+        1 kredit = 1 minit video sumber. Tambah {TOPUP_CREDITS} minit bila-bila masa: RM{PRICE_MYR.topup_100}.
+        Kos ditunjuk sebelum anda mula. Jika pelan tamat, projek dan kapsyen anda kekal boleh dibuka.
       </p>
     </div>
   );

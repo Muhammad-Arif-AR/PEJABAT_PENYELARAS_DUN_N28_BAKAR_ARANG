@@ -13,7 +13,7 @@ const FEATURES = [
   { title: "Ejaan baku atau ikut sebutan", body: "Pilih sendiri: \"tidak\" atau \"tak\". Tetapan yang sama dipakai pada kapsyen video dan fail SRT." },
   { title: "Perkataan yang perlu disemak ditanda", body: "Perkataan yang kurang pasti digariskan dalam penyunting, jadi anda semak beberapa perkataan, bukan seluruh transkrip." },
   { title: "Kos jelas sebelum mula", body: "Anda nampak berapa kredit akan diguna sebelum menekan butang. Batal semasa diproses dan kredit dipulangkan serta-merta." },
-  { title: "Bayar dalam ringgit", body: "Harga dalam RM, bayar dengan kad atau FPX." },
+  { title: "Bayar dalam ringgit", body: "Harga dalam RM, bayar dengan Touch 'n Go atau DuitNow QR." },
 ];
 
 const FAQ = [

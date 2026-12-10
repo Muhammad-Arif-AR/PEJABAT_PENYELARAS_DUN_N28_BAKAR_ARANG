@@ -39,11 +39,16 @@ None of these can be done from here: each needs your account and card. When you 
    - Create a bucket and an API token limited to it.
    - Set CORS on the bucket: PUT and GET from `https://<domain>`, allowed header `content-type`, exposed header `ETag` (multipart uploads read it).
    - Brand files live in `ws/<workspace>/brand/`: the server writes the logo, the browser uploads intro/outro there with a signed PUT, and the worker reads brand files only from that folder. Nothing extra to set up.
-3. **Stripe**
-   - Activate the account (business in Malaysia, MYR) and turn on FPX.
-   - In live mode, create the 4 prices in `launch/pricing.md`.
-   - Add the webhook `https://<domain>/api/webhooks/stripe` with these events: checkout.session.completed, checkout.session.async_payment_succeeded (FPX), customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid, invoice.payment_failed.
-   - Make one real purchase and refund it.
+3. **Payments: Touch 'n Go QR (chosen by the owner) or Stripe (optional, later)**
+   - TNG: save your TNG eWallet / DuitNow receive QR as an image in `public/bayar/` (e.g. `qr-tng.png`), and set `TNG_QR_FILE=bayar/qr-tng.png`, `TNG_PAY_NAME` (the name payers see in their app) and `ADMIN_EMAILS` (your sign-in email). The QR is public by design: anyone who opens the payment page sees it and your name.
+   - Approve payments at `/admin/bayaran` only after the money shows in your wallet with the same amount and reference. You get an email for each claimed payment once Resend is set up.
+   - Check TNG's terms and wallet limits for receiving business payments into your account.
+   - The daily cron `/api/cron/pelan-tamat` returns lapsed TNG plans to free.
+   - Stripe, if you add it later:
+     - Activate the account (business in Malaysia, MYR) and turn on FPX.
+     - In live mode, create the 4 prices in `launch/pricing.md`.
+     - Add the webhook `https://<domain>/api/webhooks/stripe` with these events: checkout.session.completed, checkout.session.async_payment_succeeded (FPX), customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid, invoice.payment_failed.
+     - Make one real purchase and refund it.
 4. **Resend:** verify the domain (it shows the SPF and DKIM records), and set `EMAIL_FROM=Klip Melayu <hai@<domain>>`.
 5. **Anthropic:** create an API key and choose the model ID for `KLIP_LLM_MODEL`.
 6. **Modal:** follow `worker/README.md` → Deploy on Modal, then copy the wake URL into `WORKER_WAKE_URL`.

@@ -72,7 +72,7 @@ test.describe("F01 first clips from a link", () => {
   test("F01-E2 not enough credits: clear message and upgrade link", async ({ page }) => {
     const check = guard(page, PROBE);
     await page.goto("/projek/baharu?pautan=" + encodeURIComponent("https://contoh.test/panjang.mp4"));
-    await page.getByLabel("Tempoh video (minit)").fill("500");
+    await page.getByLabel("Tempoh video (minit)").fill("600"); // the form max; above any demo balance
     await page.getByLabel("Tajuk projek").fill("Terlalu panjang");
     await expect(page.getByText(/Kredit tidak cukup: perlu \d+ lagi/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Jana klip" })).toBeDisabled();

@@ -9,10 +9,12 @@ import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, isBumperKey, isFont, isHex, isLogoPosi
 import { checkLink } from "../sources.ts";
 import { toGenre } from "../genre.ts";
 import { isShareSlug, newShareSlug, sharedFirstLine } from "../share.ts";
-import { adminClient, userClient } from "../supabase/server.ts";
+import { cleanPayerRef, MAX_PENDING, newReference, packageFor } from "../manual-pay.ts";
+import { adminClient, currentUser, userClient } from "../supabase/server.ts";
 import {
   DuplicateTermError, InsufficientCreditsError, SourceRejectedError,
   type AspectRatio, type Clip, type ClipEdit, type ExportInfo, type VocabTerm, type WorkspaceSettings, type NewProjectInput, type Project, type SharedProject, type Word, type Workspace,
+  type ManualPayment,
 } from "./types.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -61,11 +63,11 @@ function fail(what: string, error: { message: string } | null): never {
 
 export async function getWorkspace(): Promise<Workspace> {
   const sb = await userClient();
-  const { data, error } = await sb.from("workspaces").select("id, name, plan, caption_spelling, learn_from_corrections").order("created_at").limit(1).single();
+  const { data, error } = await sb.from("workspaces").select("id, name, plan, caption_spelling, learn_from_corrections, plan_until").order("created_at").limit(1).single();
   if (error || !data) fail("workspace", error);
   return {
     id: data.id, name: data.name, plan: data.plan, captionSpelling: data.caption_spelling,
-    learnFromCorrections: data.learn_from_corrections,
+    learnFromCorrections: data.learn_from_corrections, planUntil: data.plan_until ?? null,
   };
 }
 
@@ -413,4 +415,95 @@ export async function setBrandBumper(kind: BumperKind, key: string | null): Prom
     : await admin.from("brand_templates").insert({ workspace_id: ws.id, name: "Utama", [field]: key });
   if (error) fail("save brand", error);
   if (old && old !== key && r2On) await deleteObject(old).catch(() => {});
+}
+
+// ---- manual (TNG) payments. Members read their own through RLS; the server writes with the
+// service role after getWorkspace() (user client, RLS) has proved membership.
+function toPayment(r: Row): ManualPayment {
+  return {
+    id: r.id, item: r.item, amountMyr: r.amount_myr, reference: r.reference, payerRef: r.payer_ref ?? null,
+    paidClaimedAt: r.paid_claimed_at ?? null, status: r.status, createdAt: r.created_at, decidedAt: r.decided_at ?? null,
+    note: r.note ?? null, workspaceName: r.workspaces?.name,
+  };
+}
+
+export async function listMyPayments(): Promise<ManualPayment[]> {
+  const ws = await getWorkspace();
+  const sb = await userClient();
+  const { data, error } = await sb.from("manual_payments").select("*").eq("workspace_id", ws.id)
+    .order("created_at", { ascending: false }).limit(20);
+  if (error) fail("payments", error);
+  return (data ?? []).map(toPayment);
+}
+
+export async function getMyPayment(id: string): Promise<ManualPayment | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const sb = await userClient();
+  const { data, error } = await sb.from("manual_payments").select("*").eq("id", id).maybeSingle(); // RLS
+  if (error) fail("payment", error);
+  return data ? toPayment(data) : null;
+}
+
+export async function createManualPayment(item: string): Promise<ManualPayment> {
+  const pkg = packageFor(item);
+  if (!pkg) throw new Error("Pakej tidak sah.");
+  const ws = await getWorkspace();
+  const user = await currentUser();
+  const admin = adminClient();
+  const { count } = await admin.from("manual_payments").select("id", { count: "exact", head: true })
+    .eq("workspace_id", ws.id).eq("status", "pending");
+  if ((count ?? 0) >= MAX_PENDING) throw new Error(`Sudah ada ${MAX_PENDING} bayaran menunggu pengesahan. Batalkan yang tidak jadi dahulu.`);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data, error } = await admin.from("manual_payments").insert({
+      workspace_id: ws.id, item: pkg.item, amount_myr: pkg.price, reference: newReference(), created_by: user?.id ?? null,
+    }).select("*").single();
+    if (error?.code === "23505") continue; // reference taken: draw another
+    if (error || !data) fail("create payment", error);
+    return toPayment(data);
+  }
+  throw new Error("Tidak dapat mencipta rujukan bayaran. Cuba lagi.");
+}
+
+async function ownPending(id: string) {
+  const p = await getMyPayment(id); // RLS: only the caller's workspace
+  if (!p || p.status !== "pending") throw new Error("Bayaran ini tidak lagi menunggu.");
+  return p;
+}
+
+export async function claimManualPayment(id: string, payerRef: string): Promise<ManualPayment> {
+  const ref = cleanPayerRef(payerRef);
+  if (!ref) throw new Error("Masukkan nombor transaksi daripada resit TNG (sekurang-kurangnya 4 aksara).");
+  await ownPending(id);
+  const { data, error } = await adminClient().from("manual_payments")
+    .update({ payer_ref: ref, paid_claimed_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("*").single();
+  if (error || !data) fail("claim payment", error);
+  return toPayment(data);
+}
+
+export async function cancelManualPayment(id: string): Promise<void> {
+  await ownPending(id);
+  const { error } = await adminClient().from("manual_payments")
+    .update({ status: "canceled", decided_at: new Date().toISOString() }).eq("id", id).eq("status", "pending");
+  if (error) fail("cancel payment", error);
+}
+
+// Admin (app owner) only: the caller must have checked appAdminEmail() first.
+export async function listPaymentsForAdmin(): Promise<ManualPayment[]> {
+  const admin = adminClient();
+  const [pending, recent] = await Promise.all([
+    admin.from("manual_payments").select("*, workspaces(name)").eq("status", "pending").order("created_at").limit(200),
+    admin.from("manual_payments").select("*, workspaces(name)").neq("status", "pending").order("decided_at", { ascending: false }).limit(30),
+  ]);
+  if (pending.error) fail("admin payments", pending.error);
+  if (recent.error) fail("admin payments", recent.error);
+  return [...(pending.data ?? []), ...(recent.data ?? [])].map(toPayment);
+}
+
+export async function decidePayment(id: string, approve: boolean, adminEmail: string, reason = ""): Promise<"done" | "not pending"> {
+  const admin = adminClient();
+  const { data, error } = approve
+    ? await admin.rpc("approve_manual_payment", { pid: id, admin_email: adminEmail })
+    : await admin.rpc("reject_manual_payment", { pid: id, admin_email: adminEmail, reason });
+  if (error) fail("decide payment", error);
+  return data === "not pending" ? "not pending" : "done";
 }

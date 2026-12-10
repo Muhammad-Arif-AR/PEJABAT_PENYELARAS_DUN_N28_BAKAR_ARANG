@@ -107,3 +107,36 @@ select not pg_temp.try($q$update brand_templates set logo_key = 'ws/other/brand/
 select not pg_temp.try($q$insert into brand_templates (workspace_id, name) select id, 'x' from workspaces$q$) as member_cannot_insert_brand;
 reset role;
 select count(*) = 1 and bool_and(logo_key like 'ws/%/brand/logo.png') as brand_unchanged_by_member from brand_templates;
+
+\echo '--- manual (TNG) payments: members read, only the server writes and approves'
+insert into manual_payments (id, workspace_id, item, amount_myr, reference)
+  select '60000000-0000-4000-8000-000000000001', id, 'pro_month', 79, 'KM-ABC234' from workspaces where owner_id = '00000000-0000-4000-8000-000000000001';
+insert into manual_payments (id, workspace_id, item, amount_myr, reference)
+  select '60000000-0000-4000-8000-000000000002', id, 'topup_100', 25, 'KM-XYZ789' from workspaces where owner_id = '00000000-0000-4000-8000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+select count(*) = 2 as own_payments_readable from manual_payments;
+select not pg_temp.try($q$update manual_payments set status = 'approved'$q$) as member_cannot_approve;
+select not pg_temp.try($q$insert into manual_payments (workspace_id, item, amount_myr, reference) select id, 'pro_year', 1, 'KM-AAAAAA' from workspaces$q$) as member_cannot_insert_payment;
+do $$ begin perform approve_manual_payment('60000000-0000-4000-8000-000000000001', 'x'); raise exception 'FAIL approve callable';
+  exception when insufficient_privilege then raise notice 'ok: approve_manual_payment not callable by users'; end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
+select count(*) = 0 as other_user_sees_no_payments from manual_payments;
+reset role;
+do $$ begin insert into manual_payments (workspace_id, item, amount_myr, reference) select id, 'pro_month', 79, 'km-lower' from workspaces limit 1;
+  raise exception 'FAIL bad reference accepted';
+  exception when check_violation then raise notice 'ok: reference format checked'; end $$;
+set role service_role;
+create temp table bal as select w.id, credit_balance(w.id) as before from workspaces w where owner_id = '00000000-0000-4000-8000-000000000001';
+select approve_manual_payment('60000000-0000-4000-8000-000000000001', 'admin@contoh.test') = 'approved' as approved;
+select approve_manual_payment('60000000-0000-4000-8000-000000000001', 'admin@contoh.test') = 'not pending' as approve_twice_does_nothing;
+select credit_balance(b.id) = b.before + 300 as pro_credits_granted_once from bal b;
+select plan = 'pro' and seats = 2 and plan_until between now() + interval '27 days' and now() + interval '32 days' as plan_pro_for_a_month
+  from workspaces w join bal b on b.id = w.id;
+select reject_manual_payment('60000000-0000-4000-8000-000000000002', 'admin@contoh.test', 'Tiada bayaran diterima') = 'rejected' as rejected;
+select approve_manual_payment('60000000-0000-4000-8000-000000000002', 'admin@contoh.test') = 'not pending' as rejected_cannot_be_approved;
+select credit_balance(b.id) = b.before + 300 as reject_grants_nothing from bal b;
+update workspaces set plan_until = now() - interval '1 day' where id = (select id from bal);
+select end_manual_plans() = 1 as expired_plan_ended;
+select plan = 'free' and plan_until is null as back_to_free from workspaces where id = (select id from bal);
+reset role;
