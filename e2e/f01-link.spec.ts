@@ -76,7 +76,7 @@ test.describe("F01 first clips from a link", () => {
     await page.getByLabel("Tajuk projek").fill("Terlalu panjang");
     await expect(page.getByText(/Kredit tidak cukup: perlu \d+ lagi/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Jana klip" })).toBeDisabled();
-    await expect(page.getByRole("link", { name: "Tambah kredit" })).toHaveAttribute("href", "/bil");
+    await expect(page.getByRole("link", { name: "Naik taraf pelan" })).toHaveAttribute("href", "/bil");
     await expect(page).toHaveURL(/baharu/);
     check();
   });

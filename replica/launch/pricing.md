@@ -25,32 +25,36 @@ We answer each of these in the product anyway, at little cost:
 
 ## The model
 
-- **Free plan, no card needed.** 60 credits a month, watermark on exports.
-- **Flat price per workspace, not per seat.** Seats are not built yet, so we do not sell them.
-- **Monthly, plus Pro yearly with 2 months free.**
-- **Top-ups for occasional heavy months.**
-- **1 credit = 1 minute of source video** (the same unit as the original, which switchers already understand).
+Set by the owner on 2026-12-10: four monthly packages only, from 1,500 minutes at RM39, and 300 free minutes a month.
 
-| Tier | For | Price | Credits | Stripe price to create (env var) |
-| --- | --- | --- | --- | --- |
-| Percuma | trying it out | RM0 | 60 / month | none: granted by `grant_free_monthly` |
-| Permulaan | a solo creator | **RM39 / month** | 150 / month | `STRIPE_PRICE_STARTER_MONTH`: recurring monthly, MYR 39 |
-| Pro | offices, frequent publishers | **RM79 / month** | 300 / month | `STRIPE_PRICE_PRO_MONTH`: recurring monthly, MYR 79 |
-| Pro yearly | | **RM790 / year** | 3,600 / year | `STRIPE_PRICE_PRO_YEAR`: recurring yearly, MYR 790 |
-| Top-up | anyone | **RM25** once | +100 | `STRIPE_PRICE_TOPUP_100`: one-off, MYR 25, card + FPX |
+- **Free plan, no card needed.** 300 credits a month, watermark on exports.
+- **Four monthly packages.** Each doubles the minutes for less than double the price. No yearly plan and no top-ups: a workspace that runs out moves up a package.
+- **Unused monthly minutes are kept 60 days**, so they carry into the next month.
+- **Flat price per workspace, not per seat.** Seats are not built yet, so no package promises more users.
+- **Paid by Touch 'n Go / DuitNow QR**, approved by the owner (`/admin/bayaran`). Stripe is built but optional.
+- **1 credit = 1 minute of source video.**
 
-The display prices live in `lib/billing.ts` (`PRICE_MYR`). If you change a price in Stripe, change it there too.
+| Package (plan key) | Price | Credits / month | Per minute | Downloads kept | Stripe price, if used (env var) |
+| --- | --- | --- | --- | --- | --- |
+| Percuma (`free`) | RM0 | 300 | – | 7 days | none: `grant_free_monthly` |
+| Asas (`starter`) | **RM39** | 1,500 | RM0.026 | 30 days | `STRIPE_PRICE_STARTER_MONTH` |
+| Plus (`plus`) | **RM69** | 3,000 | RM0.023 | 60 days | `STRIPE_PRICE_PLUS_MONTH` |
+| Pro (`pro`) | **RM119** | 6,000 | RM0.020 | 90 days | `STRIPE_PRICE_PRO_MONTH` |
+| Agensi (`business`) | **RM199** | 12,000 | RM0.017 | 90 days | `STRIPE_PRICE_BUSINESS_MONTH` |
+
+Prices and minutes live in `lib/billing.ts`; the SQL that grants them is in `supabase/migrations/20261210000007_monthly_packages.sql`, and a unit test checks the two agree.
+
+**Margin warning.** At these prices the cost of processing one source minute must stay under about RM0.010 (Asas) and RM0.007 (Agensi) to keep a 60% margin, before counting free minutes. That cost has not been measured yet. Measure it before launch (below), and change minutes or prices if it is higher.
 
 **Why these numbers:**
-- RM39 and RM79 sit under the original's US$15 and US$29 at any recent exchange rate.
-- Both are ringgit amounts that feel normal locally.
-- FPX removes the "needs a USD credit card" barrier for offices.
+- The owner set RM39 for 1,500 minutes; the other packages follow it with a falling price per minute.
+- All are ringgit amounts that feel normal locally, and TNG / DuitNow QR needs no card.
 
 **Check the margin before launch.** Each finished project logs:
 - GPU seconds, from the worker log
 - Claude token use, from `ClaudeLlm.usage`
 
-Take the cost of one source minute from those logs. Keep it under about RM0.10 so Permulaan keeps at least 60% margin. If the bake-off picks a heavier ASR model, run this check again.
+Take the cost of one source minute from those logs. Keep it under about RM0.010 so Asas keeps at least 60% margin (RM0.007 for Agensi). If the bake-off picks a heavier ASR model, run this check again.
 
 ## To build (billing fixes)
 

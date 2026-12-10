@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { siteUrl, stripeOn } from "@/lib/env";
-import { priceIds, TOPUP_CREDITS, type Item } from "@/lib/billing";
+import { ITEM_PLAN, priceIds, type Item } from "@/lib/billing";
 import { stripe } from "@/lib/stripe";
 import { billingScope } from "@/lib/workspace-admin";
 import { adminClient } from "@/lib/supabase/server";
 
-const Body = z.object({ item: z.enum(["starter_month", "pro_month", "pro_year", "topup_100"]) });
+const Body = z.object({ item: z.enum(["starter_month", "plus_month", "pro_month", "business_month"]) });
 
 export async function POST(request: Request) {
   if (!stripeOn) return NextResponse.json({ error: "Pembayaran belum disambung" }, { status: 503 });
@@ -30,16 +30,10 @@ export async function POST(request: Request) {
     success_url: `${siteUrl}/bil?berjaya=1`, cancel_url: `${siteUrl}/bil`,
     line_items: [{ price, quantity: 1 }],
   };
-  const session = item === "topup_100"
-    ? await stripe().checkout.sessions.create({
-        ...common, mode: "payment",
-        allowed_payment_method_types: ["card", "fpx"], // FPX (Malaysian online banking) must be on in the Stripe dashboard; one-off payments only
-        metadata: { kind: "topup", credits: String(TOPUP_CREDITS) },
-      })
-    : await stripe().checkout.sessions.create({
-        ...common, mode: "subscription",
-        metadata: { plan: item.startsWith("pro") ? "pro" : "starter", interval: item.endsWith("year") ? "year" : "month" },
-        subscription_data: { metadata: { workspace_id: scope.workspace.id } },
-      });
+  const session = await stripe().checkout.sessions.create({
+    ...common, mode: "subscription",
+    metadata: { plan: ITEM_PLAN[item], interval: "month" },
+    subscription_data: { metadata: { workspace_id: scope.workspace.id } },
+  });
   return NextResponse.json({ url: session.url });
 }

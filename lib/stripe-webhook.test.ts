@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import Stripe from "stripe";
 import { handleStripeEvent, type BillingDb } from "./stripe-webhook.ts";
 
-const env = { STRIPE_PRICE_STARTER_MONTH: "price_s_m", STRIPE_PRICE_PRO_MONTH: "price_p_m", STRIPE_PRICE_PRO_YEAR: "price_p_y", STRIPE_PRICE_TOPUP_100: "price_t" };
+const env = { STRIPE_PRICE_STARTER_MONTH: "price_s_m", STRIPE_PRICE_PLUS_MONTH: "price_pl_m", STRIPE_PRICE_PRO_MONTH: "price_p_m", STRIPE_PRICE_BUSINESS_MONTH: "price_b_m" };
 
 function memoryDb() {
   const events = new Map<string, boolean>();
@@ -43,24 +43,19 @@ test("subscription flow: checkout, invoice credits once, cancel back to free", a
   assert.equal(await handleStripeEvent(ev("e2", "invoice.paid", invoice), db, env), "duplicate");
   await handleStripeEvent(ev("e3", "invoice.paid", invoice), db, env); // same invoice, new event id
   assert.equal(grants.size, 1);
-  assert.equal(grants.get("in_1")!.amount, 300);
+  assert.equal(grants.get("in_1")!.amount, 6000);
 
   await handleStripeEvent(ev("e4", "customer.subscription.deleted", { id: "sub_1", customer: "cus_1", status: "canceled", metadata: { workspace_id: "ws1" }, items: { data: [{ price: { id: "price_p_m" }, current_period_end: 2000000000 }] } }), db, env);
   assert.equal(plans.get("ws1"), "free");
 });
 
-test("FPX top-up grants only once payment has settled", async () => {
-  const { db, grants } = memoryDb();
-  const session = { id: "cs_1", mode: "payment", client_reference_id: "ws2", payment_intent: "pi_1", metadata: { kind: "topup", credits: "100" } };
-  assert.equal(await handleStripeEvent(ev("e5", "checkout.session.completed", { ...session, payment_status: "unpaid" }), db, env), "unpaid");
-  assert.equal(grants.size, 0);
-  await handleStripeEvent(ev("e6", "checkout.session.async_payment_succeeded", { ...session, payment_status: "paid" }), db, env);
-  assert.equal(grants.get("pi_1")!.amount, 100);
-});
-
-test("yearly plan grants a year of credits", async () => {
+test("each monthly package grants its own minutes; an unknown price grants nothing", async () => {
   const { db, grants, subs } = memoryDb();
-  subs.set("ws3", { status: "active", plan: "pro", customerId: "cus_3" });
-  await handleStripeEvent(ev("e7", "invoice.paid", { id: "in_3", customer: "cus_3", subscription: "sub_3", lines: { data: [{ price: { id: "price_p_y" } }] } }), db, env);
-  assert.equal(grants.get("in_3")!.amount, 3600);
+  subs.set("ws3", { status: "active", plan: "business", customerId: "cus_3" });
+  const paid = (id: string, price: string) => handleStripeEvent(ev(`e_${id}`, "invoice.paid",
+    { id, customer: "cus_3", subscription: "sub_3", lines: { data: [{ price: { id: price } }] } }), db, env);
+  await paid("in_s", "price_s_m"); await paid("in_pl", "price_pl_m"); await paid("in_b", "price_b_m");
+  assert.deepEqual([grants.get("in_s")!.amount, grants.get("in_pl")!.amount, grants.get("in_b")!.amount], [1500, 3000, 12000]);
+  assert.equal(await paid("in_x", "price_unknown"), "not a plan invoice");
+  assert.equal(grants.has("in_x"), false);
 });

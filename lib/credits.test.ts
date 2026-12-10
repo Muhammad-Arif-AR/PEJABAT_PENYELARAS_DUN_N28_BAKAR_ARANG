@@ -35,9 +35,19 @@ test("captions: split on sentence end and max words, timed from clip start", () 
 test("EXPORT_KEEP_DAYS matches export_keep_days() in the migration", async () => {
   const { EXPORT_KEEP_DAYS } = await import("./billing.ts");
   const { readFileSync } = await import("node:fs");
-  const sql = readFileSync(new URL("../supabase/migrations/20261208000004_export_keep_days.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/20261210000007_monthly_packages.sql", import.meta.url), "utf8");
   for (const [plan, days] of Object.entries(EXPORT_KEEP_DAYS)) {
     if (plan === "free") assert.match(sql, new RegExp(`else ${days} end`));
     else assert.match(sql, new RegExp(`'${plan}' then ${days}\\b`));
   }
+});
+
+test("package minutes and free minutes match the SQL that grants them", async () => {
+  const { FREE_CREDITS, ITEM_PLAN, PLAN_CREDITS } = await import("./billing.ts");
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/migrations/20261210000007_monthly_packages.sql", import.meta.url), "utf8");
+  for (const [item, plan] of Object.entries(ITEM_PLAN)) {
+    assert.match(sql, new RegExp(`when '${item}'\\s+then credits := ${PLAN_CREDITS[plan].month};\\s+new_plan := '${plan}'`));
+  }
+  assert.equal(sql.match(new RegExp(`'free_monthly', ${FREE_CREDITS}, ${FREE_CREDITS}`, "g"))?.length, 2);
 });

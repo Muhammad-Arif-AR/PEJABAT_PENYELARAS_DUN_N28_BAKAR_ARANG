@@ -2,16 +2,18 @@
 // The payer is given a reference to type in the transfer note; the owner checks the wallet
 // and approves on /admin/bayaran. Credits per item mirror approve_manual_payment() in
 // supabase/migrations/20261210000006_manual_payments.sql.
-import { type Item, PLAN_CREDITS, PRICE_MYR, TOPUP_CREDITS } from "./billing.ts";
+import { EXPORT_KEEP_DAYS, ITEM_PLAN, type Item, PLAN_CREDITS, PLAN_NAME, PRICE_MYR } from "./billing.ts";
 
 export interface Package { item: Item; name: string; price: number; credits: number; period: string; note: string }
 
-export const PACKAGES: Package[] = [
-  { item: "starter_month", name: "Permulaan", price: PRICE_MYR.starter_month, credits: PLAN_CREDITS.starter.month, period: "1 bulan", note: "1 pengguna, tanpa tera air" },
-  { item: "pro_month", name: "Pro", price: PRICE_MYR.pro_month, credits: PLAN_CREDITS.pro.month, period: "1 bulan", note: "2 pengguna, templat jenama" },
-  { item: "pro_year", name: "Pro tahunan", price: PRICE_MYR.pro_year, credits: PLAN_CREDITS.pro.year, period: "12 bulan", note: "Jimat 2 bulan" },
-  { item: "topup_100", name: "Tambah kredit", price: PRICE_MYR.topup_100, credits: TOPUP_CREDITS, period: "sah 12 bulan", note: "Untuk bulan yang sibuk" },
-];
+const ITEMS: Item[] = ["starter_month", "plus_month", "pro_month", "business_month"];
+export const PACKAGES: Package[] = ITEMS.map((item) => {
+  const plan = ITEM_PLAN[item];
+  return {
+    item, name: PLAN_NAME[plan], price: PRICE_MYR[item], credits: PLAN_CREDITS[plan].month, period: "1 bulan",
+    note: `Tanpa tera air, muat turun disimpan ${EXPORT_KEEP_DAYS[plan]} hari`,
+  };
+});
 export const packageFor = (item: unknown): Package | null => PACKAGES.find((p) => p.item === item) ?? null;
 
 export const MAX_PENDING = 3; // open payments per workspace, so the admin queue cannot be flooded

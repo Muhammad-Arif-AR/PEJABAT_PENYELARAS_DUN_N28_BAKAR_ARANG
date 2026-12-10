@@ -1,7 +1,7 @@
 import type { Genre } from "../genre.ts";
 // Shapes mirror replica/schema.sql (camelCase). The fake and the real data layer both return these.
 
-export type Plan = "free" | "starter" | "pro" | "business";
+export type Plan = "free" | "starter" | "plus" | "pro" | "business";
 export type Language = "auto" | "ms" | "en" | "ms-en";
 export type AspectRatio = "9:16" | "1:1" | "16:9";
 export type ProjectStatus =
@@ -19,7 +19,7 @@ export interface Workspace {
 export type PaymentStatus = "pending" | "approved" | "rejected" | "canceled";
 export interface ManualPayment {
   id: string;
-  item: "starter_month" | "pro_month" | "pro_year" | "topup_100";
+  item: "starter_month" | "plus_month" | "pro_month" | "business_month";
   amountMyr: number;
   reference: string;
   payerRef: string | null;

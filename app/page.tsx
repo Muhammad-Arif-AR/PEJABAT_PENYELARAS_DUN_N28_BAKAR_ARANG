@@ -45,7 +45,7 @@ export default function Landing() {
             <ButtonLink href="/projek/baharu" size="lg">Cuba percuma</ButtonLink>
             <ButtonLink href="/projek" size="lg" variant="secondary">Lihat demo</ButtonLink>
           </div>
-          <p className="mt-4 text-xs text-text-muted">60 minit percuma setiap bulan. Tiada kad diperlukan.</p>
+          <p className="mt-4 text-xs text-text-muted">300 minit percuma setiap bulan. Tiada kad diperlukan.</p>
         </section>
 
         <section aria-labelledby="masalah" className="mx-auto max-w-3xl py-12">
@@ -100,7 +100,7 @@ export default function Landing() {
 
         <section className="py-24 text-center">
           <h2 className="text-xl">Cuba dengan satu video anda sendiri</h2>
-          <p className="mt-2 text-text-muted">60 minit percuma. Tiada kad diperlukan.</p>
+          <p className="mt-2 text-text-muted">300 minit percuma. Tiada kad diperlukan.</p>
           <div className="mt-6"><ButtonLink href="/projek/baharu" size="lg">Cuba percuma</ButtonLink></div>
         </section>
       </main>

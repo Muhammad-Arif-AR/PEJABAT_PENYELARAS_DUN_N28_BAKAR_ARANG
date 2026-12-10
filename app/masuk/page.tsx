@@ -25,7 +25,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           </>
         )}
       </Panel>
-      <p className="text-xs text-text-subtle">Akaun baharu dapat 60 minit percuma setiap bulan.</p>
+      <p className="text-xs text-text-subtle">Akaun baharu dapat 300 minit percuma setiap bulan.</p>
     </main>
   );
 }

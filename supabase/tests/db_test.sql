@@ -6,7 +6,7 @@ grant execute on all functions in schema public to service_role;
 \echo '--- sign-up trigger'
 select count(*) = 2 as two_profiles from profiles;
 select count(*) = 2 as two_workspaces from workspaces;
-select bool_and(credit_balance(id) = 60) as sixty_free_each from workspaces;
+select bool_and(credit_balance(id) = 300) as three_hundred_free_each from workspaces;
 
 \echo '--- credits as service role'
 set role service_role;
@@ -14,7 +14,7 @@ insert into projects (id, workspace_id, created_by, source_type, source_key, sta
   select '30000000-0000-4000-8000-000000000001', w.id, w.owner_id, 'upload', 'k', 'queued'
   from workspaces w where w.owner_id = '00000000-0000-4000-8000-000000000001';
 select hold_credits(workspace_id, id, 25) from projects where id = '30000000-0000-4000-8000-000000000001';
-select credit_balance(workspace_id) = 35 as balance_35_after_hold from projects where id = '30000000-0000-4000-8000-000000000001';
+select credit_balance(workspace_id) = 275 as balance_275_after_hold from projects where id = '30000000-0000-4000-8000-000000000001';
 select capture_credits('30000000-0000-4000-8000-000000000001');
 select credits_used = 25 and credits_held = 0 as captured from projects where id = '30000000-0000-4000-8000-000000000001';
 insert into jobs (kind, project_id, status, attempts, locked_at)
@@ -30,7 +30,7 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
 select count(*) = 1 as sees_own_workspace from workspaces;
-select my_credit_balance(id) = 35 as own_balance from workspaces;
+select my_credit_balance(id) = 275 as own_balance from workspaces;
 select count(*) = 1 as sees_own_project from projects;
 do $$ begin perform hold_credits(gen_random_uuid(), gen_random_uuid(), 1); raise exception 'FAIL hold_credits callable';
   exception when insufficient_privilege then raise notice 'ok: hold_credits not callable by users'; end $$;
@@ -68,7 +68,7 @@ select grant_free_monthly() = 2 as both_due_after_a_month;
 select grant_free_monthly() = 0 as not_twice;
 
 \echo '--- export download window by plan'
-select export_keep_days('free') = 7 and export_keep_days('starter') = 30
+select export_keep_days('free') = 7 and export_keep_days('starter') = 30 and export_keep_days('plus') = 60
    and export_keep_days('pro') = 90 and export_keep_days('business') = 90
    and export_keep_days(null) = 7 as keep_days_by_plan;
 -- the statement worker/klip_worker/db.py export_status() runs, with its parameters filled in
@@ -110,14 +110,14 @@ select count(*) = 1 and bool_and(logo_key like 'ws/%/brand/logo.png') as brand_u
 
 \echo '--- manual (TNG) payments: members read, only the server writes and approves'
 insert into manual_payments (id, workspace_id, item, amount_myr, reference)
-  select '60000000-0000-4000-8000-000000000001', id, 'pro_month', 79, 'KM-ABC234' from workspaces where owner_id = '00000000-0000-4000-8000-000000000001';
+  select '60000000-0000-4000-8000-000000000001', id, 'pro_month', 119, 'KM-ABC234' from workspaces where owner_id = '00000000-0000-4000-8000-000000000001';
 insert into manual_payments (id, workspace_id, item, amount_myr, reference)
-  select '60000000-0000-4000-8000-000000000002', id, 'topup_100', 25, 'KM-XYZ789' from workspaces where owner_id = '00000000-0000-4000-8000-000000000001';
+  select '60000000-0000-4000-8000-000000000002', id, 'starter_month', 39, 'KM-XYZ789' from workspaces where owner_id = '00000000-0000-4000-8000-000000000001';
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
 select count(*) = 2 as own_payments_readable from manual_payments;
 select not pg_temp.try($q$update manual_payments set status = 'approved'$q$) as member_cannot_approve;
-select not pg_temp.try($q$insert into manual_payments (workspace_id, item, amount_myr, reference) select id, 'pro_year', 1, 'KM-AAAAAA' from workspaces$q$) as member_cannot_insert_payment;
+select not pg_temp.try($q$insert into manual_payments (workspace_id, item, amount_myr, reference) select id, 'business_month', 1, 'KM-AAAAAA' from workspaces$q$) as member_cannot_insert_payment;
 do $$ begin perform approve_manual_payment('60000000-0000-4000-8000-000000000001', 'x'); raise exception 'FAIL approve callable';
   exception when insufficient_privilege then raise notice 'ok: approve_manual_payment not callable by users'; end $$;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
@@ -130,12 +130,12 @@ set role service_role;
 create temp table bal as select w.id, credit_balance(w.id) as before from workspaces w where owner_id = '00000000-0000-4000-8000-000000000001';
 select approve_manual_payment('60000000-0000-4000-8000-000000000001', 'admin@contoh.test') = 'approved' as approved;
 select approve_manual_payment('60000000-0000-4000-8000-000000000001', 'admin@contoh.test') = 'not pending' as approve_twice_does_nothing;
-select credit_balance(b.id) = b.before + 300 as pro_credits_granted_once from bal b;
-select plan = 'pro' and seats = 2 and plan_until between now() + interval '27 days' and now() + interval '32 days' as plan_pro_for_a_month
+select credit_balance(b.id) = b.before + 6000 as pro_credits_granted_once from bal b;
+select plan = 'pro' and plan_until between now() + interval '27 days' and now() + interval '32 days' as plan_pro_for_a_month
   from workspaces w join bal b on b.id = w.id;
 select reject_manual_payment('60000000-0000-4000-8000-000000000002', 'admin@contoh.test', 'Tiada bayaran diterima') = 'rejected' as rejected;
 select approve_manual_payment('60000000-0000-4000-8000-000000000002', 'admin@contoh.test') = 'not pending' as rejected_cannot_be_approved;
-select credit_balance(b.id) = b.before + 300 as reject_grants_nothing from bal b;
+select credit_balance(b.id) = b.before + 6000 as reject_grants_nothing from bal b;
 update workspaces set plan_until = now() - interval '1 day' where id = (select id from bal);
 select end_manual_plans() = 1 as expired_plan_ended;
 select plan = 'free' and plan_until is null as back_to_free from workspaces where id = (select id from bal);

@@ -35,7 +35,7 @@ export default function Privasi() {
       </section>
       <section>
         <h2>Berapa lama</h2>
-        <p>Fail muat turun disimpan 7 hari (pelan percuma), 30 hari (Permulaan) atau 90 hari (Pro); selepas itu anda boleh render semula tanpa kos kredit. Video dan projek disimpan selagi akaun anda aktif, dan dipadam dalam [TEMPOH] selepas anda memadam projek atau akaun.</p>
+        <p>Fail muat turun disimpan 7 hari (Percuma), 30 hari (Asas), 60 hari (Plus) atau 90 hari (Pro dan Agensi); selepas itu anda boleh render semula tanpa kos kredit. Video dan projek disimpan selagi akaun anda aktif, dan dipadam dalam [TEMPOH] selepas anda memadam projek atau akaun.</p>
       </section>
       <section>
         <h2>Hak anda</h2>

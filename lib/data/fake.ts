@@ -7,6 +7,7 @@ import { MAX_TERMS, cleanSoundsLike, cleanTerm } from "../vocab.ts";
 import { checkLink } from "../sources.ts";
 import { newShareSlug, sharedFirstLine } from "../share.ts";
 import { cleanPayerRef, MAX_PENDING, newReference, packageFor } from "../manual-pay.ts";
+import { FREE_CREDITS, ITEM_PLAN } from "../billing.ts";
 import { DEFAULT_FONT, DEFAULT_HIGHLIGHT, type Brand, type BrandInput, type BumperKind } from "../brand.ts";
 import { demoClips, demoWords, DEMO_DURATION_MS } from "./fixture.ts";
 import {
@@ -52,7 +53,7 @@ function seed(): Store {
     { id: "v-1", term: "Bakar Arang", soundsLike: ["bakar arung", "bakaran"], source: "user" },
     { id: "v-2", term: "Sungai Petani", soundsLike: ["sg petani"], source: "user" },
   ];
-  return { workspace, vocab, grants: 60, projects, clips, payments: [] };
+  return { workspace, vocab, grants: FREE_CREDITS, projects, clips, payments: [] };
 }
 
 const g = globalThis as unknown as { __fakeStore?: Store };
@@ -275,12 +276,9 @@ export async function decidePayment(id: string, approve: boolean, _adminEmail: s
   if (approve) {
     const pkg = packageFor(p.item)!;
     s.grants += pkg.credits;
-    if (p.item !== "topup_100") {
-      const base = Math.max(Date.now(), s.workspace.planUntil ? Date.parse(s.workspace.planUntil) : 0);
-      const until = new Date(base);
-      if (p.item === "pro_year") until.setFullYear(until.getFullYear() + 1); else until.setMonth(until.getMonth() + 1);
-      s.workspace = { ...s.workspace, plan: p.item === "starter_month" ? "starter" : "pro", planUntil: until.toISOString() };
-    }
+    const until = new Date(Math.max(Date.now(), s.workspace.planUntil ? Date.parse(s.workspace.planUntil) : 0));
+    until.setMonth(until.getMonth() + 1);
+    s.workspace = { ...s.workspace, plan: ITEM_PLAN[p.item], planUntil: until.toISOString() };
   }
   return "done";
 }

@@ -1,15 +1,18 @@
-import { EXPORT_KEEP_DAYS, PLAN_CREDITS, PRICE_MYR, TOPUP_CREDITS } from "@/lib/billing";
+import { EXPORT_KEEP_DAYS, FREE_CREDITS, PLAN_CREDITS, PLAN_NAME, PRICE_MYR } from "@/lib/billing";
 
+const n = (x: number) => x.toLocaleString("ms-MY");
 const TIERS = [
-  { name: "Percuma", who: "Untuk mencuba", price: "RM0", per: "", minutes: 60, points: ["60 minit video sebulan", "Tera air kecil pada eksport", "Kamus nama khas & ejaan baku", `Muat turun disimpan ${EXPORT_KEEP_DAYS.free} hari`] },
-  { name: "Permulaan", who: "Untuk pencipta seorang", price: `RM${PRICE_MYR.starter_month}`, per: "/bulan", minutes: PLAN_CREDITS.starter.month, points: [`${PLAN_CREDITS.starter.month} minit video sebulan`, "Tanpa tera air", "Kamus & tetapan ejaan", `Muat turun disimpan ${EXPORT_KEEP_DAYS.starter} hari`] },
-  { name: "Pro", who: "Untuk pejabat & penerbit kerap", price: `RM${PRICE_MYR.pro_month}`, per: "/bulan", minutes: PLAN_CREDITS.pro.month, points: [`${PLAN_CREDITS.pro.month} minit video sebulan`, "Tanpa tera air", `Tahunan RM${PRICE_MYR.pro_year} (2 bulan percuma)`, `Muat turun disimpan ${EXPORT_KEEP_DAYS.pro} hari`] },
+  { name: PLAN_NAME.free, who: "Untuk mencuba", price: "RM0", per: "", points: [`${n(FREE_CREDITS)} minit video sebulan`, "Tera air kecil pada eksport", "Kamus nama khas & ejaan baku", `Muat turun disimpan ${EXPORT_KEEP_DAYS.free} hari`] },
+  { name: PLAN_NAME.starter, who: "Untuk pencipta seorang", price: `RM${PRICE_MYR.starter_month}`, per: "/bulan", points: [`${n(PLAN_CREDITS.starter.month)} minit video sebulan`, "Tanpa tera air", `Muat turun disimpan ${EXPORT_KEEP_DAYS.starter} hari`] },
+  { name: PLAN_NAME.plus, who: "Untuk pencipta aktif", price: `RM${PRICE_MYR.plus_month}`, per: "/bulan", points: [`${n(PLAN_CREDITS.plus.month)} minit video sebulan`, "Tanpa tera air", `Muat turun disimpan ${EXPORT_KEEP_DAYS.plus} hari`] },
+  { name: PLAN_NAME.pro, who: "Untuk pejabat & penerbit kerap", price: `RM${PRICE_MYR.pro_month}`, per: "/bulan", points: [`${n(PLAN_CREDITS.pro.month)} minit video sebulan`, "Tanpa tera air", `Muat turun disimpan ${EXPORT_KEEP_DAYS.pro} hari`] },
+  { name: PLAN_NAME.business, who: "Untuk agensi & banyak saluran", price: `RM${PRICE_MYR.business_month}`, per: "/bulan", points: [`${n(PLAN_CREDITS.business.month)} minit video sebulan`, "Tanpa tera air", `Muat turun disimpan ${EXPORT_KEEP_DAYS.business} hari`] },
 ];
 
 export function PricingTable() {
   return (
     <div>
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {TIERS.map((t) => (
           <li key={t.name} className="rounded-lg border border-border bg-surface p-6 text-left">
             <h3 className="text-lg font-semibold">{t.name}</h3>
@@ -22,8 +25,8 @@ export function PricingTable() {
         ))}
       </ul>
       <p className="mt-4 text-sm text-text-muted">
-        1 kredit = 1 minit video sumber. Tambah {TOPUP_CREDITS} minit bila-bila masa: RM{PRICE_MYR.topup_100}.
-        Kos ditunjuk sebelum anda mula. Jika pelan tamat, projek dan kapsyen anda kekal boleh dibuka.
+        1 kredit = 1 minit video sumber. Minit bulanan yang tidak habis kekal 60 hari. Kos ditunjuk sebelum anda mula.
+        Jika pelan tamat, projek dan kapsyen anda kekal boleh dibuka.
       </p>
     </div>
   );

@@ -15,9 +15,10 @@ test("references are KM- plus 6 unambiguous characters, and vary", () => {
 });
 
 test("packages match the SQL approval (credits per item)", () => {
-  const sql = { starter_month: 150, pro_month: 300, pro_year: 3600, topup_100: 100 };
+  const sql = { starter_month: 1500, plus_month: 3000, pro_month: 6000, business_month: 12000 };
   for (const p of PACKAGES) assert.equal(p.credits, sql[p.item], p.item);
-  assert.equal(packageFor("pro_year")?.price, 790);
+  assert.deepEqual(PACKAGES.map((p) => [p.name, p.price]), [["Asas", 39], ["Plus", 69], ["Pro", 119], ["Agensi", 199]]);
+  assert.equal(packageFor("pro_year"), null);
   assert.equal(packageFor("free"), null);
 });
 

@@ -4,12 +4,12 @@ import { getCreditBalance, getWorkspace, listMyPayments } from "@/lib/data";
 import { PageHeader, Panel } from "@/components/ui";
 import { BillingActions } from "@/components/billing-actions";
 import { stripeOn, supabaseOn, tngOn } from "@/lib/env";
+import { PLAN_NAME } from "@/lib/billing";
 import { PaymentRows, TngPackages } from "@/components/manual-pay";
 
 export const metadata: Metadata = { title: "Pelan & kredit" };
 export const dynamic = "force-dynamic";
 
-const PLAN_NAME = { free: "Percuma", starter: "Permulaan", pro: "Pro", business: "Perniagaan" } as const;
 
 export default async function Billing({ searchParams }: { searchParams: Promise<{ berjaya?: string }> }) {
   const [ws, balance, sp, payments] = await Promise.all([getWorkspace(), getCreditBalance(), searchParams, listMyPayments()]);
@@ -47,7 +47,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
         )}
         {stripeOn && supabaseOn && <BillingActions hasSubscription={hasSubscription} />}
         {!tngOn && !(stripeOn && supabaseOn) && <p className="text-text-muted">Pembayaran belum disediakan.</p>}
-        <PricingTable />
+        {!tngOn && <PricingTable />}
       </div>
     </>
   );

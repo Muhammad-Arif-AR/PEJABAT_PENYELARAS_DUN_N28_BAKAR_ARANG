@@ -211,7 +211,7 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
 
       {state.error && (
         <p role="alert" className="text-danger">
-          {state.error} {state.needUpgrade && <Link href="/bil" className="underline">Tambah kredit</Link>}
+          {state.error} {state.needUpgrade && <Link href="/bil" className="underline">Naik taraf pelan</Link>}
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -220,7 +220,7 @@ export function NewProjectForm({ initialLink, startWithUpload, balance, uploads 
           {short && needed !== null && (
             <span className="block text-danger">
               Kredit tidak cukup: perlu {needed - balance} lagi.{" "}
-              <Link href="/bil" className="underline">Tambah kredit</Link>
+              <Link href="/bil" className="underline">Naik taraf pelan</Link>
             </span>
           )}
         </p>
