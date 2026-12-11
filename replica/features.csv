@@ -1,0 +1,51 @@
+feature,area,priority,original,clone,notes
+Sign up with email or Google,onboarding,must,yes,partial,built: Google + email link via Supabase Auth; not yet connected to a project
+Free plan with monthly processing minutes,billing,must,yes,yes,60 credits on signup + monthly grant (grant_free_monthly via cron route); watermark on free exports; tested in test:db
+Upload a video file from the computer (resumable),import,must,yes,partial,large files; resumable upload to object storage; S04 reads the file duration in the browser; real R2 multipart upload comes with the backend; R2 multipart upload built; needs R2 keys
+Import from a direct video URL or cloud drive (Google Drive/Dropbox),import,must,yes,partial,official APIs only; direct links validated and duration probed; Drive/Dropbox not yet
+Project settings before processing (language; clip length range; timeframe to process),import,must,yes,yes,"language, clip length, prompt and a time range (only the range is transcribed and charged)"
+Aspect ratio choice 9:16 / 1:1 / 16:9,import,must,yes,yes,S04; gallery cards follow it
+Automatic transcription with word timestamps,processing,must,yes,partial,"worker built: faster-whisper with word timestamps, model set by env, engine pluggable for the bake-off winner; not yet run on real Malay audio (no GPU or model download here); targets in malay-accuracy.md"
+AI picks the best moments into short clips,processing,must,yes,partial,"worker built: Claude picks sentence-aligned clips in 15-min windows; lengths checked, overlaps removed; tested with a stand-in model; needs ANTHROPIC_API_KEY"
+Virality score per clip (0-99) with breakdown hook/flow/value/trend,processing,must,yes,partial,"own scoring (weighted hook/flow/value/trend from the LLM), not their model; UI done (S06, S07)"
+Auto title + description + hashtags per clip,processing,must,yes,partial,written by the LLM in the worker; shown with copy button
+Processing status with progress and email when done,processing,must,yes,partial,"worker moves real stages + progress, notifies the web app (signed) which emails via Resend; cancel stops the worker and refunds"
+Clips gallery sorted by score with preview player,clips,must,yes,partial,"sort, select, export; low-res previews rendered by the worker play on hover; needs R2"
+Animated captions with style presets,editor,must,yes,yes,"burned in by the worker (libass), spoken word highlighted; 4 own presets (Kunyit, Kotak, Bersih, Besar) chosen per clip in S08"
+Edit caption words and timing,editor,must,yes,yes,"S08: fix any word (overrides) and set its caption start/end (edits.timing; kept in word order, max 3 s shift, checked on page and server); SRT and MP4 both follow (lib/cuts.ts and cuts.py retime)"
+Auto reframe that follows the speaker,editor,must,yes,partial,"worker reframe.py: face detection 2x/s, holds still and cuts after ~1 s; checked on a synthetic moving face; not yet on real footage; Haar misses profile faces"
+Manual crop correction per scene,editor,must,yes,yes,"S08 Bingkai: framing for the clip start plus up to 20 scenes, each from a chosen word, set by hand or follow the speaker; worker joins them into one crop expression (pipeline.crop_x, reframe.scenes_expr); render checked on a two-colour test video"
+Trim clip start and end (text-based: delete words),editor,must,yes,yes,"S08: start/end on a word, and delete words inside the clip; cuts applied to MP4 and SRT (worker cuts.py, lib/cuts.ts); 5–180 s checked on the server"
+Render and download MP4 (1080p),export,must,yes,partial,worker renders 720p/1080p/4k; export button polls and downloads through a 5-min signed link; renders re-used; not yet run against R2
+Credits deducted per minute of source video,billing,must,yes,yes,"original: 1 credit = 1 min; round down; min 1; hold on create, capture on done, release on cancel (fake layer; SQL functions in schema.sql)"
+Paid plans with Stripe and credit top-ups,billing,must,yes,partial,"TNG/DuitNow QR with owner approval built and tested (demo e2e + db tests; needs Supabase and the owner's QR); Stripe checkout/portal/webhook also built and unit-tested, needs keys"
+Watermark on free exports,billing,should,yes,partial,burned in on free-plan exports
+Prompt / keywords to steer which moments get clipped,processing,should,yes,yes,S04 'Apa yang perlu dicari?' goes to the clip picker prompt
+Genre hint (podcast; talk; vlog; sports...),processing,should,yes,yes,"S04 ""Jenis video"" (6 choices incl. auto); each adds a line of guidance to the clip-picking prompt (worker pick.GENRES mirrors lib/genre.ts)"
+Brand template: caption style; font; colours; logo; intro/outro,brand,should,yes,partial,original gates count by plan; clone: caption font (4 OFL fonts) + highlight colour + logo in a chosen corner + intro/outro (first 10 s each) on every MP4. Partial until checked with R2: intro/outro upload goes straight to storage
+Multiple aspect ratio exports of one clip,export,should,yes,partial,"export dialog ""Bentuk video MP4"": the same clip at 9:16, 1:1 or 16:9 with its framing edits; worker test renders 1:1 and 16:9 from a 9:16 clip; not yet run against R2 (needs keys)"
+Export as XML for Premiere / DaVinci Resolve,export,should,yes,yes,"FCP7 XML (xmeml) for Premiere and Resolve: kept parts as cuts on the source, video + audio; 30 fps assumed (source rate not stored); framing and captions not carried (SRT alongside)"
+Emoji and keyword highlight in captions,editor,should,yes,partial,"keywords done: S08 Sorot / Sorot nama & nombor (vocabulary terms + numbers), burned in teal by the worker; emoji not built (libass cannot draw colour emoji; would need an overlay renderer)"
+Captions in 20+ languages / translation,editor,should,yes,partial,"export dialog 'Bahasa kapsyen': 21 languages; worker translates sentence by sentence with Claude and keeps sentence timing (no word highlight); MP4 burned in (Noto fonts for CJK/Tamil/Arabic/Thai, wide lines fitted) or SRT; tested with a stand-in model; needs ANTHROPIC_API_KEY and R2"
+Share a project by public link,sharing,should,yes,yes,"project page toggle gives an unguessable /s/<slug> link; read-only gallery without source link, file name or credits; noindex; stop sharing kills the link"
+Export download link expires (free plan),export,should,yes,yes,"export_keep_days(plan): free 7, starter 30, pro/business 90 days; shown in pricing; after expiry a re-render costs no credits"
+Multimodal clipping for videos with little speech,processing,could,yes,no,original: ClipAnything; hard
+Timeline editor (layers; text; overlays),editor,could,yes,no,out of core slice
+AI B-roll insertion,editor,could,yes,no,needs licensed or generated footage
+Team seats and shared workspace,team,could,yes,no,
+Collections of clips,clips,could,yes,no,
+Schedule and publish to TikTok / YouTube / Instagram,publishing,could,yes,no,out of core slice; official APIs + app review
+Public API for developers,api,could,yes,no,
+Import by YouTube link,import,could,yes,skip,YouTube terms forbid downloading; allow only for creators via their own channel through official YouTube API or own file upload; refused with an explanation in the import bar and S04
+Their virality model and training data,processing,could,yes,skip,proprietary; build own scoring
+Their stock B-roll library,editor,could,yes,skip,licensed content
+Their caption template designs and brand,brand,could,yes,skip,design own presets
+Bahasa Melayu accuracy measured on own Malaysian test set (asr-eval/wer.py),processing,must,no,no,differentiator; see malay-accuracy.md
+Custom vocabulary per workspace (names; places; brands),processing,must,no,yes,"S10 Kamus nama khas: add, CSV import, delete, duplicate check; worker uses terms + sounds-like"
+LLM correction pass that fixes spelling and names only and keeps timestamps,processing,must,no,partial,"worker: index-based one-word replacements; rejects dissimilar words, multi-word changes and chunks over 8% changed; tested with a stand-in model"
+Caption spelling choice: ejaan baku or ikut sebutan,editor,must,no,yes,S12 setting; applied to burned-in captions and SRT (same rules in lib/spelling.ts and worker)
+Low-confidence words underlined in the editor,editor,should,no,yes,"S08 dotted underline below 0.7 confidence, 'Semak perkataan ini'"
+Per-segment language detection for BM-English code-switching,processing,should,no,partial,word-list heuristic tags common English words; replace with the engine's own tags after the bake-off
+Learn from user caption corrections (opt-in),processing,should,no,partial,opt-in setting; corrections stored in caption_corrections; not yet fed back into vocabulary or ASR
+Own fine-tuned Malay ASR model,processing,could,no,no,differentiator; see malay-accuracy.md
+Projects stay readable after a plan ends (read-only; SRT export),billing,should,no,yes,a cancelled plan drops to free (webhook test); RLS has no plan check; db test reads + edits project/clip/export on free; SRT costs no credits; stated in pricing

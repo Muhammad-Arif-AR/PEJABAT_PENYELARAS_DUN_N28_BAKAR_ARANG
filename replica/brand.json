@@ -1,0 +1,7 @@
+{
+  "name": "Klip Melayu",
+  "avoid": ["OpusClip", "Opus Clip", "Opus Pro", "opus.pro", "ClipAnything"],
+  "domains": ["opus.pro", "clip.opus.pro"],
+  "colors": [],
+  "_colors_note": "The original's brand hex values were never measured (no screenshots), so none are listed. Add them here if replica/screens/ is filled in."
+}
