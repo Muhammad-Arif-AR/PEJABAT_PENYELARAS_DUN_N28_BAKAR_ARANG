@@ -158,6 +158,7 @@
   function masukStaf(ok) {
     $("#form-login").hidden = ok; $("#panel").hidden = !ok;
     if (ok) { sessionStorage.setItem("n28_staf", "1"); lukisPanel(); } else sessionStorage.removeItem("n28_staf");
+    document.dispatchEvent(new Event("n28-staf"));
   }
   $("#form-login").addEventListener("submit", function (e) {
     e.preventDefault();

@@ -23,7 +23,8 @@
     <a href="#program">Program</a>
     <a href="#agensi">Direktori</a>
     <a href="#hubungi">Hubungi</a>
-    <a href="#staf" class="staf-link">Staf</a>
+    <a href="#pembantu" class="staf-link">Pembantu <span id="lencana-tugas" class="lencana" hidden></span></a>
+    <a href="#staf">Staf</a>
   </nav>
 </header>
 
@@ -131,6 +132,31 @@
   </div>
 </section>
 
+<!-- PEMBANTU HARIAN -->
+<section id="pembantu" class="page">
+  <h1>Pembantu Harian</h1>
+  <div id="pembantu-kunci" class="card">Pembantu Harian hanya untuk staf. Sila <a href="#staf">log masuk di Panel Staf</a> dahulu.</div>
+  <div id="pembantu-ui" hidden>
+    <div class="chat">
+      <div id="chat-log" class="chat-log" aria-live="polite"></div>
+      <div class="chips chat-chips">
+        <button data-say="hari ini">Hari ini</button>
+        <button data-say="tugas">Tugasan</button>
+        <button data-say="pasukan">Pasukan</button>
+        <button data-say="staf">Staf</button>
+        <button data-say="aduan baru">Aduan baru</button>
+        <button data-say="temujanji">Temujanji</button>
+        <button data-say="minggu ini">Minggu ini</button>
+        <button data-say="bantuan">Bantuan</button>
+      </div>
+      <form id="form-chat" class="chat-form">
+        <input id="chat-input" autocomplete="off" placeholder="cth: minta Nurin draf kenyataan esok pukul 10 pagi">
+        <button class="btn">Hantar</button>
+      </form>
+    </div>
+  </div>
+</section>
+
 <!-- STAF -->
 <section id="staf" class="page">
   <h1>Panel Staf</h1>
@@ -162,5 +188,6 @@
 
 <script src="assets/config.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/bot.js"></script>
 </body>
 </html>
