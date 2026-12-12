@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pejabat Virtual — Pejabat Penyelaras DUN N28 Bakar Arang</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a href="#lobi" class="brand">
+      <span class="logo" aria-hidden="true">N28</span>
+      <span><strong data-cfg="nama"></strong><small>Pejabat Virtual</small></span>
+    </a>
+    <span id="status-buka" class="pill"></span>
+  </div>
+  <nav class="wrap tabs" aria-label="Kaunter">
+    <a href="#lobi">Lobi</a>
+    <a href="#aduan">Aduan &amp; Bantuan</a>
+    <a href="#semak">Semak Status</a>
+    <a href="#temujanji">Temujanji</a>
+    <a href="#program">Program</a>
+    <a href="#agensi">Direktori</a>
+    <a href="#hubungi">Hubungi</a>
+    <a href="#staf" class="staf-link">Staf</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- LOBI -->
+<section id="lobi" class="page">
+  <div class="hero">
+    <h1>Selamat datang ke Pejabat Virtual</h1>
+    <p>Urusan dengan pejabat penyelaras kini boleh dibuat dari rumah — hantar aduan, mohon bantuan, buat temujanji dan semak status tanpa perlu beratur.</p>
+    <p class="muted">Penyelaras: <strong data-cfg="penyelaras"></strong></p>
+  </div>
+  <div class="grid">
+    <a class="kaunter" href="#aduan"><b>01</b><h3>Kaunter Aduan</h3><p>Jalan rosak, longkang, lampu, sampah, air, elektrik.</p></a>
+    <a class="kaunter" href="#aduan" data-jenis="Permohonan Bantuan"><b>02</b><h3>Kaunter Bantuan</h3><p>Kebajikan, persekolahan, bencana, perubatan.</p></a>
+    <a class="kaunter" href="#temujanji"><b>03</b><h3>Temujanji</h3><p>Jumpa penyelaras atau pegawai secara bersemuka.</p></a>
+    <a class="kaunter" href="#semak"><b>04</b><h3>Semak Status</h3><p>Guna nombor rujukan untuk jejak urusan anda.</p></a>
+  </div>
+  <div class="card">
+    <h2>Waktu Operasi</h2>
+    <table class="waktu" id="jadual-waktu"></table>
+  </div>
+</section>
+
+<!-- ADUAN -->
+<section id="aduan" class="page">
+  <h1>Aduan &amp; Permohonan Bantuan</h1>
+  <form id="form-aduan" class="card form">
+    <div class="row">
+      <label>Jenis urusan
+        <select name="jenis" required>
+          <option>Aduan Infrastruktur</option>
+          <option>Aduan Kebersihan</option>
+          <option>Aduan Air / Elektrik</option>
+          <option>Permohonan Bantuan</option>
+          <option>Surat Sokongan</option>
+          <option>Cadangan / Lain-lain</option>
+        </select>
+      </label>
+      <label>Kawasan
+        <select name="kawasan" id="pilih-kawasan" required></select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Nama penuh <input name="nama" required autocomplete="name"></label>
+      <label>No. telefon <input name="telefon" required type="tel" autocomplete="tel" pattern="[0-9+\- ]{9,15}"></label>
+    </div>
+    <label>Lokasi / alamat berkaitan <input name="lokasi" required></label>
+    <label>Butiran <textarea name="butiran" rows="5" required placeholder="Terangkan masalah atau bantuan yang diperlukan"></textarea></label>
+    <label class="check"><input type="checkbox" required> Saya bersetuju maklumat ini digunakan oleh pejabat untuk tindakan susulan.</label>
+    <button class="btn">Hantar</button>
+  </form>
+  <div id="hasil-aduan"></div>
+</section>
+
+<!-- SEMAK -->
+<section id="semak" class="page">
+  <h1>Semak Status</h1>
+  <form id="form-semak" class="card form inline">
+    <input name="ruj" placeholder="cth: N28-A-1A2B3C" required>
+    <button class="btn">Semak</button>
+  </form>
+  <div id="hasil-semak"></div>
+</section>
+
+<!-- TEMUJANJI -->
+<section id="temujanji" class="page">
+  <h1>Temujanji</h1>
+  <form id="form-temujanji" class="card form">
+    <div class="row">
+      <label>Nama penuh <input name="nama" required></label>
+      <label>No. telefon <input name="telefon" type="tel" required pattern="[0-9+\- ]{9,15}"></label>
+    </div>
+    <div class="row">
+      <label>Tarikh <input name="tarikh" type="date" id="tj-tarikh" required></label>
+      <label>Masa <select name="masa" id="tj-masa" required></select></label>
+    </div>
+    <label>Tujuan <textarea name="tujuan" rows="3" required></textarea></label>
+    <button class="btn">Tempah</button>
+  </form>
+  <div id="hasil-temujanji"></div>
+</section>
+
+<!-- PROGRAM -->
+<section id="program" class="page">
+  <h1>Program &amp; Aktiviti</h1>
+  <div id="senarai-program" class="list"></div>
+</section>
+
+<!-- AGENSI -->
+<section id="agensi" class="page">
+  <h1>Direktori Agensi</h1>
+  <p class="muted">Panduan agensi yang berkaitan. Pejabat boleh bantu salurkan aduan anda kepada agensi ini.</p>
+  <div id="senarai-agensi" class="list"></div>
+</section>
+
+<!-- HUBUNGI -->
+<section id="hubungi" class="page">
+  <h1>Hubungi Kami</h1>
+  <div class="card">
+    <p><b>Alamat:</b> <span data-cfg="alamat"></span></p>
+    <p><b>Telefon:</b> <span data-cfg="telefon"></span></p>
+    <p><b>E-mel:</b> <span data-cfg="emel"></span></p>
+    <p><a id="btn-wa" class="btn" target="_blank" rel="noopener">WhatsApp Pejabat</a></p>
+  </div>
+</section>
+
+<!-- STAF -->
+<section id="staf" class="page">
+  <h1>Panel Staf</h1>
+  <form id="form-login" class="card form inline">
+    <input type="password" name="kl" placeholder="Kata laluan staf" required>
+    <button class="btn">Masuk</button>
+  </form>
+  <div id="panel" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <select id="tapis-status"><option value="">Semua status</option></select>
+      <button class="btn kecil" id="eksport">Eksport CSV</button>
+      <button class="btn kecil ghost" id="keluar">Keluar</button>
+    </div>
+    <h2>Aduan &amp; Permohonan</h2>
+    <div class="scroll"><table class="data" id="jadual-aduan"></table></div>
+    <h2>Temujanji</h2>
+    <div class="scroll"><table class="data" id="jadual-tj"></table></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap foot">
+  <p>© <span id="tahun"></span> <span data-cfg="nama"></span>. Prototaip — data disimpan dalam pelayar ini sahaja.</p>
+</footer>
+
+<a class="wa-float" id="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a>
+
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
