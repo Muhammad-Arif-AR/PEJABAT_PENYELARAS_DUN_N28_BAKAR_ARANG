@@ -100,6 +100,7 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:.94rem;line-height:1.5}
 .msg.saya{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
 .msg.bot{align-self:flex-start;background:#f0f3ef;border-bottom-left-radius:4px}
+.msg .dari{font-size:.72rem;font-weight:700;color:var(--brand);margin-bottom:3px;letter-spacing:.02em}
 .msg ol,.msg ul{margin:6px 0;padding-left:20px}
 .msg .senarai li{margin:3px 0}
 .msg code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.85em}

@@ -11,15 +11,17 @@ Laman web pejabat virtual supaya rakyat boleh berurusan dengan pejabat penyelara
 - **Panel Staf** — senarai aduan dan temujanji, tukar status dan tambah nota, statistik, eksport CSV
 
 ## Pembantu Harian (chatbot staf)
-Tab **Pembantu** (selepas log masuk staf). Ia chatbot untuk urusan harian yang faham arahan Bahasa Melayu biasa:
+Tab **Pembantu** (selepas log masuk staf). Anda hanya beri arahan kepada **Imran** (Ketua Setiausaha Sulit), dan Imran mengagihkan kepada pegawai yang berkenaan mengikut bidang tugas. Contohnya, `sediakan kenyataan media isu banjir esok` akan diserahkan kepada Nurin dan `buat poster program` kepada Adam. Jika tiada pegawai yang sesuai, Imran uruskan sendiri. Butang **Tukar pegawai** membolehkan anda menukar pegawai.
+
+Arahan lain yang difahami:
 
 | Arahan | Fungsi |
 |---|---|
 | `hari ini` · `esok` · `minggu ini` | Ringkasan tugasan, temujanji, program, aduan baru |
 | `tambah tugas hantar surat JKM esok` | Simpan tugasan (faham *esok, lusa, Isnin, 20/12, pukul 3 petang*) |
 | `ingatkan saya call En. Ali pukul 3 petang` | Peringatan (notifikasi pelayar) |
-| `minta Nurin draf kenyataan esok` · `@Adam poster program` | Agih tugasan kepada staf |
-| `agih 2 kepada Hana` | Agih tugasan sedia ada |
+| *(apa-apa arahan)* · `tambah tugas ...` | Imran agih kepada pegawai yang sesuai |
+| `tukar 2 kepada Hana` · `minta Nurin ...` | Pilih atau tukar pegawai sendiri |
 | `tugas` · `tugas Hana` · `pasukan` | Senarai tugasan, tugasan seorang staf, beban tugas pasukan |
 | `staf` · `siapa urus poster?` | Carta organisasi, cari pegawai yang sesuai |
 | `siap 2` · `padam 3` · `tunda 1 esok` | Urus tugasan |
@@ -27,7 +29,7 @@ Tab **Pembantu** (selepas log masuk staf). Ia chatbot untuk urusan harian yang f
 | `aduan baru` · `aduan tertunggak` · `temujanji` | Data dari kaunter rakyat |
 | `N28-A-XXXXXX` · `status N28-A-XXXXXX selesai` | Lihat atau kemas kini aduan |
 
-Apabila tugasan baru tidak diagih, bot mencadangkan pegawai berdasarkan kata kunci tugasan (lihat `kunci` bagi setiap staf dalam `assets/config.js`).
+Imran memilih pegawai berdasarkan `kunci` (kata kunci) bagi setiap staf dalam `assets/config.js`. Tambah kata kunci di situ jika ada tugasan yang tersalah agih.
 
 ### Pejabat Politik (21 orang)
 Senarai staf, jawatan, unit dan tugasan disimpan dalam `assets/config.js` (`staf`). Terdapat 7 unit: Ketua Setiausaha Sulit (Imran), Setiausaha Politik (Zahra), Setiausaha Akhbar (Nurin), Pegawai Khas (Faris), Komunikasi Strategik (Yusuf), Penyelidikan dan Dasar (Harith), dan Pentadbiran (Salmah).

@@ -51,6 +51,10 @@
     });
     return terbaik;
   }
+  // Imran (Ketua Setiausaha Sulit) ialah satu-satunya orang yang menerima arahan
+  // dan mengagihkan kerja kepada staf lain.
+  var KETUA = STAF.filter(function (s) { return /ketua setiausaha sulit/i.test(s.jawatan); })[0] || STAF[0] ||
+    { nama: "Pembantu", jawatan: "Pembantu Harian" };
   function labelStaf(s) { return "<b>" + esc(s.nama) + "</b> <span class='muted'>(" + esc(s.jawatan) + ")</span>"; }
 
   // ---------- Pengurai tarikh & masa ----------
@@ -116,10 +120,12 @@
   // ---------- Jawapan ----------
   var R = {};
   R.bantuan = function () {
-    return "Ini arahan yang saya faham:<ul class='arahan'>" +
-      "<li><code>tambah tugas hantar surat JKM esok</code></li>" +
+    return "Beri sahaja arahan kepada saya, nanti saya agihkan kepada pegawai yang berkenaan. Contoh:<ul class='arahan'>" +
+      "<li><code>sediakan kenyataan media isu banjir esok pukul 10 pagi</code></li>" +
+      "<li><code>buat poster program gotong-royong</code> · <code>semak bajet majlis Jumaat</code></li>" +
+      "<li><code>tukar 2 kepada Hana</code>: tukar pegawai yang dipertanggungjawabkan</li>" +
       "<li><code>ingatkan saya call En. Ali pukul 3 petang</code></li>" +
-      "<li><code>minta Nurin draf kenyataan esok</code> · <code>@Adam poster program</code> · <code>agih 2 kepada Hana</code></li>" +
+      "<li><code>minta Nurin draf kenyataan esok</code>: jika mahu pilih pegawai sendiri</li>" +
       "<li><code>tugas Hana</code> · <code>pasukan</code> · <code>staf</code> · <code>siapa urus poster?</code></li>" +
       "<li><code>tugas</code> · <code>siap 2</code> · <code>padam 3</code> · <code>tunda 1 esok</code></li>" +
       "<li><code>nota mesyuarat JKKK bincang longkang</code> · <code>senarai nota</code> · <code>cari longkang</code></li>" +
@@ -140,10 +146,28 @@
     var bila = u.tarikh ? " untuk <b>" + labelTarikh(u.tarikh) + (u.masa ? " pukul " + u.masa : "") + "</b>" : "";
     var nota = (ingat || u.masa) ? (Notification && Notification.permission === "granted" ? " Saya akan ingatkan anda 🔔" :
       " Saya akan ingatkan anda jika halaman ini terbuka. <button class='btn kecil' data-act='notif'>Benarkan notifikasi</button>") : "";
-    if (oleh) return "📤 Diagih kepada " + labelStaf(oleh) + ": <b>" + esc(u.baki) + "</b>" + bila + "." + nota;
-    var c = cadang(u.baki);
-    var saran = c ? "<div class='chips'><button data-say='agih " + n + " kepada " + c.nama + "'>Agih kepada " + esc(c.nama) + " · " + esc(c.jawatan) + "</button><button data-say='staf'>Pilih staf lain</button></div>" : "";
-    return "✅ Disimpan: <b>" + esc(u.baki) + "</b>" + bila + "." + nota + saran;
+    if (ingat) return "🔔 Baik, saya akan ingatkan anda: <b>" + esc(u.baki) + "</b>" + bila + "." + nota.replace(" Saya akan ingatkan anda 🔔", "").replace(" Saya akan ingatkan anda jika halaman ini terbuka.", " (Peringatan hanya muncul jika halaman ini terbuka.)");
+    var tukar = "<div class='chips'><button data-act='pilih' data-id='" + id + "'>Tukar pegawai</button></div>";
+    if (oleh === KETUA) return "Baik, yang ini saya uruskan sendiri: <b>" + esc(u.baki) + "</b>" + bila + "." + nota + tukar;
+    return "Baik. Saya serahkan kepada " + labelStaf(oleh) + ": <b>" + esc(u.baki) + "</b>" + bila + "." + nota + tukar;
+  };
+  // Arahan kepada Imran: dia pilih pegawai berdasarkan bidang tugas.
+  R.arahan = function (teks) {
+    var u = urai(teks);
+    return R.tambah(teks, false, cadang(u.baki || teks) || KETUA);
+  };
+  R.pilihStaf = function (id) {
+    var x = tugas().filter(function (y) { return String(y.id) === String(id); })[0];
+    if (!x) return "Tugasan itu sudah tiada.";
+    return "<b>" + esc(x.teks) + "</b> mahu diserahkan kepada siapa?<div class='chips'>" + STAF.map(function (s) {
+      return "<button data-act='serah' data-id='" + x.id + "' data-nama='" + s.nama + "' title='" + esc(s.jawatan) + "'>" + esc(s.nama) + "</button>";
+    }).join("") + "</div>";
+  };
+  R.serahId = function (id, nama) {
+    var all = tugas(), x = all.filter(function (y) { return String(y.id) === String(id); })[0], s = cariStaf(nama);
+    if (!x || !s) return "Tugasan itu sudah tiada.";
+    x.oleh = s.nama; simpanTugas(all);
+    return "Baik, <b>" + esc(x.teks) + "</b> kini diserahkan kepada " + labelStaf(s) + ".";
   };
   R.senarai = function () {
     var a = tugasAktif();
@@ -200,7 +224,7 @@
     var pr = C.program.filter(function (p) { return p.tarikh === tgl; });
     var baru = muat("n28_aduan").filter(function (x) { return x.status === "Diterima"; }).length;
     var jam = new Date().getHours(), salam = jam < 12 ? "Selamat pagi" : jam < 15 ? "Selamat tengahari" : jam < 19 ? "Selamat petang" : "Selamat malam";
-    var s = (offset === 0 ? salam + "! " : "") + "Ringkasan <b>" + tajuk + "</b>" + (tajuk === labelTarikh(tgl) ? "" : " (" + labelTarikh(tgl) + ")") + ":";
+    var s = (offset === 0 ? salam + ". " : "") + "Ringkasan <b>" + tajuk + "</b>" + (tajuk === labelTarikh(tgl) ? "" : " (" + labelTarikh(tgl) + ")") + ":";
     s += "<div class='blok'><b>📋 Tugasan (" + t.length + ")</b>" + (t.length ? "<ol class='senarai'>" + t.map(function (x) { return barisTugas(x); }).join("") + "</ol>" : "<p>Tiada.</p>") + "</div>";
     s += "<div class='blok'><b>🤝 Temujanji (" + tj.length + ")</b>" + (tj.length ? "<ul class='senarai'>" + tj.map(function (x) { return "<li>" + x.masa + " — " + esc(x.nama) + " · " + esc(x.tujuan) + "</li>"; }).join("") + "</ul>" : "<p>Tiada.</p>") + "</div>";
     if (pr.length) s += "<div class='blok'><b>📣 Program</b><ul class='senarai'>" + pr.map(function (p) { return "<li>" + esc(p.tajuk) + " @ " + esc(p.tempat) + "</li>"; }).join("") + "</ul></div>";
@@ -260,7 +284,7 @@
   };
 
   R.agihNombor = function (teks, s) {
-    return ikutNombor(teks, function (x) { x.oleh = s.nama; return "📤 Tugasan <b>" + esc(x.teks) + "</b> diagih kepada " + labelStaf(s) + "."; });
+    return ikutNombor(teks, function (x) { x.oleh = s.nama; return "Baik, <b>" + esc(x.teks) + "</b> kini diserahkan kepada " + labelStaf(s) + "."; });
   };
   R.tugasStaf = function (s) {
     var a = tugasAktif().filter(function (x) { return x.oleh === s.nama; });
@@ -291,7 +315,7 @@
     if (!rows.length && !tanpa) return "Tiada tugasan aktif dalam pasukan.";
     return "Beban tugas pasukan:<ul class='senarai'>" + rows.map(function (r) {
       return "<li><a href='#' data-say='tugas " + r.s.nama + "'>" + esc(r.s.nama) + "</a> — " + r.n + " aktif" + (r.lewat ? ' <span class="tag lewat">' + r.lewat + " lewat</span>" : "") + "</li>";
-    }).join("") + "</ul>" + (tanpa ? "<p>" + tanpa + " tugasan belum diagih — taip <code>tugas</code> untuk lihat.</p>" : "");
+    }).join("") + "</ul>" + (tanpa ? "<p>+ " + tanpa + " peringatan peribadi anda.</p>" : "");
   };
   R.siapa = function (q) {
     var s = stafDalam(q);
@@ -318,7 +342,7 @@
     if ((m = t.match(/^(?:tugaskan|agihkan|agih|minta|suruh|arahkan|arah|serahkan|beri)\s+(\S+)\s*(?:untuk|utk|supaya|:)?\s*(.*)$/i)) && cariStaf(m[1]))
       return m[2] ? R.tambah(m[2], false, cariStaf(m[1])) : "Apa tugasan untuk " + labelStaf(cariStaf(m[1])) + "? Contoh: <code>minta " + cariStaf(m[1]).nama + " sediakan draf esok</code>";
     if ((m = t.match(/^@(\S+)\s+(.+)$/)) && cariStaf(m[1])) return R.tambah(m[2], false, cariStaf(m[1]));
-    if ((m = l.match(/^(?:agih|agihkan|serah)\s+(\d+)\s+(?:kepada|kpd|ke|pada)\s+(\S+)/)) && cariStaf(m[2])) return R.agihNombor(m[1], cariStaf(m[2]));
+    if ((m = l.match(/^(?:agih|agihkan|serah|tukar|pindah|alih)\s+(\d+)\s+(?:kepada|kpd|ke|pada)\s+(\S+)/)) && cariStaf(m[2])) return R.agihNombor(m[1], cariStaf(m[2]));
     if ((m = l.match(/^(?:tugas(?:an)?|kerja)\s+(\S+)$/)) && cariStaf(m[1])) return R.tugasStaf(cariStaf(m[1]));
     if (cariStaf(l)) return R.tugasStaf(cariStaf(l));
     if (/^(staf|organisasi|carta( organisasi)?|pejabat politik|senarai staf|ahli pasukan)$/.test(l)) return R.organisasi();
@@ -326,7 +350,7 @@
     if ((m = l.match(/^siapa\s+(?:yang\s+)?(?:urus|uruskan|jaga|buat|handle|boleh|bertanggungjawab)?\s*(?:atas|untuk|utk|tentang|pasal)?\s*(.+?)\??$/))) return R.siapa(m[1]);
     if ((m = l.match(/^(?:ingatkan|ingat|remind)(?:\s+(?:saya|aku|sy))?(?:\s+(?:untuk|utk|supaya))?\s+(.*)$/))) return R.tambah(t.slice(t.length - m[1].length), true);
     if ((m = l.match(/^(?:tambah|tmbh|add|buat|baru)\s+(?:tugas(?:an)?|task|kerja)\s*:?\s*(.*)$/)) || (m = l.match(/^(?:tugas|todo)\s*:\s*(.+)$/)))
-      return R.tambah(t.slice(t.length - m[1].length), false);
+      return R.arahan(t.slice(t.length - m[1].length));
     if (/^(siap|selesai|done|dah buat)\s*\d+/.test(l)) return R.siap(l);
     if (/^(padam|buang|delete|hapus)\s*(tugas(an)?\s*)?\d+/.test(l)) return R.padam(l);
     if (/^(tunda|anjak|alih|tangguh)\s*\d+/.test(l)) return R.tunda(t);
@@ -340,18 +364,21 @@
     if (/aduan.*(baru|masuk)|(baru|masuk).*aduan/.test(l)) return R.aduan("baru");
     if (/aduan/.test(l)) return R.aduan("tertunggak");
     if (/temujanji|appointment|jumpa/.test(l)) return R.temujanji();
-    if (/^(terima kasih|tq|thanks|ok|okay|baik)\b/.test(l)) return "Sama-sama! 😊";
-    // Tiada padanan — tawar simpan sebagai tugas
-    return "Maaf, saya kurang faham. Mahu simpan ini sebagai tugasan?<div class='chips'>" +
-      "<button data-say='tambah tugas " + esc(t) + "'>+ Simpan sebagai tugas</button><button data-say='nota " + esc(t) + "'>+ Simpan sebagai nota</button>" +
-      "<button data-say='bantuan'>Lihat arahan</button></div>";
+    if (/^(terima kasih|tq|thanks|ok|okay|baik|noted)\b/.test(l)) return "Sama-sama. 👍";
+    // Soalan yang tidak difahami
+    if (/\?$/.test(t) || l.split(" ").length < 2)
+      return "Maaf, saya kurang faham. Taip <code>bantuan</code> untuk contoh arahan.";
+    // Selain itu, anggap sebagai arahan dan agihkan kepada pegawai yang sesuai
+    return R.arahan(t);
   }
 
   // ---------- UI sembang ----------
   var log = $("#chat-log");
   function tulis(siapa, html, simpanLog) {
     var d = document.createElement("div");
-    d.className = "msg " + siapa; d.innerHTML = html; log.appendChild(d);
+    d.className = "msg " + siapa;
+    d.innerHTML = (siapa === "bot" ? "<div class='dari'>" + esc(KETUA.nama) + " · " + esc(KETUA.jawatan) + "</div>" : "") + html;
+    log.appendChild(d);
     log.scrollTop = log.scrollHeight;
     if (simpanLog !== false) {
       var h = muat("n28_chat"); h.push({ s: siapa, h: html }); simpan("n28_chat", h.slice(-150));
@@ -371,7 +398,9 @@
     e.preventDefault();
     if (el.dataset.act === "notif" && window.Notification) {
       Notification.requestPermission().then(function (p) { tulis("bot", p === "granted" ? "🔔 Notifikasi dibenarkan." : "Notifikasi tidak dibenarkan. Peringatan hanya muncul dalam sembang."); });
-    } else if (el.dataset.say) hantar(el.dataset.say);
+    } else if (el.dataset.act === "pilih") tulis("bot", R.pilihStaf(el.dataset.id));
+    else if (el.dataset.act === "serah") { tulis("saya", "Serahkan kepada " + esc(el.dataset.nama)); tulis("bot", R.serahId(el.dataset.id, el.dataset.nama)); }
+    else if (el.dataset.say) hantar(el.dataset.say);
   });
 
   // ---------- Peringatan ----------
@@ -381,7 +410,7 @@
       if (!x.siap && x.ingat && !x.diingat && x.tarikh && x.masa && (x.tarikh + " " + x.masa) <= now) {
         x.diingat = true; ubah = true;
         tulis("bot", "🔔 <b>Peringatan:</b> " + esc(x.teks));
-        if (window.Notification && Notification.permission === "granted") new Notification("Pembantu N28", { body: x.teks });
+        if (window.Notification && Notification.permission === "granted") new Notification(KETUA.nama + " — peringatan", { body: x.teks });
       }
     });
     if (ubah) simpanTugas(all);
