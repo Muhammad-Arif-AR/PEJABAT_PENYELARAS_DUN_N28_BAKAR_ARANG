@@ -24,6 +24,7 @@
     <a href="#agensi">Direktori</a>
     <a href="#hubungi">Hubungi</a>
     <a href="#pembantu" class="staf-link">Pembantu <span id="lencana-tugas" class="lencana" hidden></span></a>
+    <a href="#carta">Carta</a>
     <a href="#staf">Staf</a>
   </nav>
 </header>
@@ -158,6 +159,20 @@
   </div>
 </section>
 
+<!-- CARTA ORGANISASI -->
+<section id="carta" class="page">
+  <div class="carta-kepala">
+    <div><h1>Carta Organisasi Pejabat Politik</h1><p class="muted" id="carta-ringkas"></p></div>
+    <button class="btn kecil ghost" id="cetak-carta">Cetak / PDF</button>
+  </div>
+  <div id="carta-kunci" class="card">Carta organisasi hanya untuk staf. Sila <a href="#staf">log masuk di Panel Staf</a> dahulu.</div>
+  <div id="carta-ui" hidden>
+    <div id="carta-org" class="card"></div>
+    <h2>Senarai Tugasan</h2>
+    <div class="scroll"><table class="data tugasan" id="jadual-tugasan"></table></div>
+  </div>
+</section>
+
 <!-- STAF -->
 <section id="staf" class="page">
   <h1>Panel Staf</h1>
@@ -190,5 +205,6 @@
 <script src="assets/config.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/bot.js"></script>
+<script src="assets/carta.js"></script>
 </body>
 </html>

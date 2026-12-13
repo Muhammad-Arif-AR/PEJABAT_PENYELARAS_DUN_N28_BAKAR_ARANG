@@ -31,6 +31,9 @@ Arahan lain yang difahami:
 
 Imran memilih pegawai berdasarkan `kunci` (kata kunci) bagi setiap staf dalam `assets/config.js`. Tambah kata kunci di situ jika ada tugasan yang tersalah agih.
 
+### Carta Organisasi
+Tab **Carta** (selepas log masuk staf) memaparkan carta organisasi dan senarai tugasan 21 staf, termasuk bilangan tugasan aktif setiap pegawai. Butang **Cetak / PDF** menghasilkan versi cetakan. Salinan siap ada di `docs/carta-organisasi.png` dan `docs/carta-organisasi.pdf`.
+
 ### Pejabat Politik (21 orang)
 Senarai staf, jawatan, unit dan tugasan disimpan dalam `assets/config.js` (`staf`). Terdapat 7 unit: Ketua Setiausaha Sulit (Imran), Setiausaha Politik (Zahra), Setiausaha Akhbar (Nurin), Pegawai Khas (Faris), Komunikasi Strategik (Yusuf), Penyelidikan dan Dasar (Harith), dan Pentadbiran (Salmah).
 
