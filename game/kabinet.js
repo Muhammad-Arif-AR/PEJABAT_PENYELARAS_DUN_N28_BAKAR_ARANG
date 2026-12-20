@@ -94,7 +94,7 @@ function tawaranKabinet(sebab) {
   };
   const danaK = jaw === "tmenteri" ? PERUNTUKAN.tmenteri : kem.length ? PERUNTUKAN.menteri : 0;
   const html = `<p>${esc(sebab)}: ${jaw === "pm" ? "Yang di-Pertuan Agong berpuas hati anda mendapat sokongan majoriti Dewan Rakyat dan melantik anda sebagai" : "Perdana Menteri menawarkan anda jawatan"} <b>${esc(nama)}</b>.</p>
-    <ul class="kecil"><li>Elaun tambahan ${RM(GAJI_KERAJAAN[jaw])} seminggu</li>${danaK ? `<li>Dana kementerian ${RM(danaK)} setahun</li>` : ""}${jaw === "pm" || jaw === "tpm" ? `<li>Peruntukan khas ${RM(PERUNTUKAN[jaw])} setahun</li>` : ""}<li>Dana boleh digunakan untuk semua perbelanjaan; baki dibawa ke tahun depan tetapi hangus semasa PRU</li>${kem.length > 1 ? "<li>PM menggabungkan dua kementerian di bawah anda</li>" : ""}</ul>
+    <ul class="kecil"><li>Elaun tambahan ${RM(GAJI_KERAJAAN[jaw])} sebulan</li>${danaK ? `<li>Dana kementerian ${RM(danaK)} setahun</li>` : ""}${jaw === "pm" || jaw === "tpm" ? `<li>Peruntukan khas ${RM(PERUNTUKAN[jaw])} setahun</li>` : ""}<li>Dana boleh digunakan untuk semua perbelanjaan; baki dibawa ke tahun depan tetapi hangus semasa PRU</li>${kem.length > 1 ? "<li>PM menggabungkan dua kementerian di bawah anda</li>" : ""}</ul>
     ${S.exco ? `<p class="merah">⚠️ Anda ${S.mb ? gelaranKetua() : "Exco"}. Exco/MB tidak boleh menjadi Menteri: jika terima, jawatan negeri dilepaskan.</p>` : ""}`;
   modal("🏛️ Tawaran Kabinet", html, [["Terima", terima], ["Tolak", () => { log(`Anda menolak tawaran ${nama}.`); simpan(); }]]);
   return true;
@@ -150,7 +150,7 @@ function kadKabinet() {
   const k = S.kabinet;
   let h = `<section class="kad"><h3>🏛️ Kabinet: PM, TPM, Menteri & Timbalan Menteri</h3><p class="kecil">Perdana Menteri ialah Ahli Parlimen yang mendapat <b>sokongan majoriti</b> (tidak semestinya Presiden parti terkuat; lihat kad Sokongan Majoriti). <b>TPM dilantik terus oleh Perdana Menteri</b>: pemimpin kanan dan berpengaruh lebih berpeluang. Menteri dan Timbalan Menteri dilantik Perdana Menteri daripada Ahli Parlimen atau Senator parti Kerajaan Persekutuan. PM menentukan bilangan kementerian dan boleh menggabungkannya. Exco/MB tidak boleh menjadi Menteri. Rombakan kabinet setiap tahun (seterusnya ${tarikh(k.semak).teks}).</p>`;
   if (k.jaw) {
-    h += `<p>✅ <b>${esc(gelaranKabinet())}</b> · elaun tambahan ${RM(GAJI_KERAJAAN[k.jaw])}/mgg</p><p>Dana kementerian: <b>${RM(k.dana)}</b>${k.khas ? ` · Peruntukan khas: <b>${RM(k.khas)}</b>` : ""}</p><p class="kecil">Boleh digunakan untuk semua perbelanjaan (pilih dalam senarai sumber dana). Baki dibawa ke tahun depan, hangus semasa PRU.</p>
+    h += `<p>✅ <b>${esc(gelaranKabinet())}</b> · elaun tambahan ${RM(GAJI_KERAJAAN[k.jaw])}/bln</p><p>Dana kementerian: <b>${RM(k.dana)}</b>${k.khas ? ` · Peruntukan khas: <b>${RM(k.khas)}</b>` : ""}</p><p class="kecil">Boleh digunakan untuk semua perbelanjaan (pilih dalam senarai sumber dana). Baki dibawa ke tahun depan, hangus semasa PRU.</p>
       ${k.dana >= (k.jaw === "tmenteri" ? 50000 : 100000) ? `<button onclick="programKementerian()">🚗 Lawatan kerja & umum projek (${RM(k.jaw === "tmenteri" ? 50000 : 100000)} dana)</button> <span class="kecil">(sebulan sekali)</span>` : ""}`;
   } else if (!layakKabinet()) {
     h += `<p class="kecil">Tidak layak: ${!kerajaanPusatKita() ? "parti anda bukan Kerajaan Persekutuan" : "anda perlu menjadi Ahli Parlimen atau Senator"}.</p>`;
@@ -165,8 +165,8 @@ function kadKabinet() {
 function jadualElaun() {
   G = GAJI_KERAJAAN, baris = (a, b) => `<div class="baris-s"><span>${a}</span><b>${b}</b></div>`;
   const t = templat();
-  let h = `<section class="kad"><details><summary><b>💵 Jadual gaji & elaun semua jawatan (seminggu)</b></summary>
-    <p class="kecil">Angka ialah <b>anggaran untuk game</b>, bukan kadar rasmi. Gaji & elaun <b>dibayar penuh setiap minggu</b>. Semua elaun dicampur jika memegang beberapa jawatan.</p>
+  let h = `<section class="kad"><details><summary><b>💵 Jadual gaji & elaun semua jawatan (sebulan)</b></summary>
+    <p class="kecil">Angka ialah <b>anggaran untuk game</b>, bukan kadar rasmi. Gaji & elaun <b>dibayar penuh sebulan sekali, pada awal bulan</b>. Semua elaun dicampur jika memegang beberapa jawatan.</p>
     <h3>Asas</h3>${baris("Gaji asas (ikut kerjaya sebelum politik)", RM(gajiAsas()))}
     <h3>Kerajaan & wakil rakyat</h3>
     ${baris("ADUN", RM(G.adun))}${baris("Ahli Parlimen", RM(G.mp))}${baris("Senator", RM(G.senator))}
@@ -197,7 +197,7 @@ function jadualElaun() {
 function gajiKerajaan() {
   const G = GAJI_KERAJAAN; let g = 0;
   if (S.adun) g += mp() ? G.mp : G.adun;
-  if (S.exco) g += S.mb ? G.mb : G.exco;
+  if (S.exco?.length) g += S.mb ? G.mb : G.exco;
   if (senator()) g += G.senator;
   if (kabinet()) g += G[kabinet()];
   if (ahliMajlis()) g += G.majlis;

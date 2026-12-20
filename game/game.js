@@ -871,7 +871,7 @@ function kadLantikan() {
     S.tawaran.forEach((t, i) => {
       const sl = slotLantik(t.lv, t.id);
       const oleh = t.lv === "pusat" || (t.lv === "negeri" && t.id === "ketua") ? "Presiden" : t.lv === "negeri" ? isiNama("{ketuaNegeri}") : "Ketua " + sayap("induk").nama;
-      h += `<div class="baris-s"><span><b>${esc(namaLantik(t.lv, t.id))}</b><br><span class="kecil">Oleh ${esc(oleh)} · ${RM(sl.elaun)}/mgg</span></span><span><button onclick="terimaTawaran(${i})">Terima</button><button class="kedua" onclick="tolakTawaran(${i})">Tolak</button></span></div>`;
+      h += `<div class="baris-s"><span><b>${esc(namaLantik(t.lv, t.id))}</b><br><span class="kecil">Oleh ${esc(oleh)} · ${RM(sl.elaun)}/bln</span></span><span><button onclick="terimaTawaran(${i})">Terima</button><button class="kedua" onclick="tolakTawaran(${i})">Tolak</button></span></div>`;
     });
     h += `</section>`;
   }
@@ -891,7 +891,7 @@ function kadLantikan() {
   }
   return h;
 }
-// Gaji asas mingguan ikut kerjaya sebelum politik (dipilih semasa pendaftaran): minimum RM5,000, maksimum RM8,000.
+// Gaji asas bulanan ikut kerjaya sebelum politik (dipilih semasa pendaftaran): minimum RM5,000, maksimum RM8,000.
 // Dibayar penuh SETIAP MINGGU walaupun tiada jawatan.
 const GAJI_LATAR = { "": 5000, aktivis: 5000, guru: 5500, ustaz: 6000, anakPolitik: 6500, usahawan: 7000, doktor: 7500, peguam: 8000 };
 // Setiap masalah (isu, aduan, permohonan, berita, respons komponen, peristiwa) diberi tempoh 3 bulan (13 minggu).
@@ -1200,11 +1200,11 @@ function mingguSeterusnya() {
   if (S.isu) { denganPunca("Isu semasa tidak dijawab", () => kesanSemua(-0.5)); log(`Anda tidak memberi respons kepada isu "${S.isu.t}". Rakyat kecewa.`, "buruk"); S.isu = null; }
   S.minggu++; S.cnt = {};
   const t = tarikh();
-  // Gaji & elaun dibayar PENUH setiap minggu (gaji asas RM5,000–RM8,000 ikut kerjaya, masuk setiap minggu)
-  {
+  // Gaji & elaun dibayar PENUH sebulan sekali, pada minggu pertama bulan baru (kadar dalam jadual ialah kadar bulanan)
+  if (t.bulan !== t0.bulan) {
     const asas = gajiAsas(), gk = gajiKerajaan(), el = elaunParti(), eg = elaunGLC();
     const gaji = asas + gk + el + eg;
-    ubahWang(gaji, `Gaji & elaun mingguan: gaji asas${gk ? ", gaji kerajaan" : ""}${el ? ", elaun parti" : ""}${eg ? ", elaun GLC" : ""}`, "gaji");
+    ubahWang(gaji, `Gaji & elaun bulanan: gaji asas${gk ? ", gaji kerajaan" : ""}${el ? ", elaun parti" : ""}${eg ? ", elaun GLC" : ""}`, "gaji");
   }
   // Potongan elaun ke tabung parti: sebulan sekali
   if (t.bulan !== t0.bulan) {
@@ -1230,11 +1230,18 @@ function mingguSeterusnya() {
   peribadiMingguan(t.bulan !== t0.bulan);
   jawatanLainMingguan();
   tambahanMingguan();
-  // Pendapatan mingguan
-  const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
-  xp("perniagaan", 2);
-  const derma = Math.max(0, (sokPurata() - 30) * 15);
-  ubahWang(bisnes + derma, `Perniagaan sampingan ${RM(bisnes)}${derma >= 1 ? ` + derma penyokong ${RM(derma)}` : ""}`, "mingguan");
+  // Pendapatan sampingan: dikira setiap minggu tetapi dibayar sekali sebulan (awal bulan)
+  {
+    const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
+    xp("perniagaan", 2);
+    const derma = Math.max(0, (sokPurata() - 30) * 15);
+    const T = (S._sampingan ??= { bisnes: 0, derma: 0 });
+    T.bisnes += bisnes; T.derma += derma;
+    if (t.bulan !== t0.bulan) {
+      ubahWang(T.bisnes + T.derma, `Pendapatan sampingan bulanan: perniagaan ${RM(T.bisnes)}${T.derma >= 1 ? ` + derma penyokong ${RM(T.derma)}` : ""}`, "mingguan");
+      S._sampingan = { bisnes: 0, derma: 0 };
+    }
+  }
   semakPegawai(t.bulan !== t0.bulan);
   // Pertambahan / susutan ahli semula jadi; ahli baru membayar yuran pendaftaran
   { const n = Math.round(S.ahli * (1 + (sokPurata() - 45) / 20000)) - S.ahli; if (n > 0) ahliBaru(n); else S.ahli = Math.max(0, S.ahli + n); }
@@ -1504,7 +1511,7 @@ function vParti() {
 function vPartiInfo() {
   const p = parti(), t = templat();
   let h = `<section class="kad"><h2>${esc(p.nama)} (${esc(p.id)})</h2><p class="kecil">Gabungan: ${esc(gab())}${p.ideologi ? " · Ideologi: " + esc(p.ideologi) : ""}</p>`;
-  h += `<p>Jawatan: <b>${esc(jawatanBersusun().filter((x) => x.kat !== "Kerajaan" && x.kat !== "GLC").slice(0, 4).map((x) => x.t).join(", ") || "Ahli biasa")}</b> <button class="kecil kedua" onclick="lihatJawatan()">Semua jawatan</button> · Gaji asas: <b>${RM(gajiAsas())}</b> + elaun parti: <b>${RM(elaunParti())}</b> seminggu</p>`;
+  h += `<p>Jawatan: <b>${esc(jawatanBersusun().filter((x) => x.kat !== "Kerajaan" && x.kat !== "GLC").slice(0, 4).map((x) => x.t).join(", ") || "Ahli biasa")}</b> <button class="kecil kedua" onclick="lihatJawatan()">Semua jawatan</button> · Gaji asas: <b>${RM(gajiAsas())}</b> + elaun parti: <b>${RM(elaunParti())}</b> sebulan</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") h += `<p class="kecil">ℹ️ Ahli ex-officio mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   h += `<div class="baris"><button onclick="programParti()">🕌 Hadir program parti (RM500)</button></div></section>`;
   // Tabung
@@ -1526,7 +1533,7 @@ function vPartiPemilihan() {
       <li><b>Sayap peringkat Negeri dipertandingkan</b>, tetapi <b>badan induk Negeri dilantik</b>: Presiden melantik ${esc(isiNama("{ketuaNegeri}"))}, dan beliau melantik Timbalan, Setiausaha dan lain-lain.</li>
       <li>Ketua sayap ialah <b>ex-officio</b> dalam mesyuarat harian badan induk.</li>
       <li>Jawatan di peringkat berbeza boleh dipegang serentak: anda boleh bertanding satu jawatan ${t.unit}, satu jawatan sayap Negeri <b>dan</b> satu jawatan Pusat.</li></ol></details>
-    <details><summary>Elaun jawatan (seminggu, di atas gaji asas ${RM(gajiAsas())})</summary><div class="kecil">
+    <details><summary>Elaun jawatan (sebulan, di atas gaji asas ${RM(gajiAsas())})</summary><div class="kecil">
       <b>Pusat (bertanding):</b> ${Object.values(PUSAT_INDUK).map((j) => `${j.nama} ${RM(j.elaun)}`).join(" · ")} · Ketua/Timbalan/Naib/AJK sayap Pusat ${Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
       <b>Pusat (lantikan):</b> ${LANTIKAN.pusat.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
       <b>Sayap Negeri (bertanding):</b> Ketua/Timbalan/Naib/AJK ${Object.values(NEGERI_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
@@ -1539,7 +1546,7 @@ function vPartiPemilihan() {
         const ok = layakSayap(s);
         h += `<div class="sayap"><b>${esc(s.nama)}</b>${ok ? "" : ` <span class="kecil merah">(tidak layak: ${sebabTakLayak(s)})</span>`}`;
         JAWATAN_SAYAP.forEach((j) => {
-          h += `<label class="${ok ? "" : "mati"}"><input type="radio" name="jaw" ${ok ? "" : "disabled"} value='${JSON.stringify({ sayap: s.id, jaw: j.id })}'> ${esc(j.nama(s))} <span class="kecil">(${RM(j.elaun * (s.id === "induk" ? GANDA_INDUK : 1))}/mgg)</span></label>`;
+          h += `<label class="${ok ? "" : "mati"}"><input type="radio" name="jaw" ${ok ? "" : "disabled"} value='${JSON.stringify({ sayap: s.id, jaw: j.id })}'> ${esc(j.nama(s))} <span class="kecil">(${RM(j.elaun * (s.id === "induk" ? GANDA_INDUK : 1))}/bln)</span></label>`;
         });
         h += `</div>`;
       });
@@ -1552,7 +1559,7 @@ function vPartiPemilihan() {
         JAWATAN_SAYAP.forEach((j) => {
           const pj = { sayap: s.id, jaw: j.id }, info = NEGERI_SAYAP[j.id], v = JSON.stringify(pj);
           const boleh = ok && S.pengaruh >= info.min;
-          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawn" ${boleh ? "" : "disabled"} ${v === kiniN && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanNegeri(pj))}${v === kiniN ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/mgg${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
+          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawn" ${boleh ? "" : "disabled"} ${v === kiniN && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanNegeri(pj))}${v === kiniN ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/bln${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span></label>`;
         });
         h += `</div>`;
       });
@@ -1566,7 +1573,7 @@ function vPartiPemilihan() {
           const pj = { sayap: s.id, jaw: j.id }, info = infoPusat(pj), v = JSON.stringify(pj);
           const sbP = jawPresiden(pj) ? sebabTakLayakPresiden() : "";
           const boleh = ok && S.pengaruh >= info.min && !sbP;
-          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawp" ${boleh ? "" : "disabled"} ${v === kiniP && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanPusat(pj))}${v === kiniP ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/mgg${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span>${ok && sbP ? `<br><span class="kecil merah">🕌 ${esc(sbP)}</span>` : ""}</label>`;
+          h += `<label class="${boleh ? "" : "mati"}"><input type="radio" name="jawp" ${boleh ? "" : "disabled"} ${v === kiniP && boleh ? "checked" : ""} value='${v}'> ${esc(namaJawatanPusat(pj))}${v === kiniP ? " (penyandang)" : ""} <span class="kecil">(${RM(info.elaun)}/bln${ok && S.pengaruh < info.min ? ` · perlu pengaruh ${info.min}` : ""})</span>${ok && sbP ? `<br><span class="kecil merah">🕌 ${esc(sbP)}</span>` : ""}</label>`;
         });
         h += `</div>`;
       });

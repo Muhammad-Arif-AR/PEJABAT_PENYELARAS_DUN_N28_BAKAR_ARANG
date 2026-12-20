@@ -462,7 +462,9 @@ Semua kutipan masuk ke tabung unit pemain (unit yang dipimpin, atau badan induk 
 - **Pengurusan** (Pengerusi / Pengarah Urusan / CEO, setiap 4 minggu), 24 keputusan: kecekapan kos, pelaburan & pengembangan, tadbir urus, naikkan tarif (rakyat marah), CSR di kawasan, kontrak kepada kroni (pengaruh naik, integriti jatuh, risiko SPRM), transformasi digital, pasaran eksport (berisiko), usahasama asing (berisiko), R&D (hasil tahun depan), ESG & tenaga hijau, latihan pekerja, bonus pekerja, rasionalisasi pekerja / VSS (rakyat marah), jual aset (tambah peruntukan GLC), pinjaman bank (berisiko), tender terbuka (integriti naik, kroni kecewa), penjenamaan semula, turunkan harga untuk rakyat, bawa projek ke kawasan sendiri, ambil alih syarikat lain (berisiko), naikkan gaji minimum pekerja, dividen khas kepada kerajaan (pengaruh naik) dan audit forensik. Keputusan berisiko boleh gagal dan menurunkan prestasi; peluang gagal berkurang dengan kemahiran Ekonomi. Prestasi GLC menentukan keuntungan, dan keuntungan menentukan dividen GLC kepada kerajaan dalam Belanjawan Persekutuan / Negeri.
 - **PM / MB:** boleh melantik pemimpin parti sebagai ALP (pengaruh naik), melantik diri sebagai ALP, dan menubuhkan GLC baharu (Persekutuan RM2 juta daripada peruntukan khas PM; negeri RM1 juta daripada kewangan Kerajaan Negeri, bukan dana portfolio MB). Maksimum 3 penubuhan seminggu; MB auto dilantik Pengarah Bebas Bukan Eksekutif (RM60,000/mgg) bagi GLC negeri tubuhannya. MB juga boleh memegang jawatan PBBE (bukan CEO / Pengerusi / Pengarah Urusan); PBBE menggantikan ALP di GLC yang sama.
 
-### 6.4.7 Jadual Gaji dan Elaun (anggaran game; DIBAYAR PENUH SETIAP MINGGU)
+### 6.4.7 Jadual Gaji dan Elaun (anggaran game; kadar BULANAN, dibayar sebulan sekali)
+
+**Kemas kini 20 Dis 2026:** semua kadar dalam jadual ini kini kadar bulanan dan dibayar penuh sebulan sekali pada awal bulan. Catatan di bawah tentang bayaran mingguan ialah sejarah reka bentuk. Lihat 6.4.10.52.
 
 **✅ Disahkan: semua gaji dan elaun jawatan dibayar PENUH setiap minggu**, tidak dibahagi. Contohnya gaji asas RM20,000 masuk setiap minggu, ADUN RM19,000 setiap minggu. **Pengecualian:** gaji pegawai peribadi dan potongan elaun ke tabung parti dikira **sebulan sekali** (awal bulan).
 
@@ -1148,6 +1150,13 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - **Reputasi media**: kredibiliti mengikut integriti dan cara menjawab isu. Berita palsu muncul secara berkala dan perlu pembetulan fakta dalam 4 minggu. Kad memaparkan jurang antara persepsi umum dan anggaran prestasi sebenar.
 - **Daftar lobi telus**: syarikat rekaan memohon pertemuan. Pilihan: jumpa dan rekod secara telus, tolak, atau jumpa secara tertutup. Pertemuan tertutup memberi wang tetapi menjejaskan integriti, menaikkan risiko SPRM dan boleh didedahkan media beberapa bulan kemudian.
 - **Pusat keputusan tunggal**: kad di tab Utama menyenaraikan semua perkara yang menunggu keputusan (isu, aduan, berita, komponen, peristiwa, serangan lawan, lobi, berita palsu, konflik puak dan pilihan laluan kerjaya) ikut tarikh tamat. Ujian t151.
+
+### 6.4.10.52 Gaji, Elaun, Kos dan Pencen Bulanan
+- **Semua kadar ialah kadar bulanan** dan dibayar penuh **sebulan sekali** pada minggu pertama bulan baru: gaji asas ikut kerjaya (RM5,000 hingga RM8,000), gaji jawatan kerajaan, elaun parti, elaun gabungan, elaun GLC, pencen, pulangan laluan niaga (RM1,500 hingga RM8,000) dan pendapatan sampingan (perniagaan dan derma penyokong yang dikumpul setiap minggu). Tiada lagi bayaran gaji mingguan.
+- **Pembetulan:** `S.exco = []` tidak lagi menerima gaji Exco; kerusi kedua kekal menerima gaji wakil rakyatnya; bilangan jawatan parti untuk kos operasi dan derma wajib kini mengira setiap jawatan sekali sahaja (termasuk lantikan) melalui `elaunPartiPecahan()`; kos operasi MB atau PM ialah +RM15,000 sahaja, Exco atau Menteri lain +RM8,000.
+- **Pencen (Kaedah A):** satu rekod bagi setiap jawatan. Kadar = 50% + 10% × penggal (60% penggal pertama, 70% kedua, dan seterusnya tanpa had). Pencen bulanan = gaji pokok × kadar. Mula selepas jawatan tamat (proses 4 minggu) dan dibayar setiap awal bulan. Kembali ke jawatan yang sama menangguhkan pencen dan menambah penggal. Contoh: ADUN 3 penggal (RM15,200) + MP 2 penggal (RM21,000) + Senator 1 penggal (RM13,500) = RM49,700 sebulan.
+- **Simpanan lama:** `migrasiPencen()` menggabungkan rekod Exco ikut portfolio (`exco|nid|portfolio`) dan Menteri ikut kementerian (`kab|jaw|kementerian`) kepada satu rekod (`exco|nid`, `kab|jaw`) dengan bilangan penggal tertinggi.
+- **Ujian:** t152 merangkumi 12 senario wajib (kerjaya biasa, ADUN, ADUN + Exco, MB, MP + Menteri, beberapa jawatan parti, CEO GLC, bersara selepas 1 dan 5 penggal, pencen ADUN + MP + Senator, kembali ke jawatan dan simpanan lama).
 
 ## 7. Bantuan Musim & Sumber Dana
 

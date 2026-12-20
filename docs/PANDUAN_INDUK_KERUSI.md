@@ -102,7 +102,8 @@ Awal bulan: kad "📅 Masalah awal bulan" (isu, aduan, berita, respons komponen,
      • disekat HANYA oleh keputusan rasmi: mesyuarat parti/gabungan, AGM/usul,
        pemilihan parti, tawaran lantikan, Muktamar, rundingan kerajaan
      • masa terus ke minggu pertama bulan depan (4 atau 5 minggu)
-     • setiap minggu: gaji & elaun, NPC/parti lain bergerak, isu/aduan/berita baharu
+     • setiap awal bulan: gaji, elaun, pencen dan pendapatan sampingan dibayar penuh
+     • setiap minggu: NPC/parti lain bergerak, isu/aduan/berita baharu
      • tidak berhenti untuk isu, aduan, berita atau notis: semuanya terkumpul
   → header bertukar, contohnya "Januari 2027" → "Februari 2027"
 ```
@@ -121,7 +122,7 @@ Berhenti awal hanya jika malam pengiraan undi bermula, permainan tamat, atau man
 Auto-urus aduan lalai **RM0** (dimatikan); pemain boleh tetapkan bajet di tab Utama. Jika diabaikan sepenuhnya, lebih kurang 15 masalah baharu muncul setiap bulan.
 
 ### 3.3 Gaji asas ikut kerjaya sebelum politik
-| Kerjaya (dipilih semasa pendaftaran) | Gaji asas seminggu |
+| Kerjaya (dipilih semasa pendaftaran) | Gaji asas sebulan |
 |---|---|
 | Tiada / Aktivis | RM5,000 |
 | Guru | RM5,500 |
@@ -136,7 +137,7 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 ### 3.4 Sumber
 | Sumber | Lokasi kod | Nota |
 |---|---|---|
-| Wang peribadi `S.wang` | merata | Gaji asas RM5,000–RM8,000 seminggu ikut kerjaya sebelum politik (`gajiAsas()`) |
+| Wang peribadi `S.wang` | merata | Gaji asas RM5,000–RM8,000 sebulan ikut kerjaya sebelum politik (`gajiAsas()`), dibayar awal bulan |
 | Tabung parti `S.tabung[unit]` | `game.js` `masukDana`, `dana.js` | Ketua guna terus; jawatan lain memohon |
 | Peruntukan kerajaan | `kabinet.js`, `bajetnegeri.js` | Hangus semasa pilihan raya |
 | Pengaruh `S.pengaruh` 0–100 | merata | Pulangan berkurang apabila tinggi; susut 4% lebihan atas 70 setiap minggu |
@@ -343,7 +344,7 @@ Simpanan lama tidak boleh rosak: setiap perubahan struktur `S` mesti ada migrasi
 
 Keputusan pemilik (20 Dis 2026):
 1. **Sasaran wang:** tiada sasaran khusus.
-2. **Gaji asas:** ikut kerjaya pilihan, minimum RM5,000 dan maksimum RM8,000 seminggu. ✅ Dibuat.
+2. **Gaji asas:** ikut kerjaya pilihan, minimum RM5,000 dan maksimum RM8,000 sebulan (dibayar sekali sebulan sejak 20 Dis 2026). ✅ Dibuat.
 3. **Susut pengaruh melebihi 70:** setuju. ✅ Dibuat.
 4. **Had kritik komponen:** tidak setuju; kekal seperti sedia ada.
 5. **Butang masa:** "Minggu Seterusnya" diganti "Bulan Seterusnya". ✅ Dibuat.
@@ -351,6 +352,6 @@ Keputusan pemilik (20 Dis 2026):
 7. **Tarikh di header:** bulan dan tahun sahaja, contohnya "April 2027". ✅ Dibuat (6.4.10.41).
 
 Menunggu keputusan:
-8. **Pencen jawatan kerajaan:** kini gaji pokok × bilangan penggal, dibayar setiap minggu. Audit lejar menunjukkan pemain yang lama memegang jawatan Exco boleh menerima kira-kira RM1.5 juta setahun daripada pencen sahaja. Cadangan: 25% gaji pokok bagi setiap penggal, maksimum 100% gaji pokok.
+8. **Pencen jawatan kerajaan (SELESAI, 20 Dis 2026):** kadar pencen kini 60% gaji pokok bagi penggal pertama dan ditambah 10% bagi setiap penggal seterusnya, tanpa had. Setiap jawatan mempunyai satu rekod sendiri (Kaedah A): Exco dengan beberapa portfolio atau Menteri dengan beberapa kementerian dikira satu jawatan sahaja, dan rekod lama digabung secara automatik apabila simpanan lama dimuatkan. Pencen, gaji, elaun dan pendapatan sampingan semuanya dibayar sebulan sekali pada awal bulan. Kos operasi MB atau PM ialah RM15,000 sahaja (tidak lagi ditambah RM8,000 Exco), dan setiap jawatan parti dikira sekali sahaja.
 
 Masih menunggu: mula pakej P0 (lejar wang).

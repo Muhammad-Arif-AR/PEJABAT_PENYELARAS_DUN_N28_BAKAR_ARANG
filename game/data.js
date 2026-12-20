@@ -86,7 +86,7 @@ const TEMPLAT = {
   },
 };
 
-// Jawatan dalam setiap sayap (elaun RM seminggu).
+// Jawatan dalam setiap sayap (elaun RM sebulan).
 const GANDA_INDUK = 1.5; // elaun badan induk Kawasan = 1.5 kali kadar sayap
 const JAWATAN_SAYAP = [
   { id: "ketua", nama: (s) => s.ketua, elaun: 7000 },
@@ -177,11 +177,11 @@ const KEKUATAN_PARTI = {
   PBB: { kerusi: 14, kaum: "lain" }, SUPP: { kerusi: 2, kaum: "cina" }, PRS: { kerusi: 5, kaum: "lain" }, PDP: { kerusi: 2, kaum: "campur" },
   GAGASAN: { kerusi: 3, kaum: "campur" }, PBS: { kerusi: 1, kaum: "lain" }, WARISAN: { kerusi: 3, kaum: "campur" },
 };
-// Elaun mingguan Pengerusi gabungan
+// Elaun bulanan Pengerusi gabungan
 const ELAUN_GABUNGAN = { kawasan: 8000, negeri: 12000, pusat: 20000 };
 
-// ---------- Gaji & elaun jawatan kerajaan (RM, dibayar PENUH setiap minggu; ANGGARAN untuk game) ----------
-// Semua gaji & elaun jawatan (kerajaan, parti, gabungan, GLC) masuk sepenuhnya setiap minggu.
+// ---------- Gaji & elaun jawatan kerajaan (RM sebulan, dibayar PENUH sebulan sekali; ANGGARAN untuk game) ----------
+// Semua gaji & elaun jawatan (kerajaan, parti, gabungan, GLC) masuk sepenuhnya sebulan sekali, pada awal bulan.
 // Pengecualian: gaji pegawai peribadi dan potongan elaun ke tabung parti dikira sebulan sekali.
 // Exco, MB, Menteri dan Timbalan Menteri ialah elaun TAMBAHAN di atas elaun ADUN / Ahli Parlimen / Senator.
 const GAJI_KERAJAAN = { adun: 19000, mp: 30000, senator: 22500, exco: 11500, mb: 22500, menteri: 26500, tmenteri: 19000, tpm: 34000, pm: 41500, majlis: 5000 };

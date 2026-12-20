@@ -51,11 +51,17 @@ const CABANG_KERJAYA = {
   },
   niaga: {
     ikon: "💼", nama: "Ahli perniagaan politik",
-    teks: "Fokus kekayaan, rangkaian korporat dan GLC. Kelebihan: pulangan rangkaian perniagaan dibayar setiap minggu.",
+    teks: "Fokus kekayaan, rangkaian korporat dan GLC. Kelebihan: pulangan rangkaian perniagaan RM1,500 hingga RM8,000 dibayar setiap awal bulan.",
     risiko: "Konflik kepentingan: integriti susut sedikit setiap minggu dan risiko siasatan SPRM meningkat.",
     minggu: () => {
-      const amt = Math.round(Math.min(8000, 1500 + Math.max(0, S.wang) * 0.002));
-      ubahWang(amt, "Pulangan rangkaian perniagaan (laluan kerjaya)", "mingguan");
+      // Pulangan rangkaian dibayar sebulan sekali (RM1,500 hingga RM8,000 sebulan)
+      const t = tarikh(), kb = t.tahun * 12 + t.bulan;
+      if (S.laluan._blnNiaga == null) S.laluan._blnNiaga = kb;
+      else if (S.laluan._blnNiaga !== kb) {
+        S.laluan._blnNiaga = kb;
+        const amt = Math.round(Math.min(8000, 1500 + Math.max(0, S.wang) * 0.002));
+        ubahWang(amt, "Pulangan bulanan rangkaian perniagaan (laluan kerjaya)", "mingguan");
+      }
       denganPunca("Laluan kerjaya: konflik kepentingan perniagaan", () => { S.integ = clamp(S.integ - 0.03, 0, 100); });
       if (typeof S.sprm === "number") S.sprm += 0.02;
     },

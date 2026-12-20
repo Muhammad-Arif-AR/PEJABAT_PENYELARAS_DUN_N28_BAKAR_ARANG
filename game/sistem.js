@@ -29,13 +29,15 @@ function tetapKesukaran(k) { if (!KESUKARAN[k]) return; S.kesukaran = k; log(`âš
 }
 
 // ---------- Perbelanjaan wajib (39) ----------
-function jawatanPartiBil() { return [S.pj, S.pjNegeri, S.pjPusat].filter(Boolean).length + (S.presiden ? 1 : 0); }
+// Bilangan jawatan parti/gabungan yang dipegang (setiap jawatan dikira sekali sahaja, termasuk lantikan)
+function jawatanPartiBil() { try { return elaunPartiPecahan().length; } catch (e) { return [S.pj, S.pjNegeri, S.pjPusat].filter(Boolean).length; } }
 // Kos operasi politik bulanan ikut jawatan (dikira dengan tahap kesukaran)
 function kosOperasiPolitik() {
   let n = 1500 + 2500 * jawatanPartiBil();
   if (S.adun) n += 10000;
-  if (S.exco?.length || (typeof kabinet === "function" && kabinet())) n += 8000;
+  // MB / PM: +15,000 sahaja; Exco / Menteri lain: +8,000 (tidak dicaj dua kali)
   if (S.mb || (typeof kabinet === "function" && kabinet() === "pm")) n += 15000;
+  else if (S.exco?.length || (typeof kabinet === "function" && kabinet())) n += 8000;
   return Math.round(n * kesukaran().wajib);
 }
 function perbelanjaanWajib(bulanBaru, tahunBaru) {
@@ -277,7 +279,7 @@ function ringkasMasalah(w0) {
     if (!S || S.minggu === w) return r;
     const t = tarikh();
     // Pendapatan tahun ini (gaji & elaun) untuk cukai
-    S.pendapatanTahun = (S.pendapatanTahun || 0) + Math.max(0, gajiAsas() + gajiKerajaan() + elaunParti() + elaunGLC());
+    if (t.bulan !== t0.bulan) S.pendapatanTahun = (S.pendapatanTahun || 0) + Math.max(0, gajiAsas() + gajiKerajaan() + elaunParti() + elaunGLC());
     // Sara hidup ditolak selepas gaji; susut tambahan ikut kesukaran
     perbelanjaanWajib(t.bulan !== t0.bulan, t.tahun !== t0.tahun);
     const g = kesukaran().susut;

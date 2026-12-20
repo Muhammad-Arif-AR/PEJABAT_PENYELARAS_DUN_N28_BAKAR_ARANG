@@ -277,7 +277,7 @@ const adunKedua = () => { const K2 = S.tanding?.kedua; return !!(K2?.menang && K
     const G = GAJI_KERAJAAN; let g = 0;
     if (S.adun) g += _mp() ? G.mp : G.adun;
     if (mpKedua()) g += G.mp; else if (adunKedua()) g += G.adun;
-    if (S.exco) g += S.mb ? G.mb : G.exco;
+    if (S.exco?.length) g += S.mb ? G.mb : G.exco;
     if (senator()) g += G.senator;
     if (kabinet()) g += G[kabinet()];
     if (ahliMajlis()) g += G.majlis;

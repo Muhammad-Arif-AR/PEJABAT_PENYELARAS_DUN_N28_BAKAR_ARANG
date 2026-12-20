@@ -5,7 +5,7 @@
 const NAMA_SUMBER_AKAUN = {
   sendiri: "Duit sendiri", parti: "Dana parti", adun: "Peruntukan wakil rakyat", negeri: "Dana portfolio negeri",
   khas: "Peruntukan khas PM/TPM", kementerian: "Dana kementerian", majlis: "Peruntukan Ahli Majlis",
-  glc: "Peruntukan khas GLC", gaji: "Gaji & elaun mingguan", mingguan: "Pendapatan mingguan", lain: "Lain-lain",
+  glc: "Peruntukan khas GLC", gaji: "Gaji & elaun bulanan", mingguan: "Pendapatan mingguan", lain: "Lain-lain",
 };
 function catatAkaun(jenis, amt, ket, src) {
   amt = Math.round(amt); if (!amt) return;
@@ -112,8 +112,11 @@ function belanjaPengaruh(id) {
 // ---------- Paparan ----------
 function pecahanPendapatanBulanan() {
   const G = GAJI_KERAJAAN, r = [["Gaji asas", gajiAsas()]];
-  if (S.adun) r.push([mp() ? "Ahli Parlimen" : "ADUN", mp() ? G.mp : G.adun]);
-  if (S.exco) r.push([S.mb ? gelaranKetua() : "Exco", S.mb ? G.mb : G.exco]);
+  const mp1 = S.adun && jenisKerusi() === "parlimen";
+  if (S.adun) r.push([mp1 ? "Ahli Parlimen" : "ADUN", mp1 ? G.mp : G.adun]);
+  if (typeof mpKedua === "function" && mpKedua()) r.push(["Ahli Parlimen (kerusi kedua)", G.mp]);
+  else if (typeof adunKedua === "function" && adunKedua()) r.push(["ADUN (kerusi kedua)", G.adun]);
+  if (S.exco?.length) r.push([S.mb ? gelaranKetua() : "Exco", S.mb ? G.mb : G.exco]);
   if (senator()) r.push(["Senator", G.senator]);
   if (kabinet()) r.push([gelaranKabinet(), G[kabinet()]]);
   if (ahliMajlis()) r.push(["Ahli Majlis", G.majlis]);
@@ -129,17 +132,17 @@ function ringkasAkaun(minggu) {
 }
 function vKewangan() {
   const baris = (a, b, k = "") => `<div class="baris-s"><span>${a}</span><b class="${k}">${b}</b></div>`;
-  const mingguan = pecahanPendapatanBulanan(), jumMgg = mingguan.reduce((a, b) => a + b[1], 0);
+  const mingguan = pecahanPendapatanBulanan(), jumMgg = mingguan.reduce((a, b) => a + b[1], 0), pencenBln = typeof jumlahPencen === "function" ? jumlahPencen() : 0;
   const bisnes = Math.round(1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12)), derma = Math.round(Math.max(0, (sokPurata() - 30) * 15));
   const pot = S.adun && S.potongan && adaTabungParti() ? Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100) : 0;
   const peg = typeof kosPegawaiBulanan === "function" ? kosPegawaiBulanan() : 0, tetap = Math.round((4000 + jawatanPartiBil() * 1000) * kesukaran().wajib) + kosOperasiPolitik();
   let h = `<section class="kad"><h2>💵 Kewangan Peribadi</h2>${baris("Duit sendiri sekarang", RM(S.wang))}
-    <h3>Gaji & elaun (dibayar setiap minggu)</h3>${mingguan.map(([n, v]) => baris(esc(n), RM(v) + "/mgg")).join("")}
-    ${baris("<b>Jumlah gaji & elaun seminggu</b>", RM(jumMgg))}
-    <h3>Pendapatan lain mingguan (anggaran)</h3>${baris("Perniagaan / pekerjaan sampingan (naik dengan kemahiran Ekonomi)", RM(bisnes) + "/mgg")}${baris("Derma penyokong (naik dengan sokongan)", RM(derma) + "/mgg")}
+    <h3>Gaji & elaun (dibayar sebulan sekali, awal bulan)</h3>${mingguan.map(([n, v]) => baris(esc(n), RM(v) + "/bln")).join("")}
+    ${baris("<b>Jumlah gaji & elaun sebulan</b>", RM(jumMgg))}${pencenBln ? baris("Pencen jawatan kerajaan (dibayar awal bulan)", RM(pencenBln) + "/bln") : ""}
+    <h3>Pendapatan sampingan (anggaran, dibayar awal bulan)</h3>${baris("Perniagaan / pekerjaan sampingan (naik dengan kemahiran Ekonomi)", RM(Math.round((bisnes * 52) / 12)) + "/bln")}${baris("Derma penyokong (naik dengan sokongan)", RM(Math.round((derma * 52) / 12)) + "/bln")}
     <h3>Perbelanjaan tetap bulanan (ditolak awal setiap bulan)</h3>${baris("Kos sara hidup keluarga", "−" + RM(Math.round(4000 * kesukaran().wajib)) + "/bln", "merah")}${baris("Kos operasi politik (pejabat, kenderaan, kenduri, khairat, bantuan peribadi)", "−" + RM(kosOperasiPolitik()) + "/bln", "merah")}${jawatanPartiBil() ? baris("Derma wajib parti ikut jawatan", "−" + RM(Math.round(jawatanPartiBil() * 1000 * kesukaran().wajib)) + "/bln", "merah") : ""}${peg ? baris("Gaji pegawai peribadi (wang sendiri)", "−" + RM(peg) + "/bln", "merah") : ""}${pot ? baris(`Potongan ${S.potongan}% elaun ke tabung parti`, "−" + RM(pot) + "/bln", "merah") : ""}
-    ${baris("<b>Anggaran masuk seminggu</b>", RM(jumMgg + bisnes + derma), "hijau")}${baris("Anggaran bersih setahun (52 minggu − 12 bulan perbelanjaan tetap)", RM((jumMgg + bisnes + derma) * 52 - (pot + peg + tetap) * 12))}
-    <p class="kecil">Gaji & elaun semua jawatan masuk <b>penuh setiap minggu</b>. Gaji pegawai peribadi dan potongan elaun ke tabung parti dikira <b>sebulan sekali</b>.</p></section>`;
+    ${baris("<b>Anggaran masuk sebulan</b> (gaji, elaun, pencen dan pendapatan sampingan)", RM(Math.round(jumMgg + pencenBln + ((bisnes + derma) * 52) / 12)), "hijau")}${baris("Anggaran bersih setahun (12 bulan pendapatan − 12 bulan perbelanjaan tetap)", RM(Math.round((jumMgg + pencenBln) * 12 + (bisnes + derma) * 52 - (pot + peg + tetap) * 12)))}
+    <p class="kecil">Gaji, elaun dan pencen semua jawatan masuk <b>penuh sebulan sekali, pada awal bulan</b>. Gaji pegawai peribadi, kos sara hidup, kos operasi dan potongan elaun ke tabung parti juga ditolak <b>sebulan sekali</b>.</p></section>`;
   // Ringkasan
   const r4 = ringkasAkaun(4), r52 = ringkasAkaun(52);
   h += `<section class="kad"><h3>📒 Ringkasan</h3>

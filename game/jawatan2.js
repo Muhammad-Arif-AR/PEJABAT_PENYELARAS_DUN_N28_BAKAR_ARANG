@@ -16,7 +16,7 @@ function namaPeringkat(lv) {
 function namaCawangan() { S.jl ??= {}; if (S.jl.dm == null || !DM[S.jl.dm]) S.jl.dm = 0; return DM[S.jl.dm]?.nama || S.kerusi.dnama || "Kampung"; }
 
 let _n;
-// Elaun minimum semua jawatan: RM5,000 seminggu
+// Elaun minimum semua jawatan: RM5,000 sebulan
 const ELAUN_MIN = 5000;
 const eMin = (v) => Math.max(ELAUN_MIN, Math.round(v));
 
@@ -77,8 +77,8 @@ function lobiJG(lv) {
   if (Math.random() * 100 < peluangJG(lv, id)) {
     S.jwtGab[lv] = { jaw: id, penggal: S.pemilihan, gab: gab(), parti: S.parti, nama: namaJG(lv, id) };
     tambahPengaruh(2); ubahHub(2);
-    log(`🤝 Parti komponen ${gab()} bersetuju melantik anda sebagai ${namaJG(lv, id)}! Elaun ${RM(elaunJG(lv, id))} seminggu.`, "baik penting");
-    modal("🤝 Jawatan Gabungan", `<p>Majlis ${esc(gab())} ${esc(namaPeringkat(lv))} bersetuju melantik anda sebagai <b>${esc(namaJG(lv, id))}</b>.</p><p>Elaun ${RM(elaunJG(lv, id))} seminggu. Kesan: ${esc(infoJG(id).teks)}.</p>`);
+    log(`🤝 Parti komponen ${gab()} bersetuju melantik anda sebagai ${namaJG(lv, id)}! Elaun ${RM(elaunJG(lv, id))} sebulan.`, "baik penting");
+    modal("🤝 Jawatan Gabungan", `<p>Majlis ${esc(gab())} ${esc(namaPeringkat(lv))} bersetuju melantik anda sebagai <b>${esc(namaJG(lv, id))}</b>.</p><p>Elaun ${RM(elaunJG(lv, id))} sebulan. Kesan: ${esc(infoJG(id).teks)}.</p>`);
   } else {
     ubahHub(-1);
     log(`❌ Komponen ${gab()} memilih wakil ${pemegangJG(lv, id)} sebagai ${namaJG(lv, id)}.`, "buruk");
@@ -98,7 +98,7 @@ function kadJawatanGab() {
   let h = `<section class="kad"><h3>🏛️ Jawatankuasa ${esc(gab())}</h3><p class="kecil">Selain Pengerusi, gabungan ada <b>4 Timbalan Pengerusi</b>, <b>5 Naib Pengerusi</b>, Setiausaha (Setiausaha Agung di Pusat), Bendahari, Ketua Penerangan, Pengarah Pilihan Raya dan AJK. Jawatan diagih antara parti komponen ikut kekuatan; anda boleh melobi satu jawatan bagi setiap peringkat (sepenggal). Peluang naik dengan pengaruh, Rangkaian, Rundingan, kekuatan ${esc(parti().id)} dan hubungan gabungan.</p>`;
   PERINGKAT_GAB.forEach((lv) => {
     const r = J[lv];
-    h += `<h4>${esc(namaPeringkat(lv))}</h4><table class="jadual"><tr><th>Jawatan</th><th>Penyandang</th><th>Elaun/mgg</th></tr>`;
+    h += `<h4>${esc(namaPeringkat(lv))}</h4><table class="jadual"><tr><th>Jawatan</th><th>Penyandang</th><th>Elaun/bln</th></tr>`;
     h += `<tr><td>Pengerusi</td><td>${S.gabKerusi?.[lv]?.pemain ? "<b>Anda</b>" : esc(S.gabKerusi?.[lv]?.parti || kekuatanGab(lv)[0]?.id || "-")}</td><td>${RM(ELAUN_GABUNGAN[lv])}</td></tr>`;
     JAWATAN_GAB.forEach((j) => {
       const n = j.kerusi || 1;
@@ -213,8 +213,8 @@ function mohonLajnah(lv) {
   if (Math.random() * 100 < peluangMohon(lv, J.sukar, L.skill)) {
     const r = { l: lid, jaw: jid, penggal: S.pemilihan, parti: S.parti, lv };
     r.nama = namaJL(lv, r); S.jl.lajnah[`${lv}|${lid}`] = r; tambahPengaruh(1);
-    log(`📋 Anda dilantik sebagai ${r.nama}. Elaun ${RM(elaunJL(lv, r))} seminggu.`, "baik penting");
-    modal("📋 Lantikan Baru", `<p>Pimpinan ${esc(parti().id)} ${esc(namaPeringkat(lv))} melantik anda sebagai <b>${esc(r.nama)}</b>.</p><p>Elaun ${RM(elaunJL(lv, r))} seminggu. Kesan mingguan: ${esc(KAT_LAJNAH[L.kat].teks)} + XP ${L.skill.map((s) => KEMAHIRAN.find((k) => k.id === s)?.nama).join(", ")}.</p>`);
+    log(`📋 Anda dilantik sebagai ${r.nama}. Elaun ${RM(elaunJL(lv, r))} sebulan.`, "baik penting");
+    modal("📋 Lantikan Baru", `<p>Pimpinan ${esc(parti().id)} ${esc(namaPeringkat(lv))} melantik anda sebagai <b>${esc(r.nama)}</b>.</p><p>Elaun ${RM(elaunJL(lv, r))} sebulan. Kesan mingguan: ${esc(KAT_LAJNAH[L.kat].teks)} + XP ${L.skill.map((s) => KEMAHIRAN.find((k) => k.id === s)?.nama).join(", ")}.</p>`);
   } else {
     log(`❌ Permohonan jawatan ${J.nama} ${namaLajnah(L)} ${namaPeringkat(lv)} tidak berjaya; pimpinan memilih ahli lain.`, "buruk");
     toast("Tidak dipilih. Cuba lagi dalam 2 minggu.");
@@ -453,7 +453,7 @@ function mohonDewan() {
   if (!bayar(KOS_MOHON[lv], "sendiri")) { delete S.cd["jl_dewan_" + lv]; return render(); }
   if (Math.random() * 100 < peluangMohon(lv, J.sukar, J.skill)) {
     S.jl.dewanLv[lv] = { s: sid, lv, jaw: id, penggal: S.pemilihan, parti: S.parti, nama: `${J.nama.replace("Lajnah", kataLajnah())} ${namaDewan(sid, lv)}` };
-    log(`📋 Anda dilantik sebagai ${S.jl.dewanLv[lv].nama}. Elaun ${RM(elaunDewan(S.jl.dewanLv[lv]))} seminggu.`, "baik penting");
+    log(`📋 Anda dilantik sebagai ${S.jl.dewanLv[lv].nama}. Elaun ${RM(elaunDewan(S.jl.dewanLv[lv]))} sebulan.`, "baik penting");
   } else log(`❌ Permohonan ${J.nama} ${namaDewan(sid, lv)} tidak berjaya.`, "buruk");
   simpan(); render();
 }
@@ -579,7 +579,7 @@ function mohonSyura(id) {
   if (Math.random() * 100 < p) {
     S.jl.syura = { jaw: id, penggal: S.pemilihan, parti: S.parti, nama: namaSy(J) };
     log(`🕌 Anda dilantik sebagai ${S.jl.syura.nama}.`, "baik penting");
-    modal(adaPAS() ? "🕌 Majlis Syura Ulamak" : "🧭 Majlis Penasihat", `<p>Anda dilantik sebagai <b>${esc(S.jl.syura.nama)}</b>.</p><p>Elaun ${RM(eMin(J.e))} seminggu. ${esc(J.teks)}.</p>`);
+    modal(adaPAS() ? "🕌 Majlis Syura Ulamak" : "🧭 Majlis Penasihat", `<p>Anda dilantik sebagai <b>${esc(S.jl.syura.nama)}</b>.</p><p>Elaun ${RM(eMin(J.e))} sebulan. ${esc(J.teks)}.</p>`);
   } else log(`❌ ${adaPAS() ? "Majlis Syura Ulamak" : "Majlis Penasihat"} belum menerima anda sebagai ${adaPAS() ? J.nama : J.namaN}.`, "buruk");
   simpan(); render();
 }
@@ -614,7 +614,7 @@ function mohonKhas() {
   if (!bayar(KOS_MOHON[J.lv], "sendiri")) { delete S.cd.jl_khas; return render(); }
   if (Math.random() * 100 < peluangMohon(J.lv, J.sukar, J.skill)) {
     S.jl.khas = { jaw: id, penggal: S.pemilihan, parti: S.parti, nama: namaKh(J) };
-    log(`⭐ Anda dilantik sebagai ${S.jl.khas.nama}. Elaun ${RM(eMin(J.e))} seminggu.`, "baik penting");
+    log(`⭐ Anda dilantik sebagai ${S.jl.khas.nama}. Elaun ${RM(eMin(J.e))} sebulan.`, "baik penting");
   } else log(`❌ Pimpinan memilih orang lain sebagai ${namaKh(J)}.`, "buruk");
   simpan(); render();
 }
@@ -709,9 +709,9 @@ function kadJawatanLain() {
     h += `<h4>${esc(namaPeringkat(lv))}${ada.length ? ` <span class="kecil">(${ada.length} jawatan)</span>` : ""}</h4>`;
     ada.forEach(([k, r]) => {
       const L = infoL(r.l);
-      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/mgg · kesan: ${esc(KAT_LAJNAH[L.kat].teks)} <button class="kedua kecil" onclick="pilihJwSaya('l_${idKunci(k)}')">🎪 Aktiviti</button> <button class="kedua kecil" onclick="letakJL('${k}')">Letak jawatan</button></p>`;
+      h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunJL(lv, r))}/bln · kesan: ${esc(KAT_LAJNAH[L.kat].teks)} <button class="kedua kecil" onclick="pilihJwSaya('l_${idKunci(k)}')">🎪 Aktiviti</button> <button class="kedua kecil" onclick="letakJL('${k}')">Letak jawatan</button></p>`;
     });
-    h += `<div class="baris">${pilihL(lv)}<select id="jl-j-${lv}">${JWT_LAJNAH.map((j) => `<option value="${j.id}">${esc(j.nama)} (${RM(elaunJL(lv, { jaw: j.id }))}/mgg, ~${peluangMohon(lv, j.sukar).toFixed(0)}%)</option>`).join("")}</select><button onclick="mohonLajnah('${lv}')">📝 Mohon${ada.length ? " lagi" : ""} (${RM(KOS_MOHON[lv])})${labelCd("jl_" + lv, 2)}</button></div>`;
+    h += `<div class="baris">${pilihL(lv)}<select id="jl-j-${lv}">${JWT_LAJNAH.map((j) => `<option value="${j.id}">${esc(j.nama)} (${RM(elaunJL(lv, { jaw: j.id }))}/bln, ~${peluangMohon(lv, j.sukar).toFixed(0)}%)</option>`).join("")}</select><button onclick="mohonLajnah('${lv}')">📝 Mohon${ada.length ? " lagi" : ""} (${RM(KOS_MOHON[lv])})${labelCd("jl_" + lv, 2)}</button></div>`;
   });
   h += `</section>`;
 
@@ -724,7 +724,7 @@ function kadJawatanLain() {
   // Dewan
   const sl = sayapLayak(), DL = J.dewanLv, nLv = (lv) => (lv === "pusat" ? "Pusat" : lv === "negeri" ? "Negeri" : templat()?.unit || "Kawasan");
   h += `<section class="kad"><h3>👥 Jawatan Dewan / Sayap</h3><p class="kecil">${JWT_DEWAN.length} jenis jawatan: jawatan umum (SU, Bendahari, Penerangan, Pengarah PR, Pengarah Program, Ketua ${Lj} dll.) dan jawatan khusus ikut Dewan (Pemuda: Unit Amal, Mahasiswa, Sukan, Usahawan Muda; Muslimat/Wanita: Keluarga, Kesihatan Wanita, Usahawanita, Tadika; Muslimat Muda (Ameerah): Kampus & Siswi, Dakwah Remaja; Ulama: Syariah & Fatwa, Pondok & Tahfiz, Dakwah Masjid, Zakat & Wakaf). Satu jawatan bagi setiap peringkat.</p>`;
-  Object.entries(DL).forEach(([lv, r]) => { h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunDewan(r))}/mgg <button class="kedua" onclick="letakDewan('${lv}')">Letak jawatan</button></p>`; });
+  Object.entries(DL).forEach(([lv, r]) => { h += `<p class="hijau">✅ ${esc(r.nama)} · ${RM(elaunDewan(r))}/bln <button class="kedua" onclick="letakDewan('${lv}')">Letak jawatan</button></p>`; });
   if (!sl.length) h += `<p class="kecil">Anda tidak layak menyertai mana-mana Dewan/sayap parti ini.</p>`;
   else if (PERINGKAT_J.some((lv) => !DL[lv])) {
     const sid = SUBTAB._dwSayap && sl.some((x) => x.id === SUBTAB._dwSayap) ? SUBTAB._dwSayap : sl[0].id;
@@ -736,7 +736,7 @@ function kadJawatanLain() {
   // Majlis Syura / Penasihat
   h += `<section class="kad"><h3>${adaPAS() ? "🕌 Majlis Syura Ulamak" : "🧭 Majlis Penasihat"}</h3>`;
   if (J.syura) h += `<p class="hijau">✅ ${esc(J.syura.nama)} · ${RM(eMin(infoSy(J.syura.jaw).e))}/mgg · ${esc(infoSy(J.syura.jaw).teks)} <button class="kedua" onclick="letakSyura()">Letak jawatan</button></p>`;
-  else h += `<p class="kecil">${adaPAS() ? "Badan tertinggi ulama parti. Syarat ketat: <b>PhD dalam bidang agama</b> (Pengajian Islam / Dakwah & Kepimpinan Islam), <b>pakar agama</b> (kemahiran Agama tahap 8–10) dan <b>pengaruh tinggi</b> (65–90)." : "Badan penasihat kanan parti. Syarat: pengaruh tinggi (65–90)."} Permohonan RM3,000, setiap 8 minggu.</p>${JWT_SYURA.map((j) => { const s = sebabTakLayakSy(j); return `<button class="pilihan" ${s ? "disabled" : ""} onclick="mohonSyura('${j.id}')">${esc(adaPAS() ? j.nama : j.namaN)} — ${RM(eMin(j.e))}/mgg${labelCd("jl_syura", 8)}<br><span class="kecil">${esc(j.teks)}${s ? ` · ⛔ ${esc(s)}` : ""}</span></button>`; }).join("")}`;
+  else h += `<p class="kecil">${adaPAS() ? "Badan tertinggi ulama parti. Syarat ketat: <b>PhD dalam bidang agama</b> (Pengajian Islam / Dakwah & Kepimpinan Islam), <b>pakar agama</b> (kemahiran Agama tahap 8–10) dan <b>pengaruh tinggi</b> (65–90)." : "Badan penasihat kanan parti. Syarat: pengaruh tinggi (65–90)."} Permohonan RM3,000, setiap 8 minggu.</p>${JWT_SYURA.map((j) => { const s = sebabTakLayakSy(j); return `<button class="pilihan" ${s ? "disabled" : ""} onclick="mohonSyura('${j.id}')">${esc(adaPAS() ? j.nama : j.namaN)} — ${RM(eMin(j.e))}/bln${labelCd("jl_syura", 8)}<br><span class="kecil">${esc(j.teks)}${s ? ` · ⛔ ${esc(s)}` : ""}</span></button>`; }).join("")}`;
   h += `</section>`;
 
   // Jawatan khas
