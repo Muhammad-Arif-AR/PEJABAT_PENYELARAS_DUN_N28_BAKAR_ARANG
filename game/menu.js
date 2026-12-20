@@ -53,12 +53,12 @@ function menuTetapan() {
     ${pilihanTetapan("teks", "Saiz teks", [["kecil", "Kecil"], ["biasa", "Biasa"], ["besar", "Besar"]])}
     ${pilihanTetapan("laju", "Kelajuan pengiraan undi", [["perlahan", "Perlahan"], ["biasa", "Biasa"], ["pantas", "Pantas"]], "Malam pengiraan undi satu DM demi satu.")}
     ${pilihanTetapan("keputusanLain", "Papar keputusan pilihan raya lain", [[true, "Ya"], [false, "Log sahaja"]], "Tetingkap keputusan PRU / PRN negeri lain.")}
-    ${pilihanTetapan("sahkanMinggu", "Sahkan sebelum minggu seterusnya", [[true, "Ya"], [false, "Tidak"]], "Elak tertekan butang Minggu Seterusnya secara tidak sengaja.")}
+    ${pilihanTetapan("sahkanMinggu", "Sahkan sebelum bulan seterusnya", [[true, "Ya"], [false, "Tidak"]], "Elak tertekan butang Bulan Seterusnya secara tidak sengaja.")}
     <div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL};simpanTetapan();terapTetapan();bukaMenu('tetapan');toast('Tetapan asal dipulihkan.')">↺ Pulihkan tetapan asal</button></div></section>`;
 }
 function menuInfo() {
   return `<section class="kad">${logoPenuh()}<p class="kecil">Simulasi politik: bermula sebagai ahli parti biasa, bina sokongan di DM, bertanding PRU / PRN dan naik ke jawatan kerajaan.</p>
-    <ul class="kecil"><li>Tekan <b>Minggu Seterusnya</b> untuk memajukan masa.</li><li>Simpanan disimpan dalam pelayar ini. Gunakan <b>Eksport</b> untuk menyimpan ke fail atau memindahkan ke peranti lain.</li><li>Watak NPC dan tokoh dalam permainan adalah rekaan.</li></ul></section>`;
+    <ul class="kecil"><li>Tekan <b>Bulan Seterusnya</b> untuk memajukan masa ke awal bulan depan.</li><li>Simpanan disimpan dalam pelayar ini. Gunakan <b>Eksport</b> untuk menyimpan ke fail atau memindahkan ke peranti lain.</li><li>Watak NPC dan tokoh dalam permainan adalah rekaan.</li></ul></section>`;
 }
 function ubahTetapan(k, v) { TETAPAN[k] = v; simpanTetapan(); terapTetapan(); if (k === "autosimpan" && v && S) simpan(); bukaMenu("tetapan"); if (S) render(); }
 function simpanManual() { simpan(true); toast("💾 Permainan disimpan."); bukaMenu("simpan"); }

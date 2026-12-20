@@ -887,7 +887,10 @@ function kadLantikan() {
   }
   return h;
 }
-const GAJI_ASAS = 20000; // gaji asas, dibayar penuh SETIAP MINGGU walaupun tiada jawatan
+// Gaji asas mingguan ikut kerjaya sebelum politik (dipilih semasa pendaftaran): minimum RM5,000, maksimum RM8,000.
+// Dibayar penuh SETIAP MINGGU walaupun tiada jawatan.
+const GAJI_LATAR = { "": 5000, aktivis: 5000, guru: 5500, ustaz: 6000, anakPolitik: 6500, usahawan: 7000, doktor: 7500, peguam: 8000 };
+function gajiAsas() { return GAJI_LATAR[S?.meta?.latar || ""] ?? 5000; }
 // Pecahan elaun parti satu demi satu (untuk tab Kewangan)
 function elaunPartiPecahan() {
   const e = [];
@@ -1189,9 +1192,9 @@ function mingguSeterusnya() {
   if (S.isu) { kesanSemua(-0.5); log(`Anda tidak memberi respons kepada isu "${S.isu.t}". Rakyat kecewa.`, "buruk"); S.isu = null; }
   S.minggu++; S.cnt = {};
   const t = tarikh();
-  // Gaji & elaun dibayar PENUH setiap minggu (contoh: gaji asas RM20,000 masuk setiap minggu)
+  // Gaji & elaun dibayar PENUH setiap minggu (gaji asas RM5,000–RM8,000 ikut kerjaya, masuk setiap minggu)
   {
-    const asas = GAJI_ASAS, gk = gajiKerajaan(), el = elaunParti(), eg = elaunGLC();
+    const asas = gajiAsas(), gk = gajiKerajaan(), el = elaunParti(), eg = elaunGLC();
     const gaji = asas + gk + el + eg;
     S.wang += gaji; catatAkaun("masuk", gaji, `Gaji & elaun mingguan: gaji asas${gk ? ", gaji kerajaan" : ""}${el ? ", elaun parti" : ""}${eg ? ", elaun GLC" : ""}`, "gaji");
   }
@@ -1490,7 +1493,7 @@ function vParti() {
 function vPartiInfo() {
   const p = parti(), t = templat();
   let h = `<section class="kad"><h2>${esc(p.nama)} (${esc(p.id)})</h2><p class="kecil">Gabungan: ${esc(gab())}${p.ideologi ? " · Ideologi: " + esc(p.ideologi) : ""}</p>`;
-  h += `<p>Jawatan: <b>${esc(jawatanBersusun().filter((x) => x.kat !== "Kerajaan" && x.kat !== "GLC").slice(0, 4).map((x) => x.t).join(", ") || "Ahli biasa")}</b> <button class="kecil kedua" onclick="lihatJawatan()">Semua jawatan</button> · Gaji asas: <b>${RM(GAJI_ASAS)}</b> + elaun parti: <b>${RM(elaunParti())}</b> seminggu</p>`;
+  h += `<p>Jawatan: <b>${esc(jawatanBersusun().filter((x) => x.kat !== "Kerajaan" && x.kat !== "GLC").slice(0, 4).map((x) => x.t).join(", ") || "Ahli biasa")}</b> <button class="kecil kedua" onclick="lihatJawatan()">Semua jawatan</button> · Gaji asas: <b>${RM(gajiAsas())}</b> + elaun parti: <b>${RM(elaunParti())}</b> seminggu</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") h += `<p class="kecil">ℹ️ Ahli ex-officio mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   h += `<div class="baris"><button onclick="programParti()">🕌 Hadir program parti (RM500)</button></div></section>`;
   // Tabung
@@ -1512,7 +1515,7 @@ function vPartiPemilihan() {
       <li><b>Sayap peringkat Negeri dipertandingkan</b>, tetapi <b>badan induk Negeri dilantik</b>: Presiden melantik ${esc(isiNama("{ketuaNegeri}"))}, dan beliau melantik Timbalan, Setiausaha dan lain-lain.</li>
       <li>Ketua sayap ialah <b>ex-officio</b> dalam mesyuarat harian badan induk.</li>
       <li>Jawatan di peringkat berbeza boleh dipegang serentak: anda boleh bertanding satu jawatan ${t.unit}, satu jawatan sayap Negeri <b>dan</b> satu jawatan Pusat.</li></ol></details>
-    <details><summary>Elaun jawatan (seminggu, di atas gaji asas ${RM(GAJI_ASAS)})</summary><div class="kecil">
+    <details><summary>Elaun jawatan (seminggu, di atas gaji asas ${RM(gajiAsas())})</summary><div class="kecil">
       <b>Pusat (bertanding):</b> ${Object.values(PUSAT_INDUK).map((j) => `${j.nama} ${RM(j.elaun)}`).join(" · ")} · Ketua/Timbalan/Naib/AJK sayap Pusat ${Object.values(PUSAT_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>
       <b>Pusat (lantikan):</b> ${LANTIKAN.pusat.map((j) => `${esc(isiNama(j.nama))} ${RM(j.elaun)}`).join(" · ")}<br>
       <b>Sayap Negeri (bertanding):</b> Ketua/Timbalan/Naib/AJK ${Object.values(NEGERI_SAYAP).map((j) => RM(j.elaun)).join("/")}<br>

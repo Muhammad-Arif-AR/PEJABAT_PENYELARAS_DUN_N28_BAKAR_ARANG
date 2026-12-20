@@ -10,7 +10,7 @@ const TUGAS_PANDUAN = [
   { id: "aduan", t: "📨 Selesaikan satu aduan", isi: "Aduan yang dibiarkan sehingga tamat tempoh akan tular dan menjatuhkan sokongan.", ok: () => S.jejakT?.aduan, tab: "aduan" },
   { id: "parti", t: "🚩 Lawati tab Parti", isi: "Hadiri mesyuarat, bertanding jawatan semasa pemilihan dan kumpul dana parti.", ok: () => S.jejakT?.parti, tab: "parti" },
   { id: "berita", t: "🗞️ Baca berita", isi: "Berita bertanda ⭐ melibatkan anda. Beri respons supaya imej terjaga.", ok: () => S.jejakT?.berita, tab: "berita" },
-  { id: "minggu", t: "⏭️ Tekan Minggu Seterusnya", isi: "Selesaikan dahulu <b>⚡ Perlu tindakan</b>, kemudian tekan <b>Minggu Seterusnya</b>.", ok: () => S.minggu > (S.tutorialMula ?? 0), tab: "utama" },
+  { id: "minggu", t: "⏭️ Tekan Bulan Seterusnya", isi: "Selesaikan dahulu <b>⚡ Perlu tindakan</b>, kemudian tekan <b>Bulan Seterusnya</b>.", ok: () => S.minggu > (S.tutorialMula ?? 0), tab: "utama" },
 ];
 function pergiPanduan(tab) { TAB = tab; render(); window.scrollTo(0, 0); }
 kadTutorial = function () {
@@ -233,4 +233,17 @@ function segarPapan() { const k = document.querySelector("#papan-kad"); if (k) k
 {
   const _ks2 = kadStatKarier;
   kadStatKarier = function () { return _ks2.apply(this, arguments) + kadPapan(); };
+}
+
+// ---------- Susut pengaruh melebihi 70 ----------
+// Pengaruh yang sangat tinggi sukar dikekalkan: setiap minggu, 4% daripada lebihan atas 70 hilang
+// (contoh: 98 → susut ~1.1 seminggu). Tidak akan jatuh bawah 70 kerana susut ini.
+{
+  const _msP = mingguSeterusnya;
+  mingguSeterusnya = function (...a) {
+    const w = S?.minggu;
+    const r = _msP.apply(this, a);
+    if (S && S.minggu !== w && S.pengaruh > 70) S.pengaruh = Math.max(70, S.pengaruh - (S.pengaruh - 70) * 0.04);
+    return r;
+  };
 }

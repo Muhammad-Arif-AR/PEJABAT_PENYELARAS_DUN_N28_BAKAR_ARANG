@@ -55,7 +55,7 @@ function belanjaPengaruh(id) {
 
 // ---------- Paparan ----------
 function pecahanPendapatanBulanan() {
-  const G = GAJI_KERAJAAN, r = [["Gaji asas", GAJI_ASAS]];
+  const G = GAJI_KERAJAAN, r = [["Gaji asas", gajiAsas()]];
   if (S.adun) r.push([mp() ? "Ahli Parlimen" : "ADUN", mp() ? G.mp : G.adun]);
   if (S.exco) r.push([S.mb ? gelaranKetua() : "Exco", S.mb ? G.mb : G.exco]);
   if (senator()) r.push(["Senator", G.senator]);

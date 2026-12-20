@@ -22,6 +22,7 @@ const LATAR = {
   aktivis: { nama: "✊ Aktivis", teks: "Media & sukarelawan +1; tular +3", k: () => { naikLvl("media"); naikLvl("sukarelawan"); S.viral += 3; } },
   anakPolitik: { nama: "🏛️ Anak ahli politik", teks: "Rangkaian +2, pengaruh +8; integriti −5", k: () => { naikLvl("rangkaian"); naikLvl("rangkaian"); S.pengaruh += 8; S.integ = clamp(S.integ - 5, 0, 100); } },
 };
+for (const [k, L] of Object.entries(LATAR)) L.teks += ` · gaji asas RM${(GAJI_LATAR[k] ?? 5000).toLocaleString("en-US")}/minggu`;
 function naikLvl(id) { const s = (S.skill[id] ??= { lvl: 1, xp: 0 }); s.lvl = Math.min(10, s.lvl + 1); }
 // ---------- 107: Avatar ----------
 const AVATAR = ["🧑", "👨", "👩", "🧔", "👳", "🧕", "👴", "👵", "🧑‍💼", "👨‍🎓", "👩‍🎓", "🧑‍🏫"];
@@ -85,7 +86,7 @@ function nilaiCabaran() {
 function kadCabaran() {
   const c = metaS().cabaran; if (!c) return "";
   const C = CABARAN.find((x) => x.id === c.id);
-  return `<section class="kad"><h3>🏆 Cabaran Minggu Ini</h3><p>${esc(C?.t || "")}</p><p class="kecil">Dinilai apabila anda menekan Minggu Seterusnya. Cabaran dimenangi: ${metaS().cabaranMenang || 0}.</p></section>`;
+  return `<section class="kad"><h3>🏆 Cabaran Minggu Ini</h3><p>${esc(C?.t || "")}</p><p class="kecil">Dinilai setiap minggu semasa masa dimajukan. Cabaran dimenangi: ${metaS().cabaranMenang || 0}.</p></section>`;
 }
 
 // ---------- 111: Anak didik (pelapis) ----------
@@ -224,7 +225,7 @@ function kadMemoir() {
 // ---------- 121: Mod 2 pemain bergilir ----------
 const GILIR_KUNCI = (p) => `gpm_giliran_${p}`;
 function mulaDuaPemain() {
-  sahkan("Mula mod 2 pemain?", "Permainan semasa menjadi Pemain 1. Anda akan mencipta watak Pemain 2; giliran bertukar setiap kali Minggu Seterusnya ditekan.", () => {
+  sahkan("Mula mod 2 pemain?", "Permainan semasa menjadi Pemain 1. Anda akan mencipta watak Pemain 2; giliran bertukar setiap kali Bulan Seterusnya ditekan.", () => {
     S.giliran = { pemain: "A" }; simpan(true);
     try { localStorage.setItem(GILIR_KUNCI("A"), JSON.stringify(S)); localStorage.setItem("gpm_giliran_tunggu", "1"); } catch (e) { return toast("❌ Storan pelayar penuh."); }
     S = null; TAB = "utama"; render(); toast("Cipta watak Pemain 2.");
@@ -243,7 +244,7 @@ async function tukarGiliran() {
   modal(`🔁 Giliran Pemain ${lain === "A" ? 1 : 2}`, `<p>Serahkan peranti kepada <b>${esc(S.nama)}</b>.</p>`);
 }
 function kadDuaPemain() {
-  return `<section class="kad"><h3>👥 Mod 2 Pemain (bergilir di satu peranti)</h3>${S.giliran ? `<p>Anda <b>Pemain ${S.giliran.pemain === "A" ? 1 : 2}</b>. Giliran bertukar setiap minggu.</p><button class="kecil kedua" onclick="tamatDuaPemain()">Tamatkan mod 2 pemain</button>` : `<p class="kecil">Dua pemain bergilir: setiap kali Minggu Seterusnya ditekan, permainan bertukar kepada watak pemain lain.</p><button class="kecil" onclick="mulaDuaPemain()">Mula mod 2 pemain</button>`}</section>`;
+  return `<section class="kad"><h3>👥 Mod 2 Pemain (bergilir di satu peranti)</h3>${S.giliran ? `<p>Anda <b>Pemain ${S.giliran.pemain === "A" ? 1 : 2}</b>. Giliran bertukar setiap bulan.</p><button class="kecil kedua" onclick="tamatDuaPemain()">Tamatkan mod 2 pemain</button>` : `<p class="kecil">Dua pemain bergilir: setiap kali Bulan Seterusnya ditekan, permainan bertukar kepada watak pemain lain.</p><button class="kecil" onclick="mulaDuaPemain()">Mula mod 2 pemain</button>`}</section>`;
 }
 
 // ---------- 92: Ensiklopedia ----------
@@ -290,7 +291,7 @@ function aturMuzik() {
 // ---------- 90: Bahasa Inggeris (antara muka utama) ----------
 const KAMUS_EN = {
   "Utama": "Home", "Kawasan": "Area", "Isu": "Issues", "Berita": "News", "Parti": "Party", "Kerajaan": "Government", "Saya": "Me", "PRN": "Election", "PRU": "Election",
-  "Minggu Seterusnya ▶": "Next Week ▶", "Sokongan": "Support", "Pengaruh parti": "Party influence",
+  "Bulan Seterusnya ▶": "Next Month ▶", "Sokongan": "Support", "Pengaruh parti": "Party influence",
   "🏠 Kawasan Saya": "🏠 My Area", "🔎 Jelajah Malaysia": "🔎 Explore Malaysia", "🗺️ Peta Malaysia": "🗺️ Malaysia Map", "🏘️ Masyarakat": "🏘️ Community", "🏘️ Masyarakat •": "🏘️ Community •",
   "🇲🇾 Persekutuan": "🇲🇾 Federal", "⚖️ Tadbir": "⚖️ Governance", "💰 Peruntukan & Gaji": "💰 Allocations & Pay", "🎖️ Gelaran": "🎖️ Titles", "📜 DUN": "📜 State Assembly",
   "ℹ️ Info & Tabung": "ℹ️ Info & Fund", "🗓️ Mesyuarat": "🗓️ Meetings", "🤝 Gabungan": "🤝 Coalition", "💰 Dana & Program": "💰 Funds & Programmes", "📋 Jawatan, Lantikan & Carta": "📋 Posts & Org Chart",
@@ -356,7 +357,7 @@ function terjemah(akar) {
       M.presHub = clamp(M.presHub + (55 - M.presHub) * 0.01, 0, 100);
       if (t.bulan !== tarikh(S.minggu - 1).bulan && !S.presiden && gab() !== "BEBAS") tambahPengaruh((M.presHub - 50) / 100);
       if (M.yayasan && t.bulan === 6 && t.bulan !== tarikh(S.minggu - 1).bulan) { if (S.integ < 40 && Math.random() < 0.4) { _int(-3); _vir(-2); log(`🔍 Audit tahunan ${M.yayasan.nama} menemui ketidakpatuhan; SPRM membuka siasatan.`, "buruk penting"); } else { M.yayasan.reputasi = clamp(M.yayasan.reputasi + 2, 0, 100); kesanSemua(M.yayasan.reputasi / 2000); } }
-      if (S.giliran) { if (_kiraJalan || document.querySelector(".modal")) S.giliran.tangguh = true; else tukarGiliran(); }
+      if (S.giliran) { if (typeof _langkauJalan !== "undefined" && _langkauJalan) S.giliran.tangguhBulan = true; else if (_kiraJalan || document.querySelector(".modal")) S.giliran.tangguh = true; else tukarGiliran(); }
     }
     return r;
   };

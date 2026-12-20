@@ -167,7 +167,7 @@ function jadualElaun() {
   const t = templat();
   let h = `<section class="kad"><details><summary><b>💵 Jadual gaji & elaun semua jawatan (seminggu)</b></summary>
     <p class="kecil">Angka ialah <b>anggaran untuk game</b>, bukan kadar rasmi. Gaji & elaun <b>dibayar penuh setiap minggu</b>. Semua elaun dicampur jika memegang beberapa jawatan.</p>
-    <h3>Asas</h3>${baris("Gaji asas (semua pemain)", RM(GAJI_ASAS))}
+    <h3>Asas</h3>${baris("Gaji asas (ikut kerjaya sebelum politik)", RM(gajiAsas()))}
     <h3>Kerajaan & wakil rakyat</h3>
     ${baris("ADUN", RM(G.adun))}${baris("Ahli Parlimen", RM(G.mp))}${baris("Senator", RM(G.senator))}
     ${baris("Exco (tambahan atas ADUN)", "+" + RM(G.exco))}${baris(gelaranKetua() + " (tambahan atas ADUN)", "+" + RM(G.mb))}

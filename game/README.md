@@ -89,7 +89,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 ## Sudah ada dalam prototaip
 - Pilih kawasan mula di seluruh Malaysia (Negeri → Parlimen → DUN; Wilayah Persekutuan bertanding kerusi Parlimen)
 - Tab DM: pilih satu DM untuk lihat sokongan, masalah (aduan) dan bantuan di DM itu sahaja
-- Tiada had masa: selagi ada duit, boleh buat apa saja. Kalendar bergerak dengan butang "Minggu Seterusnya"
+- Tiada had masa: selagi ada duit, boleh buat apa saja. Kalendar bergerak dengan butang "Bulan Seterusnya" (terus ke awal bulan depan; simulasi dikira setiap minggu, berhenti awal jika ada perkara penting)
+- Pengaruh melebihi 70 menyusut perlahan setiap minggu
 - Sokongan setiap DM ikut kaum, aktiviti ceramah, ziarah, media sosial dan jentera
 - Aduan rakyat (60+ jenis), dengan sistem tular jika diabaikan
 - Rujuk aduan kepada agensi berkaitan, dengan maklum balas (selesai, sebahagian atau gagal), desak agensi dan rekod rujukan
@@ -117,7 +118,7 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
   - Jawatan lantikan bernama (Setiausaha, Bendahari, Pengarah Pilihan Raya, Ketua Penerangan); selepas penuh, hanya AJK Lantikan
   - Pemain yang menjadi Ketua melantik barisan pimpinannya sendiri
   - Ketua sayap ex-officio dalam badan induk
-  - Gaji asas RM20,000 seminggu untuk semua, ditambah elaun jawatan parti; semua gaji & elaun dibayar **penuh setiap minggu**; gaji pegawai peribadi dan potongan ke tabung parti bulanan
+  - Gaji asas mingguan ikut kerjaya sebelum politik (RM5,000–RM8,000), ditambah elaun jawatan parti; semua gaji & elaun dibayar **penuh setiap minggu**; gaji pegawai peribadi dan potongan ke tabung parti bulanan
 - Dana parti: Ketua guna terus, jawatan lain perlu memohon, Ketua hanya guna tabung unit sendiri
 - Kumpul dana parti (tab Parti): yuran ahli mingguan, kempen ahli baru, majlis makan malam amal, jual barangan parti, lobi derma korporat (setiap 8 minggu, perlu Rangkaian 3), kutipan derma ceramah, sumbangan peribadi dan potongan elaun wakil rakyat
 - Bantuan musim dengan sumber dana ikut status (pembangkang atau kerajaan) dan bonus rentas kaum

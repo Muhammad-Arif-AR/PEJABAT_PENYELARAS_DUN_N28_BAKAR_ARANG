@@ -1077,6 +1077,12 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Dengan mandat, pemain berunding seperti biasa: menyertai (RM5,000; komponen gabungan mengundi) atau menubuhkan gabungan (RM20,000; setiap parti diajak memutuskan sendiri). Mandat digunakan sekali.
 - Butang menunjukkan "📋 Cadang …" sebelum ada mandat dan "🤝 Runding …" selepas mandat diberi. State: `S.cadGab`.
 
+### 6.4.10.39 Gaji Ikut Kerjaya, Susut Pengaruh & Bulan Seterusnya
+- **Gaji asas mingguan ikut kerjaya sebelum politik** (dipilih semasa pendaftaran), menggantikan RM20,000 untuk semua: Tiada / Aktivis RM5,000, Guru RM5,500, Ustaz/ustazah RM6,000, Anak ahli politik RM6,500, Usahawan RM7,000, Doktor RM7,500, Peguam RM8,000 (minimum RM5k, maksimum RM8k). Kadar dipaparkan pada pilihan kerjaya di borang pendaftaran.
+- **Susut pengaruh:** apabila pengaruh melebihi 70, 4% daripada lebihan hilang setiap minggu (98 → susut ~1.1 seminggu); susut ini tidak menjatuhkan pengaruh bawah 70.
+- **Butang Bulan Seterusnya** menggantikan Minggu Seterusnya. Satu tekan memajukan masa ke minggu pertama bulan depan (4 atau 5 minggu); simulasi tetap dikira minggu demi minggu. Ia berhenti awal jika ada perkara penting, notis atau peristiwa (tekan sekali lagi untuk meneruskan hingga bulan depan). Jika ada isu semasa belum dijawab, pemain diminta sahkan dahulu. Auto-urus aduan ikut bajet berjalan setiap minggu. Mod 2 pemain bertukar giliran sekali selepas setiap langkau.
+- Kekerapan kritik komponen gabungan **tidak diubah** (keputusan pemilik).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

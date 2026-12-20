@@ -96,8 +96,9 @@ Prinsipnya: ambil **idea** PDF, kekalkan **seni bina** sedia ada.
 ```
 Pemain buat tindakan (ceramah, ziarah, aduan, mesyuarat, projek, kempen…)
   → kos ditolak serta-merta (wang / dana / peruntukan / cooldown)
-  → tekan "Minggu Seterusnya"
-  → "Perkara penting" menyekat jika ada keputusan wajib
+  → tekan "Bulan Seterusnya" (terus ke minggu pertama bulan depan;
+     simulasi tetap dikira minggu demi minggu)
+  → "Perkara penting" menyekat / menghentikan langkau jika ada keputusan wajib
      (mesyuarat gabungan, cadangan mesyuarat pimpinan, undi Dewan, notis isu)
   → gaji & elaun mingguan, NPC/parti lain bergerak, isu & berita baharu
   → ringkasan minggu lepas di tab Utama
@@ -107,10 +108,10 @@ Penutupan bulanan: gaji pegawai, potongan tabung parti dan mesyuarat bulanan set
 ### 3.2 Sumber
 | Sumber | Lokasi kod | Nota |
 |---|---|---|
-| Wang peribadi `S.wang` | merata | Gaji asas RM20,000 seminggu (ditetapkan pemilik) |
+| Wang peribadi `S.wang` | merata | Gaji asas RM5,000–RM8,000 seminggu ikut kerjaya sebelum politik (`gajiAsas()`) |
 | Tabung parti `S.tabung[unit]` | `game.js` `masukDana`, `dana.js` | Ketua guna terus; jawatan lain memohon |
 | Peruntukan kerajaan | `kabinet.js`, `bajetnegeri.js` | Hangus semasa pilihan raya |
-| Pengaruh `S.pengaruh` 0–100 | merata | Pulangan berkurang apabila tinggi |
+| Pengaruh `S.pengaruh` 0–100 | merata | Pulangan berkurang apabila tinggi; susut 4% lebihan atas 70 setiap minggu |
 | Integriti `S.integ` 0–100 | SPRM, peristiwa | |
 | Sokongan DM ikut kaum | `game.js`, `nasional.js` | Asas dikalibrasi dengan keputusan sebenar |
 | Kesihatan & tekanan | `kehidupan.js`, `penyempurnaan.js` | |
@@ -196,10 +197,10 @@ Penutupan bulanan: gaji pegawai, potongan tabung parti dan mesyuarat bulanan set
 ### 7.1 Imbangan (dari audit 300 minggu)
 | Masalah | Pemerhatian | Cadangan |
 |---|---|---|
-| Wang terkumpul | ~RM6.3 juta selepas 6 tahun | Perbelanjaan wajib berskala jawatan; kos gaya hidup; lejar untuk mengesan sumber |
-| Pengaruh tepu | Mudah mencecah ~98 | Susut mingguan apabila >70; pulangan berkurang lebih kuat |
+| Wang terkumpul | ~RM6.3 juta selepas 6 tahun | Gaji asas kini RM5k–8k (6.4.10.39); audit semula selepas lejar |
+| Pengaruh tepu | Mudah mencecah ~98 | ✅ Selesai (6.4.10.39): susut mingguan apabila >70 |
 | Integriti tepu | Mudah mencecah 100 | Godaan & ujian integriti lebih kerap pada jawatan tinggi |
-| Kritik komponen | Terlalu kerap | Kebarangkalian ikut hubungan dan cooldown setiap komponen |
+| Kritik komponen | Terlalu kerap | Dikekalkan (keputusan pemilik) |
 
 ### 7.2 Teknikal
 - **319 panggilan `Math.random`** tanpa benih: bug sukar diulang.
@@ -235,7 +236,6 @@ Setiap pakej kerja di bawah mempunyai keutamaan (P0 paling penting), modul yang 
 | # | Pakej | Modul | Kriteria lulus |
 |---|---|---|---|
 | 4.1 | **AI parti lawan bermatlamat**: setiap parti ada matlamat (pertahan kerusi, rampas kerusi, bina gabungan), bajet dan senarai tindakan dengan skor utiliti | modul baharu `ailawan.js` | Setiap tindakan NPC ada kod sebab, contohnya `SOKONGAN_MEROSOT + DANA_ADA` |
-| 4.2 | **Komponen gabungan ikut hubungan**: kebarangkalian kritik = f(hubungan, isu semasa), cooldown 6 minggu setiap komponen | `komponen.js` | Purata kritik ≤ 1 setiap 4 minggu apabila hubungan > 60 |
 | 4.3 | **Memori politik diperluas**: janji, bantuan, pengkhianatan dicatat untuk NPC penting (bukan sahaja 3 seteru) | `kehidupan.js`, `komponen.js` | NPC menyebut semula janji lama dalam peristiwa |
 
 ### 8.5 Bidang 5: Visual dan pengalaman (P1)
@@ -256,7 +256,7 @@ Setiap pakej kerja di bawah mempunyai keutamaan (P0 paling penting), modul yang 
 ```
 P0  2.1 Lejar → 2.2 Imbangan → 1.1 Invarian
 P1  5.1 "Kenapa berubah?" → 3.1 RNG berbenih → 5.3 Log faktor PRU
-P2  4.2 Komponen ikut hubungan → 4.1 AI lawan → 2.3 Kesan tertunda → 4.3 Memori
+P2  4.1 AI lawan → 2.3 Kesan tertunda → 4.3 Memori
 P3  5.2 Garis masa → 6.1 Senario → 6.2 Laluan → 6.3 Legasi
 ```
 
@@ -303,8 +303,11 @@ Simpanan lama tidak boleh rosak: setiap perubahan struktur `S` mesti ada migrasi
 
 ## 12. Keputusan yang menunggu pemilik projek
 
-1. **Sasaran wang:** berapa wang yang munasabah bagi pemain pada tahun 3 dan tahun 6? (Cadangan: RM0.5–1.5 juta pada tahun 6.)
-2. **Gaji asas RM20,000 seminggu:** kekal, atau diimbangi dengan perbelanjaan wajib yang lebih tinggi?
-3. **Susut pengaruh:** setuju pengaruh menyusut perlahan apabila melebihi 70?
-4. **Kekerapan kritik komponen:** setuju had ~1 kritik setiap 4 minggu apabila hubungan baik?
-5. **Mula pakej P0** (lejar + imbangan) sekarang?
+Keputusan pemilik (20 Dis 2026):
+1. **Sasaran wang:** tiada sasaran khusus.
+2. **Gaji asas:** ikut kerjaya pilihan, minimum RM5,000 dan maksimum RM8,000 seminggu. ✅ Dibuat.
+3. **Susut pengaruh melebihi 70:** setuju. ✅ Dibuat.
+4. **Had kritik komponen:** tidak setuju; kekal seperti sedia ada.
+5. **Butang masa:** "Minggu Seterusnya" diganti "Bulan Seterusnya". ✅ Dibuat.
+
+Masih menunggu: mula pakej P0 (lejar wang).

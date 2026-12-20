@@ -172,7 +172,7 @@ function kadKesihatan() {
   sejukLagi = function (id, mgg) {
     if (TETAPAN.jadual === true && S && !S.tamat) {
       const J = slotSaya();
-      if ((S.cd[id] ?? -99) + mgg - S.minggu <= 0 && J.guna >= slotMaks()) { toast("🗓️ Slot masa minggu ini sudah penuh. Tekan Minggu Seterusnya."); return true; }
+      if ((S.cd[id] ?? -99) + mgg - S.minggu <= 0 && J.guna >= slotMaks()) { toast("🗓️ Slot masa minggu ini sudah penuh. Tekan Bulan Seterusnya."); return true; }
       const r = _sl.apply(this, arguments); if (!r) J.guna++; return r;
     }
     return _sl.apply(this, arguments);

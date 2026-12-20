@@ -69,7 +69,7 @@ function navBawah() {
 }
 function fabUI() {
   const n = typeof perkaraPenting === "function" ? perkaraPenting().length : 0;
-  return `<footer><button class="besar fab${n ? " sekat" : ""}" onclick="tekanMinggu()">${n ? `⚠️ ${n} perkara penting belum selesai` : "Minggu Seterusnya ▶"}</button></footer>`;
+  return `<footer><button class="besar fab${n ? " sekat" : ""}" onclick="tekanBulan()">${n ? `⚠️ ${n} perkara penting belum selesai` : "Bulan Seterusnya ▶"}</button></footer>`;
 }
 
 // ---------- Animasi ----------
@@ -137,13 +137,13 @@ function vUtama() {
   if (gab() !== "BEBAS") { const K = semuaKerusi(); kLemah = K.P.filter((k) => (sokKita(k) ?? 100) < 46).length; }
   const log5 = S.log.slice(0, 5);
   return `<section class="kad"><h3>⚡ Perlu tindakan${L.length ? ` (${L.length})` : ""}</h3>
-    ${L.length ? L.slice(0, 7).map(baris).join("") : `<p class="kecil">✅ Tiada perkara mendesak. Teruskan kerja di kawasan atau tekan <b>Minggu Seterusnya</b>.</p>`}</section>
+    ${L.length ? L.slice(0, 7).map(baris).join("") : `<p class="kecil">✅ Tiada perkara mendesak. Teruskan kerja di kawasan atau tekan <b>Bulan Seterusnya</b>.</p>`}</section>
   <section class="kad"><h3>📊 Minggu lepas</h3>
     ${r ? `<div class="petak-r">
       ${petakR("Sokongan", tanda(r.sok, (v) => v.toFixed(1) + "%"), wn(r.sok, "#1a9c5b", "#c0392b"))}
       ${petakR("Wang", (r.wang >= 0 ? "+" : "−") + RM(Math.abs(r.wang)).replace("RM", "RM"), "#12355b")}
       ${petakR("Pengaruh", tanda(r.peng, (v) => v.toFixed(1)), wn(r.peng, "#b8860b", "#8a5a00"))}
-      ${petakR("Isu/aduan baharu", r.baru, r.baru ? "#d9534f" : "#5f6b7a")}</div>` : `<p class="kecil">Ringkasan muncul selepas anda tekan <b>Minggu Seterusnya</b>.</p>`}</section>
+      ${petakR("Isu/aduan baharu", r.baru, r.baru ? "#d9534f" : "#5f6b7a")}</div>` : `<p class="kecil">Ringkasan muncul selepas anda tekan <b>Bulan Seterusnya</b>.</p>`}</section>
   <section class="kad peta-mini" onclick="TAB='kawasan';SUBTAB.kawasan='saya';render();window.scrollTo(0,0)"><h3>🗺️ Peta kekuatan</h3>
     <div class="pm-dm">${DM.map((d, i) => { const t = tahapSok(dmS[i]); return `<i style="background:${t.warna}" title="${esc(d.nama)} ${dmS[i].toFixed(0)}%"></i>`; }).join("")}</div>
     <p class="kecil">Kawasan anda: <b class="merah">${dmLemah} lemah</b> · <b style="color:#c66a10">${dmGoyah} goyah</b> daripada ${DM.length} DM${kLemah != null ? ` · Malaysia: <b>${kLemah}</b> kerusi Parlimen di bawah 46% untuk ${esc(gab())}` : ""}</p>
