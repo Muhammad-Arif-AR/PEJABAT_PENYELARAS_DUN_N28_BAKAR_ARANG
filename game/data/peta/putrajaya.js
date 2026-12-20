@@ -1,0 +1,3 @@
+// Dijana oleh alat/bina_peta.py daripada geodata DOSM (data.gov.my / github.com/dosm-malaysia/data-open).
+// Lesen Data Terbuka DOSM. Sempadan untuk paparan game sahaja; bukan peta rasmi.
+(window.PETA_GEO ??= {})["putrajaya"] = {"vb":"0 0 543 800","p":{"P.125":"M543 402l-3-179l-11-15l-117-1l0-64l-29 17l-19-2l-1-12l-40 1l-27-37l2-26l42-40l20-24l-2-20l-24 32l-112 49l-37 12l-84-6l-42 18l-37 35l11 48l38 20l41 42l-10 27l-64 16l28 37l-9 58l37 63l-2 41l-3 13l-18 41l-42 11l-4 33l-25 37l16 65l13 11l-7 28l23 45l40-30l24 54l7-37l23 15l47-21l37-84l58-7l0-35l31-20l-2-30l-30-8l0-22l22-1l0-27l51 1l2-122l188 0z"},"d":{},"dP":{}};

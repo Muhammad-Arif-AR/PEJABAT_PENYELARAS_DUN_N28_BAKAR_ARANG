@@ -1,0 +1,3 @@
+// Dijana oleh alat/bina_peta.py daripada geodata DOSM (data.gov.my / github.com/dosm-malaysia/data-open).
+// Lesen Data Terbuka DOSM. Sempadan untuk paparan game sahaja; bukan peta rasmi.
+(window.PETA_GEO ??= {})["labuan"] = {"vb":"0 0 800 690","p":{"P.166":"M22 644l-22-10l30 56l34-12l-16-38l-26 4zM753 436l-20 14l-18 37l39 4l39 15l7-36l-47-34zM506 22l-4-22l-38 24l-25 0l-21 16l-7 22l-72 70l-14 29l-35 18l7 6l-18 45l-18 22l-25 60l-20 19l-24 49l-4 60l-22 46l-18 23l-21 45l32 15l29-18l3-17l29-21l11 5l26-30l-5-5l28-26l3 11l64 0l5-25l33 23l16 44l-8 11l20 15l5 24l23 5l20 28l20-60l-30-13l-10-28l14 0l-19-38l3-37l22 12l-13 11l15 19l47 11l21-14l15-31l25-18l-20-22l-11-38l-43-61l-5-58l-20-63l-1-60l12-37l38-33l-15-13z"},"d":{},"dP":{}};

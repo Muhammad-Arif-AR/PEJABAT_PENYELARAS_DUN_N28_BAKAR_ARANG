@@ -1,7 +1,7 @@
 # KERUSI: Jalan ke Putrajaya — Panduan Induk (versi pembangun)
 
 **Versi:** 1.1, 20 Disember 2026 (dikemas kini: gaji ikut kerjaya, Bulan Seterusnya, masalah bertempoh 3 bulan)
-**Asas:** Kod sebenar dalam repo (80 modul, ~19,600 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.51), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
+**Asas:** Kod sebenar dalam repo (81 fail skrip, ~19,900 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.54), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
 
 Dokumen ini berbeza daripada PDF KERUSI 2.0 dalam satu perkara penting: **setiap status di sini disemak terhadap kod yang wujud**, bukan andaian. PDF itu dijadikan senarai semak; pelan di sini disesuaikan dengan seni bina sebenar game.
 
@@ -79,7 +79,7 @@ PDF mencadangkan struktur `src/core`, `src/domain`, event sourcing, Web Workers,
 | Cadangan PDF | Keputusan | Sebab |
 |---|---|---|
 | Struktur `src/` berlapis | ⛔ | Tulis semula 18k baris tanpa nilai kepada pemain; risiko regresi tinggi |
-| MapLibre / vector tiles | ⛔ | Bergantung pada hos luar; peta petak DM sedia ada cukup ringan untuk telefon |
+| MapLibre / vector tiles | ⛔ | Bergantung pada hos luar. Sebagai ganti, sempadan sebenar Parlimen & DUN daripada geodata DOSM dipaparkan sebagai SVG ringan yang dimuat ikut negeri (`petageo.js`, 20 Dis 2026) |
 | IndexedDB | ⛔ buat masa ini | `localStorage` + awan mencukupi; saiz simpanan masih kecil |
 | Web Workers | ⛔ buat masa ini | Simulasi 822 kerusi masih pantas di telefon |
 | Seeded RNG | ✅ ambil | Lihat 8.3; `rawakB(seed)` sudah ada dalam `tambahan.js` |
@@ -160,7 +160,7 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 | F | Parti & organisasi | ✅ | pemilihan 2 tahun, carta, Muktamar, disiplin, `carta.js`, `gabkembang.js` | — |
 | G | Gabungan & rundingan | ✅ | `gabdinamik.js`, `pakatan.js`, `rundingankerusi.js`, mandat (6.4.10.38) | Tawaran AI belum ada "garis merah" eksplisit |
 | H | Pilihan raya | ✅ | `nasional.js`, `kempen.js`, malam pengiraan undi (`game.js`) | Log faktor keputusan belum dipaparkan |
-| I | Peta | ✅ | Peta Malaysia, peta petak DM, Peta Kekuatan | — |
+| I | Peta | ✅ | Peta sempadan sebenar Parlimen & DUN (geodata DOSM, `petageo.js`), peta petak DM, Peta Kekuatan | Lapisan DM tiada sempadan rasmi (kekal petak, dilabel anggaran) |
 | J | Rakyat & isu | ✅ | `isupintar.js`, `isuaduan.js`, 60+ aduan, `masyarakat.js` | — |
 | K | Kempen & bilik gerakan | ✅ | `kempen.js` (had SPR 300k/500k/1j), `pengarahpr.js` | — |
 | L | Parlimen & DUN | ✅ | `dewan.js`, `dewan2.js`, whip, usul, PAC | — |
@@ -172,7 +172,7 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 | R | AI NPC | 🟡 | 3 seteru bermemori (`kehidupan.js`), komponen gabungan (`komponen.js`) | Parti lawan tiada matlamat/sebab yang dicatat; kritik komponen terlalu kerap |
 | S | Kehidupan & legasi | ✅ | `kehidupan.js`, skor warisan (`lanjutan.js`), pewaris | — |
 | T | Peristiwa & krisis | ✅ | `peristiwa.js` (amaran awal, rantaian) | Kesan tertunda belum seragam |
-| U | UI/UX | ✅ | `ui.js`, bar bawah, mod gelap, saiz teks, imbasan 360px | — |
+| U | UI/UX | ✅ | `ui.js`, `antaramuka.js`, bar bawah telefon, bar sisi komputer, kad Hari ini dengan satu tindakan utama, kotak kos/risiko/kesan, sasaran sentuh 40px, dua lajur komputer lebar, mod gelap, saiz teks | Lapan kategori induk navigasi belum disusun semula (kekal 6 tab) |
 | V | Seni bina | ✅ | Lihat bahagian 2 | — |
 | W | Data & kandungan | ✅ | `data/`, label anggaran DM dalam README | — |
 | X | Simpan/muat | ✅ | 3 slot, eksport/import, awan v2, `boot.js` | — |

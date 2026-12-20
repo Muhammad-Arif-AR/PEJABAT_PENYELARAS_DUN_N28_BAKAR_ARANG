@@ -35,7 +35,8 @@ function setiaStaf(p) { if (p.setia == null) p.setia = 70; return p.setia; }
 function naikGajiStaf(id) {
   const p = S.pegawai?.[id]; if (!p) return;
   if (bakiCd("naikGaji_" + id, 12)) return toast("Gaji baru dinaikkan; tunggu dahulu.");
-  S.cd["naikGaji_" + id] = S.minggu; p.gaji = Math.round(p.gaji * 1.1 / 50) * 50; p.setia = clamp(setiaStaf(p) + 15, 0, 100);
+  if (p.gaji >= GAJI_PEG_MAX) return toast(`Gaji ${p.nama} sudah di tahap maksimum ${RM(GAJI_PEG_MAX)} sebulan.`);
+  S.cd["naikGaji_" + id] = S.minggu; p.gaji = Math.min(GAJI_PEG_MAX, Math.round(p.gaji * 1.1 / 50) * 50); p.setia = clamp(setiaStaf(p) + 15, 0, 100);
   log(`💵 Gaji ${p.nama} (${infoPeg(id).nama}) dinaikkan kepada ${RM(p.gaji)} sebulan.`, "baik"); simpan(); render();
 }
 function kursusStaf(id) {

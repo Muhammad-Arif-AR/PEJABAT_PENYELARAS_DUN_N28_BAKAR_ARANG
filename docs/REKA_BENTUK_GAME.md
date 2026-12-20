@@ -1158,6 +1158,20 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - **Simpanan lama:** `migrasiPencen()` menggabungkan rekod Exco ikut portfolio (`exco|nid|portfolio`) dan Menteri ikut kementerian (`kab|jaw|kementerian`) kepada satu rekod (`exco|nid`, `kab|jaw`) dengan bilangan penggal tertinggi.
 - **Ujian:** t152 merangkumi 12 senario wajib (kerjaya biasa, ADUN, ADUN + Exco, MB, MP + Menteri, beberapa jawatan parti, CEO GLC, bersara selepas 1 dan 5 penggal, pencen ADUN + MP + Senator, kembali ke jawatan dan simpanan lama).
 
+### 6.4.10.53 Peta Geografi Sebenar (`petageo.js`, `data/peta/`)
+- **Sumber sempadan:** geodata terbuka Jabatan Perangkaan Malaysia (DOSM) di github.com/dosm-malaysia/data-open (`datasets/geodata`: `electoral_0_parlimen`, `electoral_1_dun`, `administrative_1_state`), Lesen Data Terbuka DOSM. Atribusi dipaparkan di bawah peta, dan peta dilabel sebagai bukan peta rasmi.
+- **Penjanaan:** `game/alat/bina_peta.py` meringkaskan sempadan dengan mapshaper (Visvalingam, topologi dikekalkan supaya tiada celah antara kawasan), mengunjur ke piksel, dan menulis laluan SVG ke `data/peta/malaysia.js` (222 Parlimen + garis negeri, ~43 KB) serta `data/peta/<negeri>.js` (Parlimen + DUN perincian tinggi). Borneo dirapatkan ke Semenanjung dalam peta seluruh negara.
+- **Disiplin data (seksyen I dan 5.2 Panduan Induk):** geometri disimpan berasingan daripada keputusan dan data politik. Kunci geometri ialah kod SPR (P.001, N.01) dan dipadankan dengan kerusi game melalui negeri dan kod; semua 222 Parlimen dan semua DUN dalam data game sepadan. Peta negeri dimuat secara malas.
+- **Paparan:** tab Kawasan → Peta Malaysia (mod Kerusi semasa atau Ramalan). Pilih negeri, lapisan Parlimen atau DUN, dan mod warna (parti menang, saiz majoriti, kerajaan/pembangkang, sokongan gabungan pemain). Carian nama atau kod kawasan. Ketik kawasan untuk panel butiran (pemenang, majoriti, pecahan undi, pemilih, pautan ke Jelajah). Kerusi pemain ditanda dengan garis putus-putus. Petak kerusi lama kekal dalam bahagian lipat.
+
+### 6.4.10.54 Penambahbaikan Antara Muka (`antaramuka.js`)
+- **Kad Hari ini** menggantikan kad Pusat Keputusan di atas Utama: jawatan utama, tahap stamina, integriti, minggu ke PRN/PRU, bilangan perkara menunggu dan **satu tindakan utama** (perkara paling hampir tamat tempoh). Butang Buka masih membuka Pusat Keputusan penuh.
+- **Kotak kesan standard** (kos, masa, risiko, kesan) dipaparkan sebelum tindakan besar: lompat parti dan reset permainan. Fungsi `sahkanTindakan()` dan `kotakKesan()` boleh digunakan oleh modul lain.
+- **Skrin sentuh:** butang sekurang-kurangnya 40px (butang kecil 36px). Navigasi bawah dan bottom sheet telefon sedia ada dikekalkan.
+- **Komputer lebar (≥1400px):** ruang kandungan 1,180px dan kad Utama dalam dua lajur; bar sisi sedia ada dikekalkan.
+- **Gaji pegawai:** julat sedia ada RM1,000 hingga RM2,000 sebulan disahkan; butang "Naik gaji 10%" kini dihadkan pada RM2,000.
+- **Ujian:** t153 (peta: padanan semua kawasan, mod, klik, carian, lapisan DUN) dan t154 (kad Hari ini, tindakan utama, kotak kesan, tiada limpahan mendatar, dua lajur komputer).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

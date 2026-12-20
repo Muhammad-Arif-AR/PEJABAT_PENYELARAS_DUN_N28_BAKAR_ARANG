@@ -82,6 +82,8 @@ function pegData() {
   }
   return S.pegawai;
 }
+// Nota: medan "gaji" dalam jadual PEGAWAI dan STAF hanyalah nilai rujukan kekananan jawatan
+// (2,200 hingga 6,000). Gaji sebenar dikira oleh gajiPeg() dalam julat RM1,000 hingga RM2,000 sebulan.
 function infoPeg(id) { return PEGAWAI.find((x) => x.id === id); }
 function gajiPeg(id, kec) { // RM sebulan, RM1,000–RM2,000
   const kanan = (infoPeg(id).gaji - 2200) / (6000 - 2200); // 0 (pemandu) .. 1 (Setiausaha Politik)

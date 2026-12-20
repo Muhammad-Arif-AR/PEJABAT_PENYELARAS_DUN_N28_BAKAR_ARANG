@@ -615,3 +615,52 @@ body.gelap .ps-struktur li.induk b { color: #c9a3ff; }
 .aset-i > div:first-child { flex: 1 1 220px; }
 .aset-i p { margin: 2px 0 0; }
 .aset-i .baris { flex: none; flex-wrap: nowrap; margin-left: auto; }
+
+/* ---------- Peta geografi sebenar (petageo.js) ---------- */
+.peta-geo-alat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+.peta-geo-alat select { width: 100%; }
+.peta-geo-alat .togol, .peta-geo-cari { grid-column: 1 / -1; }
+.peta-geo-alat select, .peta-geo-cari input { min-height: 40px; border: 1px solid var(--garis); border-radius: 10px; padding: 0 10px; background: var(--kad); color: var(--teks); font: inherit; }
+.peta-geo-cari { display: flex; gap: 6px; }
+.peta-geo-cari input { flex: 1; min-width: 0; }
+.peta-geo-svg { display: block; width: 100%; height: auto; max-height: 70vh; background: color-mix(in srgb, var(--utama) 6%, var(--kad)); border-radius: 12px; touch-action: manipulation; }
+.peta-geo-svg path[data-k] { stroke: var(--kad); stroke-width: 0.8; cursor: pointer; vector-effect: non-scaling-stroke; }
+.peta-geo-svg path[data-k]:hover { stroke: var(--teks); stroke-width: 1.5; }
+.peta-geo-svg .pg-pilih { stroke: var(--teks) !important; stroke-width: 3 !important; }
+.peta-geo-svg .pg-saya { stroke: var(--aksen) !important; stroke-width: 3 !important; stroke-dasharray: 4 2; }
+.peta-geo-svg .pg-negeri, .peta-geo-svg .pg-parlimen { fill: none; stroke: var(--teks); stroke-opacity: .55; stroke-width: 1.4; pointer-events: none; vector-effect: non-scaling-stroke; }
+.peta-geo-svg .pg-tiada { fill: var(--garis); stroke: var(--kad); stroke-width: .5; vector-effect: non-scaling-stroke; }
+.peta-geo-legenda { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; font-size: 13px; }
+.peta-geo-leg { display: inline-flex; align-items: center; gap: 5px; }
+.peta-geo-leg i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid #0002; }
+.peta-geo-leg i.pg-saya-ikon { background: transparent; border: 2px dashed var(--aksen); }
+.peta-geo-panel { border: 1px solid var(--garis); border-radius: 12px; padding: 10px; margin-top: 8px; background: var(--kad); }
+.pudar { color: var(--sub); }
+
+/* ---------- Antara muka: kad Hari ini, kotak kesan, sentuhan, komputer lebar (antaramuka.js) ---------- */
+.hari-ini .hi-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin: 8px 0; }
+.hi-chip { display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--utama) 6%, var(--kad)); border: 1px solid var(--garis); border-radius: 10px; padding: 6px 9px; font-size: 12px; color: var(--sub); }
+.hi-chip b { color: var(--teks); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hi-chip.rendah b { color: var(--merah); }
+.hi-label { margin: 6px 0 4px; }
+button.hi-utama { width: 100%; min-height: 48px; text-align: left; font-size: 14px; margin: 0; background: var(--utama); color: #fff; }
+.kotak-kesan { border: 1px solid var(--garis); border-radius: 12px; padding: 4px 10px; margin-top: 10px; background: color-mix(in srgb, var(--aksen) 7%, var(--kad)); }
+.kk-baris { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--garis); font-size: 13px; }
+.kk-baris:last-child { border-bottom: 0; }
+.kk-baris b { text-align: right; }
+/* Skrin sentuh: sasaran sentuhan sekurang-kurangnya 40px */
+@media (pointer: coarse) {
+  button { min-height: 40px; }
+  button.kecil { min-height: 36px; }
+  .togol button { min-height: 40px; }
+}
+/* Komputer lebar: ruang kandungan lebih luas, Utama dua lajur */
+@media (min-width: 1400px) {
+  #app { max-width: 1180px; }
+  nav.navb { left: calc(50% - 590px - 100px); }
+  footer { max-width: 1180px; }
+  .utama-grid { columns: 2; column-gap: 14px; }
+  .utama-grid > * { break-inside: avoid; display: block; width: 100%; }
+  .utama-grid > section.kad, .utama-grid > .kad { margin-top: 0; }
+}
+button.hi-utama .kecil { color: rgba(255,255,255,.8); }
