@@ -1,7 +1,7 @@
 # KERUSI: Jalan ke Putrajaya — Panduan Induk (versi pembangun)
 
-**Versi:** 1.1, 20 Disember 2026 (dikemas kini: gaji ikut kerjaya, Bulan Seterusnya, masalah bertempoh 3 bulan)
-**Asas:** Kod sebenar dalam repo (81 fail skrip, ~19,900 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.54), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
+**Versi:** 1.1, 20 Disember 2026 (dikemas kini: gaji ikut kerjaya, Bulan Seterusnya, masalah bertempoh 3 bulan, lapan kategori navigasi, hutang dan muflis)
+**Asas:** Kod sebenar dalam repo (83 fail skrip, ~20,100 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.56), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
 
 Dokumen ini berbeza daripada PDF KERUSI 2.0 dalam satu perkara penting: **setiap status di sini disemak terhadap kod yang wujud**, bukan andaian. PDF itu dijadikan senarai semak; pelan di sini disesuaikan dengan seni bina sebenar game.
 
@@ -155,7 +155,7 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 | A | Identiti & genre | ✅ | keseluruhan | — |
 | B | Benchmark | ✅ | — | Prinsip sahaja; tiada aset pihak lain diambil |
 | C | Kerjaya 8 tahap | ✅ | `lantikan.js`, `jawatan2.js`, `kabinet.js`, `pencen.js`, `kehidupan.js` | Laluan cabang (strategis, tokoh masyarakat) belum jelas |
-| D | Gelung, masa, sumber | 🟡 | `game.js`, `sistem.js` (gelung bulanan, masalah 3 bulan) | Imbangan wang perlu diaudit semula selepas gaji baharu (lihat 7.1) |
+| D | Gelung, masa, sumber | 🟡 | `game.js`, `sistem.js` (gelung bulanan, masalah 3 bulan) | ✅ Diaudit semula 20 Dis 2026 selepas gaji bulanan: pemain biasa RM0.75 juta pada tahun 6; pemain boros berpinjaman boleh muflis (6.4.10.56) |
 | E | Watak & kemahiran | ✅ | 22 kemahiran, `kemahiran2.js`, `meta.js` (latar, avatar) | — |
 | F | Parti & organisasi | ✅ | pemilihan 2 tahun, carta, Muktamar, disiplin, `carta.js`, `gabkembang.js` | — |
 | G | Gabungan & rundingan | ✅ | `gabdinamik.js`, `pakatan.js`, `rundingankerusi.js`, mandat (6.4.10.38) | Tawaran AI belum ada "garis merah" eksplisit |
@@ -172,7 +172,7 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 | R | AI NPC | 🟡 | 3 seteru bermemori (`kehidupan.js`), komponen gabungan (`komponen.js`) | Parti lawan tiada matlamat/sebab yang dicatat; kritik komponen terlalu kerap |
 | S | Kehidupan & legasi | ✅ | `kehidupan.js`, skor warisan (`lanjutan.js`), pewaris | — |
 | T | Peristiwa & krisis | ✅ | `peristiwa.js` (amaran awal, rantaian) | Kesan tertunda belum seragam |
-| U | UI/UX | ✅ | `ui.js`, `antaramuka.js`, bar bawah telefon, bar sisi komputer, kad Hari ini dengan satu tindakan utama, kotak kos/risiko/kesan, sasaran sentuh 40px, dua lajur komputer lebar, mod gelap, saiz teks | Lapan kategori induk navigasi belum disusun semula (kekal 6 tab) |
+| U | UI/UX | ✅ | `ui.js`, `antaramuka.js`, bar bawah telefon, bar sisi komputer, kad Hari ini dengan satu tindakan utama, kotak kos/risiko/kesan, sasaran sentuh 40px, dua lajur komputer lebar, mod gelap, saiz teks, lapan kategori induk navigasi (`kategori.js`, 6.4.10.55) | Tiada |
 | V | Seni bina | ✅ | Lihat bahagian 2 | — |
 | W | Data & kandungan | ✅ | `data/`, label anggaran DM dalam README | — |
 | X | Simpan/muat | ✅ | 3 slot, eksport/import, awan v2, `boot.js` | — |
@@ -234,7 +234,7 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 ### 7.1 Imbangan (dari audit 300 minggu)
 | Masalah | Pemerhatian | Cadangan |
 |---|---|---|
-| Wang terkumpul | ~RM6.3 juta selepas 6 tahun | Gaji asas kini RM5k–8k (6.4.10.39); audit semula selepas lejar |
+| Wang terkumpul | ~RM6.3 juta selepas 6 tahun | ✅ Selesai (6.4.10.56): audit 6 tahun selepas gaji bulanan memberi RM0.44 juta (pasif), RM0.75 juta (biasa) dan muflis bagi pemain boros yang berhutang |
 | Pengaruh tepu | Mudah mencecah ~98 | ✅ Selesai (6.4.10.39): susut mingguan apabila >70 |
 | Integriti tepu | Mudah mencecah 100 | Godaan & ujian integriti lebih kerap pada jawatan tinggi |
 | Kritik komponen | Terlalu kerap | Dikekalkan (keputusan pemilik) |
@@ -297,7 +297,7 @@ P2  4.1 AI lawan → 2.3 Kesan tertunda → 4.3 Memori
 P3  5.2 Garis masa → 6.1 Senario → 6.2 Laluan → 6.3 Legasi
 ```
 
-**Status pelaksanaan (20 Dis 2026):** semua pakej P0 hingga P3 telah dibina dan diuji (t139 hingga t151), kecuali 1.2 (corak pembersih umum) dan 3.2 (ujian aliran hujung ke hujung tambahan) yang masih dilindungi oleh ujian sedia ada. Pakej 2.2 (imbangan ekonomi) menambah kos operasi politik; perubahan kepada peraturan pencen menunggu keputusan pemilik. Sistem tambahan daripada Panduan Induk yang turut dibina: puak dalaman parti, reputasi media, daftar lobi telus dan pusat keputusan tunggal.
+**Status pelaksanaan (20 Dis 2026):** semua pakej P0 hingga P3 telah dibina dan diuji (t139 hingga t151), kecuali 1.2 (corak pembersih umum) dan 3.2 (ujian aliran hujung ke hujung tambahan) yang masih dilindungi oleh ujian sedia ada. Pakej 2.2 (imbangan ekonomi) menambah kos operasi politik yang dicaj penuh, hutang peribadi berfaedah, lelongan harta dengan baki pinjaman dan muflis (6.4.10.56); kriteria lulus dipenuhi. Sistem tambahan daripada Panduan Induk yang turut dibina: puak dalaman parti, reputasi media, daftar lobi telus dan pusat keputusan tunggal.
 
 ---
 

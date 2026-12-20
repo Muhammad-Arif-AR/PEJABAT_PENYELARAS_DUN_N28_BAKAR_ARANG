@@ -49,9 +49,10 @@ function perbelanjaanWajib(bulanBaru, tahunBaru) {
     // Kos operasi politik: pejabat, kenderaan, kenduri, khairat dan bantuan peribadi kepada pengundi
     const ops = kosOperasiPolitik();
     if (ops) {
-      const bayarN = Math.min(ops, Math.max(0, S.wang));
-      if (bayarN) pendapatanPeribadi(-bayarN, "Kos operasi politik (bulanan)");
-      if (bayarN < ops) { kesanSemua(-0.4); S.pengaruh = clamp(S.pengaruh - 1, 0, 100); log(`⚠️ Duit sendiri tidak cukup untuk kos operasi politik bulan ini (kurang ${RM(ops - bayarN)}). Pejabat terpaksa mengurangkan bantuan dan program; sokongan dan pengaruh menurun.`, "buruk penting"); }
+      // Dicaj penuh: kekurangan menjadi hutang peribadi (lihat muflis.js: faedah, notis dan kebankrapan)
+      const kurang = Math.max(0, ops - Math.max(0, S.wang));
+      pendapatanPeribadi(-ops, "Kos operasi politik (bulanan)");
+      if (kurang) log(`⚠️ Duit sendiri tidak cukup untuk kos operasi politik bulan ini. Kekurangan ${RM(kurang)} dibayar secara berhutang; akaun yang kekal negatif akan dikenakan faedah dan notis pemiutang.`, "buruk penting");
     }
   }
   if (tahunBaru) {

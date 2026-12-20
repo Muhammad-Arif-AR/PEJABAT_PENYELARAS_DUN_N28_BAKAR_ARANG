@@ -664,3 +664,11 @@ button.hi-utama { width: 100%; min-height: 48px; text-align: left; font-size: 14
   .utama-grid > section.kad, .utama-grid > .kad { margin-top: 0; }
 }
 button.hi-utama .kecil { color: rgba(255,255,255,.8); }
+
+/* Lapan kategori induk */
+nav.navb.nav8 { gap: 0; padding-left: 2px; padding-right: 2px; }
+nav.navb.nav8 button { padding: 5px 0 4px; }
+nav.navb.nav8 .lb { white-space: normal; text-align: center; line-height: 1.05; font-size: 10px; letter-spacing: -.2px; max-width: 100%; }
+@media (max-width: 400px) { nav.navb.nav8 .ik { font-size: 19px; } nav.navb.nav8 .lb { font-size: 9px; letter-spacing: -.3px; } }
+nav.subnav.kat-strip button { white-space: nowrap; }
+.amaran-hutang { border-left: 4px solid #c0392b; }

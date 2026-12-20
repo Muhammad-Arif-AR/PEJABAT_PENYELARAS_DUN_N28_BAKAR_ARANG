@@ -86,6 +86,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `legasi.js`: legasi rentas generasi dan salasilah politik; mula sebagai pewaris dengan bonus dan risiko
 - `sistemtambahan.js`: puak dalaman parti, reputasi media dan berita palsu, daftar lobi telus, pusat keputusan tunggal
 - `petageo.js`: peta sempadan sebenar Parlimen & DUN (geodata terbuka DOSM, `data/peta/*.js` dijana oleh `alat/bina_peta.py`), mod warna, carian dan panel kawasan
+- `kategori.js`: lapan kategori induk navigasi (Utama, Watak, Politik, Pilihan Raya, Kawasan, Kerajaan, Ekonomi, Dunia) di atas tab sedia ada
+- `muflis.js`: hutang peribadi berfaedah, notis pemiutang, muflis (ambang RM100,000), hilang kelayakan dan pelepasan
 - `antaramuka.js`: kad Hari ini dengan satu tindakan utama, kotak kos/masa/risiko/kesan sebelum tindakan besar, susun atur komputer lebar
 - `rng.js`: RNG berbenih (mulberry32) yang disimpan bersama permainan
 - `style.css`: gaya paparan (mesra telefon)

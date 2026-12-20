@@ -178,7 +178,10 @@ function hartaMingguan() {
       if (S.wang >= h.pinjam.ans) { ubahWang(-h.pinjam.ans, `Ansuran pinjaman ${H.nama}`); h.pinjam.baki -= h.pinjam.ans; h.tunggak = 0; if (h.pinjam.baki <= 0) { h.pinjam = null; log(`🏦 Pinjaman ${H.nama} selesai dibayar. Aset kini milik penuh anda.`, "baik"); } }
       else if (++h.tunggak >= 4) {
         harta().splice(harta().indexOf(h), 1); tambahPengaruh(-3); _int(-2); _vir(-2);
-        log(`🚨 ${H.nama} ditarik balik oleh bank kerana tunggakan ansuran 4 minggu! Berita tersebar.`, "buruk penting");
+        // Aset dilelong pada 70% nilai; baki pinjaman yang tidak tertampung kekal sebagai hutang peribadi (lihat muflis.js)
+        const lelong = Math.round((h.nilai || H.harga) * 0.7), beza = lelong - h.pinjam.baki;
+        if (beza) ubahWang(beza, beza > 0 ? `Lebihan hasil lelongan ${H.nama}` : `Baki pinjaman ${H.nama} selepas lelongan`);
+        log(`🚨 ${H.nama} ditarik balik dan dilelong oleh bank kerana tunggakan ansuran 4 minggu (hasil lelongan ${RM(lelong)}). ${beza < 0 ? `Baki pinjaman ${RM(-beza)} masih perlu anda bayar.` : beza > 0 ? `Lebihan ${RM(beza)} dikembalikan kepada anda.` : ""} Berita tersebar.`, "buruk penting");
       } else log(`⚠️ Ansuran ${H.nama} tertunggak (${h.tunggak}/4 minggu). Aset akan ditarik jika tidak dibayar.`, "buruk");
     }
   });
