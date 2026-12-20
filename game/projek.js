@@ -293,7 +293,7 @@ function vMulaProjek() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__projek(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const t0 = tarikh(), w = S.minggu;
     const r = _ms.apply(this, a);
@@ -301,12 +301,12 @@ function vMulaProjek() {
     return r;
   };
   const _vk = vKawasan;
-  vKawasan = function () {
+  vKawasan = function vKawasan__projek() {
     return subTab("kawasan", [["saya", "🏠 Kawasan Saya", vKawasanSaya], ["projek", `🏗️ Projek${projekAktif().length ? ` (${projekAktif().length})` : ""}`, vProjek, true], ["jelajah", "🔎 Jelajah Malaysia", vJelajah], ["peta", "🗺️ Peta Malaysia", vPeta]]);
   };
   void _vk;
   const _pp = perkaraPenting;
-  perkaraPenting = function () {
+  perkaraPenting = function perkaraPenting__projek() {
     const L = _pp.apply(this, arguments);
     projekAktif().filter((p) => p.semak).slice(0, 2).forEach((p) => L.push({ t: `🏗️ Kerajaan bertukar: semak semula projek ${p.nama}`, go: "TAB='kawasan';SUBTAB.kawasan='projek';SUBTAB.projek='saya';" }));
     return L;

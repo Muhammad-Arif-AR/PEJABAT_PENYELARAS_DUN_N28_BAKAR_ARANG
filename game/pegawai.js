@@ -114,7 +114,7 @@ function pecatPeg(id) {
   const p = S.pegawai?.[id]; if (!p) return;
   const pampasan = dibayarKerajaan(id) ? 0 : Math.round(p.gaji / 2);
   if (pampasan && S.wang < pampasan) return toast(`Perlu ${RM(pampasan)} untuk pampasan setengah bulan gaji.`);
-  if (pampasan) { S.wang -= pampasan; catatAkaun("keluar", pampasan, `Pampasan penamatan ${infoPeg(id).nama}`, "sendiri"); }
+  if (pampasan) { ubahWang(-pampasan, `Pampasan penamatan ${infoPeg(id).nama}`, "sendiri"); }
   delete S.pegawai[id];
   if (id === "akhbar" || id === "setpol") S.viral = clamp(S.viral - 1, -50, 50);
   log(`👔 Perkhidmatan ${p.nama} sebagai ${infoPeg(id).nama} ditamatkan${pampasan ? ` (pampasan ${RM(pampasan)})` : ""}.`);
@@ -126,7 +126,7 @@ function semakPegawai(bulanBaru) {
   const P = pegData();
   kesanUnitMingguan();
   const gu = gajiUnitBulanan();
-  if (gu && bulanBaru) { S.wang -= gu; catatAkaun("keluar", gu, `Gaji bulanan ahli unit pegawai`, "sendiri"); }
+  if (gu && bulanBaru) { ubahWang(-gu, `Gaji bulanan ahli unit pegawai`, "sendiri"); }
   if (!Object.keys(P).length) return;
   // Gaji bulanan (awal setiap bulan)
   let kerajaan = 0, sendiri = 0;
@@ -139,7 +139,7 @@ function semakPegawai(bulanBaru) {
       log(`😞 ${p.nama} (${infoPeg(id).nama}) meletak jawatan kerana gaji tidak dibayar.`, "buruk");
       return semakPegawai(bulanBaru);
     }
-    S.wang -= sendiri; catatAkaun("keluar", sendiri, `Gaji bulanan pegawai peribadi (${Object.keys(P).filter((k) => !dibayarKerajaan(k)).length} orang)`, "sendiri");
+    ubahWang(-sendiri, `Gaji bulanan pegawai peribadi (${Object.keys(P).filter((k) => !dibayarKerajaan(k)).length} orang)`, "sendiri");
   }
   // Kesan mingguan
   const g = ganda;
@@ -159,8 +159,7 @@ function semakPegawai(bulanBaru) {
   if (P.beliaPeg) { if (adaParti() && typeof ahliBaru === "function") ahliBaru(Math.round(3 * g("beliaPeg"))); xp("belia", Math.round(2 * g("beliaPeg"))); }
   if (P.ekonomiPeg) xp("ekonomi", Math.round(2 * g("ekonomiPeg")));
   if (P.pa) {
-    const tambah = Math.round(1200 * (0.1 + 0.035 * P.pa.kec)); S.wang += tambah;
-    catatAkaun("masuk", tambah, `Perniagaan sampingan (diurus Pembantu Peribadi)`, "mingguan");
+    const tambah = Math.round(1200 * (0.1 + 0.035 * P.pa.kec)); ubahWang(tambah, `Perniagaan sampingan (diurus Pembantu Peribadi)`, "mingguan");
   }
   // Pegawai tidak cekap kadang-kadang buat silap
   Object.entries(P).forEach(([id, p]) => {

@@ -50,7 +50,7 @@ function hubKomp() {
   L.forEach((c) => (S.hubKomp[c] ??= asas));
   return L;
 }
-hubGab = function () {
+hubGab = function hubGab__komponen() {
   if (!S) return 60;
   const L = hubKomp();
   if (!L.length) return (S.hubGab ??= 60);
@@ -58,7 +58,7 @@ hubGab = function () {
   S.hubGab = S._hubSync = v;
   return v;
 };
-ubahHub = function (v, c) {
+ubahHub = function ubahHub__komponen(v, c) {
   const L = hubKomp();
   if (!L.length) { S.hubGab = clamp((S.hubGab ?? 60) + v, 0, 100); return; }
   (c && L.includes(c) ? [c] : L).forEach((x) => (S.hubKomp[x] = clamp(S.hubKomp[x] + v, 0, 100)));
@@ -166,7 +166,7 @@ function kadHubKomp() {
 }
 {
   const _kg = kadGabDinamik;
-  kadGabDinamik = function () {
+  kadGabDinamik = function kadGabDinamik__komponen() {
     let h = _kg.apply(this, arguments);
     // Agenda gabungan menyebut nama parti yang terlibat
     const b = (S.baikMusuh || []).slice(-1)[0];
@@ -174,7 +174,7 @@ function kadHubKomp() {
     return kadHubKomp() + h;
   };
   const _pp = perkaraPenting;
-  perkaraPenting = function () {
+  perkaraPenting = function perkaraPenting__komponen() {
     const L = _pp.apply(this, arguments);
     if (S && adaParti()) {
       (S.respKomp || []).forEach((r) => L.push({ masalah: true, t: r.jenis === "kritik" ? `🗯️ ${r.c} mengkritik ${parti().id}: beri respons` : `🤝 ${r.c} berbaik dengan ${r.p}: beri respons`, go: "TAB='parti';SUBTAB['parti']='gabungan';" }));
@@ -183,7 +183,7 @@ function kadHubKomp() {
     return L;
   };
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function () {
+  mingguSeterusnya = function mingguSeterusnya__komponen() {
     try { migrasiNama(); komponenMingguan(); } catch (e) { console.error(e); }
     return _ms.apply(this, arguments);
   };
@@ -193,7 +193,7 @@ function kadHubKomp() {
 const SLOT_AGIH_GAB = [...[0, 1, 2, 3, 4].map((i) => ["tp" + i, `Timbalan Pengerusi ${i + 1}`]), ...[0, 1, 2, 3, 4].map((i) => ["np" + i, `Naib Pengerusi ${i + 1}`]), ["bendahari", "Bendahari"], ["penerangan", "Ketua Penerangan"], ["pengarahPR", "Pengarah Pilihan Raya"]];
 {
   const _pj = pemegangJG;
-  pemegangJG = function (lv, id, n = 0) {
+  pemegangJG = function pemegangJG__komponen(lv, id, n = 0) {
     const k = kekuatanGab(lv); if (!k.length) return "-";
     if (id === "su") return S.gabKerusi?.[lv]?.parti || k[0].id; // SU Agung sentiasa dari parti Pengerusi
     const ag = S.agihGab?.[lv]?.[id];
@@ -248,5 +248,5 @@ function kadAgihGab() {
 }
 {
   const _kg2 = kadGabDinamik;
-  kadGabDinamik = function () { return _kg2.apply(this, arguments) + kadAgihGab(); };
+  kadGabDinamik = function kadGabDinamik__komponen() { return _kg2.apply(this, arguments) + kadAgihGab(); };
 }

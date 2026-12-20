@@ -99,7 +99,7 @@ function kadKesetiaanStaf() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__staf(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w) stafMingguan();
@@ -107,13 +107,13 @@ function kadKesetiaanStaf() {
   };
   // Senarai pegawai hanya memaparkan jawatan yang layak bagi jawatan semasa pemain
   const _kpg = kadPegawai;
-  kadPegawai = function () {
+  kadPegawai = function kadPegawai__staf() {
     const asal = PEGAWAI.slice(), ada = S.pegawai || {};
     PEGAWAI.length = 0; asal.filter((P) => stafLayak(P) || ada[P.id]).forEach((P) => PEGAWAI.push(P));
     try { return _kpg.apply(this, arguments) + kadKesetiaanStaf(); } finally { PEGAWAI.length = 0; asal.forEach((P) => PEGAWAI.push(P)); }
   };
   const _ka = kosAduan;
-  kosAduan = function () { const k = _ka.apply(this, arguments), B = birokrasi(); return Math.round(k * (B.kerjasama < 45 ? 1 + (45 - B.kerjasama) / 150 : 1) * (S.pegawai?.penyelarasPKM ? 0.95 : 1)); };
+  kosAduan = function kosAduan__staf() { const k = _ka.apply(this, arguments), B = birokrasi(); return Math.round(k * (B.kerjasama < 45 ? 1 + (45 - B.kerjasama) / 150 : 1) * (S.pegawai?.penyelarasPKM ? 0.95 : 1)); };
   const _kp2 = kadPembubaran;
-  kadPembubaran = function () { return _kp2.apply(this, arguments) + (TAB === "kerajaan" ? kadBirokrasi() : ""); };
+  kadPembubaran = function kadPembubaran__staf() { return _kp2.apply(this, arguments) + (TAB === "kerajaan" ? kadBirokrasi() : ""); };
 }

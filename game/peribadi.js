@@ -77,7 +77,7 @@ const JENIS_KELEBIHAN = {
 };
 KEMAHIRAN.forEach((k) => { if (!KELEBIHAN[k.id] && k.jenis) KELEBIHAN[k.id] = JENIS_KELEBIHAN[k.jenis]; });
 const gandaKelebihan = (id, a5, a10) => (lvl(id) >= 10 ? a10 : lvl(id) >= 5 ? a5 : 1);
-function pendapatanPeribadi(amt, ket) { amt = Math.round(amt); if (!amt) return; S.wang += amt; catatAkaun(amt > 0 ? "masuk" : "keluar", Math.abs(amt), ket, "mingguan"); }
+function pendapatanPeribadi(amt, ket) { amt = Math.round(amt); if (!amt) return; ubahWang(amt, ket, "mingguan"); }
 
 // ---------- Latihan tambahan ----------
 const LATIHAN = [

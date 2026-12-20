@@ -60,7 +60,7 @@ function itemEntitiGLC(prPilih) {
 {
   const nJ = () => itemJawatanParti().length;
   const _kjl = kadJawatanLain;
-  kadJawatanLain = function () { return papanGrid("jw", `🗂️ Jawatan Saya (${nJ()})`, "Semua jawatan Lajnah, Jabatan, Cawangan, Dewan dan jawatan khas anda. Tekan satu jawatan untuk membuka aktivitinya.", itemJawatanParti()) + _kjl.apply(this, arguments); };
-  kadAktivitiGab = function () { const I = itemJawatanGab(); return papanGrid("gab", `🎪 Aktiviti Gabungan ${esc(gab())} (${I.length} jawatan)`, "Tekan jawatan gabungan untuk membuka program. Kos & kesan lebih besar di peringkat lebih tinggi.", I); };
-  kadAktivitiGLC = function (prPilih) { const I = itemEntitiGLC(prPilih); return papanGrid("glc" + (prPilih || ""), `🎪 Aktiviti & Program GLC / Yayasan (${I.length})`, "Tekan entiti untuk membuka program. Program boleh dijalankan oleh Pengerusi, Pengarah Urusan, CEO, pegawai kanan atau ALP (kesan lebih kecil), serta PM/MB bagi entiti di bawahnya.", I); };
+  kadJawatanLain = function kadJawatanLain__papan() { return papanGrid("jw", `🗂️ Jawatan Saya (${nJ()})`, "Semua jawatan Lajnah, Jabatan, Cawangan, Dewan dan jawatan khas anda. Tekan satu jawatan untuk membuka aktivitinya.", itemJawatanParti()) + _kjl.apply(this, arguments); };
+  kadAktivitiGab = function kadAktivitiGab__papan() { const I = itemJawatanGab(); return papanGrid("gab", `🎪 Aktiviti Gabungan ${esc(gab())} (${I.length} jawatan)`, "Tekan jawatan gabungan untuk membuka program. Kos & kesan lebih besar di peringkat lebih tinggi.", I); };
+  kadAktivitiGLC = function kadAktivitiGLC__papan(prPilih) { const I = itemEntitiGLC(prPilih); return papanGrid("glc" + (prPilih || ""), `🎪 Aktiviti & Program GLC / Yayasan (${I.length})`, "Tekan entiti untuk membuka program. Program boleh dijalankan oleh Pengerusi, Pengarah Urusan, CEO, pegawai kanan atau ALP (kesan lebih kecil), serta PM/MB bagi entiti di bawahnya.", I); };
 }

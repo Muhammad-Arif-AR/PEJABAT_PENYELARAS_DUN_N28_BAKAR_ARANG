@@ -16,7 +16,7 @@ Object.assign(JAWATAN_GLC, {
 const MAX_KANAN_GLC = 2; // had jawatan kanan (bukan ALP / bukan Pengerusi-PU-CEO) serentak
 {
   const _st = sebabTakLayakGLC;
-  sebabTakLayakGLC = function (g, jaw) {
+  sebabTakLayakGLC = function sebabTakLayakGLC__glc2(g, jaw) {
     const r = _st.apply(this, arguments); if (r) return r;
     const J = JAWATAN_GLC[jaw]; if (!J || J.atas || jaw === "alp") return null;
     if (J.eks && jawatanEksekutif()) return "PM, MB, Menteri, Timbalan Menteri dan Exco tidak boleh memegang jawatan eksekutif GLC";
@@ -25,7 +25,7 @@ const MAX_KANAN_GLC = 2; // had jawatan kanan (bukan ALP / bukan Pengerusi-PU-CE
     return null;
   };
   const _pg = peluangGLC;
-  peluangGLC = function (g, jaw) {
+  peluangGLC = function peluangGLC__glc2(g, jaw) {
     const J = JAWATAN_GLC[jaw];
     if (J?.pel == null) return _pg.apply(this, arguments);
     const skill = jaw === "cfo" || jaw === "audit" ? lvl("kewangan") * 3 : jaw === "coo" ? lvl("pentadbiran") * 3 : jaw === "setiausaha" ? lvl("undang") * 3 : lvl("ekonomi") * 2;
@@ -74,7 +74,7 @@ function aktivitiEntiti(g) {
 }
 {
   const _ja = jalanAktGLC;
-  jalanAktGLC = function (gid, aid) {
+  jalanAktGLC = function jalanAktGLC__glc2(gid, aid) {
     const g = glcData().senarai[gid];
     if (g && !aktivitiEntiti(g).some((a) => a.id === aid)) return toast("Aktiviti ini khusus untuk jawatan lain.");
     return _ja.apply(this, arguments);

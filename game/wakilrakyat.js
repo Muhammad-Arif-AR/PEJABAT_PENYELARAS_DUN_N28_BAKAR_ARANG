@@ -66,7 +66,7 @@ ISU_MP.push(
 // Isu MP baharu juga ditapis ikut laut
 {
   const _im = isuMPBaru;
-  isuMPBaru = function () {
+  isuMPBaru = function isuMPBaru__wakilrakyat() {
     if (bolehLaut()) return _im.apply(this, arguments);
     const asal = ISU_MP.slice(); const sedia = asal.filter((x) => !x.laut);
     ISU_MP.length = 0; ISU_MP.push(...sedia);
@@ -178,7 +178,7 @@ function isuADUNBaru() {
 }
 {
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () { const r = _tm.apply(this, arguments); try { if (adunSaya() && Math.random() < 0.3) isuADUNBaru(); } catch (e) { console.error(e); } return r; };
+  tambahanMingguan = function tambahanMingguan__wakilrakyat() { const r = _tm.apply(this, arguments); try { if (adunSaya() && Math.random() < 0.3) isuADUNBaru(); } catch (e) { console.error(e); } return r; };
 }
 
 // ---------- Lebih banyak aktiviti Ahli Parlimen ----------
@@ -253,7 +253,7 @@ function kadAktivitiADUN() {
 }
 {
   const _vd = vDUN;
-  vDUN = function () {
+  vDUN = function vDUN__wakilrakyat() {
     const h = _vd.apply(this, arguments); if (!h) return h;
     const ns = negeriSaya(), semua = Object.keys(nasional().negeri || {}), nid = semua.includes(SUBTAB._dunN) ? SUBTAB._dunN : ns || semua[0];
     return (nid === ns ? kadAktivitiADUN() : "") + h;

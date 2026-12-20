@@ -113,7 +113,7 @@ function mintaBantuan(id) {
   if (K.hub < 50) return toast("Hubungan belum cukup rapat (perlu 50).");
   if (bakiCd("kn_b_" + id, 8)) return toast("Belum boleh lagi.");
   S.cd["kn_b_" + id] = S.minggu; K.hub = clamp(K.hub - 12, 0, 100);
-  if (K.r === "usahawan") { const n = rint(10, 40) * 1000; S.wang += n; if (typeof catatAkaun === "function") catatAkaun("masuk", n, `Derma ${K.nama}`, "lain"); log(`💼 ${K.nama} menderma ${RM(n)} untuk aktiviti anda.`, "baik"); if (Math.random() < 0.1) { S.sprm = (S.sprm || 0) + 2; log("🔎 Ada pihak mempersoal derma tersebut.", "buruk"); } }
+  if (K.r === "usahawan") { const n = rint(10, 40) * 1000; ubahWang(n, `Derma ${K.nama}`, "lain"); log(`💼 ${K.nama} menderma ${RM(n)} untuk aktiviti anda.`, "baik"); if (Math.random() < 0.1) { S.sprm = (S.sprm || 0) + 2; log("🔎 Ada pihak mempersoal derma tersebut.", "buruk"); } }
   if (K.r === "ketuaKampung") { if (DM[K.dm]) S.bonus[K.dm] += 1.2; log(`🏘️ ${K.nama} menggerakkan penduduk ${DM[K.dm]?.nama || ""} menyokong anda.`, "baik"); }
   if (K.r === "imam") { kesanSemua(0.25); log(`🕌 ${K.nama} menyebut kebaikan program anda kepada jemaah.`, "baik"); }
   if (K.r === "ngo") { _int(1); kesanSemua(0.1); xp("kebajikan", 4); log(`🤲 ${K.nama} bekerjasama dalam program kebajikan bersama anda.`, "baik"); }
@@ -136,7 +136,7 @@ function vKenalan() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__dewan2(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w) { istanaMingguan(); kenalanMingguan(); }
@@ -144,7 +144,7 @@ function vKenalan() {
   };
   // Disiplin langgar whip: amaran → gantung keahlian
   const _nu = nilaiUndiSaya;
-  nilaiUndiSaya = function (id, r) {
+  nilaiUndiSaya = function nilaiUndiSaya__dewan2(id, r) {
     const ikut = r.blok?.[gab()] ?? (juris(id)?.kerajaan || []).includes(gab()), u = r.undiSaya || "ikut";
     const langgar = u !== "ikut" && u !== "kecuali" && (u === "ya") !== ikut;
     const hasil = _nu.apply(this, arguments);
@@ -156,7 +156,7 @@ function vKenalan() {
     return hasil;
   };
   const _ks = kadSidang;
-  kadSidang = function (id) {
+  kadSidang = function kadSidang__dewan2(id) {
     let h = _ks.apply(this, arguments);
     if (!ahliDewan(id) || !dewan().sidang[id] || !h.endsWith("</section>")) return h;
     const gov = (juris(id)?.kerajaan || []).includes(gab()), gantung = S.dibuangW > S.minggu;
@@ -166,7 +166,7 @@ function vKenalan() {
   };
   // Perkenan istana untuk pembubaran
   const _bs = bubarSendiri;
-  bubarSendiri = function (id) {
+  bubarSendiri = function bubarSendiri__dewan2(id) {
     if (sejukLagi("perkenanBubar", 8)) return;
     const peluang = 55 + istana().hub * 0.5;
     if (Math.random() * 100 > peluang) { log(`👑 ${rajaNegeri().nama} belum memperkenankan pembubaran. Cuba semula selepas 8 minggu.`, "buruk penting"); simpan(); return render(); }
@@ -174,9 +174,9 @@ function vKenalan() {
     return _bs.apply(this, arguments);
   };
   const _kp = kadPembubaran;
-  kadPembubaran = function () { return _kp.apply(this, arguments) + (TAB === "kerajaan" ? kadIstana() : ""); };
+  kadPembubaran = function kadPembubaran__dewan2() { return _kp.apply(this, arguments) + (TAB === "kerajaan" ? kadIstana() : ""); };
   const _vh = vKehidupan;
-  vKehidupan = function () {
+  vKehidupan = function vKehidupan__dewan2() {
     return subTab("hidup", [["peribadi", "🧑 Peribadi & Keluarga", vHidupPeribadi], ["seteru", "⚔️ Seteru", vHidupSeteru, true], ["kenalan", "🤝 Kenalan", vKenalan, true]]);
   };
   void _vh;

@@ -1,7 +1,7 @@
 # KERUSI: Jalan ke Putrajaya — Panduan Induk (versi pembangun)
 
 **Versi:** 1.1, 20 Disember 2026 (dikemas kini: gaji ikut kerjaya, Bulan Seterusnya, masalah bertempoh 3 bulan)
-**Asas:** Kod sebenar dalam repo (67 modul, ~18,000 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.41), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
+**Asas:** Kod sebenar dalam repo (80 modul, ~19,600 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.51), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
 
 Dokumen ini berbeza daripada PDF KERUSI 2.0 dalam satu perkara penting: **setiap status di sini disemak terhadap kod yang wujud**, bukan andaian. PDF itu dijadikan senarai semak; pelan di sini disesuaikan dengan seni bina sebenar game.
 
@@ -209,6 +209,11 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 | 6.4.10.39 | Gaji asas ikut kerjaya (RM5k–8k); susut pengaruh atas 70; butang Bulan Seterusnya menggantikan Minggu Seterusnya |
 | 6.4.10.40 | Masalah terkumpul ke awal bulan; tempoh 3 bulan untuk isu, aduan, berita, respons komponen dan peristiwa; penalti pengaruh; had dinaikkan |
 | 6.4.10.41 | Header tunjuk bulan dan tahun ("Januari 2027"); kad "📊 Bulan lepas" meringkaskan sebulan penuh |
+| 6.4.10.42–44 (P0) | Lejar wang tunggal `ubahWang`; kos operasi politik bulanan; pengesan invarian dengan rekod kesihatan data |
+| 6.4.10.45–47 (P1) | Panel "Kenapa berubah?"; RNG berbenih yang kekal selepas simpan/muat; log faktor pilihan raya |
+| 6.4.10.48–49 (P2) | AI lawan bermatlamat dengan kod sebab dan tangkisan; barisan kesan tertunda; memori politik pimpinan, pengundi, komponen dan lawan |
+| 6.4.10.50 (P3) | Garis masa kerjaya bertapis; 3 senario baharu (12 kesemuanya); 4 laluan kerjaya bercabang; legasi rentas generasi |
+| 6.4.10.51 | Puak dalaman parti; reputasi media dan berita palsu; daftar lobi telus; pusat keputusan tunggal |
 | Pembetulan terkini | `hadBonus` tidak lagi ranap apabila DM berubah; statistik "Pencapaian" tidak lagi "undefined"; togol peta muat di 360px |
 
 ---
@@ -234,8 +239,8 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 | Kritik komponen | Terlalu kerap | Dikekalkan (keputusan pemilik) |
 
 ### 7.2 Teknikal
-- **319 panggilan `Math.random`** tanpa benih: bug sukar diulang.
-- **`S.wang` diubah terus** di banyak modul: tiada jejak audit tunggal.
+- ✅ Selesai (6.4.10.46): `Math.random` kini berbenih dan disimpan bersama permainan.
+- ✅ Selesai (6.4.10.42): semua perubahan wang melalui lejar tunggal; perubahan tanpa rekod diselaraskan secara automatik.
 - **README "Belum dibina" lapuk:** bertanding dua kerusi kini sudah ada (`calonkerusi.js`).
 
 ---
@@ -291,6 +296,8 @@ P2  4.1 AI lawan → 2.3 Kesan tertunda → 4.3 Memori
 P3  5.2 Garis masa → 6.1 Senario → 6.2 Laluan → 6.3 Legasi
 ```
 
+**Status pelaksanaan (20 Dis 2026):** semua pakej P0 hingga P3 telah dibina dan diuji (t139 hingga t151), kecuali 1.2 (corak pembersih umum) dan 3.2 (ujian aliran hujung ke hujung tambahan) yang masih dilindungi oleh ujian sedia ada. Pakej 2.2 (imbangan ekonomi) menambah kos operasi politik; perubahan kepada peraturan pencen menunggu keputusan pemilik. Sistem tambahan daripada Panduan Induk yang turut dibina: puak dalaman parti, reputasi media, daftar lobi telus dan pusat keputusan tunggal.
+
 ---
 
 ## 9. Definisi Siap dan aliran ujian
@@ -321,7 +328,7 @@ Simpanan lama tidak boleh rosak: setiap perubahan struktur `S` mesti ada migrasi
 
 ## 11. Arahan ringkas untuk AI Coding Agent
 
-> Anda menyambung pembangunan **KERUSI: Jalan ke Putrajaya**, game vanilla JS yang sudah lengkap (67 modul).
+> Anda menyambung pembangunan **KERUSI: Jalan ke Putrajaya**, game vanilla JS yang sudah lengkap (80 modul).
 > 1. Baca `docs/PANDUAN_INDUK_KERUSI.md`, `docs/REKA_BENTUK_GAME.md` dan `game/README.md`.
 > 2. **Jangan tulis semula seni bina.** Tambah ciri melalui modul baharu dan corak pembalut; tambah modul dalam `index.html` dan `bina-artifak.sh` mengikut susunan.
 > 3. Semak bahagian 4 (matriks status) sebelum membina; jangan duplikasi ciri yang ADA.
@@ -342,5 +349,8 @@ Keputusan pemilik (20 Dis 2026):
 5. **Butang masa:** "Minggu Seterusnya" diganti "Bulan Seterusnya". ✅ Dibuat.
 6. **Masalah terkumpul:** semua masalah sebulan keluar pada awal bulan; setiap masalah bertempoh 3 bulan, jika diabaikan pengaruh/populariti turun. ✅ Dibuat (6.4.10.40).
 7. **Tarikh di header:** bulan dan tahun sahaja, contohnya "April 2027". ✅ Dibuat (6.4.10.41).
+
+Menunggu keputusan:
+8. **Pencen jawatan kerajaan:** kini gaji pokok × bilangan penggal, dibayar setiap minggu. Audit lejar menunjukkan pemain yang lama memegang jawatan Exco boleh menerima kira-kira RM1.5 juta setahun daripada pencen sahaja. Cadangan: 25% gaji pokok bagi setiap penggal, maksimum 100% gaji pokok.
 
 Masih menunggu: mula pakej P0 (lejar wang).

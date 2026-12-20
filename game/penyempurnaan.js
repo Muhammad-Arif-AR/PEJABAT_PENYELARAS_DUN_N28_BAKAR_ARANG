@@ -163,13 +163,13 @@ function kadKesihatan() {
 {
   TETAPAN_ASAL.jadual = false; TETAPAN.jadual ??= false;
   const _mt = menuTetapan;
-  menuTetapan = function () {
+  menuTetapan = function menuTetapan__penyempurnaan() {
     const h = _mt.apply(this, arguments);
     const x = pilihanTetapan("jadual", "Jadual mingguan (slot masa)", [[false, "Mati"], [true, "Hidup"]], "Cabaran tambahan: bilangan tindakan setiap minggu terhad mengikut slot masa.");
     return h.replace(`<div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL}`, x + `<div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL}`);
   };
   const _sl = sejukLagi;
-  sejukLagi = function (id, mgg) {
+  sejukLagi = function sejukLagi__penyempurnaan(id, mgg) {
     if (TETAPAN.jadual === true && S && !S.tamat) {
       const J = slotSaya();
       if ((S.cd[id] ?? -99) + mgg - S.minggu <= 0 && J.guna >= slotMaks()) { toast("🗓️ Slot masa minggu ini sudah penuh. Tekan Bulan Seterusnya."); return true; }
@@ -178,7 +178,7 @@ function kadKesihatan() {
     return _sl.apply(this, arguments);
   };
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__penyempurnaan(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu, th = tarikh().tahun; const r = _ms.apply(this, a);
     if (S && S.minggu !== w && !S.tamat) {
@@ -189,9 +189,9 @@ function kadKesihatan() {
     return r;
   };
   const _kp = kadPembubaran;
-  kadPembubaran = function (id = idJurisSaya()) { return _kp.apply(this, arguments) + kadStrategiBubar(id); };
+  kadPembubaran = function kadPembubaran__penyempurnaan(id = idJurisSaya()) { return _kp.apply(this, arguments) + kadStrategiBubar(id); };
   const _vu = vUtama;
-  vUtama = function () { return kadKesihatan() + kadJadual() + _vu.apply(this, arguments); };
+  vUtama = function vUtama__penyempurnaan() { return kadKesihatan() + kadJadual() + _vu.apply(this, arguments); };
   if (typeof vMasyarakat === "function") { const _vm = vMasyarakat; vMasyarakat = function () { return kadUcapan() + _vm.apply(this, arguments); }; }
   if (typeof vTadbir === "function") { const _vt = vTadbir; vTadbir = function () { return _vt.apply(this, arguments) + kadPAC(); }; }
 }

@@ -120,7 +120,7 @@ function aduanPintar() {
 }
 {
   const _ib = isuBaru;
-  isuBaru = function () {
+  isuBaru = function isuBaru__isupintar() {
     if (Math.random() < 0.5 && DM.length) {
       const L = isuL(); if (L.length >= MAKS_ISU) return;
       const i = isuPintar(); if (!L.some((x) => x.t === i.t)) { L.push({ ...i, w: S.minggu }); return; }
@@ -128,7 +128,7 @@ function aduanPintar() {
     return _ib.apply(this, arguments);
   };
   const _ab = aduanBaru;
-  aduanBaru = function () {
+  aduanBaru = function aduanBaru__isupintar() {
     if (S.aduan.length >= HAD_ADUAN) return;
     if (Math.random() < 0.5 && DM.length && aduanPintar()) return;
     return _ab.apply(this, arguments);
@@ -138,7 +138,7 @@ function aduanPintar() {
 // Pengesan perubahan: kerajaan bertukar / wakil baharu (untuk isu pintar)
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__isupintar(...a) {
     const kerLama = (S.kerajaan || []).join(), wakilLama = !!S.adun;
     const r = _ms.apply(this, a);
     if (typeof S === "object" && S) {

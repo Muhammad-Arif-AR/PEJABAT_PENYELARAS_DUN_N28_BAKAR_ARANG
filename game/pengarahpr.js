@@ -85,10 +85,10 @@ function kesanBilikPR() {
 }
 {
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () { const r = _tm.apply(this, arguments); try { kesanBilikPR(); } catch (e) { console.error(e); } return r; };
+  tambahanMingguan = function tambahanMingguan__pengarahpr() { const r = _tm.apply(this, arguments); try { kesanBilikPR(); } catch (e) { console.error(e); } return r; };
   // Jentera hilang selepas pilihan raya peringkat itu (luarK dipadam oleh jalankanPilihanRaya)
   const _jpr = jalankanPilihanRaya;
-  jalankanPilihanRaya = function (id) {
+  jalankanPilihanRaya = function jalankanPilihanRaya__pengarahpr(id) {
     const r = _jpr.apply(this, arguments);
     try { for (const lv of Object.keys(S.bilikPR || {})) { if ((lv === "pusat") === (id === "pusat") && (lv === "pusat" || id === S.kerusi.nid)) { S.bilikPR[lv].jentera = {}; S.bilikPR[lv].kesan = 0; } } } catch (e) { console.error(e); }
     return r;
@@ -97,7 +97,7 @@ function kesanBilikPR() {
 // Syor Pengarah PR / ketua menaikkan peluang permohonan kerusi (dikira dalam peluangTanding)
 {
   const _pt = peluangTanding;
-  peluangTanding = function (k, jenis) {
+  peluangTanding = function peluangTanding__pengarahpr(k, jenis) {
     let v = _pt.apply(this, arguments);
     if (v >= 100) return v;
     if (sayaPengarah("pusat")) v += 10; else if (sayaPengarah("negeri") && k.nid === S.kerusi.nid) v += 10; else if (sayaPengarah("kawasan") && k.pkod === S.kerusi.pkod && k.nid === S.kerusi.nid) v += 8;
@@ -131,7 +131,7 @@ function kadBilikPR() {
 }
 {
   const _vp = vPRN;
-  vPRN = function () {
+  vPRN = function vPRN__pengarahpr() {
     const h = _vp.apply(this, arguments), b = kadBilikPR();
     // letak selepas kad Kerusi Pertandingan
     const i = h.indexOf("</section>");

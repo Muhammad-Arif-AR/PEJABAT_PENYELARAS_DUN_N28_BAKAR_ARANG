@@ -90,9 +90,9 @@ function vMedsos() {
 // ---------- 54: Mod senario ----------
 const SENARIO = {
   biasa: { nama: "Biasa: ahli parti akar umbi", teks: "Permulaan asal permainan." },
-  pembangkang: { nama: "ADUN/MP pembangkang", teks: "Anda penyandang kerusi di pihak pembangkang. Wang RM300k, sokongan sederhana.", k: () => { S.adun = true; S.wang = 300000; S.pengaruh = Math.max(S.pengaruh, 25); } },
+  pembangkang: { nama: "ADUN/MP pembangkang", teks: "Anda penyandang kerusi di pihak pembangkang. Wang RM300k, sokongan sederhana.", k: () => { S.adun = true; tetapkanWang(300000); S.pengaruh = Math.max(S.pengaruh, 25); } },
   excoMuda: { nama: "Exco muda", teks: "ADUN muda yang baru dilantik Exco (jika parti anda dalam kerajaan negeri).", k: () => { S.adun = true; S.umur = Math.min(S.umur, 34); S.pengaruh = Math.max(S.pengaruh, 35); if (typeof kerajaanNegeri === "function" && kerajaanNegeri() && typeof PORTFOLIO_NEGERI !== "undefined") S.exco = [PORTFOLIO_NEGERI[rint(0, PORTFOLIO_NEGERI.length - 1)]]; } },
-  veteran: { nama: "Tokoh veteran", teks: "Umur 58, berpengaruh, kaya dan mahir, tetapi integriti dipersoal.", k: () => { S.umur = 58; S.pengaruh = 60; S.wang = 2e6; S.integ = 45; ["pidato", "rangkaian", "strategi", "media", "rundingan", "kepimpinan"].forEach((id) => { lvl(id); S.skill[id].lvl = 5; }); } },
+  veteran: { nama: "Tokoh veteran", teks: "Umur 58, berpengaruh, kaya dan mahir, tetapi integriti dipersoal.", k: () => { S.umur = 58; S.pengaruh = 60; tetapkanWang(2e6); S.integ = 45; ["pidato", "rangkaian", "strategi", "media", "rundingan", "kepimpinan"].forEach((id) => { lvl(id); S.skill[id].lvl = 5; }); } },
   krisis: { nama: "Krisis gabungan menjelang PRU", teks: "Hubungan dalam gabungan tegang dan pilihan raya semakin hampir. Pengaruh tinggi, masa singkat.", k: () => { S.pengaruh = 45; if (typeof ubahHub === "function") ubahHub(-25); S.viral = -5; } },
 };
 {
@@ -111,7 +111,7 @@ const SENARIO = {
     if (b && !document.querySelector("#f-senario")) b.insertAdjacentHTML("beforebegin", `<h3>3. Mod senario</h3><label>Senario <select id="f-senario" onchange="document.querySelector('#senario-teks').textContent=SENARIO[this.value].teks">${Object.entries(SENARIO).map(([k, s]) => `<option value="${k}">${esc(s.nama)}</option>`).join("")}</select></label><p class="kecil" id="senario-teks">${esc(SENARIO.biasa.teks)}</p>`);
   };
   const _rm = renderMula;
-  renderMula = function () { const r = _rm.apply(this, arguments); pasangSenario(); return r; };
+  renderMula = function renderMula__sosial() { const r = _rm.apply(this, arguments); pasangSenario(); return r; };
   // Skrin mula mungkin sudah dipapar sebelum fail ini dimuat
   pasangSenario(); document.addEventListener("DOMContentLoaded", pasangSenario);
 }
@@ -119,9 +119,9 @@ const SENARIO = {
 // ---------- 55: Mod mampat ----------
 {
   const _tt = terapTetapan;
-  terapTetapan = function () { _tt.apply(this, arguments); document.body?.classList.toggle("mampat", TETAPAN.mampat === true); };
+  terapTetapan = function terapTetapan__sosial() { _tt.apply(this, arguments); document.body?.classList.toggle("mampat", TETAPAN.mampat === true); };
   const _mt = menuTetapan;
-  menuTetapan = function () {
+  menuTetapan = function menuTetapan__sosial() {
     const h = _mt.apply(this, arguments);
     const x = pilihanTetapan("mampat", "Mod mampat", [[false, "Biasa"], [true, "Mampat"]], "Kurangkan ruang kosong supaya lebih banyak maklumat muat pada skrin telefon.")
       + `<p class="kecil">🌐 Bahasa: Bahasa Melayu (bahasa Inggeris akan datang).</p>`;
@@ -149,19 +149,19 @@ function menghadapNegeri() {
 }
 {
   const _ps = pengurniaSaya;
-  pengurniaSaya = function () {
+  pengurniaSaya = function pengurniaSaya__sosial() {
     const L = _ps.apply(this, arguments);
     Object.keys(sumbangNegeri()).forEach((nid) => { if (!L.includes(nid) && PENGURNIA[nid] && bolehDarjahNegeri(nid)) L.push(nid); });
     return L;
   };
   const _pg = peluangGelaran;
-  peluangGelaran = function (g) {
+  peluangGelaran = function peluangGelaran__sosial(g) {
     const p = _pg.apply(this, arguments);
     if (!g || _ps().includes(g.oleh)) return p;
     const v = sumbangNegeri()[g.oleh]; return v ? Math.round(p * clamp(v.s / 60, 0.3, 1) * clamp(v.hub / 70, 0.4, 1.1)) : 0;
   };
   const _vg = vGelaran;
-  vGelaran = function () {
+  vGelaran = function vGelaran__sosial() {
     const h = _vg.apply(this, arguments), asal = _ps();
     const neg = Object.keys(PENGURNIA).filter((k) => !asal.includes(k));
     const S_ = sumbangNegeri();
@@ -175,13 +175,13 @@ function menghadapNegeri() {
 // ---------- Cangkuk umum ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__sosial(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w) { medsosMingguan(); Object.values(sumbangNegeri()).forEach((v) => (v.hub = clamp(v.hub - 0.1, 0, 100))); }
     return r;
   };
   const _vb = vBerita;
-  vBerita = function () { return subTab("berita", [["berita", "🗞️ Berita", vBeritaSenarai, true], ["medsos", "📱 Media Sosial", vMedsos, true], ["log", "📜 Log", vLog, true]]); };
+  vBerita = function vBerita__sosial() { return subTab("berita", [["berita", "🗞️ Berita", vBeritaSenarai, true], ["medsos", "📱 Media Sosial", vMedsos, true], ["log", "📜 Log", vLog, true]]); };
   void _vb;
 }

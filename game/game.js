@@ -96,6 +96,7 @@ function log(t, jenis = "") {
 }
 
 function simpan(paksa) {
+  if (S && typeof selarasLejar === "function") selarasLejar();
   if (!S || (!paksa && typeof TETAPAN !== "undefined" && !TETAPAN.autosimpan)) return;
   try { S._disimpan = Date.now(); localStorage.setItem(SIMPAN, JSON.stringify(S)); } catch (e) { /* storan tidak tersedia */ }
 }
@@ -474,7 +475,7 @@ function jawabIsu(n) {
   if (p.vir) { const v = p.vir > 0 ? p.vir : p.vir * (1 - 0.06 * (lvl("media") - 1)); S.viral = clamp(S.viral + v, -50, 50); kesanSemua(v * 0.05); }
   if (p.integ) S.integ = clamp(S.integ + p.integ, 0, 100);
   if (p.sprm) S.sprm += p.sprm;
-  if (p.wang) { S.wang += p.wang; if (p.wang > 0) catatAkaun("masuk", p.wang, "Respons isu: " + S.isu.t, "lain"); }
+  if (p.wang) ubahWang(p.wang, "Respons isu: " + S.isu.t, "lain");
   if (p.pengaruh) S.pengaruh = clamp(S.pengaruh + p.pengaruh, 0, 100);
   if (p.xp) xp(p.xp, 15);
   log(`📰 ${S.isu.t} → ${p.t}`);
@@ -610,6 +611,8 @@ function masukDana(amt, sebab, senyap) {
   S.tabung[u] = (S.tabung[u] || 0) + amt;
   if (!senyap) log(`💰 ${RM(amt)} masuk ${namaUnit(u)} (${sebab}).`, "baik");
 }
+// Tetapkan punca bagi perubahan dalam fn (untuk panel "Kenapa berubah?")
+function denganPunca(p, fn) { const o = window._puncaPaksa; window._puncaPaksa = p; try { return fn(); } finally { window._puncaPaksa = o; } }
 function sejukLagi(id, mgg) {
   const lagi = (S.cd[id] ?? -99) + mgg - S.minggu;
   if (lagi > 0) { toast(`Boleh dibuat semula dalam ${lagi} minggu.`); return true; }
@@ -1194,22 +1197,22 @@ function mingguSeterusnya() {
   if (_kiraJalan) return toast("Pengiraan undi sedang berjalan.");
   if (S.tamat) return;
   const t0 = tarikh();
-  if (S.isu) { kesanSemua(-0.5); log(`Anda tidak memberi respons kepada isu "${S.isu.t}". Rakyat kecewa.`, "buruk"); S.isu = null; }
+  if (S.isu) { denganPunca("Isu semasa tidak dijawab", () => kesanSemua(-0.5)); log(`Anda tidak memberi respons kepada isu "${S.isu.t}". Rakyat kecewa.`, "buruk"); S.isu = null; }
   S.minggu++; S.cnt = {};
   const t = tarikh();
   // Gaji & elaun dibayar PENUH setiap minggu (gaji asas RM5,000–RM8,000 ikut kerjaya, masuk setiap minggu)
   {
     const asas = gajiAsas(), gk = gajiKerajaan(), el = elaunParti(), eg = elaunGLC();
     const gaji = asas + gk + el + eg;
-    S.wang += gaji; catatAkaun("masuk", gaji, `Gaji & elaun mingguan: gaji asas${gk ? ", gaji kerajaan" : ""}${el ? ", elaun parti" : ""}${eg ? ", elaun GLC" : ""}`, "gaji");
+    ubahWang(gaji, `Gaji & elaun mingguan: gaji asas${gk ? ", gaji kerajaan" : ""}${el ? ", elaun parti" : ""}${eg ? ", elaun GLC" : ""}`, "gaji");
   }
   // Potongan elaun ke tabung parti: sebulan sekali
   if (t.bulan !== t0.bulan) {
     bulananGab(true);
     if (S.adun && S.potongan && adaTabungParti()) {
       const pot = Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100);
-      S.wang -= pot; catatAkaun("keluar", pot, `Potongan ${S.potongan}% elaun ${wakil()} ke tabung parti`, "sendiri"); masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
-      S.pengaruh = clamp(S.pengaruh + S.potongan * 0.08, 0, 100);
+      ubahWang(-pot, `Potongan ${S.potongan}% elaun ${wakil()} ke tabung parti`, "sendiri"); masukDana(pot, `potongan ${S.potongan}% elaun ${wakil()}`, true);
+      denganPunca("Potongan elaun ke tabung parti", () => (S.pengaruh = clamp(S.pengaruh + S.potongan * 0.08, 0, 100)));
     }
   }
   if (t.bulan !== t0.bulan && adaTabungParti() && S.ahli > 0) {
@@ -1231,15 +1234,16 @@ function mingguSeterusnya() {
   const bisnes = 1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12);
   xp("perniagaan", 2);
   const derma = Math.max(0, (sokPurata() - 30) * 15);
-  S.wang += bisnes + derma;
-  catatAkaun("masuk", bisnes + derma, `Perniagaan sampingan ${RM(bisnes)}${derma >= 1 ? ` + derma penyokong ${RM(derma)}` : ""}`, "mingguan");
+  ubahWang(bisnes + derma, `Perniagaan sampingan ${RM(bisnes)}${derma >= 1 ? ` + derma penyokong ${RM(derma)}` : ""}`, "mingguan");
   semakPegawai(t.bulan !== t0.bulan);
   // Pertambahan / susutan ahli semula jadi; ahli baru membayar yuran pendaftaran
   { const n = Math.round(S.ahli * (1 + (sokPurata() - 45) / 20000)) - S.ahli; if (n > 0) ahliBaru(n); else S.ahli = Math.max(0, S.ahli + n); }
   // Sokongan merosot sekali sebulan ~4% (rakyat cepat lupa); DM kubu kuat (≥90%) susut lebih perlahan (2%)
-  if (t.bulan !== t0.bulan) S.bonus = S.bonus.map((b, i) => hadBonus(hadBonus(b, i) * (sok(i) >= 90 ? 0.98 : 0.96), i));
-  else S.bonus = S.bonus.map((b, i) => hadBonus(b, i));
-  S.viral *= 0.85;
+  { const s0 = sokPurata();
+    if (t.bulan !== t0.bulan) S.bonus = S.bonus.map((b, i) => hadBonus(hadBonus(b, i) * (sok(i) >= 90 ? 0.98 : 0.96), i));
+    else S.bonus = S.bonus.map((b, i) => hadBonus(b, i));
+    if (typeof catatSebab === "function") { catatSebab("sok", sokPurata() - s0, "Sokongan susut sedikit secara semula jadi setiap bulan"); pasangBonus(); } }
+  denganPunca("Tular reda secara semula jadi", () => (S.viral *= 0.85));
   // Aduan
   const maklum = [];
   S.aduan.forEach((a) => {
@@ -1250,7 +1254,7 @@ function mingguSeterusnya() {
         a.agensi ??= agensiAduan(a);
         const p = a.dibiayai ? 1000 : 35 + lvl("rangkaian") * 5 + (S.adun && kerajaanNegeri() ? 20 : 0) + (a.desak ? 15 : 0) + (a.pbt ? 25 : 0) + bonusRujukPeg(), r = Math.random() * 100;
         let hasil;
-        if (r < p * 0.7) { hasil = "selesai"; a.nota = pick(NOTA_SELESAI); a.selesai = true; S.bonus[a.dm] += 1.2; }
+        if (r < p * 0.7) { hasil = "selesai"; a.nota = pick(NOTA_SELESAI); a.selesai = true; denganPunca("Aduan rakyat diselesaikan", () => (S.bonus[a.dm] += 1.2)); }
         else if (r < p) { hasil = "separa"; a.nota = pick(NOTA_SEPARA); a.separa = true; a.kos = Math.max(500, Math.round(a.kos * 0.5 / 100) * 100); a.perluDana = Math.max(300, Math.round(a.kos * 0.8 / 100) * 100); a.had += 2; S.bonus[a.dm] += 0.4; }
         else {
           hasil = "gagal"; a.gagal = true;
@@ -1270,20 +1274,22 @@ function mingguSeterusnya() {
     let hasil, nota;
     if (x < p * 0.75) { hasil = "selesai"; nota = pick(["agensi mengambil tindakan tegas dan rakyat berpuas hati", "kenyataan rasmi agensi mengesahkan tindakan susulan", "operasi bersepadu dijalankan dan isu reda"]); kesanKaum(null, Object.fromEntries(Object.entries(r.kesan).map(([k, v]) => [k, v * 0.3]))); S.pengaruh = clamp(S.pengaruh + 0.5, 0, 100); }
     else if (x < p) { hasil = "separa"; nota = "agensi mengambil tindakan awal, isu belum selesai sepenuhnya"; kesanKaum(null, Object.fromEntries(Object.entries(r.kesan).map(([k, v]) => [k, v * 0.12]))); }
-    else { hasil = "gagal"; nota = pick(ALASAN_AGENSI); kesanSemua(-0.3); }
+    else { hasil = "gagal"; nota = pick(ALASAN_AGENSI); denganPunca("Agensi gagal bertindak atas rujukan anda", () => kesanSemua(-0.3)); }
     log(`${hasil === "selesai" ? "✅" : hasil === "separa" ? "🟡" : "❌"} ${r.agensi}: isu "${r.t}" — ${nota}.`, hasil === "gagal" ? "buruk" : "baik");
     maklum.push({ w: S.minggu, t: "Isu: " + r.t, dm: null, agensi: r.agensi, hasil, nota });
   });
   if (S.isuRujuk) S.isuRujuk = S.isuRujuk.filter((r) => r.w > S.minggu);
   if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">${r.dm != null ? `DM ${esc(DM[r.dm].nama)} · ` : ""}${esc(r.agensi)}: ${esc(r.nota)}.${r.dm == null ? "" : r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}${r.perluDana ? ` <b>Agensi perlukan dana tambahan ${RM(r.perluDana)}: anda boleh menyalurkannya di tab Aduan.</b>` : ""}</span></p>`).join(""));
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had && a.mohon).forEach((a) => {
-    a.selesai = true; S.bonus[a.dm] -= 0.8; penaltiMasalah(1);
+    a.selesai = true; denganPunca("Aduan rakyat tidak dilayan dalam 3 bulan", () => { S.bonus[a.dm] -= 0.8; penaltiMasalah(1); });
     log(`😞 Permohonan "${a.t}" daripada ${a.nama} (${DM[a.dm].nama}) tidak dilayan dalam 3 bulan. Pemohon kecewa (pengaruh −1).`, "buruk");
   });
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had).forEach((a) => {
     (S.aduanGagal ??= []).push({ dm: a.dm, t: a.t, k: a.k, kos: a.kos, w: S.minggu }); if (S.aduanGagal.length > 20) S.aduanGagal.shift();
-    a.tular = true; S.bonus[a.dm] -= 1.5 * (1 - 0.05 * (lvl("krisis") - 1)); kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)) * (1 - 0.04 * (lvl("krisis") - 1))); xp("krisis", 5);
-    S.viral = clamp(S.viral - 3, -50, 50); penaltiMasalah(1.5);
+    a.tular = true; window._puncaPaksa = "Aduan rakyat tular kerana tidak dilayan";
+    try { S.bonus[a.dm] -= 1.5 * (1 - 0.05 * (lvl("krisis") - 1)); kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)) * (1 - 0.04 * (lvl("krisis") - 1)));
+      S.viral = clamp(S.viral - 3, -50, 50); penaltiMasalah(1.5); } finally { window._puncaPaksa = null; }
+    xp("krisis", 5);
     log(`🔥 TULAR: Aduan "${a.t}" di ${DM[a.dm].nama} tidak diberi maklum balas dalam 3 bulan dan tular di media sosial! (pengaruh −1.5)`, "buruk");
   });
   S.aduan = S.aduan.filter((a) => !a.selesai && !a.tular);
@@ -1295,7 +1301,7 @@ function mingguSeterusnya() {
   // SPRM
   if (S.sprm > 0 && Math.random() * 100 < (S.sprm / 6) * (1 - 0.06 * (lvl("undang") - 1))) {
     const denda = Math.round(S.wang * 0.4 * (1 - 0.04 * (lvl("undang") - 1)));
-    S.wang -= denda; catatAkaun("keluar", denda, "Kos guaman & penalti siasatan SPRM", "sendiri"); kesanSemua(-6); S.pengaruh = clamp(S.pengaruh - 15, 0, 100); S.integ = clamp(S.integ - 10, 0, 100);
+    ubahWang(-denda, "Kos guaman & penalti siasatan SPRM"); denganPunca("Siasatan SPRM", () => { kesanSemua(-6); S.pengaruh = clamp(S.pengaruh - 15, 0, 100); S.integ = clamp(S.integ - 10, 0, 100); });
     const html = `<p>🚨 <b>SPRM membuka siasatan</b> terhadap anda atas penerimaan sumbangan meragukan.</p><p>Kos guaman & penalti: ${RM(denda)}. Sokongan jatuh di semua DM.</p>`;
     S.sprm = 0; log("🚨 Disiasat SPRM!", "buruk"); modal("SPRM", html); semakTarikGelaran();
   }

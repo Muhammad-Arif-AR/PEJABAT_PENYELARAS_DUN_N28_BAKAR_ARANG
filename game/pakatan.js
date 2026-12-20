@@ -80,10 +80,10 @@ function terapBertindih(u, key, kaum) {
 }
 {
   const _pu = pindahUndi;
-  pindahUndi = function (u, kaum, key) { const r = _pu.apply(this, arguments) || u; return terapBertindih(r, key, kaum); };
+  pindahUndi = function pindahUndi__pakatan(u, kaum, key) { const r = _pu.apply(this, arguments) || u; return terapBertindih(r, key, kaum); };
   // Kerusi pemain: rakan pakatan beri laluan → sebahagian penyokongnya menyokong calon parti anda
   const _sk = sokKerusiAsas;
-  sokKerusiAsas = function (g) {
+  sokKerusiAsas = function sokKerusiAsas__pakatan(g) {
     let v = _sk.apply(this, arguments);
     if (g === gab() && g !== "BEBAS" && !S.pindahGab?.length) {
       const h = S.kerusi.hasil?.undi;
@@ -95,7 +95,7 @@ function terapBertindih(u, key, kaum) {
     return v;
   };
   const _r = render;
-  render = function () { try { segerakPakatan(); } catch (e) { console.error(e); } return _r.apply(this, arguments); };
+  render = function render__pakatan() { try { segerakPakatan(); } catch (e) { console.error(e); } return _r.apply(this, arguments); };
 }
 
 // ---------- Jenis usul baharu dalam mesyuarat gabungan ----------
@@ -239,7 +239,7 @@ function pakatanBulanan() {
 }
 {
   const _bg = bulananGab;
-  bulananGab = function (bulanBaru) {
+  bulananGab = function bulananGab__pakatan(bulanBaru) {
     const r = _bg.apply(this, arguments);
     if (bulanBaru) try { pakatanBulanan(); } catch (e) { console.error(e); }
     return r;
@@ -269,5 +269,5 @@ function kadPakatan() {
 }
 {
   const _kg = kadGabDinamik;
-  kadGabDinamik = function () { return _kg.apply(this, arguments) + kadPakatan(); };
+  kadGabDinamik = function kadGabDinamik__pakatan() { return _kg.apply(this, arguments) + kadPakatan(); };
 }

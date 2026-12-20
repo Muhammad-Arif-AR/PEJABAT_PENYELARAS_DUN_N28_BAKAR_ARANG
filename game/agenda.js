@@ -141,16 +141,16 @@ function kesanTambahAgenda(p, g = 1) {
 }
 {
   const _mb = mesyuaratBaru;
-  mesyuaratBaru = function () { _mb.apply(this, arguments); if (S.mesyuarat) S.mesyuarat.ag = agendaPintar(`kawasan|${S.pj?.sayap || "induk"}`); };
+  mesyuaratBaru = function mesyuaratBaru__agenda() { _mb.apply(this, arguments); if (S.mesyuarat) S.mesyuarat.ag = agendaPintar(`kawasan|${S.pj?.sayap || "induk"}`); };
   const _ab = agendaBaru;
-  agendaBaru = function (f) { _ab.apply(this, arguments); const m = mesy2()[f.kunci]; if (m) m.ag = agendaPintar(f.kunci); };
+  agendaBaru = function agendaBaru__agenda(f) { _ab.apply(this, arguments); const m = mesy2()[f.kunci]; if (m) m.ag = agendaPintar(f.kunci); };
   const _mg = mulaMesyGab;
-  mulaMesyGab = function () { const r = _mg.apply(this, arguments); if (S.mesyGab && !S.mesyGab.ag) S.mesyGab.ag = agendaPintar("gab|pusat"); return r; };
+  mulaMesyGab = function mulaMesyGab__agenda() { const r = _mg.apply(this, arguments); if (S.mesyGab && !S.mesyGab.ag) S.mesyGab.ag = agendaPintar("gab|pusat"); return r; };
   // kesan tambahan apabila pilihan agenda pintar dipilih
   const _pa = pilihAgenda;
-  pilihAgenda = function (n) { const m = S.mesyuarat, p = m && !m.siap ? agM(m).p[n] : null; const r = _pa.apply(this, arguments); if (p && S.mesyuarat?.siap) kesanTambahAgenda(p); return r; };
+  pilihAgenda = function pilihAgenda__agenda(n) { const m = S.mesyuarat, p = m && !m.siap ? agM(m).p[n] : null; const r = _pa.apply(this, arguments); if (p && S.mesyuarat?.siap) kesanTambahAgenda(p); return r; };
   const _pa2 = pilihAgenda2;
-  pilihAgenda2 = function (kunci, n) { const m = mesy2()[kunci], f = forumSaya().find((x) => x.kunci === kunci); const p = m && !m.siap && f ? agM(m, f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI).p[n] : null; const r = _pa2.apply(this, arguments); if (p && mesy2()[kunci]?.siap) kesanTambahAgenda(p); return r; };
+  pilihAgenda2 = function pilihAgenda2__agenda(kunci, n) { const m = mesy2()[kunci], f = forumSaya().find((x) => x.kunci === kunci); const p = m && !m.siap && f ? agM(m, f.jenis === "gab" ? AGENDA_GAB : AGENDA_PARTI).p[n] : null; const r = _pa2.apply(this, arguments); if (p && mesy2()[kunci]?.siap) kesanTambahAgenda(p); return r; };
   const _pg = pilihAgendaGab;
-  pilihAgendaGab = function (n) { const M = S.mesyGab, p = M && !M.agendaSiap ? agM(M, AGENDA_GAB).p[n] : null; const r = _pg.apply(this, arguments); if (p && S.mesyGab?.agendaSiap) kesanTambahAgenda(p); return r; };
+  pilihAgendaGab = function pilihAgendaGab__agenda(n) { const M = S.mesyGab, p = M && !M.agendaSiap ? agM(M, AGENDA_GAB).p[n] : null; const r = _pg.apply(this, arguments); if (p && S.mesyGab?.agendaSiap) kesanTambahAgenda(p); return r; };
 }

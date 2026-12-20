@@ -123,7 +123,7 @@ function togolPengurus() {
 }
 {
   const _hm = hartaMingguan;
-  hartaMingguan = function () {
+  hartaMingguan = function hartaMingguan__harta2() {
     if (!S.harta?.length) return _hm.apply(this, arguments);
     const bln = tarikh().bulan, monsun = [11, 12, 1].includes(bln);
     harta().forEach((h) => {
@@ -139,7 +139,7 @@ function togolPengurus() {
     if (S.pengurusHarta) pendapatanPeribadi(-KOS_URUS_PENGURUS, "Upah pengurus harta");
     return r;
   };
-  ringkasanHarta = function () {
+  ringkasanHarta = function ringkasanHarta__harta2() {
     const L = harta(), anggarSel = L.reduce((a, h) => a + Math.round(infoHarta(h.id).harga * infoHarta(h.id).sel / 100), 0) + (S.pengurusHarta ? KOS_URUS_PENGURUS : 0), anggarHasil = L.reduce((a, h) => a + hasilHarta(h, true), 0);
     const adaHasil = L.some((h) => infoHarta(h.id).hasil);
     return `<section class="kad"><div class="harta-ring"><div><span class="kecil">Nilai harta</span><b>${RM(nilaiHarta())}</b></div><div><span class="kecil">Baki pinjaman</span><b class="merah">${RM(hutangHarta())}</b></div><div><span class="kecil">Selenggara/mgg</span><b class="merah">−${RM(anggarSel)}</b></div><div><span class="kecil">Sewa & hasil/mgg</span><b class="hijau">${RM(anggarHasil)}</b></div></div>
@@ -163,7 +163,7 @@ function barisHartaSaya(h) {
     <div class="baris">${H.akt.map((a) => { const A = AKT_HARTA[a]; if (!A) return ""; return `<button class="kecil" onclick="aktHarta(${h.uid},'${a}')">${A.ikon} ${esc(A.nama)}${A.cd ? labelCd(`ah_${h.uid}_${a}`, A.cd) : ""} · ${A.kos ? RM(A.kos) : "percuma"}<br><span class="kecil">${esc(A.teks)}</span></button>`; }).join("")}</div>
     <div class="baris">${h.pinjam ? `<button class="kecil kedua" onclick="jelasPinjam(${h.uid})">🏦 Jelaskan pinjaman (${RM(h.pinjam.baki * 0.9)})</button>` : ""}<button class="kecil kedua" onclick="jualHarta(${h.uid})">💰 Jual (${RM(h.nilai * 0.95)})</button></div></details>`;
 }
-vHartaSaya = function () {
+vHartaSaya = function vHartaSaya__harta2() {
   const L = harta();
   const kira = (k) => L.filter((h) => infoHarta(h.id).kat === k).length;
   if (!Object.keys(KAT_HARTA).includes(SUBTAB._hs)) SUBTAB._hs = Object.keys(KAT_HARTA).find((k) => kira(k)) || "kenderaan";
@@ -171,7 +171,7 @@ vHartaSaya = function () {
   return ringkasanHarta() + `<section class="kad">${cipHarta("_hs", KAT_HARTA, kira)}
     ${xs.length ? xs.map(barisHartaSaya).join("") : `<p class="kecil">Tiada harta dalam kategori ini.</p><button onclick="SUBTAB.harta='beli';SUBTAB._hk='${SUBTAB._hs}';render()">🛒 Beli ${KAT_HARTA[SUBTAB._hs]}</button>`}</section>`;
 };
-vHartaBeli = function () {
+vHartaBeli = function vHartaBeli__harta2() {
   const kats = Object.keys(KAT_HARTA);
   if (!kats.includes(SUBTAB._hk)) SUBTAB._hk = kats[0];
   let tapis = (H) => H.kat === SUBTAB._hk;

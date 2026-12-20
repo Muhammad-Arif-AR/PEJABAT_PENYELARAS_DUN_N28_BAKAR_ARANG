@@ -1098,6 +1098,57 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Kad tab Utama "📊 Minggu lepas" kini **"📊 Bulan lepas"**: perubahan sokongan, wang, pengaruh, masalah baharu dan peristiwa penting sepanjang sebulan, bukan minggu terakhir sahaja.
 - Ujian t138.
 
+### 6.4.10.42 Lejar Wang Tunggal (P0.1, `akaun.js`)
+- Semua perubahan wang pemain melalui `ubahWang(jumlah, keterangan, sumber)` atau `tetapkanWang(n)`. Gaji, potongan parti, bisnes, denda SPRM, isu, pegawai, harta dan lain-lain modul telah dialihkan.
+- Lejar menyimpan 500 transaksi terakhir dan ringkasan bulanan 24 bulan (`S.lejarBulan`) ikut perkara. Kategori diambil daripada ayat pertama keterangan tanpa memotong teks.
+- `selarasLejar()` dipanggil setiap kali simpan: jika baki berubah tanpa rekod, entri "Pelarasan baki (perubahan yang tidak direkod)" ditambah supaya jumlah lejar sentiasa sama dengan perubahan baki.
+- Tab Kewangan menambah "📊 Lejar 12 bulan ikut perkara". Senarai kos tetap kini merangkumi kos sara hidup, kos operasi politik dan derma wajib.
+- Ujian t139: 104 minggu dengan pengesan kebocoran; tiada perubahan wang tanpa rekod.
+
+### 6.4.10.43 Kos Operasi Politik (P0.2, `sistem.js`)
+- Kos bulanan baharu `kosOperasiPolitik()`: RM1,500 asas, tambah RM2,500 bagi setiap jawatan parti, RM10,000 bagi wakil rakyat, RM8,000 bagi Exco atau anggota kabinet dan RM15,000 bagi MB atau PM, didarab faktor kesukaran.
+- Jika wang tidak cukup, pemain membayar setakat yang ada dan sokongan serta pengaruh turun sedikit.
+- Dapatan audit: pencen jawatan kerajaan (gaji pokok × bilangan penggal, dibayar setiap minggu) menjadi sumber wang terbesar bagi pemain yang lama memegang jawatan kerajaan (kira-kira RM1.5 juta setahun). Peraturan ini belum diubah dan menunggu keputusan pemilik.
+
+### 6.4.10.44 Pengesan Invarian (P0.3, `invarian.js`)
+- `semakInvarian()` berjalan selepas setiap minggu dan semasa memuatkan simpanan: membaiki NaN dan nilai pecahan wang, julat pengaruh, integriti, tular, jentera dan SPRM, panjang tatasusunan sokongan, tabung, peruntukan dan bilangan aduan.
+- Amaran direkod (tanpa membaiki) bagi keadaan yang tidak konsisten: parti hilang, jawatan parti bagi calon bebas, MB tanpa Exco, Exco bukan ADUN dan anggota kabinet bukan Ahli Parlimen.
+- Tetapan → "Kesihatan data" memaparkan 40 rekod terakhir. Ujian t140: 156 minggu dan kerosakan sengaja dibaiki.
+
+### 6.4.10.45 Panel "Kenapa berubah?" (P1, `sebab.js`)
+- Setiap perubahan pengaruh, integriti, tular dan sokongan DM direkod bersama puncanya (`S.sebab`, 14 minggu). Punca diambil daripada label eksplisit (`denganPunca`) atau nama fungsi pembalut (`nama__fail`).
+- Kad "📊 Bulan lepas" ada butang "❓ Kenapa berubah?" dengan pilihan 1 minggu, 1 bulan dan 3 bulan. Baki sokongan yang tidak dapat dijelaskan dipapar sebagai "Sentimen umum, demografi dan had sokongan". Pecahan wang diambil daripada lejar. Ujian t141.
+
+### 6.4.10.46 RNG Berbenih (P1, `rng.js`)
+- `Math.random` digantikan penjana mulberry32 yang disimpan dalam simpanan (`S._rng`, `S.benih`). Benih dan tindakan yang sama menghasilkan keadaan akhir yang sama, termasuk selepas simpan dan muat.
+- Benih boleh ditetapkan melalui `?benih=` atau `BENIH_UJIAN`. Tetapan memaparkan benih semasa. Ujian t142.
+
+### 6.4.10.47 Log Faktor Pilihan Raya (P1, `faktorpru.js`)
+- Selepas keputusan, peratus undi dipecahkan kepada faktor: sokongan parti, kaum, kerja di kawasan, jentera, tular, kemahiran, integriti, calon NPC dan "faktor hari mengundi". Faktor yang lebih besar daripada majoriti ditanda sebagai penentu.
+- Pecahan dipapar dalam modal keputusan, disimpan 10 pilihan raya terakhir dan boleh dibuka dari panel "Kenapa berubah?". Ujian t143.
+
+### 6.4.10.48 AI Lawan Bermatlamat dan Kesan Tertunda (P2, `ailawan.js`, `kesantertunda.js`)
+- Dua gabungan lawan utama mempunyai dana, matlamat dan memori. Tujuh tindakan (turun padang, serangan media, dedah integriti, tunggang aduan, ceramah, perkukuh kubu, kumpul dana) diberi skor utiliti ikut keadaan pemain, dan setiap tindakan direkod dengan kod sebab, contohnya `EKSPLOITASI_ADUAN`.
+- Pemain boleh menangkis serangan dalam 4 minggu (kos wang, 60% kesan dipulihkan). Lawan mengingati tangkisan dan kejayaan.
+- Barisan kesan tertunda (`S.kesanT`): penilaian rakyat 4 minggu selepas menjawab isu, hasil aduan selepas 4 minggu, jemputan balas rumah terbuka, dan naratif serangan yang berlarutan 3 minggu (batal jika ditangkis). Ujian t144 dan t145.
+
+### 6.4.10.49 Memori Politik (P2, `memori.js`)
+- Pimpinan parti, pengundi, setiap rakan komponen dan setiap gabungan lawan mengingati tindakan pemain (`S.memori`): masalah dibiarkan, aduan diselesaikan, isu dijawab, sumbangan kepada parti, manifesto bercanggah, respons kepada komponen, tangkisan serangan, keputusan pilihan raya dan tukar parti.
+- Kepercayaan (−100 hingga 100) susut 0.5% seminggu; peristiwa besar ditanda kekal. Kesan: hanyutan pengaruh dan sokongan, hubungan komponen, dan dendam lawan yang menaikkan skor serangan hingga 30%.
+- Sebulan sekali, pihak yang kepercayaannya kuat menyebut semula ingatan mereka dalam log. Kad "🧠 Memori politik" dalam tab Parti. Ujian t146.
+
+### 6.4.10.50 Garis Masa, Senario, Laluan Kerjaya dan Legasi (P3)
+- **Garis masa kerjaya** (`garismasa.js`): peristiwa penting direkod kekal (400 entri), dikelaskan kepada pilihan raya, jawatan, parti, krisis, pencapaian, peribadi dan lain-lain. Perubahan jawatan dikesan setiap minggu. Tapis ikut jenis dan tahun, dan "Buka rekod" memaparkan punca perubahan, log dan berita minggu itu atau pecahan faktor PRU. Ujian t147.
+- **Senario tambahan** (`senario2.js`): kerajaan majoriti tipis (kekalkan kerajaan 2 tahun), selepas perpecahan parti (pengaruh 45 dan sokongan 50% dalam 3 tahun) dan krisis ekonomi (indeks ekonomi 55 dengan sokongan 45% dalam 3 tahun). Setiap senario ada tekanan berterusan pada bulan-bulan awal. Kini 12 senario. Ujian t148.
+- **Laluan kerjaya bercabang** (`laluan.js`): wakil rakyat, strategis parti, tokoh masyarakat dan ahli perniagaan politik. Setiap laluan ada kelebihan mingguan, risiko dan 4 sasaran kerjaya berganjaran. Tukar laluan sekali setahun dengan kos pengaruh. Ujian t149.
+- **Legasi rentas generasi** (`legasi.js`): rekod legasi disimpan berasingan (`kerusi_legasi`, 10 generasi). Selepas bersara atau meninggal dunia, pemain boleh mula sebagai pewaris di kawasan dan parti yang sama dengan bonus (pengaruh, harta pusaka 30%, kepercayaan, rangkaian, nostalgia) dan risiko (skandal lama, pemerhatian SPRM, dendam lawan, tuduhan dinasti). Kad salasilah politik. Ujian t150.
+
+### 6.4.10.51 Puak, Reputasi Media, Daftar Lobi dan Pusat Keputusan (`sistemtambahan.js`)
+- **Puak dalaman parti**: tiga puak (Tradisionalis, Pembaharuan, Pragmatis) dengan pemimpin, agenda, kuasa dan kesetiaan. Pemain boleh menyertai puak, berjumpa pemimpin puak dan mendamaikan konflik. Konflik tinggi mencetuskan pertikaian bulanan.
+- **Reputasi media**: kredibiliti mengikut integriti dan cara menjawab isu. Berita palsu muncul secara berkala dan perlu pembetulan fakta dalam 4 minggu. Kad memaparkan jurang antara persepsi umum dan anggaran prestasi sebenar.
+- **Daftar lobi telus**: syarikat rekaan memohon pertemuan. Pilihan: jumpa dan rekod secara telus, tolak, atau jumpa secara tertutup. Pertemuan tertutup memberi wang tetapi menjejaskan integriti, menaikkan risiko SPRM dan boleh didedahkan media beberapa bulan kemudian.
+- **Pusat keputusan tunggal**: kad di tab Utama menyenaraikan semua perkara yang menunggu keputusan (isu, aduan, berita, komponen, peristiwa, serangan lawan, lobi, berita palsu, konflik puak dan pilihan laluan kerjaya) ikut tarikh tamat. Ujian t151.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

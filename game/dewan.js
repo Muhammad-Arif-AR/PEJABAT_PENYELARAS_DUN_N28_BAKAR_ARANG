@@ -302,7 +302,7 @@ function dewanMingguan() {
 }
 {
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () { const r = _tm.apply(this, arguments); try { dewanMingguan(); } catch (e) { console.error(e); } return r; };
+  tambahanMingguan = function tambahanMingguan__dewan() { const r = _tm.apply(this, arguments); try { dewanMingguan(); } catch (e) { console.error(e); } return r; };
 }
 
 // ---------- Paparan ----------
@@ -398,7 +398,7 @@ function kadRingkasDewan(lv) {
 }
 {
   const _vn = vKerajaanNegara;
-  vKerajaanNegara = function () { return kadRingkasDewan("pusat") + _vn.apply(this, arguments); };
+  vKerajaanNegara = function vKerajaanNegara__dewan() { return kadRingkasDewan("pusat") + _vn.apply(this, arguments); };
   const _vg = vKerajaanNegeri;
-  vKerajaanNegeri = function (adaDun) { return (adaDun && negeriSaya() ? kadRingkasDewan(negeriSaya()) : "") + _vg.apply(this, arguments); };
+  vKerajaanNegeri = function vKerajaanNegeri__dewan(adaDun) { return (adaDun && negeriSaya() ? kadRingkasDewan(negeriSaya()) : "") + _vg.apply(this, arguments); };
 }

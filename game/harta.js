@@ -175,7 +175,7 @@ function hartaMingguan() {
     if (h.id === "luarNegara" && Math.random() < 0.015) { _vir(-5); _int(-3); log(`📰 Media mendedahkan pemilikan ${H.nama} anda. Netizen mempersoal sumber kekayaan anda!`, "buruk penting"); }
     else tambahPengaruh(0.01);
     if (h.pinjam) {
-      if (S.wang >= h.pinjam.ans) { S.wang -= h.pinjam.ans; catatAkaun("keluar", h.pinjam.ans, `Ansuran pinjaman ${H.nama}`, "sendiri"); h.pinjam.baki -= h.pinjam.ans; h.tunggak = 0; if (h.pinjam.baki <= 0) { h.pinjam = null; log(`🏦 Pinjaman ${H.nama} selesai dibayar. Aset kini milik penuh anda.`, "baik"); } }
+      if (S.wang >= h.pinjam.ans) { ubahWang(-h.pinjam.ans, `Ansuran pinjaman ${H.nama}`); h.pinjam.baki -= h.pinjam.ans; h.tunggak = 0; if (h.pinjam.baki <= 0) { h.pinjam = null; log(`🏦 Pinjaman ${H.nama} selesai dibayar. Aset kini milik penuh anda.`, "baik"); } }
       else if (++h.tunggak >= 4) {
         harta().splice(harta().indexOf(h), 1); tambahPengaruh(-3); _int(-2); _vir(-2);
         log(`🚨 ${H.nama} ditarik balik oleh bank kerana tunggakan ansuran 4 minggu! Berita tersebar.`, "buruk penting");
@@ -220,6 +220,6 @@ function vHarta() {
 // ---------- Cangkuk ----------
 {
   const _vk = vKewangan;
-  vKewangan = function () { return subTab("kewangan", [["ringkasan", "💵 Kewangan", _vk], ["harta", `🏠 Harta & Aset (${harta().length})`, vHarta], ["bisnes", `💼 Perniagaan (${Object.keys(S.bisnes || {}).length})`, vPerniagaan], ["labur", "📈 Pelaburan", vPelaburan], ...(typeof vPencen === "function" ? [["pencen", `🧓 Pencen${S.pencen && Object.keys(S.pencen).length ? ` (${Object.keys(S.pencen).length})` : ""}`, vPencen]] : [])]); };
+  vKewangan = function vKewangan__harta() { return subTab("kewangan", [["ringkasan", "💵 Kewangan", _vk], ["harta", `🏠 Harta & Aset (${harta().length})`, vHarta], ["bisnes", `💼 Perniagaan (${Object.keys(S.bisnes || {}).length})`, vPerniagaan], ["labur", "📈 Pelaburan", vPelaburan], ...(typeof vPencen === "function" ? [["pencen", `🧓 Pencen${S.pencen && Object.keys(S.pencen).length ? ` (${Object.keys(S.pencen).length})` : ""}`, vPencen]] : [])]); };
   const _tm = tambahanMingguan; tambahanMingguan = function () { _tm.apply(this, arguments); hartaMingguan(); };
 }

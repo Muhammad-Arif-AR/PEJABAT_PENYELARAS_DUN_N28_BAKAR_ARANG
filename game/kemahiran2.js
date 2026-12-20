@@ -78,7 +78,7 @@ function vKemLatihan() {
   <section class="kad"><h3>⏳ Paling Hampir Dibuka</h3>${hampir.map(baris).join("")}
     <details class="lipat"><summary>Lihat semua (${L.length}) ▾</summary>${L.map(baris).join("")}</details></section>`;
 }
-vKemahiran = function () {
+vKemahiran = function vKemahiran__kemahiran2() {
   if (["latihan", "ringkasan", "senarai", "pengajian"].indexOf(SUBTAB.kemahiran) < 0 && KATEGORI_KEMAHIRAN.some(([k]) => k === SUBTAB.kemahiran)) { SUBTAB._kk = SUBTAB.kemahiran; SUBTAB.kemahiran = "senarai"; }
   return subTab("kemahiran", [
     ["ringkasan", "📊 Ringkasan", vKemRingkasan],

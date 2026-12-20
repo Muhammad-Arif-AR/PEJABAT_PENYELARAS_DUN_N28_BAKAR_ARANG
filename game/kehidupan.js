@@ -228,7 +228,7 @@ function vKehidupan() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__kehidupan(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const t0 = tarikh().tahun, w = S.minggu;
     const r = _ms.apply(this, a);
@@ -236,12 +236,12 @@ function vKehidupan() {
     return r;
   };
   const _vs = vSaya;
-  vSaya = function () {
+  vSaya = function vSaya__kehidupan() {
     return subTab("saya", [["kewangan", "💵 Kewangan & Harta", vKewangan, true], ["kemahiran", "📚 Kemahiran", vKemahiran, true], ["hidup", "🧑 Kehidupan", vKehidupan, true]]);
   };
   void _vs;
   const _vp = vPRN;
-  vPRN = function () {
+  vPRN = function vPRN__kehidupan() {
     let h = _vp.apply(this, arguments);
     if (bolehDebat()) h += `<section class="kad"><h3>🎙️ Debat Calon</h3><p class="kecil">Sekali setiap pilihan raya. 3 pusingan; pilih gaya hujah yang sesuai dengan kemahiran anda (Pidato, Debat, Ekonomi, Risikan…).</p><button onclick="mulaDebat()">🎙️ Sertai debat menentang ${esc(lawanDebat())}</button></section>`;
     else if (S.debat && S.debat.prn === S.prn && S.debat.pus >= 3) h += `<section class="kad"><p class="kecil">🎙️ Debat calon: keputusan ${S.debat.skor}–${S.debat.lawan}.</p></section>`;

@@ -164,10 +164,10 @@ function pilihanPusat(F, R) { return calonRakan(R).map((c) => skorPusat(F, c, R)
 const pemimpinPusatSaya = () => !!(S.presiden || S.gabKerusi?.pusat?.pemain);
 {
   const _cr = calonRakan;
-  calonRakan = function (R) { return _cr(R).filter((c) => !(R.pusatTolak || []).includes(c)); };
+  calonRakan = function calonRakan__majlis(R) { return _cr(R).filter((c) => !(R.pusatTolak || []).includes(c)); };
 }
 // Salinan langkahRunding: untuk DUN negeri, cadangan negeri mesti diluluskan Pusat gabungan itu
-langkahRunding = function (id) {
+langkahRunding = function langkahRunding__majlis(id) {
   const N = nasional(), R = N.runding?.[id]; if (!R) return;
   const perlu = Math.floor(R.jumlah / 2) + 1;
   for (let guard = 0; guard < 40; guard++) {
@@ -192,7 +192,7 @@ langkahRunding = function (id) {
 // Pemain (pimpinan negeri) mencadang rakan: Pusat mesti meluluskan dahulu
 {
   const _jg = jemputGab;
-  jemputGab = function (id, c) {
+  jemputGab = function jemputGab__majlis(id, c) {
     const R = nasional().runding?.[id];
     if (!R || id === "pusat" || pemimpinPusatSaya()) return _jg(id, c);
     const P = skorPusat(gab(), c, R), best = pilihanPusat(gab(), R);
@@ -215,7 +215,7 @@ function kadPusatRunding() {
 // Maklumkan pemain sebab gabungan kerajaan negeri dipilih
 {
   const _sr = selesaiRunding;
-  selesaiRunding = function (id, gabs, minoriti) {
+  selesaiRunding = function selesaiRunding__majlis(id, gabs, minoriti) {
     const N = nasional(), R = N.runding?.[id], rekW = R?.rekW;
     _sr(id, gabs, minoriti);
     if (_dalamPilihanRaya || id === "pusat" || !(gabs.includes(gab()) || id === S.kerusi.nid)) return;
@@ -227,13 +227,13 @@ function kadPusatRunding() {
 // ---------- Cangkuk ----------
 {
   const _mp = mingguanParti;
-  mingguanParti = function (bulanBaru) { _mp.apply(this, arguments); if (bulanBaru) mesy2Bulanan(); };
+  mingguanParti = function mingguanParti__majlis(bulanBaru) { _mp.apply(this, arguments); if (bulanBaru) mesy2Bulanan(); };
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () { _tm.apply(this, arguments); pembangkangMingguan(); };
+  tambahanMingguan = function tambahanMingguan__majlis() { _tm.apply(this, arguments); pembangkangMingguan(); };
   const _vk = vKerajaan;
-  vKerajaan = function () { return _vk(); }; // kad pembangkang & rundingan pusat kini dalam subtab Negeri / Persekutuan
+  vKerajaan = function vKerajaan__majlis() { return _vk(); }; // kad pembangkang & rundingan pusat kini dalam subtab Negeri / Persekutuan
   const _pp = perkaraPenting;
-  perkaraPenting = function () {
+  perkaraPenting = function perkaraPenting__majlis() {
     const L = _pp();
     const t = S && adaParti() ? mesy2Tertunggak() : [];
     if (t.length) L.push({ t: `📋 ${t.length} mesyuarat bulanan lain belum diputuskan (${t.map((f) => f.nama).join("; ")})`, go: "TAB='parti';SUBTAB['parti']='mesyuarat';" });

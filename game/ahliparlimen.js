@@ -100,7 +100,7 @@ function isuMPBaru() {
 }
 {
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () { const r = _tm.apply(this, arguments); try { if (mp() && Math.random() < 0.3) isuMPBaru(); } catch (e) { console.error(e); } return r; };
+  tambahanMingguan = function tambahanMingguan__ahliparlimen() { const r = _tm.apply(this, arguments); try { if (mp() && Math.random() < 0.3) isuMPBaru(); } catch (e) { console.error(e); } return r; };
 }
 
 // ---------- Aktiviti Ahli Parlimen ----------
@@ -162,5 +162,5 @@ function kadAktivitiMP() {
 }
 {
   const _vp = vParlimen;
-  vParlimen = function () { return kadAktivitiMP() + _vp.apply(this, arguments); };
+  vParlimen = function vParlimen__ahliparlimen() { return kadAktivitiMP() + _vp.apply(this, arguments); };
 }

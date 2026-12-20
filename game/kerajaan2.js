@@ -384,9 +384,9 @@ function tadbirMingguan() {
     if (d.eko && typeof negeriB === "function") negeriB().pertumbuhan = clamp(negeriB().pertumbuhan + d.eko * 0.05, -5, 12);
   });
   // MoU: peruntukan pembangkang
-  if (T.mou && pembangkang() && t.bulan !== tarikh(S.minggu - 1).bulan) { S.wang += 25000; catatAkaun?.("masuk", 25000, "Peruntukan sama rata (MoU kestabilan)", "sendiri"); _vir(-0.3); }
+  if (T.mou && pembangkang() && t.bulan !== tarikh(S.minggu - 1).bulan) { ubahWang(25000, "Peruntukan sama rata (MoU kestabilan)"); _vir(-0.3); }
   // Speaker: elaun & imej
-  if (T.speaker) { if (t.bulan !== tarikh(S.minggu - 1).bulan) { S.wang += 8000; catatAkaun?.("masuk", 8000, `Elaun ${T.speaker.jaw}`, "sendiri"); } _int(0.03); if (pembangkang() || S.exco || S.mb || kabinet?.() || !S.adun) { log(`🔔 Anda tidak lagi memegang jawatan ${T.speaker.jaw}.`); T.speaker = null; } }
+  if (T.speaker) { if (t.bulan !== tarikh(S.minggu - 1).bulan) { ubahWang(8000, `Elaun ${T.speaker.jaw}`, "gaji"); } _int(0.03); if (pembangkang() || S.exco || S.mb || kabinet?.() || !S.adun) { log(`🔔 Anda tidak lagi memegang jawatan ${T.speaker.jaw}.`); T.speaker = null; } }
   // kestabilan sangat rendah: pembangkang (NPC) bawa usul terhadap kerajaan pemain
   if (ketuaKerajaanSaya() && T.kestabilan < 18 && !T.mou && Math.random() < 0.04) {
     const J = juris(_jurisKu());
@@ -404,16 +404,16 @@ function vTadbir() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__kerajaan2(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w && !S.tamat) tadbirMingguan();
     return r;
   };
   const _vk = vKerajaan;
-  vKerajaan = function () {
+  vKerajaan = function vKerajaan__kerajaan2() {
     const _st = subTab;
-    subTab = function (k, L) { return _st.call(this, k, k === "kerajaan" ? [...L.slice(0, 4), ["tadbir", "⚖️ Tadbir", vTadbir], ...L.slice(4)] : L); };
+    subTab = function subTab__kerajaan2(k, L) { return _st.call(this, k, k === "kerajaan" ? [...L.slice(0, 4), ["tadbir", "⚖️ Tadbir", vTadbir], ...L.slice(4)] : L); };
     try { return _vk.apply(this, arguments); } finally { subTab = _st; }
   };
 }

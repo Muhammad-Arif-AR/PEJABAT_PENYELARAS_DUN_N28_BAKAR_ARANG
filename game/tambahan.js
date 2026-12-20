@@ -171,7 +171,7 @@ function undiPartiNPC(u, k) {
 }
 if (typeof ramalUndi === "function") {
   const _ru = ramalUndi;
-  ramalUndi = function (k, tanpaLuar) {
+  ramalUndi = function ramalUndi__tambahan(k, tanpaLuar) {
     const u = _ru(k, tanpaLuar);
     const kongsi = {}; Object.entries(u).forEach(([g, v]) => (kongsi[g] = v));
     undiPartiNPC(kongsi, k);
@@ -261,7 +261,7 @@ function kadCartaOrganisasi() {
 }
 if (typeof jalankanPemilihanParti === "function") {
   const _jpp = jalankanPemilihanParti;
-  jalankanPemilihanParti = function () {
+  jalankanPemilihanParti = function jalankanPemilihanParti__tambahan() {
     const r = _jpp.apply(this, arguments);
     log("🗂️ Carta organisasi parti dikemas kini selepas pemilihan (tab Parti → Carta Organisasi).", "penting");
     const m = [...document.querySelectorAll(".modal")].pop();

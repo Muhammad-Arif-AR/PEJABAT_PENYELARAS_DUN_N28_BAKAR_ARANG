@@ -94,16 +94,16 @@ function keputusanMahkamah() {
 const _intP = (v) => { S.integ = clamp(S.integ + v, 0, 100); };
 {
   const _jpr = jalankanPilihanRaya;
-  jalankanPilihanRaya = function (id) { S.bilPR ??= {}; S.bilPR[id] = (S.bilPR[id] || 0) + 1; return _jpr.apply(this, arguments); };
+  jalankanPilihanRaya = function jalankanPilihanRaya__pencen(id) { S.bilPR ??= {}; S.bilPR[id] = (S.bilPR[id] || 0) + 1; return _jpr.apply(this, arguments); };
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () {
+  tambahanMingguan = function tambahanMingguan__pencen() {
     const r = _tm.apply(this, arguments);
     try { semakPencen(); bayarPencen(); if (S.kesMahkamah && S.minggu >= S.kesMahkamah) keputusanMahkamah(); } catch (e) { console.error(e); }
     return r;
   };
   // Siasatan SPRM membawa kes ke mahkamah (keputusan 12 minggu kemudian)
   const _stg = semakTarikGelaran;
-  semakTarikGelaran = function () {
+  semakTarikGelaran = function semakTarikGelaran__pencen() {
     const r = _stg.apply(this, arguments);
     if (!S.kesMahkamah) { S.kesMahkamah = S.minggu + 12; log("⚖️ Kes anda dibawa ke mahkamah. Keputusan dijangka dalam 12 minggu. Jika didapati bersalah, semua pencen digugurkan.", "buruk"); }
     return r;

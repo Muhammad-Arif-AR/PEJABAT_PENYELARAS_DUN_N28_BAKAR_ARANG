@@ -158,7 +158,7 @@ function isuL() { S.isuL ??= []; if (S.isu && !_jawabIsu) { S.isuL.push({ ...S.i
 const bakiIsu = (i) => i.w + TEMPOH_ISU - S.minggu;
 {
   const _ib = isuBaru;
-  isuBaru = function () {
+  isuBaru = function isuBaru__isuaduan() {
     const L = isuL(); if (L.length >= MAKS_ISU) return;
     for (let c = 0; c < 5; c++) {
       _ib(); const baru = S.isu; S.isu = null;
@@ -166,7 +166,7 @@ const bakiIsu = (i) => i.w + TEMPOH_ISU - S.minggu;
     }
   };
   const _jw = jawabIsu;
-  jawabIsu = function (n, idx = 0) {
+  jawabIsu = function jawabIsu__isuaduan(n, idx = 0) {
     const L = isuL(), it = L[idx]; if (!it) return;
     L.splice(idx, 1); S.isu = it; _jawabIsu = true;
     try { _jw(n); } finally { _jawabIsu = false; }
@@ -192,18 +192,18 @@ function vIsuSenarai() {
     L.map((i, idx) => { const b = bakiIsu(i); return `<section class="kad isu"><div class="kecil">${esc(i.k)} · <span class="${b <= 1 ? "merah" : ""}">⏳ ${b} minggu lagi${b <= 1 ? " — tindakan segera!" : ""}</span></div><h2>${esc(i.t)}</h2>
       ${i.p.map((p, n) => `<button class="pilihan" onclick="jawabIsu(${n},${idx})">${esc(p.t)}${p.kos ? ` <span class="kecil">(${RM(p.kos)})</span>` : ""}</button>`).join("")}</section>`; }).join("");
 }
-vIsu = function () {
+vIsu = function vIsu__isuaduan() {
   const L = isuL(), seg = L.filter((x) => bakiIsu(x) <= 1).length + S.aduan.filter((x) => x.had - x.umur <= 1).length;
   return (seg ? `<section class="kad"><p class="merah">⏳ <b>${seg}</b> isu/aduan tinggal 1 minggu sahaja.</p></section>` : "") +
     subTab("isu", [["isu", `📰 Isu Semasa (${L.length})`, vIsuSenarai], ["aduan", `📢 Aduan & Permohonan (${S.aduan.length})`, vAduan]]);
 };
-vKawasan = function () {
+vKawasan = function vKawasan__isuaduan() {
   return subTab("kawasan", [["saya", "🏠 Kawasan Saya", vKawasanSaya, true], ["peta", "🗺️ Peta", vPeta, true], ["bantuan", "🎁 Bantuan", vBantuan, true], ["jelajah", "🔎 Jelajah", vJelajah, true]]);
 };
 // Tab lama "DM" & "Aduan" kini sub-tab
 {
   const _r = render;
-  render = function () {
+  render = function render__isuaduan() {
     if (S) {
       if (TAB === "dm") { TAB = "kawasan"; SUBTAB.kawasan = "saya"; }
       if (TAB === "aduan") { TAB = "isu"; SUBTAB.isu = "aduan"; }
@@ -215,7 +215,7 @@ vKawasan = function () {
 // Notis sebelum minggu seterusnya jika ada isu/aduan yang tinggal 1 minggu
 if (typeof tekanMinggu === "function") {
   const _tm = tekanMinggu;
-  tekanMinggu = function () {
+  tekanMinggu = function tekanMinggu__isuaduan() {
     if (S && S._amaranIsu !== S.minggu && typeof perkaraPenting === "function" && !perkaraPenting().length) {
       const a = S.aduan.filter((x) => x.had - x.umur <= 1), s = isuL().filter((x) => bakiIsu(x) <= 1);
       if (a.length || s.length) {

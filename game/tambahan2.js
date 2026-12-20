@@ -50,7 +50,7 @@
   // ---------- 45: Simpanan ringkas ----------
   const PANGKAS = [["log", 300], ["akaun", 400], ["berita", 120]];
   const _sp = simpan;
-  simpan = function () {
+  simpan = function simpan__tambahan2() {
     if (!S) return _sp.apply(this, arguments);
     // Hanya salinan yang disimpan dipangkas; data dalam memori kekal (kiraan log baharu bergantung padanya)
     const asal = {};

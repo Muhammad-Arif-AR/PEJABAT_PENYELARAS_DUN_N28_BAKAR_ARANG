@@ -11,13 +11,69 @@ function catatAkaun(jenis, amt, ket, src) {
   amt = Math.round(amt); if (!amt) return;
   S.akaun ??= [];
   S.akaun.unshift({ w: S.minggu, jenis, amt, ket, src });
-  S.akaun = S.akaun.slice(0, 300);
+  S.akaun = S.akaun.slice(0, 500);
   // Jika tiada log yang menyusul dalam tindakan yang sama, beri keterangan umum
-  if (ket === null) { const a = S.akaun[0]; setTimeout(() => { if (a.ket === null) a.ket = "Perbelanjaan"; delete a.lemah; }, 0); }
+  if (ket === null) { const a = S.akaun[0], w = S.minggu; setTimeout(() => { if (a.ket === null) a.ket = "Perbelanjaan"; delete a.lemah; if (!SUMBER_DANA_LAIN.has(src)) tambahLejarBulan(a.w ?? w, jenis, a.ket, amt); }, 0); }
+  // Lejar tunggal: rekod yang menyentuh duit sendiri mengemas kini baki jangkaan
+  if (!SUMBER_DANA_LAIN.has(src)) {
+    if (S._wangJangka != null) S._wangJangka += jenis === "masuk" ? amt : -amt;
+    if (ket !== null) tambahLejarBulan(S.minggu, jenis, ket, amt);
+  }
+}
+// Agregat bulanan ikut perkara (disimpan 24 bulan) untuk analisis dan panel "Kenapa berubah?"
+function tambahLejarBulan(w, jenis, ket, amt) {
+  if (!S) return;
+  const kb = tarikh(w), kunci = kb.tahun * 12 + kb.bulan, L = (S.lejarBulan ??= {});
+  const b = (L[kunci] ??= { masuk: {}, keluar: {} }), kat = katLejar(ket);
+  b[jenis][kat] = (b[jenis][kat] || 0) + amt;
+  const ks = Object.keys(L).map(Number).sort((a, c) => a - c); while (ks.length > 24) delete L[ks.shift()];
+}
+// Perkara ringkas daripada keterangan transaksi (buang angka, nama dalam kurungan dan butiran selepas titik bertindih)
+function katLejar(ket) {
+  if (!ket) return "Perbelanjaan lain";
+  let k = String(ket).replace(/^[^\p{L}\p{N}]+/u, "")            // buang emoji di depan
+    .split(/(?<!\b(?:Dr|Prof|Sdn|Bhd|Tn|Hj|Dsn|No))\.\s+(?=\p{Lu})|[:·]/u)[0] // ayat pertama sahaja
+    .replace(/RM[\d,.]+\s*(juta|ribu|[kj])?/gi, "").replace(/\([^)]*\)/g, "")
+    .replace(/\s+\d[\d,.%]*(?=\s|$)/g, "").replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").trim().replace(/[,.]$/, "");
+  return k || "Perbelanjaan lain";
+}
+// Pecahan N bulan terakhir: [[perkara, jumlah]] menurun
+function pecahanLejar(bulan = 12) {
+  const L = S.lejarBulan || {}, kb = tarikh(S.minggu), kini = kb.tahun * 12 + kb.bulan, M = {}, K = {};
+  Object.entries(L).forEach(([k, b]) => { if (kini - k < bulan) { Object.entries(b.masuk).forEach(([n, v]) => (M[n] = (M[n] || 0) + v)); Object.entries(b.keluar).forEach(([n, v]) => (K[n] = (K[n] || 0) + v)); } });
+  const susun = (o) => Object.entries(o).sort((a, c) => c[1] - a[1]);
+  return { masuk: susun(M), keluar: susun(K) };
+}
+// ---------- Lejar wang tunggal ----------
+// Sumber yang BUKAN duit sendiri (rekodnya tidak mengubah S.wang)
+const SUMBER_DANA_LAIN = new Set(["parti", "adun", "negeri", "khas", "kementerian", "majlis", "glc"]);
+// Satu-satunya cara yang disyorkan untuk mengubah duit sendiri: ubah + rekod sekali gus
+function ubahWang(amt, ket, src = "sendiri") {
+  amt = Math.round(amt); if (!amt || !Number.isFinite(amt)) return 0;
+  S.wang = Math.round((S.wang || 0) + amt);
+  catatAkaun(amt > 0 ? "masuk" : "keluar", Math.abs(amt), ket || (amt > 0 ? "Duit masuk" : "Perbelanjaan"), SUMBER_DANA_LAIN.has(src) ? "sendiri" : src);
+  return amt;
+}
+// Tetapkan baki tanpa rekod (permulaan permainan / senario)
+function tetapkanWang(n) { S.wang = Math.round(n); S._wangJangka = S.wang; }
+// Semakan baki: sebarang perubahan duit sendiri yang tidak direkod dicatat sebagai pelarasan
+function selarasLejar() {
+  if (!S || typeof S.wang !== "number") return 0;
+  if (!Number.isFinite(S.wang)) S.wang = 0;
+  if (S._wangJangka == null || !Number.isFinite(S._wangJangka)) { S._wangJangka = S.wang; return 0; }
+  const beza = Math.round(S.wang - S._wangJangka);
+  if (Math.abs(beza) >= 1) {
+    S._wangJangka = S.wang - beza; // catatAkaun akan menambah beza
+    catatAkaun(beza > 0 ? "masuk" : "keluar", Math.abs(beza), "Pelarasan baki (perubahan yang tidak direkod)", "lain");
+    S.akaun[0].pelarasan = true;
+    S._pelarasan = (S._pelarasan || 0) + 1;
+  }
+  S._wangJangka = S.wang;
+  return beza;
 }
 // Bayaran daripada dana selain duit sendiri juga direkod (duit sendiri direkod terus dalam bayar())
 const _bayarAsal = bayar;
-bayar = function (amt, src) {
+bayar = function bayar__akaun(amt, src) {
   const ok = _bayarAsal(amt, src);
   if (ok && src !== "sendiri") catatAkaun("keluar", amt, null, src);
   return ok;
@@ -43,7 +99,7 @@ function belanjaPengaruh(id) {
   if (!bayar(b.kos, "sendiri")) return render();
   const p = +(b.pengaruh * gandaPengaruh()).toFixed(1);
   S.pengaruh = clamp(S.pengaruh + p, 0, 100);
-  if (b.jentera) S.jentera = clamp(S.jentera + b.jentera, 0, 50);
+  if (b.jentera) S.jentera = clamp(S.jentera + b.jentera, 0, 10);
   if (b.viral) S.viral = clamp(S.viral + b.viral, -50, 50);
   if (b.sokongan) kesanSemua(b.sokongan);
   if (b.integ) S.integ = clamp(S.integ + b.integ, 0, 100);
@@ -76,13 +132,13 @@ function vKewangan() {
   const mingguan = pecahanPendapatanBulanan(), jumMgg = mingguan.reduce((a, b) => a + b[1], 0);
   const bisnes = Math.round(1200 * (1 + 0.1 * (lvl("ekonomi") - 1)) * naik("perniagaan", 0.12)), derma = Math.round(Math.max(0, (sokPurata() - 30) * 15));
   const pot = S.adun && S.potongan && adaTabungParti() ? Math.round((gajiKerajaan() - (ahliMajlis() ? GAJI_KERAJAAN.majlis : 0)) * S.potongan / 100) : 0;
-  const peg = typeof kosPegawaiBulanan === "function" ? kosPegawaiBulanan() : 0;
+  const peg = typeof kosPegawaiBulanan === "function" ? kosPegawaiBulanan() : 0, tetap = Math.round((4000 + jawatanPartiBil() * 1000) * kesukaran().wajib) + kosOperasiPolitik();
   let h = `<section class="kad"><h2>💵 Kewangan Peribadi</h2>${baris("Duit sendiri sekarang", RM(S.wang))}
     <h3>Gaji & elaun (dibayar setiap minggu)</h3>${mingguan.map(([n, v]) => baris(esc(n), RM(v) + "/mgg")).join("")}
     ${baris("<b>Jumlah gaji & elaun seminggu</b>", RM(jumMgg))}
     <h3>Pendapatan lain mingguan (anggaran)</h3>${baris("Perniagaan / pekerjaan sampingan (naik dengan kemahiran Ekonomi)", RM(bisnes) + "/mgg")}${baris("Derma penyokong (naik dengan sokongan)", RM(derma) + "/mgg")}
-    ${pot || peg ? `<h3>Perbelanjaan tetap bulanan (ditolak awal setiap bulan)</h3>${peg ? baris("Gaji pegawai peribadi (wang sendiri)", "−" + RM(peg) + "/bln", "merah") : ""}${pot ? baris(`Potongan ${S.potongan}% elaun ke tabung parti`, "−" + RM(pot) + "/bln", "merah") : ""}` : ""}
-    ${baris("<b>Anggaran masuk seminggu</b>", RM(jumMgg + bisnes + derma), "hijau")}${baris("Anggaran bersih setahun (52 minggu − 12 bulan perbelanjaan tetap)", RM((jumMgg + bisnes + derma) * 52 - (pot + peg) * 12))}
+    <h3>Perbelanjaan tetap bulanan (ditolak awal setiap bulan)</h3>${baris("Kos sara hidup keluarga", "−" + RM(Math.round(4000 * kesukaran().wajib)) + "/bln", "merah")}${baris("Kos operasi politik (pejabat, kenderaan, kenduri, khairat, bantuan peribadi)", "−" + RM(kosOperasiPolitik()) + "/bln", "merah")}${jawatanPartiBil() ? baris("Derma wajib parti ikut jawatan", "−" + RM(Math.round(jawatanPartiBil() * 1000 * kesukaran().wajib)) + "/bln", "merah") : ""}${peg ? baris("Gaji pegawai peribadi (wang sendiri)", "−" + RM(peg) + "/bln", "merah") : ""}${pot ? baris(`Potongan ${S.potongan}% elaun ke tabung parti`, "−" + RM(pot) + "/bln", "merah") : ""}
+    ${baris("<b>Anggaran masuk seminggu</b>", RM(jumMgg + bisnes + derma), "hijau")}${baris("Anggaran bersih setahun (52 minggu − 12 bulan perbelanjaan tetap)", RM((jumMgg + bisnes + derma) * 52 - (pot + peg + tetap) * 12))}
     <p class="kecil">Gaji & elaun semua jawatan masuk <b>penuh setiap minggu</b>. Gaji pegawai peribadi dan potongan elaun ke tabung parti dikira <b>sebulan sekali</b>.</p></section>`;
   // Ringkasan
   const r4 = ringkasAkaun(4), r52 = ringkasAkaun(52);
@@ -94,6 +150,13 @@ function vKewangan() {
     <tr><td class="kecil">Belanja guna dana lain</td><td style="text-align:right" class="kecil">${RM(r4.dana)}</td><td style="text-align:right" class="kecil">${RM(r52.dana)}</td></tr></table>`;
   if (r52.ikutMasuk.length) h += `<p class="kecil"><b>Masuk ikut sumber (52 mgg):</b> ${r52.ikutMasuk.map(([k, v]) => `${esc(NAMA_SUMBER_AKAUN[k] || k)} ${RM(v)}`).join(" · ")}</p>`;
   if (r52.ikutKeluar.length) h += `<p class="kecil"><b>Keluar ikut sumber dana (52 mgg):</b> ${r52.ikutKeluar.map(([k, v]) => `${esc(NAMA_SUMBER_AKAUN[k] || k)} ${RM(v)}`).join(" · ")}</p>`;
+  const pl = pecahanLejar(12);
+  if (pl.masuk.length || pl.keluar.length) {
+    const jm = pl.masuk.reduce((a, b) => a + b[1], 0) || 1, jk = pl.keluar.reduce((a, b) => a + b[1], 0) || 1;
+    const bar = (arr, j, k) => arr.slice(0, 8).map(([n, v]) => `<div class="baris-s"><span>${esc(n)} <span class="kecil">(${Math.round((v / j) * 100)}%)</span></span><b class="${k}">${RM(v)}</b></div>`).join("");
+    h += `<h3>📊 Lejar 12 bulan ikut perkara</h3><p class="kecil">Setiap ringgit duit sendiri yang masuk atau keluar direkod dalam satu lejar.</p>
+      <h4>Duit masuk</h4>${bar(pl.masuk, jm, "hijau")}<h4>Duit keluar</h4>${bar(pl.keluar, jk, "merah")}`;
+  }
   h += `</section>`;
   // Dana lain
   const dana = [];

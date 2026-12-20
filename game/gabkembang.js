@@ -272,7 +272,7 @@ function kadMuktamar() {
   const _ka = kadAGM; kadAGM = function () { return _ka.apply(this, arguments) + kadMuktamar(); };
   const _tm = tambahanMingguan; tambahanMingguan = function () { _tm.apply(this, arguments); muktMingguan(); };
   const _pp = perkaraPenting;
-  perkaraPenting = function () {
+  perkaraPenting = function perkaraPenting__gabkembang() {
     const L = _pp.apply(this, arguments);
     if (adaParti() && S.mukt && S.minggu >= S.mukt.w - 4 && !S.mukt.pilih && S.mukt.tiada !== S.mukt.w) L.push({ t: `🏛️ ${namaMuktamar()} (${tarikh(S.mukt.w).teks}): pilih peranan anda`, go: `TAB='parti';SUBTAB['parti']='mesyuarat';` });
     return L;

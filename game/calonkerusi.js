@@ -16,7 +16,7 @@
 // binaDM: Parlimen di negeri ber-DUN = gabungan DM semua DUN di bawahnya
 {
   const _bd = binaDM;
-  binaDM = function () {
+  binaDM = function binaDM__calonkerusi() {
     const K = S.kerusi, data = DM_DATA[K.nid];
     if (!K.dkod && data && !data[K.pkod + "|-"]) {
       const asal = data, gabung = Object.keys(asal).filter((x) => x.startsWith(K.pkod + "|")).flatMap((x) => asal[x]);
@@ -242,7 +242,7 @@ async function pindahKerusi(key) {
 function bonusCalonKedua() { return clamp(1.5 + S.pengaruh * 0.04 + S.viral * 0.04 + lvl("pidato") * 0.3, 0, 7); }
 {
   const _jpr = jalankanPilihanRaya;
-  jalankanPilihanRaya = function (id) {
+  jalankanPilihanRaya = function jalankanPilihanRaya__calonkerusi(id) {
     const T = tanding(), K2 = T.kedua;
     if (!K2 || K2.juris !== id) return _jpr.apply(this, arguments);
     const N = nasional(), bertanding = K2.lulus && K2.parti === S.parti && gab() !== "BEBAS";
@@ -272,8 +272,8 @@ const mpKedua = () => { const K2 = S.tanding?.kedua; return !!(K2?.menang && K2.
 const adunKedua = () => { const K2 = S.tanding?.kedua; return !!(K2?.menang && K2.jenis === "dun"); };
 {
   const _mp = mp;
-  mp = function () { return _mp() || mpKedua(); };
-  gajiKerajaan = function () {
+  mp = function mp__calonkerusi() { return _mp() || mpKedua(); };
+  gajiKerajaan = function gajiKerajaan__calonkerusi() {
     const G = GAJI_KERAJAAN; let g = 0;
     if (S.adun) g += _mp() ? G.mp : G.adun;
     if (mpKedua()) g += G.mp; else if (adunKedua()) g += G.adun;
@@ -284,7 +284,7 @@ const adunKedua = () => { const K2 = S.tanding?.kedua; return !!(K2?.menang && K
     return g;
   };
   const _jb = jawatanBersusun;
-  jawatanBersusun = function () {
+  jawatanBersusun = function jawatanBersusun__calonkerusi() {
     const L = _jb.apply(this, arguments), K2 = kerusiKedua();
     if (K2?.menang) L.push({ t: `${K2.jenis === "dun" ? "ADUN" : "Ahli Parlimen"} ${K2.k.dkod || K2.k.pkod}`, skor: K2.jenis === "dun" ? 55 : 59, kat: "Kerajaan" });
     else if (K2?.lulus) L.push({ t: `Calon ${K2.k.label}`, skor: 20, kat: "Pilihan Raya" });
@@ -319,7 +319,7 @@ function arahanPimpinan() {
 }
 {
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () {
+  tambahanMingguan = function tambahanMingguan__calonkerusi() {
     const r = _tm.apply(this, arguments);
     try {
       const T = tanding(), lagi = S.prn - S.minggu;
@@ -380,10 +380,10 @@ function kadTanding() {
 }
 {
   const _vp = vPRN;
-  vPRN = function () { return kadTanding() + _vp.apply(this, arguments); };
+  vPRN = function vPRN__calonkerusi() { return kadTanding() + _vp.apply(this, arguments); };
   // Butang "Mohon bertanding di sini" dalam Jelajah (paparan satu kerusi)
   const _vj = vJelajah;
-  vJelajah = function () {
+  vJelajah = function vJelajah__calonkerusi() {
     const h = _vj.apply(this, arguments), j = S.jelajah;
     if (!adaParti() || !j || (j.skop !== "parlimen" && j.skop !== "dun")) return h;
     const k = kerusiJelajah(); if (!k || k.key === kunciKerusiSaya()) return h;

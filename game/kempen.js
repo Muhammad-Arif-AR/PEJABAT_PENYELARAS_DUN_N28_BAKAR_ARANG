@@ -51,7 +51,7 @@ function aksiKempen(id) {
 function bilikGerakan(i) {
   const K = kempenData(); if (!S.calon || fasaPRN() !== "kempen" || K.bilik.includes(i)) return;
   if (!bayar(3500, $("#src-kempen")?.value || "sendiri")) return render();
-  K.belanja += 3500; K.bilik.push(i); S.bonus[i] += 0.8; S.jentera = (S.jentera || 0) + 0.3;
+  K.belanja += 3500; K.bilik.push(i); S.bonus[i] += 0.8; S.jentera = clamp((S.jentera || 0) + 0.3, 0, 10);
   log(`🏢 Bilik gerakan dibuka di DM ${DM[i].nama}.`); semakHadBelanja(K); simpan(); render();
 }
 function semakHadBelanja(K) {
@@ -122,7 +122,7 @@ function kadKempen() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__kempen(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w) { kempenMingguan(); tinjauanMingguan(); petisyenMingguan(); }
@@ -130,13 +130,13 @@ function kadKempen() {
   };
   // Hari mengundi: kesan pengundi berlapis dimasukkan sementara ke dalam sokongan setiap DM
   const _hm = hariMengundi;
-  hariMengundi = function () {
+  hariMengundi = function hariMengundi__kempen() {
     const d = S.calon ? kesanLapis() : 0;
     if (d) DM.forEach((_, i) => (S.bonus[i] += d));
     try { return _hm.apply(this, arguments); } finally { if (d) DM.forEach((_, i) => (S.bonus[i] -= d)); }
   };
   const _sp = selesaiPRN;
-  selesaiPRN = function (hasil, tk, tl) {
+  selesaiPRN = function selesaiPRN__kempen(hasil, tk, tl) {
     const K = S.kempen && S.kempen.prn === S.prn ? S.kempen : null, jum = tk + tl, calon = S.calon;
     const r = _sp.apply(this, arguments);
     if (calon && tk < tl && (tl - tk) / Math.max(1, jum) < 0.02) {
@@ -148,7 +148,7 @@ function kadKempen() {
     return r;
   };
   const _vp = vPRN;
-  vPRN = function () {
+  vPRN = function vPRN__kempen() {
     let h = _vp.apply(this, arguments);
     if (S.calon && fasaPRN() === "kempen") h += kadKempen();
     if (S.petisyen) h += `<section class="kad"><h3>⚖️ Petisyen Pilihan Raya</h3><p class="kecil">Anda kalah dengan beza ${S.petisyen.beza.toLocaleString()} undi.${S.petisyen.fail ? ` Keputusan mahkamah: ${tarikh(S.petisyen.siap).teks}.` : " Failkan petisyen (RM60,000 kos guaman): jika berjaya, PRK diadakan semula."}</p>${S.petisyen.fail ? "" : `<button onclick="failPetisyen()">⚖️ Failkan petisyen</button>`}</section>`;

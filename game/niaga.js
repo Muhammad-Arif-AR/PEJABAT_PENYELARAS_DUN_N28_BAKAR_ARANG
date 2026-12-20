@@ -355,19 +355,19 @@ function manfaatPeribadiMingguan() {
 // ---------- Cangkuk ----------
 {
   // Pulangan parti kini datang dari perniagaan & pelaburan parti
-  pulanganMingguan = function () { return niagaPartiMingguan(); };
+  pulanganMingguan = function pulanganMingguan__niaga() { return niagaPartiMingguan(); };
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) { if (S) migrasiNiaga(); const r = _ms.apply(this, a); if (S) manfaatPeribadiMingguan(); return r; };
+  mingguSeterusnya = function mingguSeterusnya__niaga(...a) { if (S) migrasiNiaga(); const r = _ms.apply(this, a); if (S) manfaatPeribadiMingguan(); return r; };
   // Program parti lebih murah jika parti ada percetakan / katering / pengangkutan; dana bencana → misi banjir 30% murah
   const diskaun = (P) => { let d = 1; if (["cetak", "katering", "angkut"].some((t) => adaManfaat(t, "parti"))) d *= 0.85; if (P.id === "banjir" && laburPartiData().bencanaP) d *= 0.7; return d; };
   const _jp = jalanProgram;
-  jalanProgram = function (id) { const P = PROGRAM_PARTI.find((x) => x.id === id); if (!P) return; const k = P.kos; P.kos = Math.round(k * diskaun(P)); try { return _jp.apply(this, arguments); } finally { P.kos = k; } };
+  jalanProgram = function jalanProgram__niaga(id) { const P = PROGRAM_PARTI.find((x) => x.id === id); if (!P) return; const k = P.kos; P.kos = Math.round(k * diskaun(P)); try { return _jp.apply(this, arguments); } finally { P.kos = k; } };
   const _sp = semuaProgram;
-  semuaProgram = function () { const asal = PROGRAM_PARTI.map((P) => P.kos); PROGRAM_PARTI.forEach((P) => { P.kos = Math.round(P.kos * diskaun(P)); }); try { return _sp.apply(this, arguments); } finally { PROGRAM_PARTI.forEach((P, i) => { P.kos = asal[i]; }); } };
+  semuaProgram = function semuaProgram__niaga() { const asal = PROGRAM_PARTI.map((P) => P.kos); PROGRAM_PARTI.forEach((P) => { P.kos = Math.round(P.kos * diskaun(P)); }); try { return _sp.apply(this, arguments); } finally { PROGRAM_PARTI.forEach((P, i) => { P.kos = asal[i]; }); } };
   // Media parti / peribadi: berita buruk kurang kesan
   if (typeof terapKesanBerita === "function") {
     const _tk = terapKesanBerita;
-    terapKesanBerita = function (k, m = 1) { if (m < 0 && adaManfaat("medsos")) m *= 0.6; else if (m > 0 && adaManfaat("media")) m *= 1.15; return _tk.call(this, k, m); };
+    terapKesanBerita = function terapKesanBerita__niaga(k, m = 1) { if (m < 0 && adaManfaat("medsos")) m *= 0.6; else if (m > 0 && adaManfaat("media")) m *= 1.15; return _tk.call(this, k, m); };
   }
 }
 
@@ -380,7 +380,7 @@ function cipKat(kunci, KAT, kira) {
 const risikoTeks = (r) => (r >= 0.5 ? "tinggi" : r >= 0.35 ? "sederhana" : "rendah");
 const manfaatTeks = (P) => [...(P.manfaat || []).map((m) => LABEL_MANFAAT[m]), P.sok ? "🤝 sokongan naik setiap minggu" : "", P.kontrak ? "🏗️ kontrak kerajaan (untung tinggi bila berkuasa; risiko integriti)" : ""].filter(Boolean).join(" · ");
 
-vPerniagaan = function () {
+vPerniagaan = function vPerniagaan__niaga() {
   const B = bisnesData(), ada = Object.keys(B);
   const anggar = ada.reduce((a, id) => a + untungBisnes(id, true), 0);
   let h = `<section class="kad"><h3>💼 Milik Saya (${ada.length})</h3><p class="kecil">Untung (atau rugi) masuk ke duit sendiri setiap minggu. Anggaran <b>${RM(anggar)}</b> seminggu. "Urus" menambah 25% untung minggu depan. Manfaat perniagaan peribadi untuk anda sahaja.${(kerajaanNegeri() || kerajaanPusatKita()) ? " ⚠️ Kontrak kerajaan semasa parti berkuasa menaikkan risiko SPRM." : ""}</p>`;
@@ -400,7 +400,7 @@ vPerniagaan = function () {
   return h + `</section>`;
 };
 
-vPelaburan = function () {
+vPelaburan = function vPelaburan__niaga() {
   const L = laburData(), nilai = Object.values(L).reduce((a, x) => a + x.nilai, 0), modal = Object.values(L).reduce((a, x) => a + x.modal, 0);
   const baris = (P, x) => { const kunci = P.syarat && lvl(P.syarat[0]) < P.syarat[1];
     return `<details class="harta-i"${x ? " open" : ""}><summary><span>${P.ikon} <b>${esc(P.nama)}</b>${kunci ? " 🔒" : ""}</span><span class="kecil">${x ? `<b>${RM(x.nilai)}</b> <span class="${x.nilai >= x.modal ? "hijau" : "merah"}">${x.nilai >= x.modal ? "+" : ""}${(((x.nilai - x.modal) / Math.max(1, x.modal)) * 100).toFixed(1)}%</span>` : ""} ▾</span></summary>

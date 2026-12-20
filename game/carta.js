@@ -38,7 +38,7 @@
   const ajk = (awalan, n, lv, sayaI) => Array.from({ length: n }, (_, i) => [awalan, o(`ajk_${lv}_${i}`, i === 0 && sayaI)]);
 
   // ---------- Carta parti ----------
-  cartaOrganisasi = function () {
+  cartaOrganisasi = function cartaOrganisasi__carta() {
     const p = parti(), tp = templat(), induk = sayap("induk"), unit = tp?.unit || "Bahagian";
     const nP = (id) => PUSAT_INDUK[id].nama;
     const pI = (jaw) => S.pjPusat?.sayap === "induk" && S.pjPusat.jaw === jaw;
@@ -157,7 +157,7 @@
   };
   const posisiSaya = (L) => L.flatMap((lv) => lv.t.flatMap((t) => t.j.filter((x) => x[1].saya).map((x) => `${x[0]} (${lv.nama})`)));
 
-  kadCartaOrganisasi = function () {
+  kadCartaOrganisasi = function kadCartaOrganisasi__carta() {
     if (!adaParti()) return `<section class="kad"><p>Sertai parti untuk melihat carta organisasi.</p></section>`;
     const jenis = (SUBTAB._cJ ??= "parti");
     const CP = cartaOrganisasi(), CG = cartaGabungan();
@@ -179,7 +179,7 @@
   // Pautan dari tab Gabungan
   if (typeof kadGabDinamik === "function") {
     const _kg = kadGabDinamik;
-    kadGabDinamik = function () {
+    kadGabDinamik = function kadGabDinamik__carta() {
       const h = _kg.apply(this, arguments);
       if (komponenGab().length < 2) return h;
       return h + `<section class="kad"><div class="baris"><button class="kedua" onclick="SUBTAB._cJ='gab';SUBTAB._cLv='pusat';TAB='parti';SUBTAB.parti='jawatan';render();setTimeout(()=>document.querySelector('.carta2')?.scrollIntoView({behavior:'smooth'}),50)">🗂️ Lihat carta organisasi ${esc(gab())}</button></div></section>`;

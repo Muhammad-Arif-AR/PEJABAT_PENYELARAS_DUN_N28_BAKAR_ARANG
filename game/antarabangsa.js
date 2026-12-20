@@ -400,16 +400,16 @@ function vAntarabangsa() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__antarabangsa(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w && !S.tamat) abMingguan();
     return r;
   };
   const _vk = vKerajaan;
-  vKerajaan = function () {
+  vKerajaan = function vKerajaan__antarabangsa() {
     const _st = subTab;
-    subTab = function (k, L) {
+    subTab = function subTab__antarabangsa(k, L) {
       if (k !== "kerajaan") return _st.call(this, k, L);
       const i = L.findIndex((x) => x[0] === "tadbir"), pos = i >= 0 ? i + 1 : Math.min(4, L.length);
       const n = ab().krisis.length;

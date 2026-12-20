@@ -421,13 +421,13 @@ function vBeritaSenarai() {
 function vBerita() { return subTab("berita", [["berita", "🗞️ Berita", vBeritaSenarai, true], ["log", "📜 Log", vLog, true]]); }
 {
   const _pp = perkaraPenting;
-  perkaraPenting = function () {
+  perkaraPenting = function perkaraPenting__berita() {
     const L = _pp.apply(this, arguments);
     if (S) (S.berita || []).filter((b) => b.pemain && !b.resp && S.minggu <= b.tamat).slice(0, 3).forEach((b) => L.push({ masalah: true, t: `🗞️ Berita ⭐: "${b.tajuk}" — beri respons`, go: "TAB='berita';SUBTAB['berita']='berita';S.beritaSek='saya';" }));
     return L;
   };
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function () {
+  mingguSeterusnya = function mingguSeterusnya__berita() {
     const r = _ms.apply(this, arguments);
     try { beritaMingguan(); } catch (e) { console.error(e); }
     return r;

@@ -116,7 +116,7 @@ function segarAwanUI() {
 {
   // Simpan: tetapkan versi, kemudian jadualkan simpanan awan
   const _sp = simpan;
-  simpan = function () {
+  simpan = function simpan__awan() {
     if (S) S._versi = VERSI_SIMPAN;
     const r = _sp.apply(this, arguments);
     if (!_awanJalan) jadualAwan();
@@ -133,13 +133,13 @@ function segarAwanUI() {
   };
   // Menu Simpanan: kad awan selepas "Permainan semasa"
   const _mS = menuSimpanan;
-  menuSimpanan = function () {
+  menuSimpanan = function menuSimpanan__awan() {
     const h = _mS.apply(this, arguments), tanda = `<section class="kad"><h3>🗂️ Slot simpanan</h3>`;
     return h.includes(tanda) ? h.replace(tanda, kadAwan() + tanda) : kadAwan() + h;
   };
   // Halaman pendaftaran: banner sambung dari awan
   const _rd = renderDaftar;
-  renderDaftar = function () { const r = _rd.apply(this, arguments); segarAwanUI(); return r; };
+  renderDaftar = function renderDaftar__awan() { const r = _rd.apply(this, arguments); segarAwanUI(); return r; };
   // Tab disembunyikan: simpan segera jika ada simpanan tertunda
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && _awanTimer) awanSimpan(); });
   // Sambung ke awan (jika tersedia)

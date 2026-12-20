@@ -43,7 +43,7 @@ function lihatJawatan() {
 // Subtab lama Kemahiran → Kewangan (Perniagaan & Pelaburan kini dalam Kewangan)
 {
   const _r = render;
-  render = function () {
+  render = function render__susunan() {
     if (S && TAB === "kemahiran" && (SUBTAB.kemahiran === "bisnes" || SUBTAB.kemahiran === "labur")) { TAB = "kewangan"; SUBTAB.kewangan = SUBTAB.kemahiran; SUBTAB.kemahiran = "ringkasan"; }
     return _r.apply(this, arguments);
   };
@@ -78,5 +78,5 @@ function padatkanPaparan() {
 }
 {
   const _r2 = render;
-  render = function () { const h = _r2.apply(this, arguments); try { padatkanPaparan(); } catch (e) { console.error(e); } return h; };
+  render = function render__susunan() { const h = _r2.apply(this, arguments); try { padatkanPaparan(); } catch (e) { console.error(e); } return h; };
 }

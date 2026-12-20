@@ -175,7 +175,7 @@ function putusPenderma(terima) {
   const M = masy(), P = M.penderma; if (!P) return;
   M.penderma = null;
   if (!terima) { _int(P.ragu > 0.3 ? 1 : 0); log(`💼 Anda menolak sumbangan ${P.nama}.`); return simpan(), render(); }
-  S.wang += P.jumlah; catatAkaun?.("masuk", P.jumlah, `Derma kempen: ${P.nama}`, "sendiri");
+  ubahWang(P.jumlah, `Derma kempen: ${P.nama}`);
   (M.rekodDerma ??= []).unshift({ w: S.minggu, nama: P.nama, rm: P.jumlah }); M.rekodDerma.length = Math.min(M.rekodDerma.length, 20);
   if (Math.random() < P.ragu * (1 - lvl("integriti") * 0.03)) { _int(-4); _vir(-3); log(`📰 Skandal: sumbangan ${RM(P.jumlah)} daripada ${P.nama} dikaitkan dengan konflik kepentingan!`, "buruk penting"); }
   else log(`💼 Sumbangan ${RM(P.jumlah)} daripada ${P.nama} diterima dan direkodkan.`, "baik");
@@ -353,7 +353,7 @@ function binaAset(id) {
 function jualAset(id) {
   const M = masy(), A = ASET_PARTI[id]; if (!A || !tahapAset(id)) return;
   sahkan(`Jual ${A.nama}?`, `Satu tahap dijual pada ${RM(Math.round(A.kos * 0.5))} (50% kos). Hasil masuk ke wang anda.`, () => {
-    M.aset[id] = tahapAset(id) - 1; const h = Math.round(A.kos * 0.5); S.wang += h; catatAkaun?.("masuk", h, `Jualan ${A.nama}`, "sendiri");
+    M.aset[id] = tahapAset(id) - 1; const h = Math.round(A.kos * 0.5); ubahWang(h, `Jualan ${A.nama}`);
     log(`${A.nama} dijual (kini tahap ${M.aset[id]}).`); simpan(); render();
   }, "Ya, jual");
 }
@@ -361,8 +361,8 @@ function bonusJenteraAset() { const M = masy(); return Object.entries(ASET_PARTI
 function asetBulanan() {
   const M = masy(); let sel = 0, hasil = 0, sok = 0, peng = 0, vir = 0, puas = 0, ahli = 0;
   Object.entries(ASET_PARTI).forEach(([id, A]) => { const n = M.aset[id] || 0; if (!n) return; sel += n * A.sel; hasil += n * (A.hasil || 0); sok += n * (A.sok || 0); peng += n * (A.peng || 0); vir += n * (A.vir || 0); puas += n * (A.puas || 0); ahli += n * (A.ahli || 0); });
-  if (sel) { S.wang -= sel; catatAkaun?.("keluar", sel, "Selenggara aset parti", "sendiri"); }
-  if (hasil) { const h = Math.round(hasil * rnd(0.8, 1.2)); if (adaTabungParti()) masukDana(h, "pendapatan aset parti", true); else { S.wang += h; catatAkaun?.("masuk", h, "Pendapatan aset parti", "sendiri"); } }
+  if (sel) { ubahWang(-sel, "Selenggara aset parti"); }
+  if (hasil) { const h = Math.round(hasil * rnd(0.8, 1.2)); if (adaTabungParti()) masukDana(h, "pendapatan aset parti", true); else { ubahWang(h, "Pendapatan aset parti"); } }
   if (sok) kesanSemua(sok); if (peng) tambahPengaruh(peng); if (vir) _vir(vir);
   if (puas) M.ahliPuas = clamp(M.ahliPuas + puas, 0, 100);
   if (ahli) ahliBaru(Math.round(ahli * rnd(0.6, 1.4)));
@@ -456,17 +456,17 @@ function vMasyarakat() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__masyarakat(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w && !S.tamat) masyMingguan();
     return r;
   };
   const _sp = selesaiPRN;
-  selesaiPRN = function (hasil, tk, tl) { try { laporanPR(hasil, tk, tl); } catch (e) { /* laporan tidak kritikal */ } return _sp.apply(this, arguments); };
+  selesaiPRN = function selesaiPRN__masyarakat(hasil, tk, tl) { try { laporanPR(hasil, tk, tl); } catch (e) { /* laporan tidak kritikal */ } return _sp.apply(this, arguments); };
   // bonus jentera aset parti semasa mengundi
   const _hm = hariMengundi;
-  hariMengundi = function () {
+  hariMengundi = function hariMengundi__masyarakat() {
     const M = S && masy(), tambah = M ? Math.min(4, bonusJenteraAset()) - (M.ahliPuas < 35 ? 1 : 0) : 0;
     if (!tambah) return _hm.apply(this, arguments);
     const asal = S.jentera; S.jentera = asal + tambah;
@@ -476,7 +476,7 @@ function vMasyarakat() {
     const _v = { kawasan: vKawasan, parti: vParti }[key];
     const f = function () {
       const _st = subTab;
-      subTab = function (k, L) { if (k !== key) return _st.call(this, k, L); const i = L.findIndex((x) => x[0] === selepas); const pos = i >= 0 ? i + 1 : L.length; return _st.call(this, k, [...L.slice(0, pos), entry(), ...L.slice(pos)]); };
+      subTab = function subTab__masyarakat(k, L) { if (k !== key) return _st.call(this, k, L); const i = L.findIndex((x) => x[0] === selepas); const pos = i >= 0 ? i + 1 : L.length; return _st.call(this, k, [...L.slice(0, pos), entry(), ...L.slice(pos)]); };
       try { return _v.apply(this, arguments); } finally { subTab = _st; }
     };
     if (key === "kawasan") vKawasan = f; else vParti = f;

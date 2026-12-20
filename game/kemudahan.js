@@ -20,7 +20,7 @@ function cariTertunda(id, fn) {
 }
 
 // ---------- Log ----------
-vLog = function () {
+vLog = function vLog__kemudahan() {
   const q = CARI_LOG.trim().toLowerCase();
   const L = S.log.filter((l) => (JENIS_LOG === "semua" || l.jenis === JENIS_LOG) && (!q || l.t.toLowerCase().includes(q)));
   const bil = (j) => (j === "semua" ? S.log.length : S.log.filter((l) => l.jenis === j).length);
@@ -35,7 +35,7 @@ vLog = function () {
 // ---------- Berita ----------
 if (typeof vBeritaSenarai === "function") {
   const _vbs = vBeritaSenarai;
-  vBeritaSenarai = function () {
+  vBeritaSenarai = function vBeritaSenarai__kemudahan() {
     const q = CARI_BERITA.trim().toLowerCase(), asal = S.berita;
     if (q) S.berita = (asal || []).filter((b) => `${b.tajuk || ""} ${b.isi || ""} ${b.media || ""}`.toLowerCase().includes(q));
     try {
@@ -74,7 +74,7 @@ function kadKegemaran() {
 }
 {
   const _st = subTab;
-  subTab = function (kunci, senarai) {
+  subTab = function subTab__kemudahan(kunci, senarai) {
     if (!KUNCI_RENDER.includes(kunci)) KUNCI_RENDER.push(kunci);
     const h = _st.apply(this, arguments);
     const m = h.match(/^<nav class="subnav" data-k="[^"]*">/);
@@ -87,9 +87,9 @@ function kadKegemaran() {
     return h.slice(0, tutup) + btn + h.slice(tutup);
   };
   const _r = render;
-  render = function () { KUNCI_RENDER = []; return _r.apply(this, arguments); };
+  render = function render__kemudahan() { KUNCI_RENDER = []; return _r.apply(this, arguments); };
   const _vu = vUtama;
-  vUtama = function () {
+  vUtama = function vUtama__kemudahan() {
     const h = _vu.apply(this, arguments), tanda = `<section class="kad"><h3>🧭 Pintasan</h3>`;
     return h.includes(tanda) ? h.replace(tanda, kadKegemaran() + tanda) : h + kadKegemaran();
   };
@@ -117,7 +117,7 @@ async function simpanFail(nama, data) {
   } catch (e) { toast("❌ Fail tidak dapat disimpan di sini."); return false; }
 }
 const kanvasKeBlob = (c) => new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
-eksportSimpanan = function () {
+eksportSimpanan = function eksportSimpanan__kemudahan() {
   simpan(true);
   simpanFail(namaFail(), new Blob([JSON.stringify(S)], { type: "application/json" }));
 };
@@ -165,7 +165,7 @@ async function kadKeputusanGambar(i) {
 }
 if (typeof vPRN === "function") {
   const _vp = vPRN;
-  vPRN = function () {
+  vPRN = function vPRN__kemudahan() {
     const h = _vp.apply(this, arguments);
     return S.rekodPRN?.length ? h + `<section class="kad"><h3>🖼️ Kongsi keputusan</h3><p class="kecil">Simpan kad keputusan pilihan raya terakhir anda sebagai gambar untuk dikongsi.</p><button onclick="kadKeputusanGambar()">🖼️ Simpan kad keputusan</button></section>` : h;
   };

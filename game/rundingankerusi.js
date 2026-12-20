@@ -180,7 +180,7 @@ function kadRundinganKerusi() {
 // ---------- Pemilihan calon: ikut agihan kerusi ----------
 {
   const _pc = pemilihanCalon;
-  pemilihanCalon = function () {
+  pemilihanCalon = function pemilihanCalon__rundingankerusi() {
     const R = S.rk, r = R && R.prn === S.prn ? R.k[kunciKerusiSaya()] : null;
     if (!r || !adaParti() || gab() === "BEBAS") return _pc.apply(this, arguments);
     if (R.fasa !== "siap") { if (R.fasa === "negeri") tamatFasaNegeri(); if (S.rk.fasa === "pusat") tamatFasaPusat(); tamatFasaCalon(); document.querySelectorAll(".modal").forEach((m) => m.remove()); }
@@ -200,7 +200,7 @@ function kadRundinganKerusi() {
 // ---------- Cangkuk ----------
 {
   const _tm = tambahanMingguan;
-  tambahanMingguan = function () { _tm.apply(this, arguments); rkMingguan(); };
+  tambahanMingguan = function tambahanMingguan__rundingankerusi() { _tm.apply(this, arguments); rkMingguan(); };
   const _vp = vPRN;
-  vPRN = function () { return kadRundinganKerusi() + _vp(); };
+  vPRN = function vPRN__rundingankerusi() { return kadRundinganKerusi() + _vp(); };
 }

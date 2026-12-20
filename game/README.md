@@ -74,6 +74,18 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - `boot.js`: pengawal permulaan; jika game gagal dibuka (skrip tidak sampai, simpanan lama rosak, sambungan perlahan) pemain melihat sebab dan butang Muat semula / Salin simpanan / Mula baru (simpanan disandarkan)
 - `bina-artifak.sh <folder>`: bina versi artifak, semua skrip digabung menjadi `game.bundle.js` supaya halaman memuat lebih sedikit fail (lebih pantas di telefon)
 - `nasional.js`: simulasi 222 kerusi Parlimen + 600 DUN, pembubaran (serentak di awal, selepas 3 tahun), Jelajah Malaysia, kempen luar kawasan dan Peta Malaysia
+- `invarian.js`: pengesan invarian mingguan (NaN, julat, keadaan tidak konsisten) dan rekod Kesihatan data dalam Tetapan
+- `sebab.js`: panel "Kenapa berubah?" — punca setiap perubahan sokongan, pengaruh, integriti dan tular
+- `faktorpru.js`: log faktor pilihan raya (pecahan peratus undi dan faktor penentu)
+- `ailawan.js`: AI gabungan lawan bermatlamat dengan dana, memori dan kod sebab; tangkis serangan
+- `kesantertunda.js`: barisan kesan tertunda (penilaian rakyat, hasil aduan, naratif serangan)
+- `memori.js`: memori politik pimpinan, pengundi, rakan komponen dan gabungan lawan
+- `garismasa.js`: garis masa kerjaya bertapis dengan butang buka rekod asal
+- `senario2.js`: senario kerajaan majoriti tipis, selepas perpecahan parti dan krisis ekonomi
+- `laluan.js`: laluan kerjaya bercabang (wakil rakyat, strategis parti, tokoh masyarakat, ahli perniagaan politik)
+- `legasi.js`: legasi rentas generasi dan salasilah politik; mula sebagai pewaris dengan bonus dan risiko
+- `sistemtambahan.js`: puak dalaman parti, reputasi media dan berita palsu, daftar lobi telus, pusat keputusan tunggal
+- `rng.js`: RNG berbenih (mulberry32) yang disimpan bersama permainan
 - `style.css`: gaya paparan (mesra telefon)
 
 ## Sumber data

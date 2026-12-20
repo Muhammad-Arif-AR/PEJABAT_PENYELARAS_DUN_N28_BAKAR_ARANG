@@ -13,14 +13,14 @@ const TUGAS_PANDUAN = [
   { id: "minggu", t: "⏭️ Tekan Bulan Seterusnya", isi: "Selesaikan dahulu <b>⚡ Perlu tindakan</b>, kemudian tekan <b>Bulan Seterusnya</b>.", ok: () => S.minggu > (S.tutorialMula ?? 0), tab: "utama" },
 ];
 function pergiPanduan(tab) { TAB = tab; render(); window.scrollTo(0, 0); }
-kadTutorial = function () {
+kadTutorial = function kadTutorial__lanjutan() {
   if (S.tutorial == null) S.tutorial = S.minggu < 2 ? 0 : -1;
   if (S.tutorial < 0) return "";
   S.tutorialMula ??= S.minggu; S.tutorialOk ??= {};
   TUGAS_PANDUAN.forEach((g) => { if (!S.tutorialOk[g.id] && g.ok()) { S.tutorialOk[g.id] = 1; tambahPengaruh(0.5); log(`📘 Panduan: "${g.t.replace(/^\S+\s/, "")}" selesai (+0.5 pengaruh).`, "baik"); } });
   const n = TUGAS_PANDUAN.findIndex((g) => !S.tutorialOk[g.id]);
   if (n < 0) {
-    S.tutorial = -1; S.tutorialTamat = true; tambahPengaruh(2); S.wang += 5000;
+    S.tutorial = -1; S.tutorialTamat = true; tambahPengaruh(2); ubahWang(5000, "Ganjaran tamat tutorial", "lain");
     log("🎓 Panduan permulaan selesai! Ganjaran: RM5,000 dan +2 pengaruh.", "baik penting"); simpan();
     return `<section class="kad tutorial"><h3>🎓 Panduan selesai</h3><p class="kecil">Anda sudah biasa dengan asas permainan. Ganjaran: RM5,000 dan +2 pengaruh. Ciri lain akan diperkenalkan dari semasa ke semasa.</p></section>`;
   }
@@ -55,11 +55,11 @@ function cubaCiri(id) { const c = KENAL_CIRI.find((x) => x.id === id); if (!c) r
 // ---------- Cabaran senario berobjektif ----------
 if (typeof SENARIO === "object") {
   Object.assign(SENARIO, {
-    cabaranRampas: { nama: "🎯 Cabaran: Rampas kerusi", teks: "Wang permulaan hanya RM100k. Menang kerusi anda dalam tempoh 5 tahun.", k: () => { S.wang = 100000; },
+    cabaranRampas: { nama: "🎯 Cabaran: Rampas kerusi", teks: "Wang permulaan hanya RM100k. Menang kerusi anda dalam tempoh 5 tahun.", k: () => { tetapkanWang(100000); },
       obj: { teks: "Menang kerusi dalam pilihan raya", had: 260, ok: () => (S.rekodPRN || []).some((r) => r.menang) } },
     cabaranBersih: { nama: "🎯 Cabaran: Politik bersih", teks: "Capai jawatan Exco, Menteri Besar atau Menteri dalam 8 tahun tanpa integriti jatuh bawah 70.", k: () => { S.integ = Math.max(S.integ ?? 60, 85); },
       obj: { teks: "Dilantik Exco, MB atau Menteri; integriti sentiasa 70 ke atas", had: 416, ok: () => !!(S.exco?.length || S.mb || S.kabinet?.jaw), gagal: () => (S.integ ?? 100) < 70 } },
-    cabaranBawah: { nama: "🎯 Cabaran: Dari bawah", teks: "Mula dengan RM20k sahaja. Kumpul simpanan RM1 juta dan pengaruh parti 50 dalam 4 tahun.", k: () => { S.wang = 20000; },
+    cabaranBawah: { nama: "🎯 Cabaran: Dari bawah", teks: "Mula dengan RM20k sahaja. Kumpul simpanan RM1 juta dan pengaruh parti 50 dalam 4 tahun.", k: () => { tetapkanWang(20000); },
       obj: { teks: "Simpanan RM1 juta dan pengaruh 50", had: 208, ok: () => S.wang >= 1e6 && S.pengaruh >= 50 } },
     cabaranKubu: { nama: "🎯 Cabaran: Pulihkan kubu", teks: "Sokongan di semua DM jatuh 12 mata selepas skandal pemimpin lama. Naikkan sokongan purata ke 55% dalam setahun.", k: () => { if (DM.length) kesanSemua(-12); },
       obj: { teks: "Sokongan purata 55%", had: 52, ok: () => sokPurata() >= 55 } },
@@ -70,7 +70,7 @@ function semakCabaran() {
   const C = (S.cabaran ??= { mula: S.minggu, st: "jalan" }); if (C.st !== "jalan") return;
   const o = sen.obj, baki = C.mula + o.had - S.minggu;
   if (o.ok()) {
-    C.st = "menang"; C.w = S.minggu; tambahPengaruh(5); S.wang += 50000;
+    C.st = "menang"; C.w = S.minggu; tambahPengaruh(5); ubahWang(50000, "Ganjaran cabaran berjaya", "lain");
     log(`🏆 Cabaran berjaya: ${sen.nama.replace("🎯 ", "")}! Ganjaran RM50,000 dan +5 pengaruh.`, "baik penting");
     modal("🏆 Cabaran Berjaya", `<p>Anda berjaya menyelesaikan <b>${esc(sen.nama.replace("🎯 ", ""))}</b> dalam ${S.minggu - C.mula} minggu.</p><p class="kecil">Ganjaran: RM50,000 dan +5 pengaruh. Permainan diteruskan seperti biasa.</p>`);
   } else if ((o.gagal && o.gagal()) || baki <= 0) {
@@ -116,7 +116,7 @@ function pecahanLegasi() {
   const gelaran = { S: "Negarawan", A: "Tokoh berpengaruh", B: "Pemimpin dihormati", C: "Wakil rakyat setia", D: "Aktivis akar umbi" }[gred];
   return { L, jumlah, gred, gelaran };
 }
-skorLegasi = function () { return pecahanLegasi().jumlah; };
+skorLegasi = function skorLegasi__lanjutan() { return pecahanLegasi().jumlah; };
 function kadWarisan() {
   const W = pecahanLegasi(), akhir = !!S.bersara;
   return `<section class="kad warisan"><h3>🏅 Skor warisan${akhir ? " akhir" : " semasa"}</h3>
@@ -163,14 +163,14 @@ if (typeof PENCAPAIAN !== "undefined") {
 {
   // Jejak tab dilawati untuk panduan
   const _r = render;
-  render = function () {
+  render = function render__lanjutan() {
     if (S && S.tutorial >= 0) (S.jejakT ??= {})[TAB] = 1;
     return _r.apply(this, arguments);
   };
   const _ad = aktivitiDM;
-  aktivitiDM = function () { const r = _ad.apply(this, arguments); if (S) (S.jejakT ??= {}).aktiviti = 1; return r; };
+  aktivitiDM = function aktivitiDM__lanjutan() { const r = _ad.apply(this, arguments); if (S) (S.jejakT ??= {}).aktiviti = 1; return r; };
   const _sa = selesaiAduan;
-  selesaiAduan = function () { const r = _sa.apply(this, arguments); if (S) (S.jejakT ??= {}).aduan = 1; return r; };
+  selesaiAduan = function selesaiAduan__lanjutan() { const r = _sa.apply(this, arguments); if (S) (S.jejakT ??= {}).aduan = 1; return r; };
   // Permainan baharu: hidupkan pengenalan ciri berperingkat
   const _gb = gameBaru;
   gameBaru = async function () {
@@ -181,7 +181,7 @@ if (typeof PENCAPAIAN !== "undefined") {
   };
   // Mingguan: jawatan tertinggi, ciri baharu, cabaran
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function () {
+  mingguSeterusnya = function mingguSeterusnya__lanjutan() {
     const r = _ms.apply(this, arguments);
     if (S && !S.tamat) {
       try { S.jawTertinggi = Math.max(S.jawTertinggi || 0, nilaiJawatanKini()); semakKenalCiri(); semakCabaran(); } catch (e) { /* abai */ }
@@ -190,10 +190,10 @@ if (typeof PENCAPAIAN !== "undefined") {
   };
   // Utama: cabaran + ciri baharu di bawah panduan
   const _kt = kadTutorial;
-  kadTutorial = function () { return _kt.apply(this, arguments) + kadCabaran() + kadKenalCiri(); };
+  kadTutorial = function kadTutorial__lanjutan() { return _kt.apply(this, arguments) + kadCabaran() + kadKenalCiri(); };
   // Saya → Kerjaya+: skor warisan selepas statistik
   const _ks = kadStatKarier;
-  kadStatKarier = function () { return _ks.apply(this, arguments) + kadWarisan(); };
+  kadStatKarier = function kadStatKarier__lanjutan() { return _ks.apply(this, arguments) + kadWarisan(); };
 }
 
 // ---------- Papan pendahulu (db kongsi: papan/<id>; semua boleh baca, setiap pemain tulis entri sendiri) ----------
@@ -232,7 +232,7 @@ function kadPapan() {
 function segarPapan() { const k = document.querySelector("#papan-kad"); if (k) k.outerHTML = kadPapan(); }
 {
   const _ks2 = kadStatKarier;
-  kadStatKarier = function () { return _ks2.apply(this, arguments) + kadPapan(); };
+  kadStatKarier = function kadStatKarier__lanjutan() { return _ks2.apply(this, arguments) + kadPapan(); };
 }
 
 // ---------- Susut pengaruh melebihi 70 ----------
@@ -240,10 +240,10 @@ function segarPapan() { const k = document.querySelector("#papan-kad"); if (k) k
 // (contoh: 98 → susut ~1.1 seminggu). Tidak akan jatuh bawah 70 kerana susut ini.
 {
   const _msP = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__lanjutan(...a) {
     const w = S?.minggu;
     const r = _msP.apply(this, a);
-    if (S && S.minggu !== w && S.pengaruh > 70) S.pengaruh = Math.max(70, S.pengaruh - (S.pengaruh - 70) * 0.04);
+    if (S && S.minggu !== w && S.pengaruh > 70) { window._puncaPaksa = "Susutan pengaruh melebihi 70"; try { S.pengaruh = Math.max(70, S.pengaruh - (S.pengaruh - 70) * 0.04); } finally { window._puncaPaksa = null; } }
     return r;
   };
 }
@@ -259,5 +259,5 @@ function migrasiTempohMasalah() {
 }
 {
   const _rT = render;
-  render = function (...a) { try { migrasiTempohMasalah(); } catch (e) { /* abai */ } return _rT.apply(this, a); };
+  render = function render__lanjutan(...a) { try { migrasiTempohMasalah(); } catch (e) { /* abai */ } return _rT.apply(this, a); };
 }

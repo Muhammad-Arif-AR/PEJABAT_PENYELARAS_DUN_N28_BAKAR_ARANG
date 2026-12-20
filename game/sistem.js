@@ -20,9 +20,9 @@ const kesukaran = () => KESUKARAN[S?.kesukaran] || KESUKARAN.sederhana;
 function tetapKesukaran(k) { if (!KESUKARAN[k]) return; S.kesukaran = k; log(`⚙️ Tahap kesukaran ditukar ke ${KESUKARAN[k].nama}.`); simpan(); bukaMenu("tetapan"); }
 {
   const _b = bayar;
-  bayar = function (amt, src) { const g = kesukaran().kos; return _b.call(this, g === 1 ? amt : Math.round(amt * g), src); };
+  bayar = function bayar__sistem(amt, src) { const g = kesukaran().kos; return _b.call(this, g === 1 ? amt : Math.round(amt * g), src); };
   const _mt = menuTetapan;
-  menuTetapan = function () {
+  menuTetapan = function menuTetapan__sistem() {
     return _mt.apply(this, arguments) + (S ? `<section class="kad"><h3>🎚️ Tahap kesukaran</h3><div class="baris">${Object.entries(KESUKARAN).map(([k, v]) => `<button class="${(S.kesukaran || "sederhana") === k ? "" : "kedua"}" onclick="tetapKesukaran('${k}')">${v.nama}</button>`).join("")}</div><p class="kecil">${esc(kesukaran().teks)}. Boleh ditukar bila-bila masa.</p></section>
       <section class="kad"><h3>📘 Panduan</h3><button class="kedua" onclick="S.tutorial=0;simpan();tutupMenu();TAB='utama';render()">Buka semula tutorial</button></section>` : "");
   };
@@ -30,12 +30,27 @@ function tetapKesukaran(k) { if (!KESUKARAN[k]) return; S.kesukaran = k; log(`�
 
 // ---------- Perbelanjaan wajib (39) ----------
 function jawatanPartiBil() { return [S.pj, S.pjNegeri, S.pjPusat].filter(Boolean).length + (S.presiden ? 1 : 0); }
+// Kos operasi politik bulanan ikut jawatan (dikira dengan tahap kesukaran)
+function kosOperasiPolitik() {
+  let n = 1500 + 2500 * jawatanPartiBil();
+  if (S.adun) n += 10000;
+  if (S.exco?.length || (typeof kabinet === "function" && kabinet())) n += 8000;
+  if (S.mb || (typeof kabinet === "function" && kabinet() === "pm")) n += 15000;
+  return Math.round(n * kesukaran().wajib);
+}
 function perbelanjaanWajib(bulanBaru, tahunBaru) {
   const g = kesukaran().wajib;
   if (bulanBaru) {
     const sara = Math.round(4000 * g), derma = Math.round(jawatanPartiBil() * 1000 * g);
     pendapatanPeribadi(-sara, "Kos sara hidup keluarga (bulanan)");
     if (derma) { pendapatanPeribadi(-derma, "Derma wajib parti ikut jawatan (bulanan)"); masukDana(derma, "derma wajib pimpinan", true); }
+    // Kos operasi politik: pejabat, kenderaan, kenduri, khairat dan bantuan peribadi kepada pengundi
+    const ops = kosOperasiPolitik();
+    if (ops) {
+      const bayarN = Math.min(ops, Math.max(0, S.wang));
+      if (bayarN) pendapatanPeribadi(-bayarN, "Kos operasi politik (bulanan)");
+      if (bayarN < ops) { kesanSemua(-0.4); S.pengaruh = clamp(S.pengaruh - 1, 0, 100); log(`⚠️ Duit sendiri tidak cukup untuk kos operasi politik bulan ini (kurang ${RM(ops - bayarN)}). Pejabat terpaksa mengurangkan bantuan dan program; sokongan dan pengaruh menurun.`, "buruk penting"); }
+    }
   }
   if (tahunBaru) {
     const pend = S.pendapatanTahun || 0;
@@ -244,7 +259,7 @@ function ringkasMasalah(w0) {
   const L = senaraiMasalah(); if (!L.length) return;
   const baru = L.filter((x) => x.w > w0).length, segera = L.filter((x) => x.baki <= 4).length;
   const kira = {}; L.forEach((x) => (kira[x.jenis] = (kira[x.jenis] || 0) + 1));
-  const nama = { isu: "isu semasa", aduan: "aduan & permohonan", berita: "berita perlu respons", komponen: "respons komponen gabungan", peristiwa: "peristiwa" };
+  const nama = typeof NAMA_JENIS_MASALAH === "object" ? NAMA_JENIS_MASALAH : { isu: "isu semasa", aduan: "aduan & permohonan", berita: "berita perlu respons", komponen: "respons komponen gabungan", peristiwa: "peristiwa" };
   const t = tarikh();
   modal(`📅 Masalah awal bulan: ${t.bulanTeks}`, `<p><b>${L.length}</b> masalah menunggu maklum balas anda (${baru} baharu bulan lepas)${segera ? `, <b class="merah">${segera} tamat tempoh dalam 4 minggu</b>` : ""}.</p>
     <p class="kecil">Setiap masalah diberi tempoh <b>3 bulan</b>. Jika tiada maklum balas, pengaruh dan sokongan rakyat akan turun.</p>
@@ -255,7 +270,7 @@ function ringkasMasalah(w0) {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__sistem(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const t0 = tarikh(), w = S.minggu, log0 = S.log.length;
     const r = _ms.apply(this, a);
@@ -274,7 +289,7 @@ function ringkasMasalah(w0) {
     return r;
   };
   const _vu = vUtama;
-  vUtama = function () {
+  vUtama = function vUtama__sistem() {
     let h = _vu.apply(this, arguments);
     const r = S.ringkasMinggu;
     const peristiwa = r?.peristiwa?.length ? `<div class="kecil">${r.peristiwa.map((p) => `<div class="log-i ${p.j}">${esc(p.t)}</div>`).join("")}</div>` : "";

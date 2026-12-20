@@ -99,7 +99,7 @@ window.addEventListener("scroll", () => {
 const snapMinggu = () => ({ sok: sokPurata(), wang: S.wang, peng: S.pengaruh, aduan: S.aduan.map((a) => a.id), isu: (S.isuL || []).length + (S.isu ? 1 : 0) });
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function () {
+  mingguSeterusnya = function mingguSeterusnya__ui() {
     const awal = S && !_kiraJalan && !S.tamat ? (S._awalMgg || snapMinggu()) : null, w = S?.minggu;
     const r = _ms.apply(this, arguments);
     if (awal && S && S.minggu !== w) {
@@ -143,7 +143,8 @@ function vUtama() {
       ${petakR("Sokongan", tanda(r.sok, (v) => v.toFixed(1) + "%"), wn(r.sok, "#1a9c5b", "#c0392b"))}
       ${petakR("Wang", (r.wang >= 0 ? "+" : "−") + RM(Math.abs(r.wang)).replace("RM", "RM"), "#12355b")}
       ${petakR("Pengaruh", tanda(r.peng, (v) => v.toFixed(1)), wn(r.peng, "#b8860b", "#8a5a00"))}
-      ${petakR("Isu/aduan baharu", r.baru, r.baru ? "#d9534f" : "#5f6b7a")}</div>` : `<p class="kecil">Ringkasan muncul selepas anda tekan <b>Bulan Seterusnya</b>.</p>`}</section>
+      ${petakR("Isu/aduan baharu", r.baru, r.baru ? "#d9534f" : "#5f6b7a")}</div>` : `<p class="kecil">Ringkasan muncul selepas anda tekan <b>Bulan Seterusnya</b>.</p>`}
+    ${typeof bukaKenapa === "function" ? `<div class="baris"><button class="kedua" onclick="bukaKenapa(4)">❓ Kenapa berubah?</button></div>` : ""}</section>
   <section class="kad peta-mini" onclick="TAB='kawasan';SUBTAB.kawasan='saya';render();window.scrollTo(0,0)"><h3>🗺️ Peta kekuatan</h3>
     <div class="pm-dm">${DM.map((d, i) => { const t = tahapSok(dmS[i]); return `<i style="background:${t.warna}" title="${esc(d.nama)} ${dmS[i].toFixed(0)}%"></i>`; }).join("")}</div>
     <p class="kecil">Kawasan anda: <b class="merah">${dmLemah} lemah</b> · <b style="color:#c66a10">${dmGoyah} goyah</b> daripada ${DM.length} DM${kLemah != null ? ` · Malaysia: <b>${kLemah}</b> kerusi Parlimen di bawah 46% untuk ${esc(gab())}` : ""}</p>

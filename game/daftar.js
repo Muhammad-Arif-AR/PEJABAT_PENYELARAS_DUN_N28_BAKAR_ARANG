@@ -266,10 +266,10 @@ function binaPartiSendiri() {
 {
   // parti() mengenali parti ciptaan sendiri sebaik sahaja gameBaru membina S
   const _parti = parti;
-  parti = function () { if (S && !S.partiBaru && PS_MULA && S.parti === PS_MULA.id) S.partiBaru = PS_MULA; return _parti.apply(this, arguments); };
+  parti = function parti__daftar() { if (S && !S.partiBaru && PS_MULA && S.parti === PS_MULA.id) S.partiBaru = PS_MULA; return _parti.apply(this, arguments); };
   // struktur reka sendiri disimpan dalam S.partiBaru.struktur; daftarkan semula selepas muat simpanan
   const _tpl = templat;
-  templat = function () { const st = S?.partiBaru?.lulus && S.partiBaru.struktur; if (st && TEMPLAT.SENDIRI !== st) TEMPLAT.SENDIRI = st; return _tpl.apply(this, arguments); };
+  templat = function templat__daftar() { const st = S?.partiBaru?.lulus && S.partiBaru.struktur; if (st && TEMPLAT.SENDIRI !== st) TEMPLAT.SENDIRI = st; return _tpl.apply(this, arguments); };
   const _gbPS = gameBaru;
   gameBaru = async function (f) {
     const ps = PS_MULA && f && f.parti === PS_MULA.id ? PS_MULA : null;
@@ -278,7 +278,7 @@ function binaPartiSendiri() {
       if (ps && S && S.parti === ps.id && !S.presiden) {
         S.presiden = true; S.pjPusat = { sayap: "induk", jaw: "ketua" };
         S.tabung = { pusat: 5000 }; isiTabung(); S.tabung.pusat = 5000;
-        S.ahli = 30; S.ahliAwal = 30; S.wang = Math.max(0, S.wang - 8000); S.pengaruh = Math.max(S.pengaruh, 30);
+        S.ahli = 30; S.ahliAwal = 30; ubahWang(-Math.min(S.wang, 8000), "Kos pendaftaran parti baru"); S.pengaruh = Math.max(S.pengaruh, 30);
         log(`🏛️ ${ps.nama} (${ps.id}) telah didaftarkan oleh RoS (yuran RM8,000). Anda Presiden pengasas parti ${ps.ideologi} ini. Parti masih kecil dan bebas daripada gabungan: bina jentera atau mohon masuk gabungan dalam tab Parti.`, "penting");
         simpan(); render();
       }
@@ -288,7 +288,7 @@ function binaPartiSendiri() {
   // Parti NPC baharu tidak boleh menggunakan singkatan parti pemain
   if (typeof lahirPartiNPC === "function") {
     const _lahir = lahirPartiNPC;
-    lahirPartiNPC = function () {
+    lahirPartiNPC = function lahirPartiNPC__daftar() {
       const pb = S?.partiBaru, tumpang = pb && !PARTI.some((x) => x.id === pb.id) ? { id: pb.id, nama: pb.nama, gab: "BEBAS", templat: "UMUM", tumpang: true } : null;
       if (tumpang) PARTI.push(tumpang);
       try { return _lahir.apply(this, arguments); } finally { if (tumpang) { const i = PARTI.indexOf(tumpang); if (i >= 0) PARTI.splice(i, 1); } }
@@ -313,7 +313,7 @@ function renderDaftar() {
 }
 {
   const _rmLama = renderMula;
-  renderMula = function () {
+  renderMula = function renderMula__daftar() {
     if (window.MULA_UJIAN) return _rmLama.apply(this, arguments); // borang lama untuk ujian automatik sahaja
     renderDaftar();
   };

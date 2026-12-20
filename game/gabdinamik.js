@@ -411,5 +411,5 @@ function migrasiKerusiGab() {
 }
 {
   const _r = render;
-  render = function () { try { migrasiKerusiGab(); } catch (e) { console.warn(e); } return _r.apply(this, arguments); };
+  render = function render__gabdinamik() { try { migrasiKerusiGab(); } catch (e) { console.warn(e); } return _r.apply(this, arguments); };
 }

@@ -19,7 +19,7 @@ const PERISTIWA = [
     pil: [
       { t: "Tolak dengan tegas", k: () => { _int(2); log("🛡️ Anda menolak tawaran sogokan kontraktor.", "baik"); } },
       { t: "Lapor kepada SPRM", k: () => { _int(4); tambahPengaruh(0.5); _vir(1.5); log("🛡️ Anda melaporkan cubaan sogokan kepada SPRM. Kontraktor ditahan.", "baik penting"); if (typeof beritaBaru === "function") beritaBaru({ sek: "skandal", jenis: "puji", pemain: true, tajuk: `${namaPenuh()} lapor cubaan rasuah kepada SPRM` }); } },
-      { t: `Terima ${RM(n)}`, k: () => { S.wang += n; _int(-4); (S.rahsia ||= []).push({ jenis: "sogok", n, w: S.minggu }); log(`💰 Anda menerima ${RM(n)} daripada kontraktor.`, "buruk"); } },
+      { t: `Terima ${RM(n)}`, k: () => { ubahWang(n, "Wang daripada kontraktor (tidak diisytihar)", "lain"); _int(-4); (S.rahsia ||= []).push({ jenis: "sogok", n, w: S.minggu }); log(`💰 Anda menerima ${RM(n)} daripada kontraktor.`, "buruk"); } },
     ], lalai: 0 }; } },
   // ---- 125: Gaffe ----
   { id: "gaffe", w: () => 0.8 + Math.max(0, 5 - lvl("pidato")) * 0.1, buat: () => { const ayat = pick(["menyebut nama kampung yang salah semasa ceramah", "berjenaka tentang kos sara hidup yang dianggap tidak sensitif", "tersasul memuji dasar parti lawan", "terlupa nama Menteri Besar semasa ucapan"]); return {
@@ -72,7 +72,7 @@ const PERISTIWA = [
     pil: [
       { t: "Tolak demi integriti", k: () => { _int(2); tambahPengaruh(-0.3); log(`🛡️ Anda menolak permintaan: ${v[0].toLowerCase()}.`, "baik"); } },
       { t: "Bantu secara terhad", k: () => { _int(-1); tambahPengaruh(0.3); if (Math.random() < 0.15) { _vir(-1.5); log("📰 Media mempersoal bantuan anda.", "buruk"); } } },
-      { t: "Bantu sepenuhnya", k: () => { _int(-3); S.wang += 20000; (S.rahsia ||= []).push({ jenis: "etika", w: S.minggu }); log("🤫 Anda membantu sepenuhnya.", "buruk"); } },
+      { t: "Bantu sepenuhnya", k: () => { _int(-3); ubahWang(20000, "Ganjaran membantu sepenuhnya permintaan kenalan", "lain"); (S.rahsia ||= []).push({ jenis: "etika", w: S.minggu }); log("🤫 Anda membantu sepenuhnya.", "buruk"); } },
     ], lalai: 0 }; } },
   // ---- 64: Bencana ----
   { id: "bencana", w: () => { const b = tarikh().bulan; return [11, 12, 1].includes(b) ? 2.2 : [6, 7, 8, 9].includes(b) ? 0.9 : 0.4; }, buat: () => { const b = tarikh().bulan;
@@ -117,7 +117,7 @@ function peristiwaMingguan() {
     const menang = Math.random() * 100 < 45 + lvl("undang") * 4;
     s.hasil = menang ? "menang" : "kalah";
     if (s.jenis === "defendan") { if (menang) { _vir(1); log(`⚖️ Mahkamah menolak saman ${s.lawan} terhadap anda.`, "baik penting"); } else { bayar(100000, "sendiri"); document.querySelectorAll(".toast").forEach((t) => t.remove()); _vir(-1.5); log(`⚖️ Anda kalah saman ${s.lawan} dan diarah membayar ganti rugi.`, "buruk penting"); } }
-    else { if (menang) { S.wang += 50000; _vir(1); log(`⚖️ Anda menang saman terhadap ${s.lawan}; ganti rugi RM50,000.`, "baik penting"); } else log(`⚖️ Saman anda terhadap ${s.lawan} ditolak.`, "buruk"); }
+    else { if (menang) { ubahWang(50000, `Ganti rugi saman terhadap ${s.lawan}`, "lain"); _vir(1); log(`⚖️ Anda menang saman terhadap ${s.lawan}; ganti rugi RM50,000.`, "baik penting"); } else log(`⚖️ Saman anda terhadap ${s.lawan} ditolak.`, "buruk"); }
   });
   // Jana peristiwa baharu (maks 6 aktif)
   if (S.peristiwaAktif.length >= 6 || Math.random() > 0.38) return;
@@ -179,14 +179,14 @@ function hariIniKarier() {
 // ---------- Cangkuk ----------
 {
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__peristiwa(...a) {
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
     if (S && S.minggu !== w) peristiwaMingguan();
     return r;
   };
   const _vu = vUtama;
-  vUtama = function () {
+  vUtama = function vUtama__peristiwa() {
     const A = amaranAwal();
     const amaran = A.length ? `<section class="kad"><h3>🔔 Amaran awal</h3>${A.map((t) => `<div class="kecil">${esc(t)}</div>`).join("")}</section>` : "";
     return kadPeristiwa() + _vu.apply(this, arguments) + amaran + hariIniKarier();

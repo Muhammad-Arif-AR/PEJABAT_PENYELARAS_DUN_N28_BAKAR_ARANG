@@ -16,7 +16,7 @@ function metaS() {
 const LATAR = {
   guru: { nama: "👩‍🏫 Guru", teks: "Pidato & pendidikan +1", k: () => { naikLvl("pidato"); naikLvl("pendidikan"); } },
   peguam: { nama: "⚖️ Peguam", teks: "Undang-undang & debat +1", k: () => { naikLvl("undang"); naikLvl("debat"); } },
-  usahawan: { nama: "💼 Usahawan", teks: "Wang +RM150,000, perniagaan +1", k: () => { S.wang += 150000; naikLvl("perniagaan"); } },
+  usahawan: { nama: "💼 Usahawan", teks: "Wang +RM150,000, perniagaan +1", k: () => { ubahWang(150000, "Modal latar usahawan", "lain"); naikLvl("perniagaan"); } },
   ustaz: { nama: "📿 Ustaz / ustazah", teks: "Agama & dakwah +1; integriti +5", k: () => { naikLvl("agama"); naikLvl("dakwah"); S.integ = clamp(S.integ + 5, 0, 100); } },
   doktor: { nama: "🩺 Doktor", teks: "Kesihatan +2; sokongan awal +", k: () => { naikLvl("kesihatan"); naikLvl("kesihatan"); kesanSemua(0.5); } },
   aktivis: { nama: "✊ Aktivis", teks: "Media & sukarelawan +1; tular +3", k: () => { naikLvl("media"); naikLvl("sukarelawan"); S.viral += 3; } },
@@ -77,7 +77,7 @@ function nilaiCabaran() {
   const M = metaS(), c = M.cabaran; if (!c) return cabaranBaru();
   const C = CABARAN.find((x) => x.id === c.id);
   if (C && C.ukur(c.asal)) {
-    if (C.h.peng) tambahPengaruh(C.h.peng); if (C.h.wang) S.wang += C.h.wang; if (C.h.xp) xp(C.h.xp, 10);
+    if (C.h.peng) tambahPengaruh(C.h.peng); if (C.h.wang) ubahWang(C.h.wang, "Ganjaran pencapaian", "lain"); if (C.h.xp) xp(C.h.xp, 10);
     (M.cabaranMenang = (M.cabaranMenang || 0) + 1);
     log(`🏆 Cabaran mingguan berjaya: ${C.t}. Ganjaran: ${C.h.peng ? `pengaruh +${C.h.peng}` : C.h.wang ? RM(C.h.wang) : `XP ${C.h.xp}`}.`, "baik");
   }
@@ -319,14 +319,14 @@ function terjemah(akar) {
   Object.assign(TETAPAN_ASAL, { bahasa: "ms", bunyi: false, muzik: false, kontras: false, besar: false, penasihat: true });
   for (const k of ["bahasa", "bunyi", "muzik", "kontras", "besar", "penasihat"]) TETAPAN[k] ??= TETAPAN_ASAL[k];
   const _tt = terapTetapan;
-  terapTetapan = function () {
+  terapTetapan = function terapTetapan__meta() {
     _tt.apply(this, arguments);
     document.body?.classList.toggle("kontras", TETAPAN.kontras === true); document.body?.classList.toggle("besar-btn", TETAPAN.besar === true);
     document.documentElement.lang = TETAPAN.bahasa === "en" ? "en" : "ms";
     try { aturMuzik(); } catch (e) { /* pelayar tanpa audio */ }
   };
   const _mt = menuTetapan;
-  menuTetapan = function () {
+  menuTetapan = function menuTetapan__meta() {
     const h = _mt.apply(this, arguments);
     const x = pilihanTetapan("bahasa", "Bahasa antara muka", [["ms", "Bahasa Melayu"], ["en", "English"]], "English: tab, menu & tajuk utama diterjemah (kandungan permainan kekal Bahasa Melayu).")
       + pilihanTetapan("bunyi", "Kesan bunyi", [[true, "Hidup"], [false, "Mati"]]) + pilihanTetapan("muzik", "Muzik latar", [[true, "Hidup"], [false, "Mati"]])
@@ -335,19 +335,19 @@ function terjemah(akar) {
     return h.replace(`<p class="kecil">🌐 Bahasa: Bahasa Melayu (bahasa Inggeris akan datang).</p>`, "").replace(`<div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL}`, x + `<div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL}`);
   };
   const _mi = menuInfo;
-  menuInfo = function () { return _mi.apply(this, arguments) + kadEnsiklopedia(); };
+  menuInfo = function menuInfo__meta() { return _mi.apply(this, arguments) + kadEnsiklopedia(); };
   terapTetapan();
   // render: terjemahan & aria-live
   const _r = render;
-  render = function () { const x = _r.apply(this, arguments); try { terjemah(document.body); } catch (e) { /* abai */ } return x; };
+  render = function render__meta() { const x = _r.apply(this, arguments); try { terjemah(document.body); } catch (e) { /* abai */ } return x; };
   const _toast = toast;
-  toast = function (m) { _toast.apply(this, arguments); const t = document.querySelectorAll(".toast"); const el = t[t.length - 1]; if (el) { el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); } };
+  toast = function toast__meta(m) { _toast.apply(this, arguments); const t = document.querySelectorAll(".toast"); const el = t[t.length - 1]; if (el) { el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); } };
   // bunyi pada log
   const _log = log;
-  log = function (t, jenis = "") { const r = _log.apply(this, arguments); try { if (/penting/.test(jenis)) bunyi("penting"); else if (/baik/.test(jenis)) bunyi("baik"); else if (/buruk/.test(jenis)) bunyi("buruk"); } catch (e) { /* abai */ } return r; };
+  log = function log__meta(t, jenis = "") { const r = _log.apply(this, arguments); try { if (/penting/.test(jenis)) bunyi("penting"); else if (/baik/.test(jenis)) bunyi("baik"); else if (/buruk/.test(jenis)) bunyi("buruk"); } catch (e) { /* abai */ } return r; };
   // minggu: cabaran, rekod, presiden, yayasan, giliran
   const _ms = mingguSeterusnya;
-  mingguSeterusnya = function (...a) {
+  mingguSeterusnya = function mingguSeterusnya__meta(...a) {
     if (S && S.giliran?.tangguh && !_kiraJalan) { tukarGiliran(); return; }
     if (!S || S.tamat || _kiraJalan) return _ms.apply(this, a);
     const w = S.minggu; const r = _ms.apply(this, a);
@@ -363,15 +363,15 @@ function terjemah(akar) {
   };
   // keputusan anak didik selepas pilihan raya
   const _sp = selesaiPRN;
-  selesaiPRN = function () { const r = _sp.apply(this, arguments); try { keputusanDidik(); } catch (e) { /* abai */ } return r; };
+  selesaiPRN = function selesaiPRN__meta() { const r = _sp.apply(this, arguments); try { keputusanDidik(); } catch (e) { /* abai */ } return r; };
   // Utama: penasihat & cabaran
   const _vu = vUtama;
-  vUtama = function () { return kadPenasihat() + _vu.apply(this, arguments) + kadCabaran(); };
+  vUtama = function vUtama__meta() { return kadPenasihat() + _vu.apply(this, arguments) + kadCabaran(); };
   // Saya: subtab Kerjaya+
   const _vs = vSaya;
-  vSaya = function () {
+  vSaya = function vSaya__meta() {
     const _st = subTab;
-    subTab = function (k, L) { return _st.call(this, k, k === "saya" ? [...L, ["kerjaya", "🧭 Kerjaya+", () => kadMemoir() + kadProfil() + kadStatKarier() + kadPresiden() + kadDidik() + kadSaudara() + kadYayasan() + kadRekod() + kadDuaPemain()]] : L); };
+    subTab = function subTab__meta(k, L) { return _st.call(this, k, k === "saya" ? [...L, ["kerjaya", "🧭 Kerjaya+", () => kadMemoir() + kadProfil() + kadStatKarier() + kadPresiden() + kadDidik() + kadSaudara() + kadYayasan() + kadRekod() + kadDuaPemain()]] : L); };
     try { return _vs.apply(this, arguments); } finally { subTab = _st; }
   };
   // Skrin mula: latar belakang (106) & mod 2 pemain
@@ -380,7 +380,7 @@ function terjemah(akar) {
     if (b && !document.querySelector("#f-latar")) b.insertAdjacentHTML("beforebegin", `<h3>Latar belakang watak</h3><label>Kerjaya sebelum politik <select id="f-latar"><option value="">— Tiada —</option>${Object.entries(LATAR).map(([k, L]) => `<option value="${k}">${L.nama}: ${L.teks}</option>`).join("")}</select></label>`);
   };
   const _rm = renderMula;
-  renderMula = function () { const r = _rm.apply(this, arguments); pasangLatar(); try { terjemah(document.body); } catch (e) { /* abai */ } return r; };
+  renderMula = function renderMula__meta() { const r = _rm.apply(this, arguments); pasangLatar(); try { terjemah(document.body); } catch (e) { /* abai */ } return r; };
   pasangLatar(); document.addEventListener("DOMContentLoaded", pasangLatar);
   const _gb = gameBaru;
   gameBaru = async function () {
