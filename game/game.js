@@ -76,10 +76,11 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const RM = (n) => "RM" + Math.round(n).toLocaleString("en-MY");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const BULAN = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+const BULAN_PENUH = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
 
 function tarikh(w = S.minggu) {
   const d = new Date(MULA.getTime() + w * 7 * 86400000);
-  return { d, bulan: d.getMonth() + 1, tahun: d.getFullYear(), teks: `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}` };
+  return { d, bulan: d.getMonth() + 1, tahun: d.getFullYear(), teks: `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`, bulanTeks: `${BULAN_PENUH[d.getMonth()]} ${d.getFullYear()}` };
 }
 
 function log(t, jenis = "") {

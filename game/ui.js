@@ -32,7 +32,7 @@ function headerUI() {
     <div class="top">
       <div class="top-kiri">${logo(32)}<div class="id"><div class="nama">${esc(namaPenuh())} <span class="tag" style="background:${p.warna}">${esc(p.id)}</span> <span class="tag gab">${esc(gab())}</span></div>
       <div class="sub jw" onclick="lihatJawatan()" title="Lihat semua jawatan">${esc(jaw.join(" · "))}</div></div></div>
-      <div class="kanan"><div class="wang" id="wang-h">${RM(S.wang)}</div><div class="sub">Minggu ${S.minggu + 1} · ${t.teks}</div></div>
+      <div class="kanan"><div class="wang" id="wang-h">${RM(S.wang)}</div><div class="sub">${t.bulanTeks}</div></div>
       <button class="btn-menu" onclick="bukaMenu()" title="Menu" aria-label="Menu">☰</button>
     </div>
     <div class="meter">
@@ -138,7 +138,7 @@ function vUtama() {
   const log5 = S.log.slice(0, 5);
   return `<section class="kad"><h3>⚡ Perlu tindakan${L.length ? ` (${L.length})` : ""}</h3>
     ${L.length ? L.slice(0, 7).map(baris).join("") : `<p class="kecil">✅ Tiada perkara mendesak. Teruskan kerja di kawasan atau tekan <b>Bulan Seterusnya</b>.</p>`}</section>
-  <section class="kad"><h3>📊 Minggu lepas</h3>
+  <section class="kad"><h3>📊 Bulan lepas</h3>
     ${r ? `<div class="petak-r">
       ${petakR("Sokongan", tanda(r.sok, (v) => v.toFixed(1) + "%"), wn(r.sok, "#1a9c5b", "#c0392b"))}
       ${petakR("Wang", (r.wang >= 0 ? "+" : "−") + RM(Math.abs(r.wang)).replace("RM", "RM"), "#12355b")}

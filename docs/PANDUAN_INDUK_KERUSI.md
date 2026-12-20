@@ -1,7 +1,7 @@
 # KERUSI: Jalan ke Putrajaya — Panduan Induk (versi pembangun)
 
-**Versi:** 1.0, 20 Disember 2026
-**Asas:** Kod sebenar dalam repo (67 modul, ~18,000 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.38), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
+**Versi:** 1.1, 20 Disember 2026 (dikemas kini: gaji ikut kerjaya, Bulan Seterusnya, masalah bertempoh 3 bulan)
+**Asas:** Kod sebenar dalam repo (67 modul, ~18,000 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.41), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
 
 Dokumen ini berbeza daripada PDF KERUSI 2.0 dalam satu perkara penting: **setiap status di sini disemak terhadap kod yang wujud**, bukan andaian. PDF itu dijadikan senarai semak; pelan di sini disesuaikan dengan seni bina sebenar game.
 
@@ -41,7 +41,7 @@ Rujukan modul ditulis sebagai `nama.js` (dalam folder `game/`).
 
 ## 1. Identiti dan prinsip reka bentuk
 
-**Genre:** simulasi kerjaya politik Malaysia, berasaskan minggu. Pemain bermula sebagai ahli akar umbi di mana-mana DM/DUN/Parlimen dan boleh naik hingga Perdana Menteri, Presiden parti atau Pengerusi gabungan.
+**Genre:** simulasi kerjaya politik Malaysia. Pemain memajukan masa **sebulan sekali**; di belakang tabir simulasi dikira minggu demi minggu. Pemain bermula sebagai ahli akar umbi di mana-mana DM/DUN/Parlimen dan boleh naik hingga Perdana Menteri, Presiden parti atau Pengerusi gabungan.
 
 **Prinsip yang dipegang (disahkan oleh pemilik projek):**
 
@@ -92,21 +92,48 @@ Prinsipnya: ambil **idea** PDF, kekalkan **seni bina** sedia ada.
 
 ## 3. Gelung permainan dan sumber
 
-### 3.1 Gelung mingguan (seperti yang wujud)
+### 3.1 Gelung bulanan
 ```
-Pemain buat tindakan (ceramah, ziarah, aduan, mesyuarat, projek, kempen…)
+Awal bulan: kad "📅 Masalah awal bulan" (isu, aduan, berita, respons komponen,
+            peristiwa yang terkumpul sebulan lepas) + kad "📊 Bulan lepas"
+  → pemain buat tindakan (ceramah, ziarah, jawab isu/aduan, mesyuarat, projek…)
   → kos ditolak serta-merta (wang / dana / peruntukan / cooldown)
-  → tekan "Bulan Seterusnya" (terus ke minggu pertama bulan depan;
-     simulasi tetap dikira minggu demi minggu)
-  → hanya keputusan rasmi (mesyuarat, AGM, pemilihan, tawaran) menyekat;
-     isu, aduan, berita & peristiwa terkumpul ke awal bulan, tempoh 3 bulan
-     (mesyuarat gabungan, cadangan mesyuarat pimpinan, undi Dewan, notis isu)
-  → gaji & elaun mingguan, NPC/parti lain bergerak, isu & berita baharu
-  → ringkasan minggu lepas di tab Utama
+  → tekan "Bulan Seterusnya ▶"
+     • disekat HANYA oleh keputusan rasmi: mesyuarat parti/gabungan, AGM/usul,
+       pemilihan parti, tawaran lantikan, Muktamar, rundingan kerajaan
+     • masa terus ke minggu pertama bulan depan (4 atau 5 minggu)
+     • setiap minggu: gaji & elaun, NPC/parti lain bergerak, isu/aduan/berita baharu
+     • tidak berhenti untuk isu, aduan, berita atau notis: semuanya terkumpul
+  → header bertukar, contohnya "Januari 2027" → "Februari 2027"
 ```
-Penutupan bulanan: gaji pegawai, potongan tabung parti dan mesyuarat bulanan setiap peringkat (`majlis.js`).
+Berhenti awal hanya jika malam pengiraan undi bermula, permainan tamat, atau manifesto calon perlu diumumkan semasa kempen.
 
-### 3.2 Sumber
+### 3.2 Masalah dan tempoh 3 bulan
+| Jenis masalah | Tempoh | Jika tiada maklum balas |
+|---|---|---|
+| Isu semasa (maks 10 serentak) | 13 minggu | Sokongan semua DM turun, pengaruh −1.5 |
+| Aduan rakyat (maks 40) | 13 minggu | Tular: sokongan DM turun, pengaruh −1.5 |
+| Permohonan rakyat | 13 minggu | Sokongan DM turun, pengaruh −1 |
+| Berita ⭐ perlu respons & berita susulan | 13 minggu | Kesan "diam", pengaruh −1 |
+| Respons komponen gabungan | 13 minggu | Dianggap abaikan, pengaruh −1 |
+| Peristiwa pilihan (maks 6 aktif) | 13 minggu | Pilihan lalai, pengaruh −1.5 |
+
+Auto-urus aduan lalai **RM0** (dimatikan); pemain boleh tetapkan bajet di tab Utama. Jika diabaikan sepenuhnya, lebih kurang 15 masalah baharu muncul setiap bulan.
+
+### 3.3 Gaji asas ikut kerjaya sebelum politik
+| Kerjaya (dipilih semasa pendaftaran) | Gaji asas seminggu |
+|---|---|
+| Tiada / Aktivis | RM5,000 |
+| Guru | RM5,500 |
+| Ustaz / ustazah | RM6,000 |
+| Anak ahli politik | RM6,500 |
+| Usahawan | RM7,000 |
+| Doktor | RM7,500 |
+| Peguam | RM8,000 |
+
+Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
+
+### 3.4 Sumber
 | Sumber | Lokasi kod | Nota |
 |---|---|---|
 | Wang peribadi `S.wang` | merata | Gaji asas RM5,000–RM8,000 seminggu ikut kerjaya sebelum politik (`gajiAsas()`) |
@@ -116,7 +143,7 @@ Penutupan bulanan: gaji pegawai, potongan tabung parti dan mesyuarat bulanan set
 | Integriti `S.integ` 0–100 | SPRM, peristiwa | |
 | Sokongan DM ikut kaum | `game.js`, `nasional.js` | Asas dikalibrasi dengan keputusan sebenar |
 | Kesihatan & tekanan | `kehidupan.js`, `penyempurnaan.js` | |
-| Masa | slot jadual mingguan (`penyempurnaan.js`) | |
+| Masa | slot jadual mingguan (`penyempurnaan.js`); butang Bulan Seterusnya (`sistem.js`) | |
 
 ---
 
@@ -127,7 +154,7 @@ Penutupan bulanan: gaji pegawai, potongan tabung parti dan mesyuarat bulanan set
 | A | Identiti & genre | ✅ | keseluruhan | — |
 | B | Benchmark | ✅ | — | Prinsip sahaja; tiada aset pihak lain diambil |
 | C | Kerjaya 8 tahap | ✅ | `lantikan.js`, `jawatan2.js`, `kabinet.js`, `pencen.js`, `kehidupan.js` | Laluan cabang (strategis, tokoh masyarakat) belum jelas |
-| D | Gelung, masa, sumber | 🟡 | `game.js`, `sistem.js` | Wang tidak seimbang (lihat 7.1) |
+| D | Gelung, masa, sumber | 🟡 | `game.js`, `sistem.js` (gelung bulanan, masalah 3 bulan) | Imbangan wang perlu diaudit semula selepas gaji baharu (lihat 7.1) |
 | E | Watak & kemahiran | ✅ | 22 kemahiran, `kemahiran2.js`, `meta.js` (latar, avatar) | — |
 | F | Parti & organisasi | ✅ | pemilihan 2 tahun, carta, Muktamar, disiplin, `carta.js`, `gabkembang.js` | — |
 | G | Gabungan & rundingan | ✅ | `gabdinamik.js`, `pakatan.js`, `rundingankerusi.js`, mandat (6.4.10.38) | Tawaran AI belum ada "garis merah" eksplisit |
@@ -179,6 +206,9 @@ Penutupan bulanan: gaji pegawai, potongan tabung parti dan mesyuarat bulanan set
 | 6.4.10.36 | Berita susulan tanpa bersarang, tiada tajuk berulang dalam 3 minggu, respons SPR khusus |
 | 6.4.10.37 | Ayat penuh: semua pemotongan teks dibuang |
 | 6.4.10.38 | Mandat runding gabungan: Presiden atau AJK Pusat; cadangan dibawa ke Mesyuarat Pimpinan Pusat |
+| 6.4.10.39 | Gaji asas ikut kerjaya (RM5k–8k); susut pengaruh atas 70; butang Bulan Seterusnya menggantikan Minggu Seterusnya |
+| 6.4.10.40 | Masalah terkumpul ke awal bulan; tempoh 3 bulan untuk isu, aduan, berita, respons komponen dan peristiwa; penalti pengaruh; had dinaikkan |
+| 6.4.10.41 | Header tunjuk bulan dan tahun ("Januari 2027"); kad "📊 Bulan lepas" meringkaskan sebulan penuh |
 | Pembetulan terkini | `hadBonus` tidak lagi ranap apabila DM berubah; statistik "Pencapaian" tidak lagi "undefined"; togol peta muat di 360px |
 
 ---
@@ -266,7 +296,7 @@ P3  5.2 Garis masa → 6.1 Senario → 6.2 Laluan → 6.3 Legasi
 ## 9. Definisi Siap dan aliran ujian
 
 Satu perubahan dianggap **siap** apabila:
-1. Ujian khusus ditulis dan lulus (contoh: t128 had SPR, t133 mandat runding).
+1. Ujian khusus ditulis dan lulus (contoh: t128 had SPR, t133 mandat runding, t136 gaji & Bulan Seterusnya, t137 masalah 3 bulan selama 6 bulan, t138 header bulan).
 2. **Regresi penuh** (90+ ujian Playwright) lulus tanpa ralat.
 3. **Audit panjang** (t134, 300 minggu) tiada NaN, nilai luar julat, minggu tersekat, kerusi tidak sepadan atau "undefined".
 4. **Imbasan UI** (t135) semua tab dan subtab pada 360px: tiada limpahan dan tiada "undefined".
@@ -311,5 +341,6 @@ Keputusan pemilik (20 Dis 2026):
 4. **Had kritik komponen:** tidak setuju; kekal seperti sedia ada.
 5. **Butang masa:** "Minggu Seterusnya" diganti "Bulan Seterusnya". ✅ Dibuat.
 6. **Masalah terkumpul:** semua masalah sebulan keluar pada awal bulan; setiap masalah bertempoh 3 bulan, jika diabaikan pengaruh/populariti turun. ✅ Dibuat (6.4.10.40).
+7. **Tarikh di header:** bulan dan tahun sahaja, contohnya "April 2027". ✅ Dibuat (6.4.10.41).
 
 Masih menunggu: mula pakej P0 (lejar wang).

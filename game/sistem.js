@@ -1,6 +1,6 @@
 // ============================================================
 // SISTEM PERMAINAN (Fasa 6): perkara 35, 36, 37, 38, 39, 40, 44.
-// - Ringkasan mingguan: peristiwa penting minggu lepas (tambah pada kad "Minggu lepas").
+// - Ringkasan bulanan: peristiwa penting bulan lepas (kad "Bulan lepas").
 // - Misi jangka pendek (3 serentak), sasaran kerjaya ikut laluan, pencapaian.
 // - Tutorial pemain baharu (6 langkah; boleh langkau / buka semula).
 // - ⏩ Langkau 1 bulan (atau 4 minggu) + auto-urus (aduan murah ikut bajet); berhenti bila ada perkara penting.
@@ -196,7 +196,7 @@ function langkauMinggu(maks, hinggaBulan, abaiIsu) {
   }
   } finally { _langkauJalan = false; }
   const t = tarikh();
-  toast(`⏩ ${m} minggu dilangkau (kini ${t.teks})${aduan ? `, ${aduan} aduan diselesaikan automatik` : ""}${sebab ? `. Berhenti: ${sebab.replace(/<[^>]+>/g, "")}` : ""}.`);
+  toast(`⏩ ${m} minggu berlalu (kini ${t.bulanTeks})${aduan ? `, ${aduan} aduan diselesaikan automatik` : ""}${sebab ? `. Berhenti: ${sebab.replace(/<[^>]+>/g, "")}` : ""}.`);
   render();
   // Mod 2 pemain: giliran bertukar sekali selepas langkau, bukan setiap minggu
   if (S?.giliran?.tangguhBulan) { delete S.giliran.tangguhBulan; if (typeof tukarGiliran === "function") { if (document.querySelector(".modal") || _kiraJalan) S.giliran.tangguh = true; else tukarGiliran(); } }
@@ -217,8 +217,15 @@ function tekanBulan() {
 function langkauBulan() {
   if (!S || S.tamat) return;
   const L = penting(); if (L.length) return notisPenting(L);
-  const w0 = S.minggu;
+  const w0 = S.minggu, awal = snapMinggu();
   const r = langkauMinggu(5, true, true);
+  // Ringkasan "Bulan lepas": perubahan sepanjang langkau, bukan minggu terakhir sahaja
+  if (S && S.minggu > w0) {
+    const kini = snapMinggu(), lama = new Set(awal.aduan), baru = S.log.filter((l) => l.w > w0);
+    S.ringkasMinggu = { w: S.minggu, sok: kini.sok - awal.sok, wang: kini.wang - awal.wang, peng: kini.peng - awal.peng, baru: kini.aduan.filter((id) => !lama.has(id)).length + Math.max(0, kini.isu - awal.isu),
+      peristiwa: baru.filter((l) => /penting|buruk|baik/.test(l.jenis || "")).map((l) => ({ t: l.t, j: l.jenis })) };
+    S._awalMgg = kini; render();
+  }
   if (S && S.minggu > w0 && !S.tamat && !_kiraJalan) ringkasMasalah(w0);
   return r;
 }
@@ -239,7 +246,7 @@ function ringkasMasalah(w0) {
   const kira = {}; L.forEach((x) => (kira[x.jenis] = (kira[x.jenis] || 0) + 1));
   const nama = { isu: "isu semasa", aduan: "aduan & permohonan", berita: "berita perlu respons", komponen: "respons komponen gabungan", peristiwa: "peristiwa" };
   const t = tarikh();
-  modal(`📅 Masalah awal bulan: ${BULAN[t.bulan - 1]} ${t.tahun}`, `<p><b>${L.length}</b> masalah menunggu maklum balas anda (${baru} baharu bulan lepas)${segera ? `, <b class="merah">${segera} tamat tempoh dalam 4 minggu</b>` : ""}.</p>
+  modal(`📅 Masalah awal bulan: ${t.bulanTeks}`, `<p><b>${L.length}</b> masalah menunggu maklum balas anda (${baru} baharu bulan lepas)${segera ? `, <b class="merah">${segera} tamat tempoh dalam 4 minggu</b>` : ""}.</p>
     <p class="kecil">Setiap masalah diberi tempoh <b>3 bulan</b>. Jika tiada maklum balas, pengaruh dan sokongan rakyat akan turun.</p>
     <p>${Object.entries(kira).map(([k, n]) => `${n} ${nama[k]}`).join(" · ")}</p>
     ${L.map((x) => `<button class="pilihan" onclick="document.querySelectorAll('.modal').forEach(m=>m.remove());${x.go}render();window.scrollTo(0,0)">${x.ik} ${esc(x.t)} <span class="kecil ${x.baki <= 4 ? "merah" : ""}">(${x.baki} minggu lagi)</span></button>`).join("")}`);
@@ -272,7 +279,7 @@ function ringkasMasalah(w0) {
     const r = S.ringkasMinggu;
     const peristiwa = r?.peristiwa?.length ? `<div class="kecil">${r.peristiwa.map((p) => `<div class="log-i ${p.j}">${esc(p.t)}</div>`).join("")}</div>` : "";
     const langkau = `<div class="baris"><label class="kecil">Bajet auto aduan <input type="number" step="1000" min="0" value="${S.autoBajet ?? 0}" style="width:90px" onchange="S.autoBajet=Math.max(0,+this.value||0);simpan()"></label></div><p class="kecil">Auto-urus menyelesaikan aduan murah ikut bajet setiap minggu; berhenti bila ada perkara penting, isu atau notis.</p>`;
-    h = h.replace(/(<section class="kad"><h3>📊 Minggu lepas<\/h3>[\s\S]*?)(<\/section>)/, `$1${peristiwa}${langkau}$2`);
+    h = h.replace(/(<section class="kad"><h3>📊 Bulan lepas<\/h3>[\s\S]*?)(<\/section>)/, `$1${peristiwa}${langkau}$2`);
     return kadTutorial() + h.replace(`<section class="kad peta-mini"`, kadMisi() + `<section class="kad peta-mini"`) + `<section class="kad">${kadSejarah()}</section>`;
   };
 }

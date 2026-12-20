@@ -1093,6 +1093,11 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - Simpanan lama dimigrasi sekali (`migrasiTempohMasalah`): masalah sedia ada dilanjutkan kepada tempoh 3 bulan.
 - Ujian t137: 6 bulan berturut-turut, setiap tekan tepat ke minggu pertama bulan depan (4–5 minggu), ringkasan masalah muncul, penalti selepas 3 bulan dikenakan.
 
+### 6.4.10.41 Tarikh Bulan & Tahun, Ringkasan Bulan Lepas
+- Header menunjukkan **bulan dan tahun** sahaja, contohnya "Januari 2027", "Februari 2027" (sebelum ini "Minggu 1 · 4 Jan 2027"). Menu simpanan dan mesej selepas Bulan Seterusnya juga guna format ini.
+- Kad tab Utama "📊 Minggu lepas" kini **"📊 Bulan lepas"**: perubahan sokongan, wang, pengaruh, masalah baharu dan peristiwa penting sepanjang sebulan, bukan minggu terakhir sahaja.
+- Ujian t138.
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim
