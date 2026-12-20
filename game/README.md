@@ -139,6 +139,8 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 - Permohonan rakyat dalam tab Aduan; jumlah kos bantuan dikira terus; pilihan sumber dana diingat
 - Gaji pegawai peribadi RM1,000–RM2,000 sebulan
 
+## Panduan induk
+- `docs/PANDUAN_INDUK_KERUSI.md` (dan `.pdf`): matriks status A–Z disemak terhadap kod, masalah diketahui dan pelan naik taraf enam bidang
+
 ## Belum dibina
-- Bertanding DUN dan Parlimen serentak
 - Pembentukan kabinet penuh oleh PM (pemain sebagai PM)

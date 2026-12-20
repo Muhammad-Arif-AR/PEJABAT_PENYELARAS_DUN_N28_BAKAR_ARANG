@@ -1,0 +1,310 @@
+# KERUSI: Jalan ke Putrajaya — Panduan Induk (versi pembangun)
+
+**Versi:** 1.0, 20 Disember 2026
+**Asas:** Kod sebenar dalam repo (67 modul, ~18,000 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.38), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
+
+Dokumen ini berbeza daripada PDF KERUSI 2.0 dalam satu perkara penting: **setiap status di sini disemak terhadap kod yang wujud**, bukan andaian. PDF itu dijadikan senarai semak; pelan di sini disesuaikan dengan seni bina sebenar game.
+
+---
+
+## Kandungan
+
+0. Cara membaca dokumen ini
+1. Identiti dan prinsip reka bentuk
+2. Seni bina sebenar (dan kenapa tidak ditulis semula)
+3. Gelung permainan dan sumber
+4. Matriks status A–Z (disemak terhadap kod)
+5. Apa yang telah dibina: kronologi fasa
+6. Lima ciri tersendiri KERUSI
+7. Masalah yang diketahui
+8. Pelan naik taraf: Enam Bidang
+9. Definisi Siap dan aliran ujian
+10. Peraturan kandungan
+11. Arahan ringkas untuk AI Coding Agent
+12. Keputusan yang menunggu pemilik projek
+
+---
+
+## 0. Cara membaca dokumen ini
+
+| Label | Maksud |
+|---|---|
+| ✅ ADA | Wujud dalam kod, ada aliran pemain dan diuji |
+| 🟡 SEBAHAGIAN | Wujud tetapi belum lengkap atau belum bersambung dengan sistem lain |
+| 🔴 ROSAK / TIDAK SEIMBANG | Wujud tetapi memberi hasil salah atau tidak seimbang |
+| ⬜ BELUM | Tiada pelaksanaan |
+| ⛔ TIDAK SESUAI | Bercanggah dengan seni bina atau platform; tidak akan dibuat |
+
+Rujukan modul ditulis sebagai `nama.js` (dalam folder `game/`).
+
+---
+
+## 1. Identiti dan prinsip reka bentuk
+
+**Genre:** simulasi kerjaya politik Malaysia, berasaskan minggu. Pemain bermula sebagai ahli akar umbi di mana-mana DM/DUN/Parlimen dan boleh naik hingga Perdana Menteri, Presiden parti atau Pengerusi gabungan.
+
+**Prinsip yang dipegang (disahkan oleh pemilik projek):**
+
+1. **Integrasi lebih penting daripada jumlah menu.** Setiap perubahan keadaan (keluar gabungan, tukar parti, kalah kerusi) mesti mengalir ke semua sistem berkaitan: mesyuarat, kerusi, jawatan, berita dan dana.
+2. **Data kerusi sebenar, watak rekaan.** 222 Parlimen dan 600 DUN berserta DM, pemilih dan peratus kaum adalah data sebenar (anggaran pada peringkat DM). Parti dan negara sebenar dibenarkan; pemimpin, NPC, media, syarikat dan peristiwa adalah rekaan.
+3. **Setiap tindakan ada kos, masa, risiko dan kesan.** Tiada ganjaran percuma.
+4. **Pemain mesti faham sebab.** Jika sokongan naik atau turun, pemain patut boleh lihat puncanya.
+5. **Ayat penuh.** Tiada teks dipotong dengan "…" dalam berita, isu, log atau tajuk.
+6. **Mesra telefon dahulu.** Lebar 360px tanpa limpahan mendatar.
+7. **Neutral politik.** Game bukan alat propaganda; tiada dakwaan tentang individu sebenar.
+
+---
+
+## 2. Seni bina sebenar
+
+### 2.1 Struktur
+- **Skrip klasik** (bukan modul ES) dimuat mengikut susunan `index.html`, kemudian digabung oleh `bina-artifak.sh` menjadi `game.bundle.js` (esbuild).
+- **Satu keadaan global `S`** (disimpan sebagai JSON). Ini sudah pun "canonical GameState" yang dicadangkan PDF.
+- **Corak pembalut (wrapper):** modul kemudian menambah tingkah laku dengan menggantikan fungsi global, contohnya `const _x = render; render = function(){ … _x(); }`. Ini membolehkan ciri baharu ditambah tanpa menyentuh fail lama.
+- **Data:** `data/index.js` (negeri, kerusi, keputusan), `data/dm/<negeri>.js` dimuat apabila diperlukan (lazy-load sudah ada).
+- **Pengawal permulaan** `boot.js`: jika skrip gagal atau simpanan rosak, pemain diberi pilihan Muat semula / Salin simpanan / Mula baru.
+
+### 2.2 Simpanan
+- Auto-simpan ke `localStorage`, 3 slot manual, eksport/import fail (`menu.js`).
+- Simpanan awan ikut akaun Claude, dengan versi `VERSI_SIMPAN = 2` (`awan.js`).
+- Migrasi simpanan lama dibuat secara setempat (contoh: `migrasiKerusiGab()` dalam `gabdinamik.js`). Dasar: **tambah di hujung senarai** supaya indeks simpanan lama kekal (`dasar2.js`).
+
+### 2.3 Platform
+- Diterbitkan sebagai artifak Claude awam. Kebolehan yang diisytihar: `db` (papan pendahulu dan simpanan awan), `user`, `downloads`.
+- Rangkaian ke hos luar terhad. Semua aset (logo SVG, data, fon sistem) dibundel.
+
+### 2.4 Kenapa tidak ditulis semula seperti cadangan PDF
+PDF mencadangkan struktur `src/core`, `src/domain`, event sourcing, Web Workers, MapLibre dan IndexedDB.
+
+| Cadangan PDF | Keputusan | Sebab |
+|---|---|---|
+| Struktur `src/` berlapis | ⛔ | Tulis semula 18k baris tanpa nilai kepada pemain; risiko regresi tinggi |
+| MapLibre / vector tiles | ⛔ | Bergantung pada hos luar; peta petak DM sedia ada cukup ringan untuk telefon |
+| IndexedDB | ⛔ buat masa ini | `localStorage` + awan mencukupi; saiz simpanan masih kecil |
+| Web Workers | ⛔ buat masa ini | Simulasi 822 kerusi masih pantas di telefon |
+| Seeded RNG | ✅ ambil | Lihat 8.3; `rawakB(seed)` sudah ada dalam `tambahan.js` |
+| Lejar transaksi | ✅ ambil | Lihat 8.2 |
+| Reason codes / sebab | ✅ ambil | Lihat 8.5 |
+
+Prinsipnya: ambil **idea** PDF, kekalkan **seni bina** sedia ada.
+
+---
+
+## 3. Gelung permainan dan sumber
+
+### 3.1 Gelung mingguan (seperti yang wujud)
+```
+Pemain buat tindakan (ceramah, ziarah, aduan, mesyuarat, projek, kempen…)
+  → kos ditolak serta-merta (wang / dana / peruntukan / cooldown)
+  → tekan "Minggu Seterusnya"
+  → "Perkara penting" menyekat jika ada keputusan wajib
+     (mesyuarat gabungan, cadangan mesyuarat pimpinan, undi Dewan, notis isu)
+  → gaji & elaun mingguan, NPC/parti lain bergerak, isu & berita baharu
+  → ringkasan minggu lepas di tab Utama
+```
+Penutupan bulanan: gaji pegawai, potongan tabung parti dan mesyuarat bulanan setiap peringkat (`majlis.js`).
+
+### 3.2 Sumber
+| Sumber | Lokasi kod | Nota |
+|---|---|---|
+| Wang peribadi `S.wang` | merata | Gaji asas RM20,000 seminggu (ditetapkan pemilik) |
+| Tabung parti `S.tabung[unit]` | `game.js` `masukDana`, `dana.js` | Ketua guna terus; jawatan lain memohon |
+| Peruntukan kerajaan | `kabinet.js`, `bajetnegeri.js` | Hangus semasa pilihan raya |
+| Pengaruh `S.pengaruh` 0–100 | merata | Pulangan berkurang apabila tinggi |
+| Integriti `S.integ` 0–100 | SPRM, peristiwa | |
+| Sokongan DM ikut kaum | `game.js`, `nasional.js` | Asas dikalibrasi dengan keputusan sebenar |
+| Kesihatan & tekanan | `kehidupan.js`, `penyempurnaan.js` | |
+| Masa | slot jadual mingguan (`penyempurnaan.js`) | |
+
+---
+
+## 4. Matriks status A–Z (disemak terhadap kod)
+
+| Huruf | Bidang | Status | Bukti (modul) | Jurang sebenar |
+|---|---|---|---|---|
+| A | Identiti & genre | ✅ | keseluruhan | — |
+| B | Benchmark | ✅ | — | Prinsip sahaja; tiada aset pihak lain diambil |
+| C | Kerjaya 8 tahap | ✅ | `lantikan.js`, `jawatan2.js`, `kabinet.js`, `pencen.js`, `kehidupan.js` | Laluan cabang (strategis, tokoh masyarakat) belum jelas |
+| D | Gelung, masa, sumber | 🟡 | `game.js`, `sistem.js` | Wang tidak seimbang (lihat 7.1) |
+| E | Watak & kemahiran | ✅ | 22 kemahiran, `kemahiran2.js`, `meta.js` (latar, avatar) | — |
+| F | Parti & organisasi | ✅ | pemilihan 2 tahun, carta, Muktamar, disiplin, `carta.js`, `gabkembang.js` | — |
+| G | Gabungan & rundingan | ✅ | `gabdinamik.js`, `pakatan.js`, `rundingankerusi.js`, mandat (6.4.10.38) | Tawaran AI belum ada "garis merah" eksplisit |
+| H | Pilihan raya | ✅ | `nasional.js`, `kempen.js`, malam pengiraan undi (`game.js`) | Log faktor keputusan belum dipaparkan |
+| I | Peta | ✅ | Peta Malaysia, peta petak DM, Peta Kekuatan | — |
+| J | Rakyat & isu | ✅ | `isupintar.js`, `isuaduan.js`, 60+ aduan, `masyarakat.js` | — |
+| K | Kempen & bilik gerakan | ✅ | `kempen.js` (had SPR 300k/500k/1j), `pengarahpr.js` | — |
+| L | Parlimen & DUN | ✅ | `dewan.js`, `dewan2.js`, whip, usul, PAC | — |
+| M | Kerajaan & kabinet | ✅ | `kabinet.js`, `kerajaan2.js` (KPI, rombakan, undi tidak percaya) | Pemain sebagai PM membentuk kabinet penuh: semak semula |
+| N | Dasar & manifesto | ✅ | manifesto PRU/PRN, penjejak janji (`tunaikanJanji`), `dasar2.js` | — |
+| O | Ekonomi & lejar | 🔴 | `belanjawan.js`, `akaun.js` | `S.wang` diubah terus di banyak tempat; tiada lejar tunggal |
+| P | Projek, GLC, aset | ✅ | `projek.js` (570 jenis), `glc.js`, `glc2.js`, `harta*.js`, `niaga.js` | — |
+| Q | Media | ✅ | `berita.js` (200+ templat, susulan, 9 seksyen), `sosial.js` | — |
+| R | AI NPC | 🟡 | 3 seteru bermemori (`kehidupan.js`), komponen gabungan (`komponen.js`) | Parti lawan tiada matlamat/sebab yang dicatat; kritik komponen terlalu kerap |
+| S | Kehidupan & legasi | ✅ | `kehidupan.js`, skor warisan (`lanjutan.js`), pewaris | — |
+| T | Peristiwa & krisis | ✅ | `peristiwa.js` (amaran awal, rantaian) | Kesan tertunda belum seragam |
+| U | UI/UX | ✅ | `ui.js`, bar bawah, mod gelap, saiz teks, imbasan 360px | — |
+| V | Seni bina | ✅ | Lihat bahagian 2 | — |
+| W | Data & kandungan | ✅ | `data/`, label anggaran DM dalam README | — |
+| X | Simpan/muat | ✅ | 3 slot, eksport/import, awan v2, `boot.js` | — |
+| Y | QA | ✅ | 90+ ujian regresi, audit 300 minggu, imbasan UI | Tiada RNG berbenih untuk ulang bug |
+| Z | Roadmap | ✅ | Dokumen ini | — |
+
+**Kesimpulan:** 22 daripada 26 bidang sudah ADA. Jurang sebenar tertumpu pada **O (lejar), R (AI lawan), D (imbangan)** dan **penerangan sebab**.
+
+---
+
+## 5. Apa yang telah dibina: kronologi fasa
+
+| Fasa / Bahagian | Isi utama |
+|---|---|
+| Asas | Data 16 negeri, 222 Parlimen, 600 DUN, DM; pilih kawasan; tab DM; aduan & isu; PRN; malam pengiraan undi |
+| Kerajaan | Menteri & TM, Belanjawan Persekutuan dan Negeri, GLC, sokongan majoriti PM/MB, Senator, Ahli Majlis |
+| Parti | Pemilihan 2 tahun, jawatan lantikan, sayap, tabung, kumpul dana, tubuh parti (RoS), lompat parti |
+| Fasa 1–2 | Imbangan; gabungan dinamik, jawatankuasa gabungan, nama ikut kaum, hubungan komponen |
+| Fasa 3 | Tab Berita, agenda mesyuarat pintar, isu & aduan pintar |
+| Fasa 4–5 | 65 perniagaan, 43 pelaburan, harta & tanah 115 jenis; tab Kemahiran 4 subtab |
+| Fasa 6 | Misi, sasaran kerjaya, pencapaian, tutorial, langkau 4 minggu, tahap kesukaran, graf sejarah |
+| Fasa 7 | 570 jenis projek, projek mega berperingkat, indeks ekonomi |
+| Fasa 8–9 | Kehidupan, seteru, debat; kempen, tinjauan, pengundi berlapis |
+| Fasa 10–12 | Dewan interaktif, Istana, kenalan; media sosial, mod senario (5 senario), mod mampat |
+| Fasa 13–15 | Peristiwa pintar & amaran awal; 16 staf & kesetiaan; tadbir urus (KPI, undi tidak percaya, Audit Negara) |
+| Fasa 16–19 | Antarabangsa (20 negara); masyarakat & kawasan; meta (avatar, penasihat, ensiklopedia, aksesibiliti); ucapan interaktif, PAC |
+| 6.4.10.23–29 | Borang pendaftaran 4 langkah, 66 parti SPR, simpanan awan, carian log, muat turun kad PRU, panduan bertugas, cabaran senario, skor warisan, papan pendahulu |
+| 6.4.10.30–32 | Respons sepadan dengan isi berita; 29 aset parti; pembetulan sokongan DM vs ramalan |
+| 6.4.10.33 | Had belanja SPR: DUN RM300k, Parlimen RM500k, dua kerusi RM1 juta |
+| 6.4.10.34 | Mesyuarat gabungan terbatal jika parti keluar atau ditendang (tidak lagi menyekat minggu) |
+| 6.4.10.35 | Kerusi ikut parti apabila bertukar gabungan, dengan migrasi simpanan lama |
+| 6.4.10.36 | Berita susulan tanpa bersarang, tiada tajuk berulang dalam 3 minggu, respons SPR khusus |
+| 6.4.10.37 | Ayat penuh: semua pemotongan teks dibuang |
+| 6.4.10.38 | Mandat runding gabungan: Presiden atau AJK Pusat; cadangan dibawa ke Mesyuarat Pimpinan Pusat |
+| Pembetulan terkini | `hadBonus` tidak lagi ranap apabila DM berubah; statistik "Pencapaian" tidak lagi "undefined"; togol peta muat di 360px |
+
+---
+
+## 6. Lima ciri tersendiri KERUSI
+
+1. **Peringkat DM sebenar.** Setiap kerusi dipecah ke Daerah Mengundi sebenar dengan sokongan ikut kaum. Malam pengiraan undi dikira DM demi DM.
+2. **Struktur parti berlapis yang realistik.** Pusat, Negeri, Bahagian, Cawangan, sayap, Lajnah, Majlis Syura; ada peraturan satu jawatan dan lantikan oleh Ketua.
+3. **Gabungan hidup.** Komponen boleh mengkritik, berbaik dengan lawan, keluar atau ditendang. Kerusi mengikut parti dan rundingan memerlukan mandat mesyuarat.
+4. **Berita bersebab dengan susulan.** Berita lahir daripada peristiwa game; respons pemain dinilai ikut kemahiran dan boleh mencetuskan susulan.
+5. **Kerjaya penuh hingga legasi.** Umur, kesihatan, pewaris, pencen dan skor warisan.
+
+---
+
+## 7. Masalah yang diketahui
+
+### 7.1 Imbangan (dari audit 300 minggu)
+| Masalah | Pemerhatian | Cadangan |
+|---|---|---|
+| Wang terkumpul | ~RM6.3 juta selepas 6 tahun | Perbelanjaan wajib berskala jawatan; kos gaya hidup; lejar untuk mengesan sumber |
+| Pengaruh tepu | Mudah mencecah ~98 | Susut mingguan apabila >70; pulangan berkurang lebih kuat |
+| Integriti tepu | Mudah mencecah 100 | Godaan & ujian integriti lebih kerap pada jawatan tinggi |
+| Kritik komponen | Terlalu kerap | Kebarangkalian ikut hubungan dan cooldown setiap komponen |
+
+### 7.2 Teknikal
+- **319 panggilan `Math.random`** tanpa benih: bug sukar diulang.
+- **`S.wang` diubah terus** di banyak modul: tiada jejak audit tunggal.
+- **README "Belum dibina" lapuk:** bertanding dua kerusi kini sudah ada (`calonkerusi.js`).
+
+---
+
+## 8. Pelan naik taraf: Enam Bidang
+
+Setiap pakej kerja di bawah mempunyai keutamaan (P0 paling penting), modul yang terlibat dan kriteria lulus.
+
+### 8.1 Bidang 1: Realiti dunia
+| # | Pakej | Modul | Kriteria lulus |
+|---|---|---|---|
+| 1.1 | **Pengesan invarian dalam game** (dari ujian t134): semak NaN, julat, kerusi tidak sepadan, mesyuarat tergantung; baiki sendiri jika boleh | modul baharu `invarian.js` | Audit 300 minggu: 0 pelanggaran; ralat dilog dalam mod pembangun |
+| 1.2 | **Corak "bersih" apabila keadaan berubah**: setiap sistem yang bergantung pada gabungan/parti/jawatan mendaftar fungsi pembersih (seperti `bersihMesyGab`) | `gabdinamik.js`, `menu.js` | Tukar parti/gabungan tidak meninggalkan mesyuarat, cadangan atau jawatan tergantung |
+
+### 8.2 Bidang 2: Gameplay dan cabaran (P0)
+| # | Pakej | Modul | Kriteria lulus |
+|---|---|---|---|
+| 2.1 | **Lejar wang tunggal** `ubahWang(jumlah, kategori, sebab)`; semua `S.wang +=` dialih ke fungsi ini; simpan 200 transaksi terakhir | `game.js`, `akaun.js` + semua modul | Jumlah lejar = perubahan baki; tab Kewangan papar pecahan ikut kategori |
+| 2.2 | **Imbangan ekonomi** berdasarkan data lejar | `sistem.js` | Pemain biasa: RM0.5–1.5 juta pada tahun 6; masih boleh muflis jika boros |
+| 2.3 | **Barisan kesan tertunda** `S.tertunda[]` {minggu, jenis, data, sebab} | modul baharu | Kesan muncul pada minggu yang dijanjikan, kekal selepas simpan/muat |
+
+### 8.3 Bidang 3: Integrasi sistem (P1)
+| # | Pakej | Modul | Kriteria lulus |
+|---|---|---|---|
+| 3.1 | **RNG berbenih**: `S.benih` + `rawak()` menggantikan `Math.random` dalam logik simulasi (bukan animasi) | `tambahan.js` (`rawakB`), semua modul | Benih + tindakan sama → keadaan akhir sama dalam ujian |
+| 3.2 | **Ujian aliran hujung ke hujung**: projek (lulus → lejar → siap → sokongan → berita), keluar gabungan, menang PRN → Exco | ujian scratchpad | Setiap aliran lulus dalam regresi |
+
+### 8.4 Bidang 4: Kecerdasan AI (P2)
+| # | Pakej | Modul | Kriteria lulus |
+|---|---|---|---|
+| 4.1 | **AI parti lawan bermatlamat**: setiap parti ada matlamat (pertahan kerusi, rampas kerusi, bina gabungan), bajet dan senarai tindakan dengan skor utiliti | modul baharu `ailawan.js` | Setiap tindakan NPC ada kod sebab, contohnya `SOKONGAN_MEROSOT + DANA_ADA` |
+| 4.2 | **Komponen gabungan ikut hubungan**: kebarangkalian kritik = f(hubungan, isu semasa), cooldown 6 minggu setiap komponen | `komponen.js` | Purata kritik ≤ 1 setiap 4 minggu apabila hubungan > 60 |
+| 4.3 | **Memori politik diperluas**: janji, bantuan, pengkhianatan dicatat untuk NPC penting (bukan sahaja 3 seteru) | `kehidupan.js`, `komponen.js` | NPC menyebut semula janji lama dalam peristiwa |
+
+### 8.5 Bidang 5: Visual dan pengalaman (P1)
+| # | Pakej | Modul | Kriteria lulus |
+|---|---|---|---|
+| 5.1 | **Panel "Kenapa berubah?"**: setiap perubahan sokongan DM, pengaruh dan integriti direkod bersama punca; dipapar bila pemain tekan angka | `ui.js`, `game.js` | Pemain boleh lihat 5 punca terbesar minggu lepas bagi mana-mana DM |
+| 5.2 | **Garis masa kerjaya**: peristiwa utama (menang/kalah, jawatan, krisis) boleh ditapis | `meta.js`, `berita.js` | Tapis ikut jenis dan tahun; buka rekod asal |
+| 5.3 | **Log faktor pilihan raya**: selepas keputusan, papar kenapa menang/kalah (calon, kempen, isu, gabungan) | `nasional.js` | Setiap kerusi pemain ada pecahan faktor |
+
+### 8.6 Bidang 6: Kedalaman simulasi (P3)
+| # | Pakej | Modul | Kriteria lulus |
+|---|---|---|---|
+| 6.1 | **Senario tambahan**: kerajaan majoriti tipis, selepas perpecahan parti, krisis ekonomi (kini 5 senario) | `sosial.js`, `lanjutan.js` | Setiap senario ada keadaan mula yang sah dan objektif |
+| 6.2 | **Laluan kerjaya bercabang**: strategis parti, tokoh masyarakat, ahli perniagaan politik | `lantikan.js`, `sistem.js` | Sasaran kerjaya berbeza ikut laluan |
+| 6.3 | **Legasi rentas generasi**: pewaris mewarisi sebahagian rangkaian dan reputasi | `kehidupan.js` | Permainan baharu sebagai pewaris membawa bonus/risiko |
+
+### 8.7 Urutan pelaksanaan
+```
+P0  2.1 Lejar → 2.2 Imbangan → 1.1 Invarian
+P1  5.1 "Kenapa berubah?" → 3.1 RNG berbenih → 5.3 Log faktor PRU
+P2  4.2 Komponen ikut hubungan → 4.1 AI lawan → 2.3 Kesan tertunda → 4.3 Memori
+P3  5.2 Garis masa → 6.1 Senario → 6.2 Laluan → 6.3 Legasi
+```
+
+---
+
+## 9. Definisi Siap dan aliran ujian
+
+Satu perubahan dianggap **siap** apabila:
+1. Ujian khusus ditulis dan lulus (contoh: t128 had SPR, t133 mandat runding).
+2. **Regresi penuh** (90+ ujian Playwright) lulus tanpa ralat.
+3. **Audit panjang** (t134, 300 minggu) tiada NaN, nilai luar julat, minggu tersekat, kerusi tidak sepadan atau "undefined".
+4. **Imbasan UI** (t135) semua tab dan subtab pada 360px: tiada limpahan dan tiada "undefined".
+5. Dokumen dikemas kini (`### 6.4.10.N` dalam `REKA_BENTUK_GAME.md`, README).
+6. Commit dan push ke cawangan pembangunan.
+7. Bina artifak → semakan paparan (`"errors": []`) → terbit.
+8. Laporan kepada pemilik dalam Bahasa Melayu, termasuk apa yang tidak diuji.
+
+Simpanan lama tidak boleh rosak: setiap perubahan struktur `S` mesti ada migrasi.
+
+---
+
+## 10. Peraturan kandungan
+
+- NPC, media, syarikat dan pemimpin adalah **rekaan**; parti dan negara sebenar dibenarkan.
+- Data DM (pemilih, kaum) dilabel **anggaran**; data kerusi dari warta SPR melalui Wikipedia.
+- Tiada teks dipotong.
+- Tiada data peribadi pengundi sebenar.
+- Simulasi rasuah/lobi mesti memodelkan akibat (SPRM, mahkamah), bukan mengajar cara menyembunyikannya.
+
+---
+
+## 11. Arahan ringkas untuk AI Coding Agent
+
+> Anda menyambung pembangunan **KERUSI: Jalan ke Putrajaya**, game vanilla JS yang sudah lengkap (67 modul).
+> 1. Baca `docs/PANDUAN_INDUK_KERUSI.md`, `docs/REKA_BENTUK_GAME.md` dan `game/README.md`.
+> 2. **Jangan tulis semula seni bina.** Tambah ciri melalui modul baharu dan corak pembalut; tambah modul dalam `index.html` dan `bina-artifak.sh` mengikut susunan.
+> 3. Semak bahagian 4 (matriks status) sebelum membina; jangan duplikasi ciri yang ADA.
+> 4. Ikut urutan 8.7. Satu pakej setiap pusingan.
+> 5. Setiap perubahan struktur `S` perlu migrasi untuk simpanan lama.
+> 6. Ikut Definisi Siap (bahagian 9). Laporkan hasil ujian sebenar, bukan andaian.
+> 7. Ikut peraturan kandungan (bahagian 10).
+
+---
+
+## 12. Keputusan yang menunggu pemilik projek
+
+1. **Sasaran wang:** berapa wang yang munasabah bagi pemain pada tahun 3 dan tahun 6? (Cadangan: RM0.5–1.5 juta pada tahun 6.)
+2. **Gaji asas RM20,000 seminggu:** kekal, atau diimbangi dengan perbelanjaan wajib yang lebih tinggi?
+3. **Susut pengaruh:** setuju pengaruh menyusut perlahan apabila melebihi 70?
+4. **Kekerapan kritik komponen:** setuju had ~1 kritik setiap 4 minggu apabila hubungan baik?
+5. **Mula pakej P0** (lejar + imbangan) sekarang?
