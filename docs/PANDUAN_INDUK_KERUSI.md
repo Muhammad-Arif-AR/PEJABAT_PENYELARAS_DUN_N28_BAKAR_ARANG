@@ -98,7 +98,8 @@ Pemain buat tindakan (ceramah, ziarah, aduan, mesyuarat, projek, kempen…)
   → kos ditolak serta-merta (wang / dana / peruntukan / cooldown)
   → tekan "Bulan Seterusnya" (terus ke minggu pertama bulan depan;
      simulasi tetap dikira minggu demi minggu)
-  → "Perkara penting" menyekat / menghentikan langkau jika ada keputusan wajib
+  → hanya keputusan rasmi (mesyuarat, AGM, pemilihan, tawaran) menyekat;
+     isu, aduan, berita & peristiwa terkumpul ke awal bulan, tempoh 3 bulan
      (mesyuarat gabungan, cadangan mesyuarat pimpinan, undi Dewan, notis isu)
   → gaji & elaun mingguan, NPC/parti lain bergerak, isu & berita baharu
   → ringkasan minggu lepas di tab Utama
@@ -309,5 +310,6 @@ Keputusan pemilik (20 Dis 2026):
 3. **Susut pengaruh melebihi 70:** setuju. ✅ Dibuat.
 4. **Had kritik komponen:** tidak setuju; kekal seperti sedia ada.
 5. **Butang masa:** "Minggu Seterusnya" diganti "Bulan Seterusnya". ✅ Dibuat.
+6. **Masalah terkumpul:** semua masalah sebulan keluar pada awal bulan; setiap masalah bertempoh 3 bulan, jika diabaikan pengaruh/populariti turun. ✅ Dibuat (6.4.10.40).
 
 Masih menunggu: mula pakej P0 (lejar wang).

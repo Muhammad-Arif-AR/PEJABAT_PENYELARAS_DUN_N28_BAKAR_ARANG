@@ -85,14 +85,14 @@ function partiLawanRawak() {
 function respBaru(o) {
   S.respKomp ??= [];
   if (S.respKomp.some((r) => r.jenis === o.jenis && r.c === o.c)) return null;
-  const r = { id: (S.nextId = (S.nextId || 1) + 1), w: S.minggu, tamat: S.minggu + 2, ...o };
+  const r = { id: (S.nextId = (S.nextId || 1) + 1), w: S.minggu, tamat: S.minggu + TEMPOH_MASALAH, ...o };
   S.respKomp.push(r); return r;
 }
 function komponenMingguan() {
   if (!adaParti()) { S.respKomp = []; return; }
   const L = hubKomp();
   // Tamat tempoh: diam dikira "abaikan"
-  (S.respKomp || []).filter((r) => S.minggu > r.tamat).forEach((r) => { jawabKomp(r.id, "abai", true); });
+  (S.respKomp || []).filter((r) => S.minggu > r.tamat).forEach((r) => { jawabKomp(r.id, "abai", true); penaltiMasalah(1); });
   S.respKomp = (S.respKomp || []).filter((r) => L.includes(r.c) && S.minggu <= r.tamat);
   S.baikMusuh = (S.baikMusuh || []).filter((b) => S.minggu - b.w < 26);
   L.forEach((c) => {
@@ -177,7 +177,7 @@ function kadHubKomp() {
   perkaraPenting = function () {
     const L = _pp.apply(this, arguments);
     if (S && adaParti()) {
-      (S.respKomp || []).forEach((r) => L.push({ t: r.jenis === "kritik" ? `🗯️ ${r.c} mengkritik ${parti().id}: beri respons` : `🤝 ${r.c} berbaik dengan ${r.p}: beri respons`, go: "TAB='parti';SUBTAB['parti']='gabungan';" }));
+      (S.respKomp || []).forEach((r) => L.push({ masalah: true, t: r.jenis === "kritik" ? `🗯️ ${r.c} mengkritik ${parti().id}: beri respons` : `🤝 ${r.c} berbaik dengan ${r.p}: beri respons`, go: "TAB='parti';SUBTAB['parti']='gabungan';" }));
       // Amaran keluar komponen ditunjuk dalam kad (tidak menyekat minggu)
     }
     return L;

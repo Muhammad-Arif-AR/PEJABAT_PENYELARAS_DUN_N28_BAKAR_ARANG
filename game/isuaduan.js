@@ -151,8 +151,8 @@ const _kk = (m, c, i) => ({ melayu: m, cina: c, india: i });
     { t: "Diam", kos: 0, kesan: _kk(-1, -1, -1) }] },
 ].forEach((x) => { if (!ISU.some((y) => y.t === x.t)) ISU.push(x); });
 
-// ---------- Sehingga 2 isu serentak, tempoh 2 minggu ----------
-const MAKS_ISU = 2, TEMPOH_ISU = 2;
+// ---------- Sehingga 10 isu serentak, tempoh 3 bulan (13 minggu) ----------
+const MAKS_ISU = 10, TEMPOH_ISU = TEMPOH_MASALAH;
 let _jawabIsu = false;
 function isuL() { S.isuL ??= []; if (S.isu && !_jawabIsu) { S.isuL.push({ ...S.isu, w: S.minggu }); S.isu = null; } return S.isuL; }
 const bakiIsu = (i) => i.w + TEMPOH_ISU - S.minggu;
@@ -176,7 +176,7 @@ const bakiIsu = (i) => i.w + TEMPOH_ISU - S.minggu;
 function isuMingguan() {
   const L = isuL();
   for (let i = L.length - 1; i >= 0; i--) if (bakiIsu(L[i]) <= 0) {
-    kesanSemua(-0.5); log(`Anda tidak memberi respons kepada isu "${L[i].t}". Rakyat kecewa.`, "buruk"); L.splice(i, 1);
+    kesanSemua(-0.5); penaltiMasalah(1.5); log(`Anda tidak memberi respons kepada isu "${L[i].t}" dalam 3 bulan. Rakyat kecewa (pengaruh −1.5).`, "buruk"); L.splice(i, 1);
   }
   if (Math.random() < 0.4) isuBaru(); // isu lebih kerap (selain isu biasa)
   if (Math.random() < 0.5) aduanBaru(); // aduan lebih kerap

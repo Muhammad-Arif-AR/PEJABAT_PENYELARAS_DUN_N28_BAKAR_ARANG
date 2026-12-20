@@ -185,7 +185,7 @@ function projekMingguan(tahunBaru) {
       p.st = "bengkalai"; _vir(-2); kesanSemua(-0.15);
       log(`🏚️ Kontraktor ${p.nama} lari! Projek terbengkalai.`, "buruk penting");
       if (typeof beritaBaru === "function") beritaBaru({ sek: "kawasan", jenis: "kritik", pemain: true, tajuk: `Projek ${p.nama} terbengkalai, penduduk marah` });
-      if (p.dm != null && DM[p.dm]) S.aduan.push({ id: S.nextId++, k: "Pembangunan", t: `Projek ${p.nama} terbengkalai`, dm: p.dm, kos: Math.round(Math.min(p.kos * 0.2, 200000) / 100) * 100, had: 6, umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
+      if (p.dm != null && DM[p.dm]) S.aduan.push({ id: S.nextId++, k: "Pembangunan", t: `Projek ${p.nama} terbengkalai`, dm: p.dm, kos: Math.round(Math.min(p.kos * 0.2, 200000) / 100) * 100, had: TEMPOH_MASALAH, umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
       return;
     }
     p.kemajuan = Math.min(100, p.kemajuan + laju);

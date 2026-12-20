@@ -1080,8 +1080,18 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 ### 6.4.10.39 Gaji Ikut Kerjaya, Susut Pengaruh & Bulan Seterusnya
 - **Gaji asas mingguan ikut kerjaya sebelum politik** (dipilih semasa pendaftaran), menggantikan RM20,000 untuk semua: Tiada / Aktivis RM5,000, Guru RM5,500, Ustaz/ustazah RM6,000, Anak ahli politik RM6,500, Usahawan RM7,000, Doktor RM7,500, Peguam RM8,000 (minimum RM5k, maksimum RM8k). Kadar dipaparkan pada pilihan kerjaya di borang pendaftaran.
 - **Susut pengaruh:** apabila pengaruh melebihi 70, 4% daripada lebihan hilang setiap minggu (98 → susut ~1.1 seminggu); susut ini tidak menjatuhkan pengaruh bawah 70.
-- **Butang Bulan Seterusnya** menggantikan Minggu Seterusnya. Satu tekan memajukan masa ke minggu pertama bulan depan (4 atau 5 minggu); simulasi tetap dikira minggu demi minggu. Ia berhenti awal jika ada perkara penting, notis atau peristiwa (tekan sekali lagi untuk meneruskan hingga bulan depan). Jika ada isu semasa belum dijawab, pemain diminta sahkan dahulu. Auto-urus aduan ikut bajet berjalan setiap minggu. Mod 2 pemain bertukar giliran sekali selepas setiap langkau.
+- **Butang Bulan Seterusnya** menggantikan Minggu Seterusnya. Satu tekan memajukan masa ke minggu pertama bulan depan (4 atau 5 minggu); simulasi tetap dikira minggu demi minggu. Lihat 6.4.10.40 untuk peraturan masalah terkumpul. Mod 2 pemain bertukar giliran sekali selepas setiap langkau.
 - Kekerapan kritik komponen gabungan **tidak diubah** (keputusan pemilik).
+
+### 6.4.10.40 Masalah Terkumpul Bulanan & Tempoh 3 Bulan
+- **Bulan Seterusnya tidak berhenti di tengah bulan** kerana isu, aduan, berita, respons komponen, peristiwa atau notis. Semua yang berlaku sepanjang bulan terkumpul dan dipapar pada **awal bulan** dalam kad "📅 Masalah awal bulan" (senarai penuh, disusun ikut tempoh paling hampir tamat; tekan untuk terus ke tab berkaitan). Notis lain (maklum balas agensi dan sebagainya) turut kekal untuk dibaca.
+- Bulan Seterusnya hanya disekat oleh **keputusan rasmi**: mesyuarat parti/gabungan, AGM/usul, pemilihan parti, tawaran lantikan, Muktamar, cadangan Mesyuarat Pimpinan, rundingan kerajaan dan semakan projek. Kebanyakannya dijadual mengikut bulan, jadi muncul pada awal bulan.
+- **Setiap masalah diberi tempoh 3 bulan (13 minggu)**: isu semasa, aduan & permohonan rakyat (termasuk aduan susulan dan projek terbengkalai), berita ⭐ perlu respons, berita susulan, respons komponen gabungan dan peristiwa pilihan.
+- **Tiada maklum balas dalam 3 bulan**: kesan sedia ada kekal (sokongan DM/kaum turun, tular) **ditambah pengaruh turun**: isu −1.5, aduan tular −1.5, permohonan −1, berita −1, respons komponen −1, peristiwa −1.5.
+- Had serentak dinaikkan: isu 10 (sebelum ini 2), aduan 40 (12), peristiwa aktif 6 (2).
+- Auto-urus aduan kini **lalai RM0** (dimatikan); pemain menyelesaikan masalah sendiri, boleh dihidupkan semula dengan bajet.
+- Simpanan lama dimigrasi sekali (`migrasiTempohMasalah`): masalah sedia ada dilanjutkan kepada tempoh 3 bulan.
+- Ujian t137: 6 bulan berturut-turut, setiap tekan tepat ke minggu pertama bulan depan (4–5 minggu), ringkasan masalah muncul, penalti selepas 3 bulan dikenakan.
 
 ## 7. Bantuan Musim & Sumber Dana
 

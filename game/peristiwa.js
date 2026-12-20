@@ -108,7 +108,7 @@ const PERISTIWA = [
 function peristiwaMingguan() {
   S.peristiwaAktif ||= [];
   // Tamat tempoh → pilihan lalai
-  S.peristiwaAktif.filter((p) => S.minggu >= p.tamat).forEach((p) => { log(`⌛ Anda tidak memberi respons: "${p.tajuk}".`, "buruk"); laksanaPilihan(p, p.lalai, true); });
+  S.peristiwaAktif.filter((p) => S.minggu >= p.tamat).forEach((p) => { log(`⌛ Anda tidak memberi respons dalam 3 bulan: "${p.tajuk}" (pengaruh −1.5).`, "buruk"); penaltiMasalah(1.5); laksanaPilihan(p, p.lalai, true); });
   S.peristiwaAktif = S.peristiwaAktif.filter((p) => S.minggu < p.tamat);
   // Rahsia lama boleh terbongkar
   (S.rahsia || []).forEach((r) => { if (!r.bongkar && Math.random() < 0.004 + (S.sprm || 0) * 0.0002) { r.bongkar = true; _int(-6); kesanSemua(-0.8); S.sprm = (S.sprm || 0) + 10; log(`🚨 Rahsia lama terbongkar: ${r.jenis === "sogok" ? "anda pernah menerima wang kontraktor" : "anda membantu kroni secara tidak wajar"}! SPRM membuka siasatan.`, "buruk penting"); if (typeof beritaBaru === "function") beritaBaru({ sek: "skandal", jenis: "skandal", pemain: true, tajuk: `Pendedahan: ${namaPenuh()} didakwa terima wang kontraktor` }); } });
@@ -119,13 +119,13 @@ function peristiwaMingguan() {
     if (s.jenis === "defendan") { if (menang) { _vir(1); log(`⚖️ Mahkamah menolak saman ${s.lawan} terhadap anda.`, "baik penting"); } else { bayar(100000, "sendiri"); document.querySelectorAll(".toast").forEach((t) => t.remove()); _vir(-1.5); log(`⚖️ Anda kalah saman ${s.lawan} dan diarah membayar ganti rugi.`, "buruk penting"); } }
     else { if (menang) { S.wang += 50000; _vir(1); log(`⚖️ Anda menang saman terhadap ${s.lawan}; ganti rugi RM50,000.`, "baik penting"); } else log(`⚖️ Saman anda terhadap ${s.lawan} ditolak.`, "buruk"); }
   });
-  // Jana peristiwa baharu (maks 2 aktif)
-  if (S.peristiwaAktif.length >= 2 || Math.random() > 0.38) return;
+  // Jana peristiwa baharu (maks 6 aktif)
+  if (S.peristiwaAktif.length >= 6 || Math.random() > 0.38) return;
   const calon = PERISTIWA.map((P) => ({ P, w: Math.max(0, P.w()) })).filter((x) => x.w > 0 && !S.peristiwaAktif.some((p) => p.id === x.P.id));
   const jum = calon.reduce((a, x) => a + x.w, 0); if (!jum) return;
   let r = Math.random() * jum; const pilih = calon.find((x) => (r -= x.w) <= 0) || calon[0];
   const isi = pilih.P.buat();
-  const p = { uid: (S.peristiwaUid = (S.peristiwaUid || 0) + 1), id: pilih.P.id, w: S.minggu, tamat: S.minggu + 2, ...isi };
+  const p = { uid: (S.peristiwaUid = (S.peristiwaUid || 0) + 1), id: pilih.P.id, w: S.minggu, tamat: S.minggu + TEMPOH_MASALAH, ...isi };
   _fnPeristiwa[p.uid] = isi.pil.map((x) => x.k);
   p.pil = isi.pil.map((x) => ({ t: x.t }));
   S.peristiwaAktif.push(p);

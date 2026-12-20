@@ -127,7 +127,7 @@ function perkaraPenting() {
   return L;
 }
 function notisPenting(L) {
-  modal("⚠️ Perkara penting belum selesai", `<p>Anda <b>tidak boleh</b> ke minggu seterusnya selagi perkara berikut belum diselesaikan:</p>
+  modal("⚠️ Perkara penting belum selesai", `<p>Anda <b>tidak boleh</b> ke bulan seterusnya selagi perkara berikut belum diselesaikan:</p>
     ${L.map((x) => `<button class="pilihan" onclick="document.querySelectorAll('.modal').forEach(m=>m.remove());${x.go}render();window.scrollTo(0,0)">${esc(x.t)} →</button>`).join("")}`);
 }
 function tekanMinggu() {

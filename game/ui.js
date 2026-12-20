@@ -68,7 +68,7 @@ function navBawah() {
   return `<nav class="navb">${L.map(([id, ik, n, b]) => `<button class="${aktif === id ? "aktif" : ""}" onclick="TAB='${id}';render()" aria-label="${n}"><span class="ik">${ik}</span><span class="lb">${n}</span>${b ? `<i class="lencana-n">${b}</i>` : ""}</button>`).join("")}</nav>`;
 }
 function fabUI() {
-  const n = typeof perkaraPenting === "function" ? perkaraPenting().length : 0;
+  const n = typeof penting === "function" ? penting().length : typeof perkaraPenting === "function" ? perkaraPenting().length : 0;
   return `<footer><button class="besar fab${n ? " sekat" : ""}" onclick="tekanBulan()">${n ? `⚠️ ${n} perkara penting belum selesai` : "Bulan Seterusnya ▶"}</button></footer>`;
 }
 

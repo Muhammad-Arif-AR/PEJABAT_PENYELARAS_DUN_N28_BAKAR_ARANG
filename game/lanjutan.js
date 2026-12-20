@@ -247,3 +247,17 @@ function segarPapan() { const k = document.querySelector("#papan-kad"); if (k) k
     return r;
   };
 }
+
+// ---------- Migrasi: tempoh 3 bulan untuk masalah dalam simpanan lama ----------
+function migrasiTempohMasalah() {
+  if (!S || S._tempoh3) return;
+  S._tempoh3 = true;
+  (S.aduan || []).forEach((a) => { a.had = Math.max(a.had, a.umur + 1, TEMPOH_MASALAH); });
+  (S.berita || []).forEach((b) => { if (!b.resp) b.tamat = Math.max(b.tamat, b.w + TEMPOH_MASALAH); });
+  (S.respKomp || []).forEach((r) => { r.tamat = Math.max(r.tamat, r.w + TEMPOH_MASALAH); });
+  (S.peristiwaAktif || []).forEach((p) => { p.tamat = Math.max(p.tamat, p.w + TEMPOH_MASALAH); });
+}
+{
+  const _rT = render;
+  render = function (...a) { try { migrasiTempohMasalah(); } catch (e) { /* abai */ } return _rT.apply(this, a); };
+}

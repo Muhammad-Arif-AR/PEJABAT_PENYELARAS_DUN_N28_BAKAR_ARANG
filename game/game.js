@@ -364,17 +364,17 @@ function isiTabung() {
 
 // ---------- Aduan ----------
 function aduanBaru() {
-  if (S.aduan.length >= 12) return;
+  if (S.aduan.length >= HAD_ADUAN) return;
   if (Math.random() < 0.35) { // permohonan rakyat
     const p = pick(PERMOHONAN);
     if (S.aduan.some((x) => x.t === p.t)) return;
     S.aduan.push({ id: S.nextId++, k: "Permohonan", t: p.t, mohon: true, agensiKhas: p.ag, dm: rint(0, DM.length - 1), kos: Math.round(rnd(p.kos[0], p.kos[1]) / 50) * 50,
-      had: rint(3, 6), umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
+      had: TEMPOH_MASALAH, umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
     return;
   }
   const a = pick(ADUAN);
   S.aduan.push({ id: S.nextId++, ...a, dm: rint(0, DM.length - 1), kos: Math.round(rnd(a.kos[0], a.kos[1]) / 100) * 100,
-    had: rint(4, 8), umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
+    had: TEMPOH_MASALAH, umur: 0, rujuk: 0, nama: pick(NAMA_NPC) });
 }
 function kosAduan(a) { return Math.round(a.kos * (1 - 0.04 * (lvl("pentadbiran") - 1) - diskaunAduanPeg())); }
 // Agensi perlukan dana tambahan: pemain boleh menyalurkannya supaya agensi menyelesaikan aduan sepenuhnya
@@ -890,6 +890,10 @@ function kadLantikan() {
 // Gaji asas mingguan ikut kerjaya sebelum politik (dipilih semasa pendaftaran): minimum RM5,000, maksimum RM8,000.
 // Dibayar penuh SETIAP MINGGU walaupun tiada jawatan.
 const GAJI_LATAR = { "": 5000, aktivis: 5000, guru: 5500, ustaz: 6000, anakPolitik: 6500, usahawan: 7000, doktor: 7500, peguam: 8000 };
+// Setiap masalah (isu, aduan, permohonan, berita, respons komponen, peristiwa) diberi tempoh 3 bulan (13 minggu).
+// Jika tiada maklum balas dalam tempoh itu, pengaruh dan sokongan rakyat turun.
+const TEMPOH_MASALAH = 13, HAD_ADUAN = 40;
+function penaltiMasalah(p) { S.pengaruh = clamp(S.pengaruh - p, 0, 100); }
 function gajiAsas() { return GAJI_LATAR[S?.meta?.latar || ""] ?? 5000; }
 // Pecahan elaun parti satu demi satu (untuk tab Kewangan)
 function elaunPartiPecahan() {
@@ -1272,14 +1276,14 @@ function mingguSeterusnya() {
   if (S.isuRujuk) S.isuRujuk = S.isuRujuk.filter((r) => r.w > S.minggu);
   if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">${r.dm != null ? `DM ${esc(DM[r.dm].nama)} · ` : ""}${esc(r.agensi)}: ${esc(r.nota)}.${r.dm == null ? "" : r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}${r.perluDana ? ` <b>Agensi perlukan dana tambahan ${RM(r.perluDana)}: anda boleh menyalurkannya di tab Aduan.</b>` : ""}</span></p>`).join(""));
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had && a.mohon).forEach((a) => {
-    a.selesai = true; S.bonus[a.dm] -= 0.8;
-    log(`😞 Permohonan "${a.t}" daripada ${a.nama} (${DM[a.dm].nama}) tidak dilayan. Pemohon kecewa.`, "buruk");
+    a.selesai = true; S.bonus[a.dm] -= 0.8; penaltiMasalah(1);
+    log(`😞 Permohonan "${a.t}" daripada ${a.nama} (${DM[a.dm].nama}) tidak dilayan dalam 3 bulan. Pemohon kecewa (pengaruh −1).`, "buruk");
   });
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had).forEach((a) => {
     (S.aduanGagal ??= []).push({ dm: a.dm, t: a.t, k: a.k, kos: a.kos, w: S.minggu }); if (S.aduanGagal.length > 20) S.aduanGagal.shift();
     a.tular = true; S.bonus[a.dm] -= 1.5 * (1 - 0.05 * (lvl("krisis") - 1)); kesanSemua(-0.12 * (1 - 0.06 * (lvl("media") - 1)) * (1 - 0.04 * (lvl("krisis") - 1))); xp("krisis", 5);
-    S.viral = clamp(S.viral - 3, -50, 50);
-    log(`🔥 TULAR: Aduan "${a.t}" di ${DM[a.dm].nama} diabaikan dan tular di media sosial!`, "buruk");
+    S.viral = clamp(S.viral - 3, -50, 50); penaltiMasalah(1.5);
+    log(`🔥 TULAR: Aduan "${a.t}" di ${DM[a.dm].nama} tidak diberi maklum balas dalam 3 bulan dan tular di media sosial! (pengaruh −1.5)`, "buruk");
   });
   S.aduan = S.aduan.filter((a) => !a.selesai && !a.tular);
   for (let n = rint(0, 2); n > 0; n--) aduanBaru();

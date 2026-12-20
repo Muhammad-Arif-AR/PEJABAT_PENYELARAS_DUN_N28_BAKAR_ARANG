@@ -113,7 +113,7 @@ function aduanPintar() {
     H.push({ t: gagal ? "S:" + gagal.t : t, w: S.minggu });
     const k = gagal?.k || KAT_ADUAN[t.split(" ")[0]] || "Infrastruktur";
     const kos = gagal ? Math.round((gagal.kos || 6000) * 1.4 / 100) * 100 : Math.round(rnd(2500, 12000) / 100) * 100;
-    S.aduan.push({ id: S.nextId++, k, t, dm, kos, had: gagal ? rint(2, 4) : rint(4, 8), umur: 0, rujuk: 0, nama: typeof namaRawak === "function" ? namaRawak() : pick(NAMA_NPC), pintar: true, susulan: !!gagal });
+    S.aduan.push({ id: S.nextId++, k, t, dm, kos, had: TEMPOH_MASALAH, umur: 0, rujuk: 0, nama: typeof namaRawak === "function" ? namaRawak() : pick(NAMA_NPC), pintar: true, susulan: !!gagal });
     return true;
   }
   return false;
@@ -129,7 +129,7 @@ function aduanPintar() {
   };
   const _ab = aduanBaru;
   aduanBaru = function () {
-    if (S.aduan.length >= 12) return;
+    if (S.aduan.length >= HAD_ADUAN) return;
     if (Math.random() < 0.5 && DM.length && aduanPintar()) return;
     return _ab.apply(this, arguments);
   };

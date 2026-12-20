@@ -89,10 +89,10 @@ Buka `index.html` dalam pelayar. Tiada pemasangan diperlukan. Kemajuan disimpan 
 ## Sudah ada dalam prototaip
 - Pilih kawasan mula di seluruh Malaysia (Negeri → Parlimen → DUN; Wilayah Persekutuan bertanding kerusi Parlimen)
 - Tab DM: pilih satu DM untuk lihat sokongan, masalah (aduan) dan bantuan di DM itu sahaja
-- Tiada had masa: selagi ada duit, boleh buat apa saja. Kalendar bergerak dengan butang "Bulan Seterusnya" (terus ke awal bulan depan; simulasi dikira setiap minggu, berhenti awal jika ada perkara penting)
+- Tiada had masa: selagi ada duit, boleh buat apa saja. Kalendar bergerak dengan butang "Bulan Seterusnya" (terus ke awal bulan depan; simulasi dikira setiap minggu; isu, aduan, berita dan peristiwa sepanjang bulan terkumpul dan dipapar pada awal bulan dengan tempoh 3 bulan, jika diabaikan pengaruh & sokongan turun)
 - Pengaruh melebihi 70 menyusut perlahan setiap minggu
 - Sokongan setiap DM ikut kaum, aktiviti ceramah, ziarah, media sosial dan jentera
-- Aduan rakyat (60+ jenis), dengan sistem tular jika diabaikan
+- Aduan rakyat (60+ jenis), dengan sistem tular jika tidak diberi maklum balas dalam 3 bulan
 - Rujuk aduan kepada agensi berkaitan, dengan maklum balas (selesai, sebahagian atau gagal), desak agensi dan rekod rujukan
 - Mesyuarat bulanan parti dengan agenda isu parti
 - Mesyuarat Agung tahunan: kemukakan usul dan lobi perwakilan

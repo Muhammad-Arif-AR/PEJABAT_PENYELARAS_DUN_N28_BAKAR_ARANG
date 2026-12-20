@@ -166,7 +166,7 @@ function kadTutorial() {
 
 // ---------- Langkau 4 minggu + auto-urus (38) ----------
 function autoUrusMinggu() {
-  const bajet = S.autoBajet ?? 10000; let guna = 0, n = 0;
+  const bajet = S.autoBajet ?? 0; let guna = 0, n = 0;
   [...S.aduan].sort((a, b) => (a.had - a.umur) - (b.had - b.umur)).forEach((a) => {
     if (a.selesai || a.mohon || guna + a.kos > bajet || S.wang < a.kos) return;
     if (typeof selesaiAduan !== "function") return;
@@ -184,7 +184,7 @@ function langkauMinggu(maks, hinggaBulan, abaiIsu) {
   const bulan0 = tarikh().bulan;
   for (; m < maks; m++) {
     if (hinggaBulan && m > 0 && tarikh().bulan !== bulan0) break;
-    const pp = perkaraPenting();
+    const pp = hinggaBulan ? penting() : perkaraPenting();
     if (pp.length) { sebab = pp[0].t; break; }
     if (!abaiIsu && isuL().length) { sebab = "Ada isu semasa yang perlu respons"; break; }
     if (S.calon && fasaPRN() === "kempen" && !S.manifesto) { sebab = "Manifesto perlu diumumkan"; break; }
@@ -192,7 +192,7 @@ function langkauMinggu(maks, hinggaBulan, abaiIsu) {
     const modal0 = document.querySelectorAll(".modal").length, w = S.minggu;
     mingguSeterusnya();
     if (S.minggu === w || S.tamat || _kiraJalan) { m += S.minggu !== w ? 1 : 0; sebab = "Peristiwa penting berlaku"; break; }
-    if (document.querySelectorAll(".modal").length > modal0) { m++; sebab = "Ada notis untuk dibaca"; break; }
+    if (!hinggaBulan && document.querySelectorAll(".modal").length > modal0) { m++; sebab = "Ada notis untuk dibaca"; break; }
   }
   } finally { _langkauJalan = false; }
   const t = tarikh();
@@ -204,19 +204,45 @@ function langkauMinggu(maks, hinggaBulan, abaiIsu) {
 }
 function langkau4() { return langkauMinggu(4); }
 // Butang utama: terus ke bulan seterusnya (simulasi tetap dikira minggu demi minggu)
+// Perkara yang menyekat Bulan Seterusnya: keputusan rasmi (mesyuarat, AGM, pemilihan, tawaran, rundingan).
+// "Masalah" (isu, aduan, berita, respons komponen, peristiwa) tidak menyekat: ia terkumpul dengan tempoh 3 bulan.
+function penting() { return perkaraPenting().filter((x) => !x.masalah); }
 function tekanBulan() {
   if (!S || S.tamat) return;
-  const L = perkaraPenting(); if (L.length) return notisPenting(L);
+  const L = penting(); if (L.length) return notisPenting(L);
   if (TETAPAN.sahkanMinggu) return sahkan("Bulan seterusnya?", `Majukan masa ke awal bulan depan.`, () => langkauBulan(), "Ya, teruskan");
   langkauBulan();
 }
 // Langkau terus ke awal bulan seterusnya (4 atau 5 minggu)
 function langkauBulan() {
   if (!S || S.tamat) return;
-  const L = perkaraPenting(); if (L.length) return notisPenting(L);
-  const n = isuL().length;
-  if (n) return sahkan("⏩ Langkau 1 bulan?", `<p>Ada <b>${n} isu semasa</b> belum dijawab. Jika dilangkau, isu yang tamat tempoh dikira sebagai berdiam diri.</p>`, () => langkauMinggu(5, true, true), "Ya, langkau");
-  return langkauMinggu(5, true, true);
+  const L = penting(); if (L.length) return notisPenting(L);
+  const w0 = S.minggu;
+  const r = langkauMinggu(5, true, true);
+  if (S && S.minggu > w0 && !S.tamat && !_kiraJalan) ringkasMasalah(w0);
+  return r;
+}
+
+// Senarai masalah yang menunggu, dipapar pada awal bulan selepas Bulan Seterusnya
+function senaraiMasalah() {
+  const L = [], baki = (t) => Math.max(0, t - S.minggu);
+  isuL().forEach((x) => L.push({ jenis: "isu", ik: "📰", t: x.t, w: x.w, baki: bakiIsu(x), go: "TAB='isu';SUBTAB.isu='isu';" }));
+  S.aduan.filter((a) => !a.selesai).forEach((a) => L.push({ jenis: "aduan", ik: a.mohon ? "📝" : "📢", t: `${a.t} (DM ${DM[a.dm]?.nama || ""})`, w: S.minggu - a.umur, baki: Math.max(0, a.had - a.umur), go: "TAB='isu';SUBTAB.isu='aduan';" }));
+  (S.berita || []).filter((b) => b.pemain && !b.resp && S.minggu <= b.tamat).forEach((b) => L.push({ jenis: "berita", ik: "🗞️", t: b.tajuk, w: b.w, baki: baki(b.tamat), go: "TAB='berita';SUBTAB['berita']='berita';S.beritaSek='saya';" }));
+  (S.respKomp || []).forEach((r) => L.push({ jenis: "komponen", ik: "🗯️", t: r.jenis === "kritik" ? `${r.c} mengkritik ${parti().id}` : `${r.c} berbaik dengan ${r.p}`, w: r.w, baki: baki(r.tamat), go: "TAB='parti';SUBTAB['parti']='gabungan';" }));
+  (S.peristiwaAktif || []).forEach((p) => L.push({ jenis: "peristiwa", ik: "🎭", t: p.tajuk, w: p.w, baki: baki(p.tamat), go: "TAB='utama';" }));
+  return L.sort((a, b) => a.baki - b.baki);
+}
+function ringkasMasalah(w0) {
+  const L = senaraiMasalah(); if (!L.length) return;
+  const baru = L.filter((x) => x.w > w0).length, segera = L.filter((x) => x.baki <= 4).length;
+  const kira = {}; L.forEach((x) => (kira[x.jenis] = (kira[x.jenis] || 0) + 1));
+  const nama = { isu: "isu semasa", aduan: "aduan & permohonan", berita: "berita perlu respons", komponen: "respons komponen gabungan", peristiwa: "peristiwa" };
+  const t = tarikh();
+  modal(`📅 Masalah awal bulan: ${BULAN[t.bulan - 1]} ${t.tahun}`, `<p><b>${L.length}</b> masalah menunggu maklum balas anda (${baru} baharu bulan lepas)${segera ? `, <b class="merah">${segera} tamat tempoh dalam 4 minggu</b>` : ""}.</p>
+    <p class="kecil">Setiap masalah diberi tempoh <b>3 bulan</b>. Jika tiada maklum balas, pengaruh dan sokongan rakyat akan turun.</p>
+    <p>${Object.entries(kira).map(([k, n]) => `${n} ${nama[k]}`).join(" · ")}</p>
+    ${L.map((x) => `<button class="pilihan" onclick="document.querySelectorAll('.modal').forEach(m=>m.remove());${x.go}render();window.scrollTo(0,0)">${x.ik} ${esc(x.t)} <span class="kecil ${x.baki <= 4 ? "merah" : ""}">(${x.baki} minggu lagi)</span></button>`).join("")}`);
 }
 
 // ---------- Cangkuk ----------
@@ -245,7 +271,7 @@ function langkauBulan() {
     let h = _vu.apply(this, arguments);
     const r = S.ringkasMinggu;
     const peristiwa = r?.peristiwa?.length ? `<div class="kecil">${r.peristiwa.map((p) => `<div class="log-i ${p.j}">${esc(p.t)}</div>`).join("")}</div>` : "";
-    const langkau = `<div class="baris"><label class="kecil">Bajet auto aduan <input type="number" step="1000" min="0" value="${S.autoBajet ?? 10000}" style="width:90px" onchange="S.autoBajet=Math.max(0,+this.value||0);simpan()"></label></div><p class="kecil">Auto-urus menyelesaikan aduan murah ikut bajet setiap minggu; berhenti bila ada perkara penting, isu atau notis.</p>`;
+    const langkau = `<div class="baris"><label class="kecil">Bajet auto aduan <input type="number" step="1000" min="0" value="${S.autoBajet ?? 0}" style="width:90px" onchange="S.autoBajet=Math.max(0,+this.value||0);simpan()"></label></div><p class="kecil">Auto-urus menyelesaikan aduan murah ikut bajet setiap minggu; berhenti bila ada perkara penting, isu atau notis.</p>`;
     h = h.replace(/(<section class="kad"><h3>📊 Minggu lepas<\/h3>[\s\S]*?)(<\/section>)/, `$1${peristiwa}${langkau}$2`);
     return kadTutorial() + h.replace(`<section class="kad peta-mini"`, kadMisi() + `<section class="kad peta-mini"`) + `<section class="kad">${kadSejarah()}</section>`;
   };

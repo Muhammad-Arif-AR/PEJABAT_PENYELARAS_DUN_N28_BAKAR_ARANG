@@ -281,7 +281,7 @@ function beritaBaru(o) {
   // Elak berita sama berulang (cth. laporan had belanja setiap kali berbelanja)
   const sama = S.berita.find((x) => x.tajuk === o.tajuk && S.minggu - x.w < 3);
   if (sama) return sama;
-  const b = { id: (S.nextId = (S.nextId || 1) + 1), w: S.minggu, tahap: 1, resp: null, tamat: S.minggu + 2, media: mediaUntuk(o.sek), ...o };
+  const b = { id: (S.nextId = (S.nextId || 1) + 1), w: S.minggu, tahap: 1, resp: null, tamat: S.minggu + TEMPOH_MASALAH, media: mediaUntuk(o.sek), ...o };
   if (o.kesan) terapKesanBerita(o.kesan, 1);
   S.berita.unshift(b); return b;
 }
@@ -324,12 +324,12 @@ function beritaPeristiwa() {
 }
 function beritaMingguan() {
   if (!S?.kerusi) return;
-  S.berita = (S.berita || []).filter((b) => S.minggu - b.w < 13);
+  S.berita = (S.berita || []).filter((b) => S.minggu - b.w < TEMPOH_MASALAH + 3);
   // Tamat tempoh: diam dikira hanya jika melibatkan pemain
   S.berita.forEach((b) => {
     if (!b.resp && S.minggu > b.tamat) {
       b.resp = "diam";
-      if (b.pemain) { terapKesanBerita(DIAM_BERITA[b.jenis] || DIAM_BERITA.default, b.induk ? 0.5 : 1); log(`🗞️ Anda tidak memberi respons kepada berita "${b.tajuk}".`); }
+      if (b.pemain) { terapKesanBerita(DIAM_BERITA[b.jenis] || DIAM_BERITA.default, b.induk ? 0.5 : 1); penaltiMasalah(1); log(`🗞️ Anda tidak memberi respons kepada berita "${b.tajuk}" dalam 3 bulan (pengaruh −1).`); }
     }
   });
   const sasar = rint(4, 8), ev = beritaPeristiwa().slice(0, Math.ceil(sasar / 2) + 1), baru = [...ev];
@@ -375,7 +375,7 @@ function beritaSusulan(b, ok, nama) {
   const asas = { sek: b.sek, pemain: true, tahap: b.tahap + 1, induk: b.id, akar, jenisAkar: b.jenisAkar || b.jenis };
   const tindak = nama.replace(/^[^\p{L}]+/u, "").replace(/\s*\(RM[^)]*\)/, "").toLowerCase();
   if (pertikai) {
-    beritaBaru({ ...asas, jenis: "kritik", rk: "susulKritik", tamat: S.minggu + 1,
+    beritaBaru({ ...asas, jenis: "kritik", rk: "susulKritik", tamat: S.minggu + TEMPOH_MASALAH,
       tajuk: asalBaik ? `${lawanUtama()} sindir ${namaPenuh()}: "${pendek}" sekadar gimik politik` : !ok ? `Langkah ${namaPenuh()} (${tindak}) berhubung "${pendek}" dikritik hebat` : `${lawanUtama()} pertikai penjelasan ${namaPenuh()} tentang "${pendek}"` });
   } else {
     const k = asalBaik ? { peng: 0.2 } : { peng: 0.2, sok: 0.03 };
@@ -423,7 +423,7 @@ function vBerita() { return subTab("berita", [["berita", "🗞️ Berita", vBeri
   const _pp = perkaraPenting;
   perkaraPenting = function () {
     const L = _pp.apply(this, arguments);
-    if (S) (S.berita || []).filter((b) => b.pemain && !b.resp && S.minggu <= b.tamat).slice(0, 3).forEach((b) => L.push({ t: `🗞️ Berita ⭐: "${b.tajuk}" — beri respons`, go: "TAB='berita';SUBTAB['berita']='berita';S.beritaSek='saya';" }));
+    if (S) (S.berita || []).filter((b) => b.pemain && !b.resp && S.minggu <= b.tamat).slice(0, 3).forEach((b) => L.push({ masalah: true, t: `🗞️ Berita ⭐: "${b.tajuk}" — beri respons`, go: "TAB='berita';SUBTAB['berita']='berita';S.beritaSek='saya';" }));
     return L;
   };
   const _ms = mingguSeterusnya;
