@@ -101,7 +101,7 @@ function komponenMingguan() {
     S.hubKomp[c] = clamp(h + (55 - h) * 0.01, 0, 100);
     if (Math.random() < 0.035 + Math.max(0, 55 - h) / 400) {
       const r = respBaru({ jenis: "kritik", c, sebab: sebabKritik(c) });
-      if (r) { ubahHub(-1, c); log(`🗯️ Pemimpin ${c} mengkritik ${parti().id}: ${r.sebab}. Respons dalam tab Parti → Gabungan.`, "penting"); }
+      if (r) { ubahHub(-1, c); log(`🗯️ Pemimpin ${c} mengkritik ${parti().id}: ${r.sebab}. Respons dalam menu Politik → Gabungan.`, "penting"); }
     }
     if (Math.random() < 0.025 + (h < 40 ? 0.03 : 0)) {
       const p = partiLawanRawak(); if (!p) return;

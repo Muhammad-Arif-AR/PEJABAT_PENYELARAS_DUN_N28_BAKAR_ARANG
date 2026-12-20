@@ -96,7 +96,7 @@ function isuMPBaru() {
   if (!C.length) return;
   const x = C[rint(0, C.length - 1)];
   L.push({ k: x.k, t: isi(x.t), p: x.p.filter((p) => !p.cond || (p.cond === "kerajaan") === kp).map((p) => ({ ...p, t: isi(p.t) })), w: S.minggu, mp: 1 });
-  log(`🏛️ Isu peringkat Parlimen: ${isi(x.t)}. Lihat tab Isu & Aduan.`, "penting");
+  log(`🏛️ Isu peringkat Parlimen: ${isi(x.t)}. Lihat menu Kawasan → Isu Semasa.`, "penting");
 }
 {
   const _tm = tambahanMingguan;

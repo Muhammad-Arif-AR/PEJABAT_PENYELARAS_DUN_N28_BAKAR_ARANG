@@ -5,10 +5,10 @@
 
 // ---------- Panduan permulaan bertugas (menggantikan panduan baca-sahaja) ----------
 const TUGAS_PANDUAN = [
-  { id: "kawasan", t: "🏠 Buka Kawasan Saya", isi: "Tab <b>Kawasan</b> menunjukkan semua DM anda. Petak merah ialah DM lemah.", ok: () => S.jejakT?.kawasan || S.jejakT?.dm, tab: "kawasan" },
+  { id: "kawasan", t: "🏠 Buka Kawasan Saya", isi: "Menu <b>Kawasan</b> menunjukkan semua DM anda. Petak merah ialah DM lemah.", ok: () => S.jejakT?.kawasan || S.jejakT?.dm, tab: "kawasan" },
   { id: "aktiviti", t: "📍 Jalankan aktiviti di satu DM", isi: "Tekan petak DM (cuba yang merah), kemudian pilih satu aktiviti untuk menaikkan sokongan.", ok: () => S.jejakT?.aktiviti, tab: "kawasan" },
   { id: "aduan", t: "📨 Selesaikan satu aduan", isi: "Aduan yang dibiarkan sehingga tamat tempoh akan tular dan menjatuhkan sokongan.", ok: () => S.jejakT?.aduan, tab: "aduan" },
-  { id: "parti", t: "🚩 Lawati tab Parti", isi: "Hadiri mesyuarat, bertanding jawatan semasa pemilihan dan kumpul dana parti.", ok: () => S.jejakT?.parti, tab: "parti" },
+  { id: "parti", t: "🚩 Lawati menu Politik", isi: "Hadiri mesyuarat, bertanding jawatan semasa pemilihan dan kumpul dana parti.", ok: () => S.jejakT?.parti, tab: "parti" },
   { id: "berita", t: "🗞️ Baca berita", isi: "Berita bertanda ⭐ melibatkan anda. Beri respons supaya imej terjaga.", ok: () => S.jejakT?.berita, tab: "berita" },
   { id: "minggu", t: "⏭️ Tekan Bulan Seterusnya", isi: "Selesaikan dahulu <b>⚡ Perlu tindakan</b>, kemudian tekan <b>Bulan Seterusnya</b>.", ok: () => S.minggu > (S.tutorialMula ?? 0), tab: "utama" },
 ];
@@ -33,11 +33,11 @@ kadTutorial = function kadTutorial__lanjutan() {
 // ---------- Ciri diperkenalkan berperingkat (tiada yang dikunci; hanya diperkenal satu demi satu) ----------
 const KENAL_CIRI = [
   { id: "berita", bila: () => S.minggu >= 2, t: "🗞️ Berita & media", isi: "Respons berita yang menyebut anda. Berita baik menaikkan imej; berita buruk yang dibiarkan menjejaskan sokongan.", tab: "berita" },
-  { id: "saya", bila: () => S.minggu >= 4, t: "💼 Kemahiran & perniagaan", isi: "Naikkan kemahiran (pidato, strategi, media) dan urus perniagaan atau pelaburan peribadi dalam tab Saya.", tab: "saya" },
+  { id: "saya", bila: () => S.minggu >= 4, t: "💼 Kemahiran & perniagaan", isi: "Naikkan kemahiran (pidato, strategi, media) dalam menu Watak, dan urus perniagaan atau pelaburan peribadi dalam menu Ekonomi.", tab: "saya" },
   { id: "dana", bila: () => S.minggu >= 6, t: "💰 Dana parti", isi: "Kumpul sumbangan dan urus tabung parti. Dana diperlukan untuk kempen pilihan raya.", tab: "parti" },
-  { id: "prn", bila: () => S.minggu >= 8, t: "🗳️ Persiapan pilihan raya", isi: "Tab PRN/PRU: semak jangkaan undi, sasarkan DM atas pagar dan rancang kempen.", tab: "prn" },
+  { id: "prn", bila: () => S.minggu >= 8, t: "🗳️ Persiapan pilihan raya", isi: "Menu Pilihan Raya: semak jangkaan undi, sasarkan DM atas pagar dan rancang kempen.", tab: "prn" },
   { id: "kerajaan", bila: () => S.minggu >= 12, t: "🏛️ Kerajaan & dewan", isi: "Ikuti komposisi DUN dan Parlimen, kabinet, dan peluang jawatan kerajaan.", tab: "kerajaan" },
-  { id: "log", bila: () => S.minggu >= 16, t: "📜 Log & carian", isi: "Cari semula apa-apa peristiwa lalu dengan carian dan penapis jenis dalam tab Log.", tab: "log" },
+  { id: "log", bila: () => S.minggu >= 16, t: "📜 Log & carian", isi: "Cari semula apa-apa peristiwa lalu dengan carian dan penapis jenis dalam menu Utama → Log aktiviti.", tab: "log" },
   { id: "wakil", bila: () => !!S.adun, t: "🎖️ Tugas wakil rakyat", isi: "Sebagai wakil rakyat: hadiri sidang dewan, urus peruntukan kawasan dan pastikan janji ditunaikan.", tab: "kerajaan" },
 ];
 function semakKenalCiri() {

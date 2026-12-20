@@ -202,7 +202,7 @@ function sahkanPindah(key, baru) {
     <li>Pilihan raya anda kini ${k.jenis === "dun" ? "PRN " + esc(k.nnama) : "PRU (Parlimen)"}.</li>
     ${ada.length ? `<li>⚠️ Anda <b>melepaskan ${ada.join(" dan ")}</b>.</li>` : ""}
     <li>Aduan kawasan lama diserahkan kepada pengganti anda. Jawatan parti anda kekal.</li></ul>
-    ${baru ? `<p class="kecil">Atau pindah kemudian: restu ini kekal sehingga pilihan raya kerusi itu (tab Pilihan Raya).</p>` : ""}`,
+    ${baru ? `<p class="kecil">Atau pindah kemudian: restu ini kekal sehingga pilihan raya kerusi itu (menu Pilihan Raya).</p>` : ""}`,
     [["Ya, pindah sekarang", () => pindahKerusi(key)], [baru ? "Nanti dulu" : "Batal", null]]);
 }
 async function pindahKerusi(key) {

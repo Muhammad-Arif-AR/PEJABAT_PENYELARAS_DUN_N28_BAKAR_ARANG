@@ -1190,6 +1190,12 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - **Audit 6 tahun (simulasi, gaji bulanan, 20 Dis 2026):** pemain pasif RM0.44 juta, pemain biasa yang menjalankan aktiviti DM sederhana RM0.75 juta (dalam sasaran RM0.5–1.5 juta), pemain boros tunai sekitar RM15 ribu, dan pemain boros yang membeli banglo dan kereta mewah secara pinjaman diisytiharkan muflis dalam tahun kedua (hutang sekitar RM121 ribu dibekukan) dan masih membayar caruman kepada Jabatan Insolvensi pada tahun keempat. Profil yang dipaksa menjadi Exco dari awal mencapai RM1.70 juta kerana pencen penggal pertama (kadar pencen keputusan pemilik, tidak diubah).
 - **Ujian:** t156 (faedah hutang kecil, pemulihan, muflis pada bulan keenam sebagai ADUN dengan harta, kerusi dikosongkan, pencalonan ditolak, kad status, caruman dan pelepasan apabila hutang dijelaskan, pelepasan automatik, kad amaran negatif, baki pinjaman selepas lelongan).
 
+### 6.4.10.57 Lantai Sokongan & Pembetulan Navigasi (`game.js`, `kategori.js`)
+- **Lantai sokongan:** sokongan setiap DM tidak lagi boleh jatuh di bawah 60% daripada sokongan asas parti di DM itu (`LANTAI_SOK`). Pengabaian peribadi (isu dan aduan tidak dilayan, gerak lawan, berita buruk) hanya menghilangkan pengundi atas pagar, bukan penyokong tegar parti. Dahulu bonus negatif boleh mencecah −65 mata sehingga sokongan jatuh ke 2%. Audit pemain yang tidak berbuat apa-apa: sokongan purata kini stabil sekitar 27% selepas setahun (asas parti sekitar 45%), berbanding 10% sebelum ini dan 2% pada tahun kedua. Bonus positif dan penalti kecil tidak berubah.
+- **Navigasi:** halaman DM dan Aduan (yang mempunyai butang Kembali) kini menyalakan kategori Kawasan, bukan Utama.
+- **Teks rujukan menu:** lebih kurang 35 mesej, notis dan langkah panduan yang masih menyebut tab lama ("tab Parti", "tab Isu & Aduan", "tab Saya", "tab PRN", "tab Log") ditukar kepada nama menu induk baharu (contohnya "menu Politik → Mesyuarat", "menu Kawasan → Isu Semasa").
+- **Ujian:** t155 (ditambah semakan DM dan Aduan) dan t157 (lantai tepat 60% asas, bonus positif dan penalti kecil tidak terjejas).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

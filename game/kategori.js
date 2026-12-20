@@ -33,7 +33,7 @@ function katUntuk(tab, sub) {
   const tepat = KATEGORI.filter((k) => k.d.some((x) => x[0] === tab && (x[1] === null || x[1] === sub)));
   if (sub && tepat.length) return tepat.map((k) => k.id);
   const bintang = KATEGORI.filter((k) => k.d.some((x) => x[0] === tab && x[1] === "*"));
-  if (!sub) { const ada = KATEGORI.filter((k) => k.d.some((x) => x[0] === tab)); return ada.map((k) => k.id); }
+  if (!sub) { const ada = KATEGORI.filter((k) => k.d.some((x) => x[0] === tab)); return ada.length ? ada.map((k) => k.id) : [KAT_ASAL[tab] || "utama"]; }
   if (bintang.length && !subDisenarai(tab).has(sub)) return bintang.map((k) => k.id);
   return [KAT_ASAL[tab] || "utama"];
 }
@@ -45,7 +45,9 @@ function tentukanKat() {
 function bukaKat(id) {
   const k = katObj(id);
   KAT = k.id;
-  const [t, s] = KAT_LEPAS[k.id] || [k.d[0][0], k.d[0][1]];
+  // Utama sentiasa membuka Ringkasan hari ini; kategori lain kembali ke halaman terakhir yang memang milik kategori itu
+  const lepas = k.id !== "utama" && KAT_LEPAS[k.id] && katUntuk(KAT_LEPAS[k.id][0], KAT_LEPAS[k.id][1] || undefined).includes(k.id) ? KAT_LEPAS[k.id] : null;
+  const [t, s] = lepas || [k.d[0][0], k.d[0][1]];
   TAB = t;
   if (s && s !== "*") SUBTAB[t] = s;
   render(); window.scrollTo(0, 0);
@@ -114,7 +116,7 @@ function stripKat() {
       const s = stripKat();
       if (s) { main.insertAdjacentHTML("afterbegin", s); const balik = main.querySelector(".btn-balik"); if (balik) main.prepend(balik); }
     }
-    KAT_LEPAS[KAT] = [TAB, SUBTAB[TAB] && katUntuk(TAB, SUBTAB[TAB]).includes(KAT) ? SUBTAB[TAB] : null];
+    if (katObj(KAT).d.some((x) => x[0] === TAB)) KAT_LEPAS[KAT] = [TAB, SUBTAB[TAB] && katUntuk(TAB, SUBTAB[TAB]).includes(KAT) ? SUBTAB[TAB] : null];
     return r;
   };
 

@@ -250,7 +250,7 @@ function jalankanMuktamar() {
 function muktMingguan() {
   if (!adaParti()) return;
   const M = mukt();
-  if (S.minggu === M.w - 4) log(`🏛️ ${namaMuktamar()} dalam 4 minggu (${tarikh(M.w).teks}). Sediakan perbahasan & usul dalam tab Parti → Mesyuarat.`, "penting");
+  if (S.minggu === M.w - 4) log(`🏛️ ${namaMuktamar()} dalam 4 minggu (${tarikh(M.w).teks}). Sediakan perbahasan & usul dalam menu Politik → Mesyuarat.`, "penting");
   if (S.minggu >= M.w) jalankanMuktamar();
 }
 function kadMuktamar() {

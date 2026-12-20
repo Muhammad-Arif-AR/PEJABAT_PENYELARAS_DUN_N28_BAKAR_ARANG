@@ -181,7 +181,7 @@ function isuMingguan() {
   if (Math.random() < 0.4) isuBaru(); // isu lebih kerap (selain isu biasa)
   if (Math.random() < 0.5) aduanBaru(); // aduan lebih kerap
   const a = S.aduan.filter((x) => x.had - x.umur <= 1).length, s = L.filter((x) => bakiIsu(x) <= 1).length;
-  if (a || s) log(`⏳ Notis: ${[a ? `${a} aduan/permohonan` : "", s ? `${s} isu` : ""].filter(Boolean).join(" dan ")} tinggal 1 minggu sahaja. Lihat tab Isu & Aduan.`, "penting");
+  if (a || s) log(`⏳ Notis: ${[a ? `${a} aduan/permohonan` : "", s ? `${s} isu` : ""].filter(Boolean).join(" dan ")} tinggal 1 minggu sahaja. Lihat menu Kawasan → Isu Semasa dan Aduan & Permohonan.`, "penting");
 }
 
 // ---------- Paparan ----------

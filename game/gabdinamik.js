@@ -231,7 +231,7 @@ function bentangCadGab() {
   if (lulus) { tambahPengaruh(1); log(`✅ ${namaMesyPimpinan()} meluluskan cadangan ${teksCadGab(C)}. Anda diberi mandat berunding hingga ${tarikh(C.luput).teks}.`, "baik penting"); }
   else { tambahPengaruh(-0.5); log(`❌ ${namaMesyPimpinan()} menolak cadangan ${teksCadGab(C)}.`, "buruk"); }
   modal(lulus ? "✅ Mandat Diberi" : "❌ Cadangan Ditolak", lulus
-    ? `<p>Mesyuarat bersetuju. Anda kini boleh ${esc(teksCadGab(C))} (sah hingga ${tarikh(C.luput).teks}).</p><p class="kecil">Pergi ke tab Parti → Gabungan untuk memulakan rundingan.</p>`
+    ? `<p>Mesyuarat bersetuju. Anda kini boleh ${esc(teksCadGab(C))} (sah hingga ${tarikh(C.luput).teks}).</p><p class="kecil">Pergi ke menu Politik → Gabungan untuk memulakan rundingan.</p>`
     : `<p>Majoriti pimpinan tidak bersetuju dengan cadangan ${esc(teksCadGab(C))}.</p><p class="kecil">Anda boleh mengemukakan semula kemudian.</p>`);
   simpan(); render();
 }
@@ -328,7 +328,7 @@ function mulaMesyGab(khas) {
   if (lain.length && Math.random() < 0.3) { const c = calonJemputan().sort((x, y) => serasi(asalBlok(y), g) - serasi(asalBlok(x), g))[rint(0, 2)]; if (c) buatUsul("jemput", c, lain[rint(0, lain.length - 1)]); }
   if (lain.length > 1 && Math.random() < 0.12) { const s = lain[rint(0, lain.length - 1)], o = lain.find((x) => x !== s); buatUsul("tendang", s, o); }
   if (hubGab() < 30 && lain.length && Math.random() < 0.35) buatUsul("tendang", S.parti, lain[0]);
-  log(`🤝 Mesyuarat ${khas ? "khas " : ""}Majlis Presiden ${g}: "${agM(S.mesyGab, AGENDA_GAB).t}"${S.mesyGab.usul.length ? ` + ${S.mesyGab.usul.length} usul` : ""}. Lihat tab Parti → Gabungan.`, "penting");
+  log(`🤝 Mesyuarat ${khas ? "khas " : ""}Majlis Presiden ${g}: "${agM(S.mesyGab, AGENDA_GAB).t}"${S.mesyGab.usul.length ? ` + ${S.mesyGab.usul.length} usul` : ""}. Lihat menu Politik → Gabungan.`, "penting");
 }
 function mesyKhasGab() {
   if (!pemimpinGab()) return toast("Hanya Presiden atau Pengerusi gabungan Pusat boleh memanggil mesyuarat khas.");

@@ -108,7 +108,7 @@ function kadBilikPR() {
   const L = ["kawasan", "negeri", "pusat"].filter((lv) => aksesBilikPR(lv));
   if (!L.length) {
     if (!adaParti()) return "";
-    return `<section class="kad"><h3>🧭 Pengarah Pilihan Raya</h3><p class="kecil">Pengarah Pilihan Raya di setiap peringkat menentukan hala tuju parti dalam pilihan raya: strategi kempen, agihan jentera dan syor calon. Dapatkan lantikan <b>Pengarah Pilihan Raya</b> (tab Parti → Jawatan, Lantikan; atau jawatankuasa gabungan) atau menjadi ketua peringkat untuk membuka Bilik Gerakan.</p></section>`;
+    return `<section class="kad"><h3>🧭 Pengarah Pilihan Raya</h3><p class="kecil">Pengarah Pilihan Raya di setiap peringkat menentukan hala tuju parti dalam pilihan raya: strategi kempen, agihan jentera dan syor calon. Dapatkan lantikan <b>Pengarah Pilihan Raya</b> (menu Politik → Jawatan, Lantikan & Carta; atau jawatankuasa gabungan) atau menjadi ketua peringkat untuk membuka Bilik Gerakan.</p></section>`;
   }
   let h = "";
   for (const lv of L) {

@@ -53,7 +53,7 @@ function mesy2Bulanan() {
     agendaBaru(f);
   });
   Object.keys(M).forEach((k) => { if (!F.some((f) => f.kunci === k)) delete M[k]; });
-  if (F.length) log(`📋 ${F.length} mesyuarat bulanan lain menunggu anda (${F.map((f) => f.nama).join("; ")}). Lihat tab Parti → Mesyuarat.`);
+  if (F.length) log(`📋 ${F.length} mesyuarat bulanan lain menunggu anda (${F.map((f) => f.nama).join("; ")}). Lihat menu Politik → Mesyuarat.`);
 }
 function pilihAgenda2(kunci, n) {
   const f = forumSaya().find((x) => x.kunci === kunci), m = mesy2()[kunci]; if (!f || !m || m.siap) return;
@@ -106,7 +106,7 @@ function pembangkangMingguan() {
     if (T.silap && S.minggu > T.silap.sampai) T.silap = null;
     if (!T.silap && Math.random() < 0.08) {
       T.silap = { t: pick(SILAP_KERAJAAN), w: S.minggu, sampai: S.minggu + 4 };
-      log(`⚠️ Kesilapan kerajaan (${namaJuris(id)}): ${T.silap.t}. Pembangkang boleh menekan kerajaan dalam tab Kerajaan.`, "penting");
+      log(`⚠️ Kesilapan kerajaan (${namaJuris(id)}): ${T.silap.t}. Pembangkang boleh menekan kerajaan dalam menu Kerajaan.`, "penting");
     }
   });
 }

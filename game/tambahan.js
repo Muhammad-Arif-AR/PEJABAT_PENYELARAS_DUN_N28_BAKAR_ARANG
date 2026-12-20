@@ -263,7 +263,7 @@ if (typeof jalankanPemilihanParti === "function") {
   const _jpp = jalankanPemilihanParti;
   jalankanPemilihanParti = function jalankanPemilihanParti__tambahan() {
     const r = _jpp.apply(this, arguments);
-    log("🗂️ Carta organisasi parti dikemas kini selepas pemilihan (tab Parti → Carta Organisasi).", "penting");
+    log("🗂️ Carta organisasi parti dikemas kini selepas pemilihan (menu Politik → Jawatan, Lantikan & Carta).", "penting");
     const m = [...document.querySelectorAll(".modal")].pop();
     const box = m?.querySelector(".modal-i");
     if (box) box.insertAdjacentHTML("beforeend", `<p><button onclick="document.querySelectorAll('.modal').forEach(x=>x.remove());TAB='parti';SUBTAB.parti='carta';render()">🗂️ Lihat carta organisasi baharu</button></p>`);

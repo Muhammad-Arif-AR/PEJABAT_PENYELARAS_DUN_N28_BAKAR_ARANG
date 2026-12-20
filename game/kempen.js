@@ -141,7 +141,7 @@ function kadKempen() {
     const r = _sp.apply(this, arguments);
     if (calon && tk < tl && (tl - tk) / Math.max(1, jum) < 0.02) {
       S.petisyen = { beza: tl - tk, salahLawan: rint(0, 2), fail: false };
-      log(`⚖️ Anda kalah tipis (${(tl - tk).toLocaleString()} undi). Anda boleh memfailkan petisyen pilihan raya dalam tab PRN.`, "penting");
+      log(`⚖️ Anda kalah tipis (${(tl - tk).toLocaleString()} undi). Anda boleh memfailkan petisyen pilihan raya dalam menu Pilihan Raya.`, "penting");
     }
     if (calon && tk > tl && K && K.salah >= 2 && (tk - tl) / Math.max(1, jum) < 0.03 && Math.random() < 0.3) log("⚖️ Lawan memfailkan petisyen terhadap kemenangan anda, tetapi mahkamah menolaknya.", "penting");
     lapis(); Object.values(S.lapis).forEach((x) => (x.sok *= 0.5)); // kesan kempen pudar selepas PRN

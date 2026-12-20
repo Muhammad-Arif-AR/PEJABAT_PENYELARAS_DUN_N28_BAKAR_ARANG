@@ -367,7 +367,7 @@ function cadanganNPC() {
   const pr = kabinet() === "pm" ? "pusat" : S.mb ? "negeri" : null; if (!pr || Math.random() > 0.12) return;
   const jenis = Math.random() < 0.4 ? "yayasan" : "glc", bidang = pick(jenis === "yayasan" ? TUJUAN_YAYASAN : BIDANG_GLC);
   G.cadangNPC = { pr, jenis, bidang, nama: namaAutoGLC(jenis, bidang, pr), oleh: namaRawak() };
-  log(`📨 ${G.cadangNPC.oleh} (ahli parti) mencadangkan penubuhan ${G.cadangNPC.nama}. Lihat tab Kerajaan → GLC.`, "penting");
+  log(`📨 ${G.cadangNPC.oleh} (ahli parti) mencadangkan penubuhan ${G.cadangNPC.nama}. Lihat menu Kerajaan → Negeri.`, "penting");
 }
 function jawabCadanganNPC(terima) {
   const G = glcData(), C = G.cadangNPC; if (!C) return;

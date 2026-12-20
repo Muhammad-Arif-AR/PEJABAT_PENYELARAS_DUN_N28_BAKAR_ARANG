@@ -331,7 +331,7 @@ function terjemah(akar) {
     const x = pilihanTetapan("bahasa", "Bahasa antara muka", [["ms", "Bahasa Melayu"], ["en", "English"]], "English: tab, menu & tajuk utama diterjemah (kandungan permainan kekal Bahasa Melayu).")
       + pilihanTetapan("bunyi", "Kesan bunyi", [[true, "Hidup"], [false, "Mati"]]) + pilihanTetapan("muzik", "Muzik latar", [[true, "Hidup"], [false, "Mati"]])
       + pilihanTetapan("kontras", "Kontras tinggi", [[true, "Hidup"], [false, "Mati"]], "Teks & butang lebih jelas.") + pilihanTetapan("besar", "Butang lebih besar", [[true, "Hidup"], [false, "Mati"]])
-      + pilihanTetapan("penasihat", "Penasihat strategi", [[true, "Papar"], [false, "Sembunyi"]], "3 cadangan langkah setiap minggu di tab Utama.");
+      + pilihanTetapan("penasihat", "Penasihat strategi", [[true, "Papar"], [false, "Sembunyi"]], "3 cadangan langkah setiap minggu di menu Utama.");
     return h.replace(`<p class="kecil">🌐 Bahasa: Bahasa Melayu (bahasa Inggeris akan datang).</p>`, "").replace(`<div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL}`, x + `<div class="baris"><button class="kedua" onclick="TETAPAN={...TETAPAN_ASAL}`);
   };
   const _mi = menuInfo;

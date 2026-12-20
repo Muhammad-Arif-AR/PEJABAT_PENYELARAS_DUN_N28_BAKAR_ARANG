@@ -207,7 +207,10 @@ function lawanUtama(g = gab()) {
 }
 // Had bonus sokongan DM: bawah -65; atas cukup untuk mencapai 100% (tiada simpanan tersembunyi yang
 // melonjak lalu jatuh, dan DM berasas rendah tetap boleh naik hingga 100%).
-function hadBonus(b, i) { return DM[i] ? clamp(b, -65, Math.max(0, 100 - base(DM[i]))) : clamp(b || 0, -65, 65); }
+// Lantai sokongan: pengabaian peribadi hanya menghilangkan pengundi atas pagar, bukan penyokong tegar parti.
+// Sokongan DM tidak jatuh di bawah 60% daripada asas parti di DM itu (bonus negatif maksimum = 40% asas).
+const LANTAI_SOK = 0.6;
+function hadBonus(b, i) { if (!DM[i]) return clamp(b || 0, -65, 65); const a = base(DM[i]); return clamp(b, -Math.min(65, Math.max(0, a) * (1 - LANTAI_SOK)), Math.max(0, 100 - a)); }
 function sok(i) { return clamp(base(DM[i]) + hadBonus(S.bonus[i], i), 2, 100); }
 function sokPurata() {
   let t = 0, p = 0;
@@ -690,7 +693,7 @@ function kadKumpulDana() {
     <label class="baris"><input type="checkbox" ${S.kutipan ? "checked" : ""} onchange="S.kutipan=this.checked;simpan()"> Buat kutipan derma setiap kali ceramah</label>
     <div class="baris">Sumbang duit sendiri: <input id="derma-amt" type="number" min="100" step="100" value="1000" style="width:100px"><button onclick="dermaSendiri()">Sumbang</button></div>
     ${S.adun ? `<div class="baris">Potongan elaun ${wakil()} untuk parti setiap bulan: <select onchange="S.potongan=+this.value;simpan();render()">${[0, 5, 10, 20].map((v) => `<option value="${v}" ${S.potongan === v ? "selected" : ""}>${v}%</option>`).join("")}</select></div>` : ""}
-    <p class="kecil">⚠️ "Sumbangan" tauke yang meragukan (dalam tab Isu) boleh membawa kepada siasatan SPRM. Derma korporat di sini diisytiharkan dan sah.</p>
+    <p class="kecil">⚠️ "Sumbangan" tauke yang meragukan (dalam menu Kawasan → Isu Semasa) boleh membawa kepada siasatan SPRM. Derma korporat di sini diisytiharkan dan sah.</p>
   </section>`;
 }
 
@@ -788,8 +791,8 @@ function jalankanPemilihanParti() {
   if (lama && !S.pj) html += `<p>Jawatan lama anda (${esc(lama)}) tamat.</p>`;
   // Tawaran jawatan lantikan (dikecualikan daripada had satu jawatan bertanding)
   buatTawaran();
-  if (S.tawaran.length) html += `<p>📩 Anda menerima <b>${S.tawaran.length} tawaran lantikan</b>: ${esc(S.tawaran.map((x) => namaLantik(x.lv, x.id)).join(", "))}. Lihat tab Parti.</p>`;
-  if (S.presiden || ketuaNegeri() || (S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua")) html += `<p>🧑‍💼 Sebagai Ketua, anda perlu <b>melantik barisan pimpinan</b> anda dalam tab Parti.</p>`;
+  if (S.tawaran.length) html += `<p>📩 Anda menerima <b>${S.tawaran.length} tawaran lantikan</b>: ${esc(S.tawaran.map((x) => namaLantik(x.lv, x.id)).join(", "))}. Lihat menu Politik → Jawatan, Lantikan & Carta.</p>`;
+  if (S.presiden || ketuaNegeri() || (S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua")) html += `<p>🧑‍💼 Sebagai Ketua, anda perlu <b>melantik barisan pimpinan</b> anda dalam menu Politik → Jawatan, Lantikan & Carta.</p>`;
   if (S.pj && S.pj.jaw === "ketua" && S.pj.sayap !== "induk") html += `<p>ℹ️ Sebagai ${esc(namaJawatan(S.pj))}, anda <b>ahli ex-officio</b> mesyuarat harian ${esc(sayap("induk").nama)}.</p>`;
   S.calonJawatan = undefined; S.calonPusat = null; S.calonNegeri = null; S.kempenParti = 0; S.pemilihan += 104;
   modal("🗳️ Keputusan Pemilihan Parti", html);
@@ -1006,12 +1009,12 @@ function fasaPRN() {
 }
 function pemilihanCalon() {
   const serentak = !S.prk && Object.values(nasional().negeri).every((J) => J.tarikh === nasional().pusat.tarikh) && nasional().pusat.tarikh === S.prn;
-  let html = serentak ? `<p>🏛️ <b>Parlimen dan SEMUA DUN dibubarkan serentak!</b> PRU dan PRN diadakan pada hari yang sama: <b>${tarikh(S.prn).teks}</b>.</p><p class="kecil">Lihat ramalan seluruh Malaysia dalam tab Kawasan → Peta Malaysia.</p>`
+  let html = serentak ? `<p>🏛️ <b>Parlimen dan SEMUA DUN dibubarkan serentak!</b> PRU dan PRN diadakan pada hari yang sama: <b>${tarikh(S.prn).teks}</b>.</p><p class="kecil">Lihat ramalan seluruh Malaysia dalam menu Pilihan Raya → Peta Malaysia.</p>`
     : `<p>🏛️ <b>${S.prk ? "Pilihan Raya Kecil (PRK)" : jenisKerusi() === "dun" ? "DUN " + esc(S.kerusi.nnama) + " dibubarkan!" : "Parlimen dibubarkan!"}</b> Hari mengundi ${S.prk ? "PRK" : namaPR()}: <b>${tarikh(S.prn).teks}</b>.</p>`;
   if (S.presiden) {
     S.calon = true; html += `<p>Sebagai Presiden ${esc(parti().id)}, anda menamakan diri sendiri sebagai calon ${esc(kerusiLabel())}.</p>`;
   } else if (gab() === "BEBAS") {
-    html += "<p>Anda tidak bernaung di bawah mana-mana parti. Anda boleh bertanding sebagai calon bebas dalam tab Pilihan Raya.</p>";
+    html += "<p>Anda tidak bernaung di bawah mana-mana parti. Anda boleh bertanding sebagai calon bebas dalam menu Pilihan Raya.</p>";
   } else {
     let peluang = 15 + S.pengaruh * 0.6 + lvl("rangkaian") * 2;
     if (S.pj) peluang += S.pj.jaw === "ketua" ? (S.pj.sayap === "induk" ? 35 : 20) : 10;
@@ -1128,12 +1131,12 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
     if (tk > tl) S.pengaruh = clamp(S.pengaruh + 8, 0, 100);
   }
   if (rekJ) html += teksKeputusan(rekJ) + (runding
-    ? `<p>🤝 <b>Tiada gabungan mendapat majoriti mudah.</b> Rundingan pembentukan kerajaan sedang berlangsung${pemainRunding(idJurisSaya()) ? ": anda mengetuai rundingan bagi " + gab() + " (tab Kerajaan)" : ""}.</p>`
+    ? `<p>🤝 <b>Tiada gabungan mendapat majoriti mudah.</b> Rundingan pembentukan kerajaan sedang berlangsung${pemainRunding(idJurisSaya()) ? ": anda mengetuai rundingan bagi " + gab() + " (menu Kerajaan)" : ""}.</p>`
     : jenisKerusi() === "dun"
     ? `<p>🏛️ Kerajaan Negeri ${esc(S.kerusi.nnama)} dibentuk oleh <b>${S.kerajaan.join(" + ")}</b>.</p>`
     : `<p>🏛️ Kerajaan Persekutuan dibentuk oleh <b>${S.kerajaan.join(" + ")}</b>.</p>`);
   if (_keputusanLain.length) { html += `<h3>📺 Keputusan pilihan raya lain</h3>` + _keputusanLain.map(teksKeputusan).join(""); _keputusanLain = []; }
-  if (adaRundingSaya().length) html += `<p>🤝 <b>Anda perlu membuat keputusan rundingan pembentukan kerajaan</b> (ajak / terima gabungan) di tab Kerajaan.</p>`;
+  if (adaRundingSaya().length) html += `<p>🤝 <b>Anda perlu membuat keputusan rundingan pembentukan kerajaan</b> (ajak / terima gabungan) di menu Kerajaan.</p>`;
   const mungkir = S.janji.filter((j) => !j.done).length;
   if (mungkir) html += `<p>⚠️ ${mungkir} janji manifesto lalu tidak ditunaikan dan digunakan lawan semasa kempen.</p>`;
   S.rekodPRN.push({ tahun: tarikh().tahun, pr: namaPR(), calon: S.calon, menang, tk, tl });
@@ -1145,7 +1148,7 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
     S.pengaruh = clamp(S.pengaruh + 15, 0, 100);
     if (kerajaanNegeri() && jenisKerusi() === "dun") {
       const ketuaInduk = S.presiden || ketuaNegeri() || (S.pj && S.pj.sayap === "induk" && S.pj.jaw === "ketua");
-      html += `<p class="kecil">👑 Jawatan ${gelaranKetua()} milik ADUN yang mendapat <b>sokongan majoriti</b> DUN, tidak semestinya Ketua parti. Kumpul sokongan dalam tab Kerajaan.</p>`;
+      html += `<p class="kecil">👑 Jawatan ${gelaranKetua()} milik ADUN yang mendapat <b>sokongan majoriti</b> DUN, tidak semestinya Ketua parti. Kumpul sokongan dalam menu Kerajaan.</p>`;
       {
         const peluang = clamp(20 + S.pengaruh * 0.4 + lvl("rangkaian") * 3 + (ketuaInduk ? 15 : 0), 5, 90);
         if (Math.random() * 100 < peluang) {
@@ -1156,8 +1159,8 @@ function selesaiPRN(hasil, tk, tl, lawanNama, adaCalon) {
       }
       if (S.exco) S.danaNegeri = danaPortfolio();
     } else if (kerajaanNegeri()) {
-      html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. Perdana Menteri sedang membentuk kabinet...</p><p class="kecil">Perdana Menteri dan TPM tidak semestinya Presiden parti: sesiapa yang mendapat sokongan majoriti boleh dilantik (tab Kerajaan).</p>`;
-      setTimeout(() => { if (!tawaranKabinet("Pembentukan kabinet baharu")) { log("🏛️ Kabinet baharu diumumkan. Anda tidak tersenarai, tetapi boleh melobi PM (tab Kerajaan)."); render(); } }, 1200);
+      html += `<p>Anda Ahli Parlimen kerajaan: peruntukan kawasan ${RM(S.peruntukan)} setahun. Perdana Menteri sedang membentuk kabinet...</p><p class="kecil">Perdana Menteri dan TPM tidak semestinya Presiden parti: sesiapa yang mendapat sokongan majoriti boleh dilantik (menu Kerajaan).</p>`;
+      setTimeout(() => { if (!tawaranKabinet("Pembentukan kabinet baharu")) { log("🏛️ Kabinet baharu diumumkan. Anda tidak tersenarai, tetapi boleh melobi PM (menu Kerajaan)."); render(); } }, 1200);
     }
     else if (runding) html += `<p>Peruntukan anda bergantung pada keputusan rundingan: jika ${gab()} menyertai kerajaan, peruntukan kerajaan diberi.</p>`;
     else html += `<p>Anda ${wakil()} pembangkang: peruntukan khas pembangkang ${RM(S.peruntukan)} setahun. Baki <b>hangus</b> jika tidak habis dalam tahun itu.</p>`;
@@ -1286,7 +1289,7 @@ function mingguSeterusnya() {
     maklum.push({ w: S.minggu, t: "Isu: " + r.t, dm: null, agensi: r.agensi, hasil, nota });
   });
   if (S.isuRujuk) S.isuRujuk = S.isuRujuk.filter((r) => r.w > S.minggu);
-  if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">${r.dm != null ? `DM ${esc(DM[r.dm].nama)} · ` : ""}${esc(r.agensi)}: ${esc(r.nota)}.${r.dm == null ? "" : r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}${r.perluDana ? ` <b>Agensi perlukan dana tambahan ${RM(r.perluDana)}: anda boleh menyalurkannya di tab Aduan.</b>` : ""}</span></p>`).join(""));
+  if (maklum.length) modal("📬 Maklum Balas Agensi", maklum.map((r) => `<p>${r.hasil === "selesai" ? "✅ <b>Selesai</b>" : r.hasil === "separa" ? "🟡 <b>Selesai sebahagian</b>" : "❌ <b>Tidak dapat diselesaikan</b>"}: ${esc(r.t)}<br><span class="kecil">${r.dm != null ? `DM ${esc(DM[r.dm].nama)} · ` : ""}${esc(r.agensi)}: ${esc(r.nota)}.${r.dm == null ? "" : r.hasil === "separa" ? " Baki kos dikurangkan separuh dan tempoh dilanjutkan 2 minggu." : r.hasil === "gagal" ? " Anda perlu selesaikan sendiri atau desak agensi." : ""}${r.perluDana ? ` <b>Agensi perlukan dana tambahan ${RM(r.perluDana)}: anda boleh menyalurkannya di menu Kawasan → Aduan & Permohonan.</b>` : ""}</span></p>`).join(""));
   S.aduan.filter((a) => !a.selesai && a.umur >= a.had && a.mohon).forEach((a) => {
     a.selesai = true; denganPunca("Aduan rakyat tidak dilayan dalam 3 bulan", () => { S.bonus[a.dm] -= 0.8; penaltiMasalah(1); });
     log(`😞 Permohonan "${a.t}" daripada ${a.nama} (${DM[a.dm].nama}) tidak dilayan dalam 3 bulan. Pemohon kecewa (pengaruh −1).`, "buruk");
@@ -1320,7 +1323,7 @@ function mingguSeterusnya() {
   mingguanParti(t.bulan !== t0.bulan);
   if (t.bulan !== t0.bulan) istiadatGelaran(t.bulan);
   if (adaParti() && templat()) {
-    if (S.minggu === S.pemilihan - 4) log("🗳️ Pencalonan pemilihan parti dibuka! Pilih jawatan dalam tab Parti.", "penting");
+    if (S.minggu === S.pemilihan - 4) log("🗳️ Pencalonan pemilihan parti dibuka! Pilih jawatan dalam menu Politik → Pemilihan.", "penting");
     if (S.minggu >= S.pemilihan) jalankanPemilihanParti();
   } else if (S.minggu >= S.pemilihan) S.pemilihan += 104;
   // Pilihan raya seluruh Malaysia (pembubaran, PRU/PRN lain) — sebelum PRN pemain
@@ -1622,7 +1625,7 @@ function vKemahiran() {
 function vPRN() {
   const f = fasaPRN();
   let h = `<section class="kad"><h2>🗳️ ${esc(namaPR())} — ${esc(kerusiLabel())}</h2><p>Hari mengundi${f === "awal" && !sudahBubar() ? " (paling lewat, jika tidak dibubar lebih awal)" : ""}: <b>${tarikh(S.prn).teks}</b> (${S.prn - S.minggu} minggu lagi)</p>
-  <p class="kecil">${jenisKerusi() === "dun" ? `Kerajaan Negeri ${esc(S.kerusi.nnama)} sekarang: <b>${S.kerajaan.join(" + ")}</b>. ` : ""}Kerajaan Persekutuan: ${kerajaanPusat().join(" + ")}. Keputusan semua kerusi lain di seluruh Malaysia disimulasi (lihat tab Kawasan → Peta Malaysia).</p></section>` + kadPembubaran() + kadRunding();
+  <p class="kecil">${jenisKerusi() === "dun" ? `Kerajaan Negeri ${esc(S.kerusi.nnama)} sekarang: <b>${S.kerajaan.join(" + ")}</b>. ` : ""}Kerajaan Persekutuan: ${kerajaanPusat().join(" + ")}. Keputusan semua kerusi lain di seluruh Malaysia disimulasi (lihat menu Pilihan Raya → Peta Malaysia).</p></section>` + kadPembubaran() + kadRunding();
   if (f === "awal") h += `<section class="kad"><p>${jenisKerusi() === "dun" ? "DUN" : "Parlimen"} belum dibubarkan. Kerajaan boleh membubarkannya selepas 3 tahun. Pemilihan calon dibuat oleh parti 8 minggu sebelum hari mengundi. Peluang anda dipilih bergantung pada <b>jawatan parti, pengaruh dan kemahiran Rangkaian</b>.</p></section>`;
   if (f === "kempen") {
     if (!S.calon) {
@@ -1751,7 +1754,7 @@ function renderMula() {
       <label>Agama <select id="f-agama"><option value="islam">Islam</option><option value="bukan">Bukan Islam</option></select></label>
       <p class="kecil">Ahli PAS mesti Melayu Islam. Pemain bukan Islam dalam PAS menjadi ahli bersekutu dan hanya layak dalam Dewan Himpunan Pendukung PAS (DHPP).</p>
       <label>Parti <select id="f-parti">${PARTI.map((x) => `<option value="${x.id}">${x.id} — ${esc(x.nama)} (${x.gab})</option>`).join("")}</select></label>
-      <p class="kecil">Mahu tubuh parti sendiri? Mulakan sebagai ahli mana-mana parti, kemudian buka tab Parti → Tubuh Parti Baru.</p>
+      <p class="kecil">Mahu tubuh parti sendiri? Mulakan sebagai ahli mana-mana parti, kemudian buka menu Politik → Parti Baru / Lompat.</p>
       <button class="besar" onclick="gameBaru({...MULA_PILIH,nama:$('#f-nama').value.trim(),jantina:$('#f-jan').value,umur:$('#f-umur').value,agama:$('#f-agama').value,parti:$('#f-parti').value})">Mula ▶</button>
     </section>
     <p class="kecil">Nama Negeri, Parlimen, DUN, DM & parti adalah sebenar (warta SPR melalui Wikipedia). Semua watak (NPC) adalah rekaan.</p></div>`;

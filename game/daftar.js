@@ -154,7 +154,7 @@ function langkahSemak() {
       ${sendiri ? baris("Parti baharu", `<i class="ps-lencana" style="background:${esc(DAFTAR.ps.warna)}"></i>${esc(singPS())}, ${esc(DAFTAR.ps.nama.trim())} (${esc(DAFTAR.ps.ideologi)}, bebas)<br><small>${esc(ringkasStrukturPS())}</small>`, 3) : baris("Parti", `${esc(P.id)}, ${esc(P.nama)} (${P.gab === P.id ? "tanpa gabungan" : esc(P.gab)})${lb ? ` <em class="lb-${lb[0]}">${lb[1]}</em>` : ""}`, 3)}
     </div>
     ${sen ? `<div class="daftar-kumpulan"><label class="daftar-label" for="f-senario">Cara bermula</label><select id="f-senario" onchange="DAFTAR.senario=this.value;document.querySelector('#daftar-senario-teks').textContent=SENARIO[this.value].teks">${Object.entries(sen).map(([k, s]) => `<option value="${k}" ${DAFTAR.senario === k ? "selected" : ""}>${esc(s.nama)}</option>`).join("")}</select><p class="daftar-nota" id="daftar-senario-teks">${esc(sen[DAFTAR.senario]?.teks || "")}</p></div>` : ""}
-    ${sendiri ? `<p class="daftar-nota">Yuran pendaftaran RoS RM8,000 ditolak daripada wang permulaan. Parti bermula dengan 30 ahli; anda boleh memohon masuk gabungan dalam tab Parti.</p>` : ""}
+    ${sendiri ? `<p class="daftar-nota">Yuran pendaftaran RoS RM8,000 ditolak daripada wang permulaan. Parti bermula dengan 30 ahli; anda boleh memohon masuk gabungan dalam menu Politik → Gabungan.</p>` : ""}
     <input type="hidden" id="f-latar" value="${esc(DAFTAR.latar)}">
     <p class="daftar-nota">Nama negeri, kerusi, DM dan parti adalah sebenar (warta SPR). Semua watak NPC adalah rekaan.</p>`;
 }
@@ -279,7 +279,7 @@ function binaPartiSendiri() {
         S.presiden = true; S.pjPusat = { sayap: "induk", jaw: "ketua" };
         S.tabung = { pusat: 5000 }; isiTabung(); S.tabung.pusat = 5000;
         S.ahli = 30; S.ahliAwal = 30; ubahWang(-Math.min(S.wang, 8000), "Kos pendaftaran parti baru"); S.pengaruh = Math.max(S.pengaruh, 30);
-        log(`🏛️ ${ps.nama} (${ps.id}) telah didaftarkan oleh RoS (yuran RM8,000). Anda Presiden pengasas parti ${ps.ideologi} ini. Parti masih kecil dan bebas daripada gabungan: bina jentera atau mohon masuk gabungan dalam tab Parti.`, "penting");
+        log(`🏛️ ${ps.nama} (${ps.id}) telah didaftarkan oleh RoS (yuran RM8,000). Anda Presiden pengasas parti ${ps.ideologi} ini. Parti masih kecil dan bebas daripada gabungan: bina jentera atau mohon masuk gabungan dalam menu Politik → Gabungan.`, "penting");
         simpan(); render();
       }
       return r;

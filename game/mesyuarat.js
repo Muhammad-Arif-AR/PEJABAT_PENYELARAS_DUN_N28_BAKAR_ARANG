@@ -98,7 +98,7 @@ function semakGabungan() {
     const rec = { penggal: S.pemilihan, ketua, gab: gab(), kekuatan: k, parti: a.id, pemain: false, dicalon, cubaLobi: false };
     if (a.id === S.parti && dicalon) rec.pemain = true;
     if (rec.pemain) log(`🤝 ${pencalonGab(lv)} mencalonkan anda dan anda menjadi ${namaGab(lv)} (${parti().id} parti terkuat dalam ${gab()} di peringkat ini).`, "baik");
-    else if (dicalon) log(`🤝 Anda calon ${parti().id} untuk ${namaGab(lv)}. Kumpul sokongan majoriti parti komponen untuk merebut jawatan itu (tab Parti).`, "penting");
+    else if (dicalon) log(`🤝 Anda calon ${parti().id} untuk ${namaGab(lv)}. Kumpul sokongan majoriti parti komponen untuk merebut jawatan itu (menu Politik → Gabungan).`, "penting");
     S.gabKerusi[lv] = rec;
   });
 }
@@ -249,7 +249,7 @@ function bulananParti() {
     log(`📋 Anda tidak menghadiri ${namaMesyuarat()} bulan lepas (pengaruh −1).`, "buruk");
   }
   mesyuaratBaru();
-  log(`📋 ${namaMesyuarat()} bulan ini: "${agM(S.mesyuarat).t}". Lihat tab Parti.`);
+  log(`📋 ${namaMesyuarat()} bulan ini: "${agM(S.mesyuarat).t}". Lihat menu Politik → Mesyuarat.`);
 }
 function pengerusiMesyuarat() { return isKetua(); }
 function pilihAgenda(n) {
@@ -280,7 +280,7 @@ function kadMesyuarat() {
 function mingguanParti(bulanBaru) {
   if (bulanBaru) bulananParti();
   if (adaParti() && templat()) {
-    if (S.minggu === S.agm - 4) log(`🏛️ ${namaAGM()} dalam 4 minggu. Anda boleh mengemukakan usul dalam tab Parti.`, "penting");
+    if (S.minggu === S.agm - 4) log(`🏛️ ${namaAGM()} dalam 4 minggu. Anda boleh mengemukakan usul dalam menu Politik → Mesyuarat.`, "penting");
     if (S.minggu >= S.agm) jalankanAGM();
   } else if (S.minggu >= S.agm) S.agm += 52;
   semakGabungan();
@@ -411,7 +411,7 @@ function lantikSenator(laluan, sebab) {
   const cara = laluan === "negeri" ? `dipilih oleh DUN ${S.kerusi.nnama}` : "dilantik Yang di-Pertuan Agong atas nasihat Perdana Menteri";
   log(`🎩 Anda ${cara} sebagai SENATOR (penggal ${s.penggal}).`, "baik penting");
   modal("🎩 Senator Dewan Negara", `<p>${sebab ? esc(sebab) + " " : ""}Anda <b>${esc(cara)}</b> sebagai <b>Senator</b> untuk penggal 3 tahun (penggal ke-${s.penggal}, maksimum 2).</p>
-    <ul class="kecil"><li>Elaun ${RM(ELAUN_SENATOR)} sebulan (anggaran)</li><li>Boleh berbahas di Dewan Negara sebulan sekali (tab Kerajaan)</li><li>Gelaran "Senator" menaikkan pengaruh dalam parti</li><li>Jika anda bertanding dan menang kerusi ADUN atau Parlimen, anda perlu melepaskan jawatan Senator</li></ul>`);
+    <ul class="kecil"><li>Elaun ${RM(ELAUN_SENATOR)} sebulan (anggaran)</li><li>Boleh berbahas di Dewan Negara sebulan sekali (menu Kerajaan)</li><li>Gelaran "Senator" menaikkan pengaruh dalam parti</li><li>Jika anda bertanding dan menang kerusi ADUN atau Parlimen, anda perlu melepaskan jawatan Senator</li></ul>`);
 }
 function semakSenator() {
   S.senator ??= { aktif: false, penggal: 0, semak: S.minggu + 13, cuba: false };

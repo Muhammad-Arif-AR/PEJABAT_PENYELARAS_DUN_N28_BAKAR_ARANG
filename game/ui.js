@@ -186,7 +186,7 @@ function isiSheetDM(i) {
     <h3>📢 Aduan di ${esc(d.nama)} (${aduan.length})</h3>${aduan.length ? aduan.map(kadAduan).join("") : `<p class="kecil">Tiada aduan di DM ini. 👍</p>`}
     ${ms.map((m) => `<h3>🎁 ${esc(m.nama)}</h3><p class="kecil">${esc(m.barang)} · ${RM(m.seunit)} seunit</p><div class="baris">${inputUnit(m, 50)}</div><div class="baris">${pilihSumber("bm-src-" + m.id)}<button onclick="S.dmPilih=${i};agihBantuan('${m.id}')">Agih di ${esc(d.nama)}</button></div>`).join("")}
     ${projek}
-    <p class="kecil">Aktiviti yang sama berulang di DM yang sama semakin kurang berkesan. Semasa kempen, kesan aktiviti calon lebih besar. Rekod rujukan agensi di tab Isu → Aduan.</p>`;
+    <p class="kecil">Aktiviti yang sama berulang di DM yang sama semakin kurang berkesan. Semasa kempen, kesan aktiviti calon lebih besar. Rekod rujukan agensi di menu Kawasan → Aduan & Permohonan.</p>`;
 }
 function sheetDM(i) {
   document.querySelector(".modal.sheet-dm")?.remove();

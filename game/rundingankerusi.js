@@ -54,7 +54,7 @@ function mulaRK() {
   S.rk = { prn: S.prn, nid: S.kerusi.nid, gab: gab(), fasa: "negeri", tamat: S.minggu + d, d, k: {}, lobi: 0, lobiCalon: 0 };
   kerusiNegeriRK(S.kerusi.nid).forEach((k) => { const t = tuntutanKerusi(k, komponen); const r = { s: t.s, f: t.f, penyandang: t.penyandang, tegas: {}, data: {} }; nilaiKerusi(r); S.rk.k[k.key] = r; });
   const n = Object.values(S.rk.k).filter((r) => r.buntu).length;
-  log(`🤝 Majlis Rundingan Kerusi ${gab()} Negeri ${S.kerusi.nnama} bermula: ${Object.keys(S.rk.k).length} kerusi dibincangkan, ${n} kerusi direbut. ${hadirRK("negeri") ? "Anda wakil parti dalam majlis ini." : "Anda boleh melobi pimpinan."} Lihat tab Pilihan Raya.`, "penting");
+  log(`🤝 Majlis Rundingan Kerusi ${gab()} Negeri ${S.kerusi.nnama} bermula: ${Object.keys(S.rk.k).length} kerusi dibincangkan, ${n} kerusi direbut. ${hadirRK("negeri") ? "Anda wakil parti dalam majlis ini." : "Anda boleh melobi pimpinan."} Lihat menu Pilihan Raya.`, "penting");
 }
 function tamatFasaNegeri() {
   const R = S.rk; let keP = 0, setuju = 0;

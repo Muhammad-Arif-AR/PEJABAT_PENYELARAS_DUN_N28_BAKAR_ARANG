@@ -332,7 +332,7 @@ function pilihanRayaMingguan() {
 function tunjukKeputusanLain() {
   if (!_keputusanLain.length) return;
   if (!TETAPAN.keputusanLain && !adaRundingSaya().length) { _keputusanLain = []; return; }
-  modal("📺 Keputusan Pilihan Raya", _keputusanLain.map(teksKeputusan).join("") + (adaRundingSaya().length ? `<p>🤝 <b>Anda perlu membuat keputusan rundingan pembentukan kerajaan</b> di tab Kerajaan.</p>` : ""));
+  modal("📺 Keputusan Pilihan Raya", _keputusanLain.map(teksKeputusan).join("") + (adaRundingSaya().length ? `<p>🤝 <b>Anda perlu membuat keputusan rundingan pembentukan kerajaan</b> di menu Kerajaan.</p>` : ""));
   _keputusanLain = [];
 }
 function semakPembubaran() {
@@ -473,7 +473,7 @@ function kempenSkop(jenis) {
     ukur = () => `Parlimen ${kerusiMilikGab(P)}/${P.length}${D.length ? `, DUN ${kerusiMilikGab(D)}/${D.length}` : ""}`;
   } else {
     const k = kerusiJelajah();
-    if (k.key === kunciKerusiSaya()) return toast("Ini kawasan anda sendiri: guna tab Kawasan Saya.");
+    if (k.key === kunciKerusiSaya()) return toast("Ini kawasan anda sendiri: guna menu Kawasan → Kawasan Saya.");
     senarai = (dmKerusi(k) || []).map((d) => ({ k, d })); kunci = k.key; label = `${k.label} (${k.nnama})`;
     ukur = () => `${(ramalUndi(k)[pengundiBlok(ramalUndi(k), gab())] || 0).toFixed(1)}%`;
   }
@@ -524,7 +524,7 @@ function vJelajahLuas(j) {
 function kempenLuar(jenis, i, serentak) {
   const k = kerusiJelajah(), dms = dmKerusi(k), d = dms?.[i];
   if (!d) return;
-  if (k.key === kunciKerusiSaya()) return toast("Ini kawasan anda sendiri: guna tab Kawasan Saya / DM.");
+  if (k.key === kunciKerusiSaya()) return toast("Ini kawasan anda sendiri: guna menu Kawasan → Kawasan Saya.");
   if (!serentak) { const src = $("#src-luar").value; if (!bayar(KOS_LUAR[jenis], src)) return render(); }
   const c = kali("luar" + jenis + kunciDM(k, d)) * (1 - 0.06 * (lvl("stamina") - 1));
   const A = AKSI_LUAR.find((x) => x.id === jenis);

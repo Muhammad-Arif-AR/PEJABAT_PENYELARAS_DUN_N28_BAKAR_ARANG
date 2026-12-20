@@ -174,7 +174,7 @@ function isuADUNBaru() {
   if (!C.length) return;
   const x = C[rint(0, C.length - 1)];
   L.push({ k: x.k, t: isi(x.t), p: x.p.filter((p) => !p.cond || (p.cond === "kerajaan") === kn).map((p) => ({ ...p, t: isi(p.t) })), w: S.minggu, adun: 1 });
-  log(`📜 Isu peringkat DUN: ${isi(x.t)}. Lihat tab Isu & Aduan.`, "penting");
+  log(`📜 Isu peringkat DUN: ${isi(x.t)}. Lihat menu Kawasan → Isu Semasa.`, "penting");
 }
 {
   const _tm = tambahanMingguan;
