@@ -22,9 +22,10 @@ function muatPetaGeo(nama) {
 const MOD_PETA_GEO = [
   ["menang", "🏆 Parti menang"],
   ["majoriti", "📏 Saiz majoriti"],
-  ["kerajaan", "🏛️ Kerajaan / pembangkang"],
-  ["sokongan", "📊 Sokongan gabungan anda"],
+  ["kerajaan", "🏛️ Kerajaan/pembangkang"],
+  ["sokongan", "📊 Sokongan anda"],
 ];
+const modPetaAktif = () => { const G = petaGeoS(); return (S.petaMod ?? "kita") === "kita" ? (G.modKita ??= "sokongan") : G.mod; };
 function petaGeoS() {
   const G = (S.petaGeo ??= { negeri: null, lapis: "parlimen", mod: "menang", pilih: null });
   if (G.negeri && NEGERI_TANPA_DUN.includes(G.negeri) && G.lapis === "dun") G.lapis = "parlimen";
@@ -37,7 +38,7 @@ function kerusiGeo(jenis, nid, kod, pkod) {
 }
 // Undi & pemenang mengikut mod peta sedia ada (keputusan terkini atau ramalan)
 function undiGeo(k) {
-  const ramal = S.petaMod === "ramal";
+  const ramal = S.petaMod !== "semasa"; // "Kekuatan kita" dan "Ramalan" guna ramalan hari ini
   const u = ramal ? ramalUndi(k) : nasional().hasil[k.key] || k.undi || {};
   const w = ramal ? pemenangKerusi(u) : kerusiSemasa([k]).menang[k.key];
   const urut = Object.entries(u).sort((a, b) => b[1] - a[1]);
@@ -71,7 +72,7 @@ function svgGeo(paths, vb, jenis, nid, dP, nidP, garis) {
     const n = nid || nidP?.[kod];
     const k = kerusiGeo(jenis, n, kod, dP?.[kod]);
     if (!k) { isi += `<path d="${d}" class="pg-tiada"/>`; continue; }
-    const { f, o } = warnaGeo(k, G.mod);
+    const { f, o } = warnaGeo(k, modPetaAktif());
     const milik = saya && k.nid === saya.nid && k.pkod === saya.pkod && (jenis === "parlimen" ? !saya.dkod : k.dkod === saya.dkod);
     const p = `<path d="${d}" data-k="${k.key}" fill="${f}" fill-opacity="${o}" class="${G.pilih === k.key ? "pg-pilih" : ""}${milik ? " pg-saya" : ""}"><title>${esc(k.dnama || k.pnama)} (${k.dkod || k.pkod})</title></path>`;
     if (milik || G.pilih === k.key) atas += p; else isi += p;
@@ -83,7 +84,7 @@ function klikPetaGeo(e) {
   const G = petaGeoS(); G.pilih = G.pilih === key ? null : key; render();
 }
 function bukaNegeriGeo(nid) { const G = petaGeoS(); G.negeri = nid || null; G.pilih = null; if (!nid) G.lapis = "parlimen"; render(); }
-function tukarPetaGeo(medan, nilai) { const G = petaGeoS(); G[medan] = nilai; if (medan === "lapis") G.pilih = null; render(); }
+function tukarPetaGeo(medan, nilai) { const G = petaGeoS(); if (medan === "mod" && (S.petaMod ?? "kita") === "kita") medan = "modKita"; G[medan] = nilai; if (medan === "lapis") G.pilih = null; render(); }
 function cariPetaGeo(teks) {
   const q = String(teks || "").trim().toLowerCase(); if (!q) return;
   const K = semuaKerusi(), semua = [...K.P, ...K.D];
@@ -92,7 +93,7 @@ function cariPetaGeo(teks) {
   const G = petaGeoS(); G.negeri = k.nid; G.lapis = k.jenis; G.pilih = k.key; render();
 }
 function panelGeo(k) {
-  const r = undiGeo(k), ramal = S.petaMod === "ramal", kj = kerajaanUntuk(k);
+  const r = undiGeo(k), ramal = S.petaMod !== "semasa", kj = kerajaanUntuk(k);
   const nama = k.dnama ? `${k.dkod} ${k.dnama}` : `${k.pkod} ${k.pnama}`;
   const bar = `<div class="bar-undi">${r.urut.map(([g, v]) => `<span style="width:${r.pct(v)}%;background:${WARNA_GAB[g] || "#999"}"></span>`).join("")}</div>`;
   const milik = S.kerusi && k.nid === S.kerusi.nid && k.pkod === S.kerusi.pkod && (k.jenis === "parlimen" ? !S.kerusi.dkod : k.dkod === S.kerusi.dkod);
@@ -111,7 +112,7 @@ function kadPetaGeo() {
   let h = `<section class="kad peta-geo"><h3>🗺️ Peta Kawasan ${nid ? esc(cariNegeri(nid)?.nama || nid) : "Seluruh Malaysia"}</h3>
     <div class="peta-geo-alat">
       <select aria-label="Pilih negeri" onchange="bukaNegeriGeo(this.value)"><option value="">🇲🇾 Seluruh Malaysia</option>${negeriPilih}</select>
-      <select aria-label="Warna peta ikut" onchange="tukarPetaGeo('mod', this.value)">${MOD_PETA_GEO.map(([v, t]) => `<option value="${v}" ${G.mod === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <select aria-label="Warna peta ikut" onchange="tukarPetaGeo('mod', this.value)">${MOD_PETA_GEO.map(([v, t]) => `<option value="${v}" ${modPetaAktif() === v ? "selected" : ""}>${t}</option>`).join("")}</select>
       ${nid && !NEGERI_TANPA_DUN.includes(nid) ? `<div class="togol"><button class="${G.lapis === "parlimen" ? "aktif" : ""}" onclick="tukarPetaGeo('lapis','parlimen')">Parlimen</button><button class="${G.lapis === "dun" ? "aktif" : ""}" onclick="tukarPetaGeo('lapis','dun')">DUN</button></div>` : ""}
       <form class="peta-geo-cari" onsubmit="event.preventDefault();cariPetaGeo(this.q.value)"><input name="q" placeholder="Cari kawasan atau kod (cth. P.001)" aria-label="Cari kawasan"><button class="kedua kecil">Cari</button></form>
     </div>`;
@@ -135,7 +136,7 @@ function kadPetaGeo() {
   }
   const kp = G.pilih && semuaKerusi().byKey[G.pilih];
   if (kp) h += panelGeo(kp);
-  h += `<div class="peta-geo-legenda">${legendaGeo(G.mod)}${S.kerusi ? `<span class="peta-geo-leg"><i class="pg-saya-ikon"></i>Kerusi anda</span>` : ""}</div>
+  h += `<div class="peta-geo-legenda">${legendaGeo(modPetaAktif())}${S.kerusi ? `<span class="peta-geo-leg"><i class="pg-saya-ikon"></i>Kerusi anda</span>` : ""}</div>
     <p class="kecil pudar">Sempadan kawasan: Jabatan Perangkaan Malaysia (DOSM), Lesen Data Terbuka, diringkaskan untuk paparan game dan bukan peta rasmi. Keputusan, ramalan dan sokongan ialah simulasi game.</p></section>`;
   return h;
 }
@@ -144,7 +145,12 @@ function kadPetaGeo() {
   const _vp = vPeta;
   vPeta = function vPeta__petageo(...a) {
     const h = _vp.apply(this, a);
-    if ((S.petaMod ?? "kita") === "kita") return h;
+    if ((S.petaMod ?? "kita") === "kita") {
+      // Kekuatan kita: peta sebenar di bawah togol mod, petak kekuatan lama dilipat
+      const i = h.indexOf("</section>") + "</section>".length;
+      if (i < "</section>".length) return h;
+      return h.slice(0, i) + kadPetaGeo() + `<details class="kad petak-lipat"><summary><b>▦ Petak kekuatan mengikut negeri (paparan lama)</b></summary>${h.slice(i)}</details>`;
+    }
     const i = h.indexOf("</section>") + "</section>".length;
     const L = h.indexOf('<div class="kad kecil">', i), j = L < 0 ? i : h.indexOf("</div>", L) + "</div>".length;
     return h.slice(0, i) + kadPetaGeo() + `<details class="kad petak-lipat"><summary><b>▦ Petak kerusi mengikut negeri (paparan lama)</b></summary>${h.slice(i, j)}</details>` + h.slice(j);
