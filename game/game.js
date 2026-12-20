@@ -1367,7 +1367,8 @@ function bar(v, warna) { return `<div class="bar"><div style="width:${clamp(v, 0
 function keputusanTeks() {
   const h = S.kerusi.hasil;
   if (!h) return "Tiada data keputusan lepas";
-  return `Keputusan ${h.tahun}: ` + Object.entries(h.undi).sort((a, b) => b[1] - a[1]).map(([b, v]) => `${b} ${v}%`).join(" · ");
+  const u = typeof undiBlokKini === "function" ? undiBlokKini(h.undi, { kaum: S.kerusi.kaum, key: typeof kunciKerusiSaya === "function" ? kunciKerusiSaya() : null }) : h.undi;
+  return `Keputusan ${h.tahun}: ` + Object.entries(u).sort((a, b) => b[1] - a[1]).map(([b, v]) => `${b} ${+(+v).toFixed(1)}%`).join(" · ") + (u !== h.undi ? " (dikira ikut gabungan semasa)" : "");
 }
 // Penyandang semasa kerusi Parlimen & DUN pemain (keputusan terkini, bukan ramalan)
 function penyandangSaya() {

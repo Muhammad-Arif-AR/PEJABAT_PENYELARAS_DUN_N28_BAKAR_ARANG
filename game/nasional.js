@@ -572,7 +572,7 @@ function vJelajah() {
   const lepas = nasional().hasil[k.key] ? "keputusan terkini dalam permainan" : k.undi ? `keputusan ${(k.jenis === "dun" ? p.dun.find((d) => d.kod === k.dkod)?.prn : p.pru)?.tahun || "lepas"}` : "tiada data";
   h += `<section class="kad"><h2>${esc(k.label)} <span class="kecil">${esc(k.nnama)}</span></h2>
     <p class="kecil">${k.pemilih.toLocaleString()} pemilih · Melayu ${k.kaum.melayu.toFixed(0)}% · Cina ${k.kaum.cina.toFixed(0)}% · India ${k.kaum.india.toFixed(0)}% · Lain ${k.kaum.lain.toFixed(0)}% · asas: ${lepas}</p>
-    ${(() => { const sy = kerusiSemasa([k]).menang[k.key], hs = nasional().hasil[k.key] || k.undi; return `<h3>🏛️ Penyandang semasa: <span style="color:${WARNA_GAB[sy] || "#555"}">${sy}</span></h3>${hs ? `<p class="kecil">Keputusan pilihan raya terkini (${lepas}):</p>${barUndi(hs)}` : ""}`; })()}
+    ${(() => { const sy = kerusiSemasa([k]).menang[k.key], hs = undiBlokKini(nasional().hasil[k.key] || k.undi, k); return `<h3>🏛️ Penyandang semasa: <span style="color:${WARNA_GAB[sy] || "#555"}">${sy}</span></h3>${hs ? `<p class="kecil">Keputusan pilihan raya terkini (${lepas})${hs !== (nasional().hasil[k.key] || k.undi) ? ", dikira ikut gabungan semasa kerana ada parti yang telah bertukar blok" : ""}:</p>${barUndi(hs)}` : ""}`; })()}
     <h3>🔮 Ramalan undi sekarang · dijangka menang: <span style="color:${WARNA_GAB[menang]}">${menang}</span></h3>${barUndi(u)}
     ${k.jenis === "dun" && pk ? `<p class="kecil">Parlimen ${esc(pk.label)}: penyandang <b style="color:${WARNA_GAB[kerusiSemasa([pk]).menang[pk.key]] || "#555"}">${kerusiSemasa([pk]).menang[pk.key]}</b> · dijangka <b style="color:${WARNA_GAB[pemenangKerusi(ramalUndi(pk))]}">${pemenangKerusi(ramalUndi(pk))}</b></p>` : ""}
     <p class="kecil">Kerajaan ${NEGERI_TANPA_DUN.includes(j.nid) ? "Persekutuan" : "Negeri " + esc(n.nama)}: <b>${kerajaanNegeriDi(j.nid).join(" + ")}</b>${nasional().luarK[k.key] ? ` · kesan kempen anda di sini: +${nasional().luarK[k.key].toFixed(2)}%` : ""}</p></section>`;
@@ -637,7 +637,7 @@ function vPeta() {
     });
     h += `</div>`;
   });
-  h += `<div class="kad kecil">${GAB_UTAMA.map((g) => `${petak(g, g)} ${g}`).join(" &nbsp; ")} &nbsp; ${petak("LAIN", "Lain")} Lain/Bebas</div>`;
+  h += `<div class="kad kecil">${blokLegenda().map((g) => (warnaBlok(g), `${petak(g, namaBlok(g))} ${esc(namaBlok(g))}`)).join(" &nbsp; ")} &nbsp; ${petak("LAIN", "Lain")} Lain/Bebas</div>`;
   // Negeri dipilih
   const n = cariNegeri(pilih);
   if (!NEGERI_TANPA_DUN.includes(pilih)) {
@@ -647,7 +647,7 @@ function vPeta() {
       <div class="peta-p">${sd.map((k) => petak(rd.menang[k.key], k.label, `S.jelajah={nid:'${k.nid}',pkod:'${k.pkod}',dkod:'${k.dkod}',dm:0};SUBTAB.kawasan='jelajah';render()`)).join("")}</div></section>`;
   }
   const sp = K.P.filter((k) => k.nid === pilih);
-  h += `<section class="kad"><h3>Kerusi Parlimen ${esc(n.nama)} (${sp.length})</h3>${sp.map((k) => { const u = ramal ? ramalUndi(k) : N.hasil[k.key] || k.undi || {}, w = ramal ? pemenangKerusi(u) : kerusiSemasa([k]).menang[k.key]; return `<div class="baris-s" style="cursor:pointer" onclick="S.jelajah={nid:'${k.nid}',pkod:'${k.pkod}',dkod:null,dm:0};SUBTAB.kawasan='jelajah';render()"><span>${petak(w, w)} ${esc(k.label)}</span><b style="color:${WARNA_GAB[w]}">${w}${u[w] != null ? " " + u[w].toFixed(0) + "%" : ""}</b></div>`; }).join("")}</section>`;
+  h += `<section class="kad"><h3>Kerusi Parlimen ${esc(n.nama)} (${sp.length})</h3>${sp.map((k) => { const u = ramal ? ramalUndi(k) : undiBlokKini(N.hasil[k.key] || k.undi || {}, k), w = ramal ? pemenangKerusi(u) : kerusiSemasa([k]).menang[k.key]; return `<div class="baris-s" style="cursor:pointer" onclick="S.jelajah={nid:'${k.nid}',pkod:'${k.pkod}',dkod:null,dm:0};SUBTAB.kawasan='jelajah';render()"><span>${petak(w, w)} ${esc(k.label)}</span><b style="color:${WARNA_GAB[w]}">${w}${u[w] != null && u[w] >= Math.max(...Object.values(u)) ? " " + u[w].toFixed(0) + "%" : ""}</b></div>`; }).join("")}</section>`;
   if (N.rekod.length) h += `<section class="kad"><h3>📜 Rekod Pilihan Raya</h3>${N.rekod.slice(0, 12).map((r) => `<div class="kecil">${tarikh(r.w).teks}: ${teksKeputusan(r)}</div>`).join("")}</section>`;
   h += `<section class="kad"><h3>🗓️ Status Penggal</h3>${["pusat", ...Object.keys(N.negeri)].map((id) => { const J = juris(id); return `<div class="baris-s"><span>${esc(namaJuris(id))} · <b>${J.kerajaan.join(" + ")}</b></span><span class="kecil">${J.tarikh != null ? `🏛️ dibubar · undi ${tarikh(J.tarikh).teks}` : `boleh bubar ${tarikh(J.mula + PENGGAL_MIN).teks}`}</span></div>`; }).join("")}</section>`;
   return h;

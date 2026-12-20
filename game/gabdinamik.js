@@ -36,6 +36,15 @@ function pindahUndi(u, kaum, key) {
   });
   return u;
 }
+// Undi pilihan raya lepas dilabel semula ikut blok semasa: bahagian parti yang sudah keluar gabungan
+// dipaparkan di bawah nama blok barunya (salinan; data asal tidak diubah, tiada kesan pakatan bertindih).
+const pindahUndiAsas = pindahUndi;
+function undiBlokKini(u, k) { if (!u || !S.pindahGab?.length) return u; return pindahUndiAsas({ ...u }, k?.kaum || {}, k?.key || null); }
+// Senarai blok untuk legenda peta: gabungan utama + blok baru/solo yang wujud sekarang
+function blokLegenda() {
+  const ada = new Set(Object.values(S.gabAhli || {}));
+  return [...new Set([...GAB_UTAMA, ...(S.gabBaru || []).map((x) => x.id), ...ada])].filter((g) => g !== "LAIN" && g !== "BEBAS");
+}
 
 function pindahParti(p, ke, sebab) {
   const dari = gabParti(p); if (dari === ke) return;

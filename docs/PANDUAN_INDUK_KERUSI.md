@@ -1,7 +1,7 @@
 # KERUSI: Jalan ke Putrajaya — Panduan Induk (versi pembangun)
 
 **Versi:** 1.1, 20 Disember 2026 (dikemas kini: gaji ikut kerjaya, Bulan Seterusnya, masalah bertempoh 3 bulan, lapan kategori navigasi, hutang dan muflis)
-**Asas:** Kod sebenar dalam repo (83 fail skrip, ~20,100 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.57), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
+**Asas:** Kod sebenar dalam repo (83 fail skrip, ~20,100 baris), `docs/REKA_BENTUK_GAME.md` (hingga 6.4.10.58), `game/README.md`, dan dokumen cadangan *KERUSI 2.0 Panduan Induk A–Z* (19 Dis 2026).
 
 Dokumen ini berbeza daripada PDF KERUSI 2.0 dalam satu perkara penting: **setiap status di sini disemak terhadap kod yang wujud**, bukan andaian. PDF itu dijadikan senarai semak; pelan di sini disesuaikan dengan seni bina sebenar game.
 
@@ -237,6 +237,8 @@ Elaun jawatan parti, kerajaan dan GLC ditambah di atas gaji asas.
 | Wang terkumpul | ~RM6.3 juta selepas 6 tahun | ✅ Selesai (6.4.10.56): audit 6 tahun selepas gaji bulanan memberi RM0.44 juta (pasif), RM0.75 juta (biasa) dan muflis bagi pemain boros yang berhutang |
 | Pengaruh tepu | Mudah mencecah ~98 | ✅ Selesai (6.4.10.39): susut mingguan apabila >70 |
 | Sokongan jatuh ke 2% | Pemain yang mengabaikan semua aduan jatuh ke 2% dalam dua tahun | ✅ Selesai (6.4.10.57): lantai 60% daripada asas parti setiap DM |
+| Denda aduan bertindih | Satu aduan yang sama didenda tiga kali: aduan tular, tunggangan lawan setiap minggu dan naratif susulan | ✅ Selesai (6.4.10.58): tunggangan lawan sekali dalam 8 minggu, tanpa naratif susulan |
+| Nama gabungan lama di peta | Parti yang keluar gabungan masih dipaparkan dengan nama gabungan lama di peta dan Jelajah | ✅ Selesai (6.4.10.58): undi lepas diagih ikut blok semasa, legenda ikut blok yang wujud |
 | Integriti tepu | Mudah mencecah 100 | Godaan & ujian integriti lebih kerap pada jawatan tinggi |
 | Kritik komponen | Terlalu kerap | Dikekalkan (keputusan pemilik) |
 

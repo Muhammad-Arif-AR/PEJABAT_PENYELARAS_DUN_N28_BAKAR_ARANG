@@ -39,7 +39,7 @@ function kerusiGeo(jenis, nid, kod, pkod) {
 // Undi & pemenang mengikut mod peta sedia ada (keputusan terkini atau ramalan)
 function undiGeo(k) {
   const ramal = S.petaMod !== "semasa"; // "Kekuatan kita" dan "Ramalan" guna ramalan hari ini
-  const u = ramal ? ramalUndi(k) : nasional().hasil[k.key] || k.undi || {};
+  const u = ramal ? ramalUndi(k) : undiBlokKini(nasional().hasil[k.key] || k.undi || {}, k);
   const w = ramal ? pemenangKerusi(u) : kerusiSemasa([k]).menang[k.key];
   const urut = Object.entries(u).sort((a, b) => b[1] - a[1]);
   const jum = urut.reduce((a, [, v]) => a + v, 0) || 1;
@@ -59,7 +59,7 @@ function warnaGeo(k, mod) {
 }
 function legendaGeo(mod) {
   const kotak = (w, t, o = 1) => `<span class="peta-geo-leg"><i style="background:${w};opacity:${o}"></i>${t}</span>`;
-  if (mod === "menang") return [...GAB_UTAMA, "LAIN"].map((g) => kotak(WARNA_GAB[g] || "#999", g === "LAIN" ? "Lain / Bebas" : g)).join("");
+  if (mod === "menang") return [...blokLegenda(), "LAIN"].map((g) => kotak(g === "LAIN" ? WARNA_GAB.LAIN || "#999" : warnaBlok(g), g === "LAIN" ? "Lain / Bebas" : esc(namaBlok(g)))).join("");
   if (mod === "majoriti") return kotak("#666", "Tipis (bawah 5%)", 0.35) + kotak("#666", "Sederhana (5% hingga 15%)", 0.65) + kotak("#666", "Selesa (lebih 15%)", 1) + `<span class="kecil">Warna ikut parti menang.</span>`;
   if (mod === "kerajaan") return kotak("#2e8b57", "Dimenangi gabungan kerajaan") + kotak("#c0392b", "Dimenangi pembangkang");
   return [0, 15, 30, 45, 60].map((v) => kotak(`hsl(212, 70%, ${Math.round(92 - (v / 60) * 60)}%)`, v === 60 ? "60%+" : v + "%")).join("") + `<span class="kecil">Peratus undi ${esc(typeof gab === "function" ? gab() : "gabungan anda")}.</span>`;

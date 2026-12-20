@@ -1196,6 +1196,15 @@ Parti → 🏢 Ahli & Aset. Setiap aset boleh dinaik taraf hingga tahap 3, dibay
 - **Teks rujukan menu:** lebih kurang 35 mesej, notis dan langkah panduan yang masih menyebut tab lama ("tab Parti", "tab Isu & Aduan", "tab Saya", "tab PRN", "tab Log") ditukar kepada nama menu induk baharu (contohnya "menu Politik → Mesyuarat", "menu Kawasan → Isu Semasa").
 - **Ujian:** t155 (ditambah semakan DM dan Aduan) dan t157 (lantai tepat 60% asas, bonus positif dan penalti kecil tidak terjejas).
 
+### 6.4.10.58 Denda Aduan Tidak Bertindih & Label Blok Selepas Keluar Gabungan (`ailawan.js`, `kesantertunda.js`, `gabdinamik.js`, `petageo.js`, `nasional.js`, `game.js`)
+
+- **Denda aduan bertindih dikurangkan.** Aduan yang tidak dilayan sudah didenda melalui "Aduan rakyat tular". Sebelum ini, aduan yang sama turut ditunggang oleh setiap parti lawan setiap minggu, dan setiap tunggangan itu pula mencetuskan naratif susulan, jadi satu aduan dikira tiga kali. Kini gerak lawan "tunggang aduan" hanya boleh berlaku sekali dalam tempoh 8 minggu bagi semua lawan, dan gerak ini tidak lagi mencetuskan naratif susulan. Dalam simulasi pemain pasif selama setahun, kesan gerak ini turun daripada −9.0 kepada kira-kira −3.5 mata sokongan.
+- **Nama blok di peta dan Jelajah ikut gabungan semasa.** Apabila sesebuah parti keluar daripada gabungan (contohnya PAS bergerak solo daripada PN), peratus undi pilihan raya lepas kini dipaparkan mengikut blok semasa melalui `undiBlokKini(u, k)`. Fungsi ini mengagihkan bahagian parti tersebut kepada blok barunya pada salinan data, tanpa mengubah keputusan asal dan tanpa kesan pakatan bertindih. Keputusan pilihan raya yang diadakan selepas pertukaran blok tidak disentuh.
+- **Legenda peta** kini dibina daripada `blokLegenda()`, iaitu gabungan utama, gabungan baru dan blok solo yang wujud sekarang, dengan nama `namaBlok` (contohnya "PAS (solo)") dan warna `warnaBlok`.
+- **Senarai kerusi di peta** hanya memaparkan peratus pemenang apabila pemenang itu memang mendahului undi selepas diagih ikut blok semasa, supaya tiada lagi paparan mengelirukan seperti "PN 17%".
+- **Jelajah dan teks keputusan kawasan sendiri** menyatakan "dikira ikut gabungan semasa" apabila angka telah diagih semula.
+- Ujian: `t158` (agihan tidak mengubah data asal, jumlah undi kekal, legenda dan Jelajah memaparkan blok baru, had tunggang aduan wujud).
+
 ## 7. Bantuan Musim & Sumber Dana
 
 ### 7.1 Jenis Bantuan Musim

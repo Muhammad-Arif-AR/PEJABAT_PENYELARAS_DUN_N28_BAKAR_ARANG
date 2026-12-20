@@ -89,7 +89,7 @@ function htmlKesanT() {
     const _la = laksanaAI;
     laksanaAI = function laksanaAI__kesantertunda(g) {
       const rek = _la.apply(this, arguments);
-      try { if (rek?.serang && rek.kesanSok < 0) jadualKesan(3, { jenis: "naratif", gab: g, wTindak: rek.w, idTindak: rek.id, nilai: +(rek.kesanSok * 0.3).toFixed(2), punca: `Naratif lawan berlarutan: ${rek.nama.toLowerCase()}`, teks: `Naratif "${rek.nama}" oleh lawan masih dibincangkan kerana tidak dijawab.` }); } catch (e) { console.error(e); }
+      try { if (rek?.serang && rek.kesanSok < 0 && rek.id !== "aduan") jadualKesan(3, { jenis: "naratif", gab: g, wTindak: rek.w, idTindak: rek.id, nilai: +(rek.kesanSok * 0.3).toFixed(2), punca: `Naratif lawan berlarutan: ${rek.nama.toLowerCase()}`, teks: `Naratif "${rek.nama}" oleh lawan masih dibincangkan kerana tidak dijawab.` }); } catch (e) { console.error(e); }
       return rek;
     };
   }

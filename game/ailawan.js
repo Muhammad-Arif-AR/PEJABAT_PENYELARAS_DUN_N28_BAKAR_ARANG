@@ -21,8 +21,9 @@ const TINDAKAN_LAWAN = [
     nilai: (o) => (S.integ < 55 ? (55 - S.integ) * 0.25 : 0) + (S.sprm > 20 ? S.sprm * 0.08 : 0), sebab: () => ["EKSPLOITASI_INTEGRITI", `Integriti anda ${Math.round(S.integ)} dan risiko SPRM ${Math.round(S.sprm)}: lawan melihat peluang untuk mendedahkannya.`],
     kesan: () => { kesanSemua(-0.7); S.viral = clamp(S.viral - 6, -50, 50); } },
   { id: "aduan", nama: "Tunggang aduan rakyat yang belum selesai", kos: 5000, serang: true,
-    nilai: (o) => (o.masalah >= 5 ? 1.5 + o.masalah * 0.18 : 0), sebab: (o) => ["EKSPLOITASI_ADUAN", `Ada ${o.masalah} masalah rakyat yang belum anda selesaikan; lawan menjadikannya modal politik.`],
-    kesan: (o) => { kesanSemua(-0.25 - Math.min(0.5, o.masalah * 0.02)); } },
+    // Paling kerap sekali setiap 8 minggu merentas semua parti lawan (aduan yang sama sudah didenda apabila tular)
+    nilai: (o) => (o.masalah >= 5 && !(S._tunggangAduanW > S.minggu - 8) ? 1.5 + o.masalah * 0.18 : 0), sebab: (o) => ["EKSPLOITASI_ADUAN", `Ada ${o.masalah} masalah rakyat yang belum anda selesaikan; lawan menjadikannya modal politik.`],
+    kesan: (o) => { S._tunggangAduanW = S.minggu; kesanSemua(-0.25 - Math.min(0.5, o.masalah * 0.02)); } },
   { id: "ceramah", nama: "Ceramah umum besar-besaran", kos: 20000, kempen: true,
     nilai: (o) => (o.kePRN <= 13 ? 4 + (13 - o.kePRN) * 0.35 : 0), sebab: (o) => ["KEMPEN_PRA_PILIHAN_RAYA", `Hari mengundi tinggal ${o.kePRN} minggu; lawan menggerakkan jentera penuh.`],
     kesan: (o) => { kesanSemua(-0.5); o.goyah.slice(0, 2).forEach((d) => (S.bonus[d] -= 0.6)); } },
