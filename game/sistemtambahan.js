@@ -211,7 +211,7 @@ const NAMA_JENIS_MASALAH = { isu: "isu semasa", aduan: "aduan dan permohonan", b
       (S.lobi?.minta || []).forEach((m) => L.push({ jenis: "lobi", ik: "📒", t: `${m.syarikat} tentang ${m.kep}`, w: m.w, baki: Math.max(0, m.tamat - S.minggu), go: "TAB='parti';" }));
       (S.media2?.palsu || []).filter((x) => !x.st).forEach((x) => L.push({ jenis: "palsu", ik: "📵", t: x.tajuk, w: x.w, baki: Math.max(0, x.tamat - S.minggu), go: "TAB='isu';" }));
       if (S.puak && S.parti !== "BEBAS" && S.puak.konflik > 70 && (S.puak.damai == null || S.minggu - S.puak.damai >= 13)) L.push({ jenis: "puak", ik: "🏴", t: `Konflik puak dalam ${S.parti} memuncak (${S.puak.konflik}/100)`, w: S.minggu, baki: 13, go: "TAB='parti';" });
-      if (!S.laluan && S.minggu >= 8) L.push({ jenis: "laluan", ik: "🧭", t: "Pilih laluan kerjaya anda", w: S.minggu, baki: 52, go: "TAB='saya';SUBTAB.saya='kerjaya';" });
+      if (!S.laluan && S.minggu >= 8) L.push({ jenis: "laluan", ik: "🧭", t: "Pilih laluan kerjaya anda", w: S.minggu, baki: 13, go: "TAB='saya';SUBTAB.saya='kerjaya';" });
     } catch (e) { console.error(e); }
     return L.sort((a, b) => a.baki - b.baki);
   };
