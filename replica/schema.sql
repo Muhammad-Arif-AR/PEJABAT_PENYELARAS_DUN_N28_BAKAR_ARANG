@@ -1,0 +1,427 @@
+-- Schema for the OpusClip-style clipper (web core loop).
+-- Target: Postgres 15+ on Supabase (auth.users, auth.uid() come from Supabase Auth).
+-- Every time is timestamptz in UTC. Money is integer sen/cents + currency.
+-- Access: row level security on every table the browser can reach; the
+-- processing worker uses the service role and bypasses RLS.
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------- helpers
+
+create or replace function set_updated_at() returns trigger
+language plpgsql as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------- people
+
+create table profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  avatar_url text,
+  locale text not null default 'ms' check (locale in ('ms', 'en')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table workspaces (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  owner_id uuid not null references profiles(id) on delete restrict,
+  plan text not null default 'free' check (plan in ('free', 'starter', 'pro', 'business')),
+  seats int not null default 1 check (seats >= 1),
+  -- caption defaults for the Malay differentiator (malay-accuracy.md)
+  caption_spelling text not null default 'baku' check (caption_spelling in ('baku', 'sebutan')),
+  numbers_as text not null default 'digits' check (numbers_as in ('digits', 'words')),
+  learn_from_corrections boolean not null default false,  -- opt-in, PDPA
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index on workspaces (owner_id);
+
+create table workspace_members (
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  user_id uuid not null references profiles(id) on delete cascade,
+  role text not null default 'member' check (role in ('owner', 'admin', 'member')),
+  created_at timestamptz not null default now(),
+  primary key (workspace_id, user_id)
+);
+create index on workspace_members (user_id);
+
+create or replace function is_member(ws uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from workspace_members m
+    where m.workspace_id = ws and m.user_id = auth.uid()
+  )
+$$;
+
+create or replace function is_admin(ws uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from workspace_members m
+    where m.workspace_id = ws and m.user_id = auth.uid() and m.role in ('owner', 'admin')
+  )
+$$;
+
+-- ---------------------------------------------------------------- billing
+
+create table subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null unique references workspaces(id) on delete cascade,
+  stripe_customer_id text not null unique,
+  stripe_subscription_id text unique,
+  plan text not null check (plan in ('starter', 'pro', 'business')),
+  billing_interval text not null check (billing_interval in ('month', 'year')),
+  status text not null check (status in ('trialing', 'active', 'past_due', 'canceled', 'incomplete')),
+  current_period_end timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Credits: 1 credit = 1 minute of source video, rounded down, minimum 1.
+-- Each grant expires on its own; usage is taken from the grant that expires first.
+create table credit_grants (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  source text not null check (source in ('free_monthly', 'plan', 'topup', 'trial', 'refund', 'admin')),
+  amount int not null check (amount > 0),
+  remaining int not null check (remaining >= 0),
+  expires_at timestamptz not null,
+  stripe_ref text,                     -- invoice or payment intent id
+  created_at timestamptz not null default now(),
+  constraint remaining_le_amount check (remaining <= amount)
+);
+create index on credit_grants (workspace_id, expires_at) where remaining > 0;
+create unique index on credit_grants (stripe_ref) where stripe_ref is not null;  -- webhook idempotency
+
+create table credit_transactions (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  project_id uuid,                     -- fk added after projects exists
+  kind text not null check (kind in ('hold', 'capture', 'release', 'grant', 'expire')),
+  amount int not null,                 -- negative = taken from balance
+  created_at timestamptz not null default now()
+);
+create index on credit_transactions (workspace_id, created_at desc);
+create index on credit_transactions (project_id);
+
+-- ---------------------------------------------------------------- brand + vocabulary
+
+create table brand_templates (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  name text not null,
+  caption_preset text not null default 'bold',
+  font_family text not null default 'Inter',
+  colors jsonb not null default '{}',          -- {text, highlight, stroke, background}
+  logo_key text,                               -- R2 object key
+  logo_position text check (logo_position in ('tl', 'tr', 'bl', 'br')),
+  intro_key text,
+  outro_key text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index on brand_templates (workspace_id);
+
+-- Custom vocabulary: names, places, brands the ASR must spell right.
+create table vocabulary_terms (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  term text not null,                          -- correct spelling, e.g. "Bakar Arang"
+  sounds_like text[] not null default '{}',    -- common mishearings, e.g. {"bakar arung"}
+  source text not null default 'user' check (source in ('user', 'learned')),
+  times_corrected int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index on vocabulary_terms (workspace_id, lower(term));
+
+-- ---------------------------------------------------------------- projects
+
+create table projects (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  created_by uuid references profiles(id) on delete set null,
+  title text not null default 'Untitled',
+  source_type text not null check (source_type in ('upload', 'url', 'gdrive', 'dropbox')),
+  source_url text,
+  source_key text,                             -- R2 key of the original once ingested
+  duration_ms int check (duration_ms > 0),
+  language text not null default 'auto' check (language in ('auto', 'ms', 'en', 'ms-en')),
+  settings jsonb not null default '{}',        -- genre, min/max clip length, range, aspect, prompt, keywords, brand_template_id
+  status text not null default 'uploading' check (status in
+    ('uploading', 'queued', 'transcribing', 'correcting', 'clipping', 'rendering', 'done', 'failed', 'canceled')),
+  progress smallint not null default 0 check (progress between 0 and 100),
+  error text,
+  asr_engine text,                             -- which engine produced the transcript (bake-off winner)
+  credits_held int not null default 0 check (credits_held >= 0),
+  credits_used int not null default 0 check (credits_used >= 0),
+  visibility text not null default 'private' check (visibility in ('private', 'public')),
+  share_slug text unique,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint source_present check (source_url is not null or source_key is not null or status = 'uploading')
+);
+create index on projects (workspace_id, created_at desc);
+create index on projects (status) where status not in ('done', 'failed', 'canceled');
+
+alter table credit_transactions
+  add constraint credit_transactions_project_fk
+  foreign key (project_id) references projects(id) on delete set null;
+
+-- One transcript per project. words: [{i, w, s, e, conf, spk, lang}]
+-- i = stable word index (edits and captions refer to it), s/e = ms.
+create table transcripts (
+  project_id uuid primary key references projects(id) on delete cascade,
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  language text not null,
+  raw_words jsonb not null,                    -- straight from the ASR engine
+  words jsonb not null,                        -- after vocabulary + LLM correction
+  correction_rate real,                        -- share of words changed by the correction pass
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index on transcripts (workspace_id);
+
+create table clips (
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references projects(id) on delete cascade,
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  rank smallint not null,
+  start_ms int not null check (start_ms >= 0),
+  end_ms int not null,
+  title text not null,
+  description text not null default '',
+  hashtags text[] not null default '{}',
+  score smallint not null check (score between 0 and 99),
+  score_breakdown jsonb not null default '{}', -- {hook, flow, value, trend} each 0-99
+  aspect_ratio text not null default '9:16' check (aspect_ratio in ('9:16', '1:1', '16:9', '4:5')),
+  caption_style jsonb not null default '{}',
+  edits jsonb not null default '{}',           -- {deleted: [[i0,i1],...], caption_overrides: {i: "word"}}
+  reframe jsonb not null default '[]',         -- [{t_ms, x, y, w, h, manual}]
+  brand_template_id uuid references brand_templates(id) on delete set null,
+  preview_key text,
+  status text not null default 'ready' check (status in ('ready', 'rendering', 'failed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint clip_length check (end_ms > start_ms)
+);
+create index on clips (project_id, score desc);
+create index on clips (workspace_id);
+create index on clips (brand_template_id);
+
+create table exports (
+  id uuid primary key default gen_random_uuid(),
+  clip_id uuid not null references clips(id) on delete cascade,
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  requested_by uuid references profiles(id) on delete set null,
+  format text not null check (format in ('mp4', 'xml', 'srt')),
+  resolution text not null default '1080p' check (resolution in ('720p', '1080p', '4k')),
+  aspect_ratio text not null check (aspect_ratio in ('9:16', '1:1', '16:9', '4:5')),
+  watermark boolean not null,
+  edits_hash text not null,                    -- re-use a render when nothing changed
+  status text not null default 'queued' check (status in ('queued', 'rendering', 'ready', 'failed')),
+  file_key text,
+  expires_at timestamptz,
+  error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index on exports (clip_id, created_at desc);
+create index on exports (workspace_id);
+create index on exports (expires_at) where file_key is not null;
+create unique index exports_dedupe on exports (clip_id, format, resolution, aspect_ratio, watermark, edits_hash)
+  where status in ('queued', 'rendering', 'ready');
+
+-- Opt-in learning data: what users fix in captions (malay-accuracy.md step 4).
+create table caption_corrections (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  clip_id uuid references clips(id) on delete set null,
+  word_index int not null,
+  wrong text not null,
+  corrected text not null,
+  asr_engine text,
+  created_at timestamptz not null default now()
+);
+create index on caption_corrections (workspace_id, lower(wrong));
+create index on caption_corrections (clip_id);
+
+-- ---------------------------------------------------------------- jobs + webhooks (server only)
+
+create table jobs (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('ingest', 'process_project', 'render_export', 'expire_credits', 'cleanup')),
+  project_id uuid references projects(id) on delete cascade,
+  export_id uuid references exports(id) on delete cascade,
+  payload jsonb not null default '{}',
+  status text not null default 'queued' check (status in ('queued', 'running', 'done', 'failed')),
+  attempts smallint not null default 0,
+  max_attempts smallint not null default 3,
+  run_after timestamptz not null default now(),
+  locked_at timestamptz,
+  locked_by text,
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index jobs_ready on jobs (run_after) where status = 'queued';
+create index on jobs (project_id);
+create index on jobs (export_id);
+create unique index jobs_one_active_per_project on jobs (project_id, kind) where status in ('queued', 'running');
+
+create table stripe_events (
+  id text primary key,                         -- Stripe event id: a second delivery is a no-op
+  type text not null,
+  received_at timestamptz not null default now(),
+  processed_at timestamptz
+);
+
+-- ---------------------------------------------------------------- credit functions (called with service role)
+
+-- Balance that can still be spent.
+create or replace function credit_balance(ws uuid) returns int
+language sql stable as $$
+  select coalesce(sum(remaining), 0)::int from credit_grants
+  where workspace_id = ws and remaining > 0 and expires_at > now()
+$$;
+
+-- Take credits for a project, earliest-expiring grant first. Raises if short.
+-- Locks the workspace's grants so two uploads cannot spend the same credits.
+create or replace function hold_credits(ws uuid, proj uuid, needed int) returns void
+language plpgsql as $$
+declare
+  g record;
+  left_to_take int := needed;
+  take int;
+begin
+  if needed <= 0 then
+    raise exception 'needed must be positive';
+  end if;
+  perform 1 from workspaces where id = ws for update;
+  if credit_balance(ws) < needed then
+    raise exception 'insufficient_credits' using errcode = 'P0001';
+  end if;
+  for g in
+    select id, remaining from credit_grants
+    where workspace_id = ws and remaining > 0 and expires_at > now()
+    order by expires_at, created_at
+    for update
+  loop
+    exit when left_to_take = 0;
+    take := least(g.remaining, left_to_take);
+    update credit_grants set remaining = remaining - take where id = g.id;
+    left_to_take := left_to_take - take;
+  end loop;
+  update projects set credits_held = credits_held + needed where id = proj and workspace_id = ws;
+  insert into credit_transactions (workspace_id, project_id, kind, amount) values (ws, proj, 'hold', -needed);
+end $$;
+
+-- Job succeeded: the hold becomes usage.
+create or replace function capture_credits(proj uuid) returns void
+language plpgsql as $$
+declare p record;
+begin
+  select id, workspace_id, credits_held into p from projects where id = proj for update;
+  if p.credits_held = 0 then return; end if;  -- already captured or released: idempotent
+  update projects set credits_used = credits_used + p.credits_held, credits_held = 0 where id = proj;
+  insert into credit_transactions (workspace_id, project_id, kind, amount) values (p.workspace_id, proj, 'capture', 0);
+end $$;
+
+-- Job failed for a reason that is ours: give the credits back as a refund grant.
+create or replace function release_credits(proj uuid) returns void
+language plpgsql as $$
+declare p record;
+begin
+  select id, workspace_id, credits_held into p from projects where id = proj for update;
+  if p.credits_held = 0 then return; end if;
+  insert into credit_grants (workspace_id, source, amount, remaining, expires_at)
+    values (p.workspace_id, 'refund', p.credits_held, p.credits_held, now() + interval '60 days');
+  insert into credit_transactions (workspace_id, project_id, kind, amount) values (p.workspace_id, proj, 'release', p.credits_held);
+  update projects set credits_held = 0 where id = proj;
+end $$;
+
+-- Worker: claim the next job without two workers taking the same one.
+create or replace function claim_job(worker text, kinds text[]) returns setof jobs
+language sql as $$
+  update jobs set status = 'running', locked_at = now(), locked_by = worker, attempts = attempts + 1
+  where id = (
+    select id from jobs
+    where status = 'queued' and run_after <= now() and kind = any(kinds)
+    order by run_after
+    for update skip locked
+    limit 1
+  )
+  returning *
+$$;
+
+-- ---------------------------------------------------------------- updated_at triggers
+
+do $$
+declare t text;
+begin
+  foreach t in array array['profiles', 'workspaces', 'subscriptions', 'brand_templates', 'vocabulary_terms',
+                           'projects', 'transcripts', 'clips', 'exports', 'jobs']
+  loop
+    execute format('create trigger %I_updated_at before update on %I for each row execute function set_updated_at()', t, t);
+  end loop;
+end $$;
+
+-- ---------------------------------------------------------------- row level security
+
+alter table profiles enable row level security;
+alter table workspaces enable row level security;
+alter table workspace_members enable row level security;
+alter table subscriptions enable row level security;
+alter table credit_grants enable row level security;
+alter table credit_transactions enable row level security;
+alter table brand_templates enable row level security;
+alter table vocabulary_terms enable row level security;
+alter table projects enable row level security;
+alter table transcripts enable row level security;
+alter table clips enable row level security;
+alter table exports enable row level security;
+alter table caption_corrections enable row level security;
+alter table jobs enable row level security;           -- no policies: server only
+alter table stripe_events enable row level security;  -- no policies: server only
+
+create policy own_profile on profiles for all using (id = auth.uid()) with check (id = auth.uid());
+
+create policy ws_read on workspaces for select using (is_member(id));
+create policy ws_update on workspaces for update using (is_admin(id)) with check (is_admin(id));
+-- plan and seats change only through the Stripe webhook (service role). A column-level
+-- revoke does nothing while a table-level grant exists, so revoke the table and grant columns:
+revoke update on workspaces from authenticated;
+grant update (name, caption_spelling, numbers_as, learn_from_corrections) on workspaces to authenticated;
+
+create policy members_read on workspace_members for select using (is_member(workspace_id));
+create policy members_admin on workspace_members for all using (is_admin(workspace_id)) with check (is_admin(workspace_id));
+
+-- Billing and credits: read-only to members; written by the server.
+create policy subs_read on subscriptions for select using (is_member(workspace_id));
+create policy grants_read on credit_grants for select using (is_member(workspace_id));
+create policy txns_read on credit_transactions for select using (is_member(workspace_id));
+
+-- Workspace content: any member can read and write.
+create policy brand_rw on brand_templates for all using (is_member(workspace_id)) with check (is_member(workspace_id));
+create policy vocab_rw on vocabulary_terms for all using (is_member(workspace_id)) with check (is_member(workspace_id));
+
+create policy projects_read on projects for select using (is_member(workspace_id));
+create policy projects_insert on projects for insert with check (is_member(workspace_id) and created_by = auth.uid());
+create policy projects_update on projects for update using (is_member(workspace_id)) with check (is_member(workspace_id));
+create policy projects_delete on projects for delete using (is_member(workspace_id));
+-- status, credits and engine are the worker's: the browser may only change these columns.
+revoke update on projects from authenticated;
+grant update (title, settings, language, visibility, share_slug) on projects to authenticated;
+
+create policy transcripts_read on transcripts for select using (is_member(workspace_id));
+create policy clips_read on clips for select using (is_member(workspace_id));
+create policy clips_update on clips for update using (is_member(workspace_id)) with check (is_member(workspace_id));
+create policy exports_read on exports for select using (is_member(workspace_id));
+create policy corrections_rw on caption_corrections for all using (is_member(workspace_id)) with check (is_member(workspace_id));
+
+-- Public share pages (S13) are served by a server route that looks up share_slug
+-- with the service role and returns only clips + preview URLs; no anon policy here.
